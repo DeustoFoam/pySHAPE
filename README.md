@@ -32,6 +32,10 @@ The Python package provides tools for 3D particle geometry and form analysis. It
   as a recorded fallback, and other formats through trimesh
 - An installable, headless Python library with JSON-compatible analysis results
 - Batch analysis of a folder (`analyze_folder`, `pyshape-batch`)
+- Grains of µCT scans and labelled 3D images (`voxel` extra): grey-level
+  classes (several densities, classes to ignore), noise rule, watershed
+  separation, meshing and analysis of every grain (`pyshape-voxel`, the Scan page
+  of the browser interface)
 - Diagnosis of open meshes (gaps left by export or rounding, or holes) and a
   separate, conservative repair command (`pyshape-repair`) that writes a
   repaired copy of the file with a report; the analysis never changes the input
@@ -104,6 +108,7 @@ Optional extras can be combined:
 | `analysis` | SciPy convex-hull volume and convexity |
 | `web` | FastAPI, Uvicorn, multipart uploads, the bundled HTML viewer, and the multi-component union backend |
 | `gui` | Matplotlib, Trimesh, and SciPy for the desktop viewer; Tk must be installed through your OS |
+| `voxel` | scikit-image, tifffile and SciPy for µCT scans and labelled 3D images (`pyshape-voxel`, the Scan page) |
 | `dev` | Pytest, HTTP test client, and build tooling |
 
 To install all development and viewer dependencies:
@@ -319,6 +324,97 @@ print("\n".join(report.summary()))
 if report.closed:
     write_stl("particle_repaired.stl", nodes, faces)
 ```
+
+### From CT to pySHAPE: scans and labelled images
+
+pySHAPE analyses the grains of a 3D image, either a **greyscale µCT scan**,
+which it segments with a deliberately simple method, or a **labelled image**
+(one integer per grain, 0 for the background) made by a segmentation program.
+Each grain is cropped, meshed by marching cubes of its voxels, scaled by the
+voxel size and analysed like any particle, in memory; STL files are written
+only on request. Install the `voxel` extra (scikit-image, tifffile).
+
+Formats: a folder of TIFF slices (in the natural order of the file names), a
+multi-page TIFF file, or a `.npy` file. Only the slices of the chosen region
+are read, so large scans can be processed in parts.
+
+**Voxel size.** Always given explicitly: one value for cubic voxels, or
+`(dx, dy, dz)`, i.e. the XY pixel size and the Z spacing between slices, in the
+input units. It is never taken from the files, because scanners and
+reconstruction programs can disagree; what the files say is reported as a note.
+
+**Segmentation of a greyscale scan** (`pyshape.segment_volume`):
+
+1. A light Gaussian filter (`smooth_sigma`, default 1 voxel in the command and
+   the browser) reduces noise.
+2. Voxels at or above the lowest bound of the **particle classes** are solid.
+   Noise is then judged by connectivity: connected specks of solid and enclosed
+   holes smaller than `min_region` voxels are removed or filled.
+3. Touching grains are separated by a watershed of the distance map, started
+   from its h-maxima (`split="watershed"`, depth `h` in voxels: larger values
+   split less), or kept together (`split="none"`).
+4. Each grain belongs to the class that contains the **median grey value of its
+   interior**. Several particle classes can be defined for a mix of densities; a
+   small dense inclusion does not change a grain's class, and grains of an
+   **ignore** class (e.g. a mineral to leave out) are dropped. An ignore range
+   below the particle threshold (e.g. a container wall darker than the grains)
+   flags the grains that touch it.
+5. Each grain's surface is set half-way between the background and its own
+   grey level, so that dense grains are not enlarged by the low threshold of
+   lighter ones (`refine_levels`).
+
+For difficult scans (low contrast, strong noise, grains with large contacts,
+touching grains of different density), segment with a dedicated program such as
+spam, 3D Slicer or Fiji with MorphoLibJ and give pySHAPE the labelled image.
+
+```python
+from pyshape import GreyClass, VolumeSource, analyze_labels, segment_volume
+
+source = VolumeSource("scan_slices/")             # nothing is read yet
+volume = source.read((slice(400, 600), slice(450, 850), slice(450, 850)))  # z, y, x
+seg = segment_volume(volume, [GreyClass("sand", 24000, 34000),
+                              GreyClass("dense", 34001, float("inf"))],
+                     voxel_size=6.201, smooth_sigma=1, min_region=64,
+                     split="watershed", h=4, min_voxels=200)
+grains = analyze_labels(seg, 6.201, units="um", output_units="um", exclude_border=True)
+for grain in grains:
+    if grain.ok:
+        print(grain.label, grain.result.source_details["class"],
+              grain.result.values["sphericity_wadell"])
+```
+
+A labelled image is read with `load_labels(path, voxel_size=..., crop=...)`
+(a greyscale scan given by mistake is rejected) and analysed the same way.
+
+The same from the command line (one CSV per grain in `<input>_pyshape/`):
+
+```bash
+# a labelled image
+pyshape-voxel labels.tif --voxel-size 6.201 --units um --output-units um --summary
+# a greyscale scan, with two particle classes and a region
+pyshape-voxel scan_slices/ --voxel-size 6.201 --units um --crop 400:600,450:850,450:850 \
+    --class sand:24000:34000 --class dense:34001:max --h 4 --min-voxels 200 \
+    --exclude-border --summary --export-stl --save-labels
+```
+
+In the browser, the **Scan (µCT)** page of `pyshape-web` does the same
+interactively: choose the folder of slices (sent one by one to the local server
+and deleted when the page is closed), browse Z, Y and X sections, read the grey
+value under the pointer, set the classes on the histogram, choose the region,
+segment, check the grain outlines on the sections, and analyse.
+
+Each grain's result records its `label`, `class`, voxel size, meshing, voxel
+count, `voxels_across` (diameter of the sphere of equal voxel volume),
+`touches_border`, `n_parts` and, with ignore classes, `touches_ignored`
+(`AnalysisResult.source_details`, CSV rows and summary columns), with warnings
+for grains cut by the border, next to ignored voxels, or smaller than 10 voxels
+across.
+
+**Resolution.** A mesh of voxels is terraced: its surface area is too large
+by a few per cent (about 8 % for a sphere) whatever the resolution, which
+lowers the Wadell sphericity and distorts the surface orientation tensor.
+Volume, inertia and the principal dimensions converge. Results describe the
+segmented grain exactly; no smoothing of the surface is applied.
 
 ### Input and result contract
 

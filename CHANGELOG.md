@@ -4,6 +4,33 @@ All notable changes to pySHAPE. Versions follow the tags of the GitHub
 repository; each release is archived on Zenodo (all versions:
 https://doi.org/10.5281/zenodo.24004678).
 
+## Unreleased
+
+### New
+- Grains of µCT scans and labelled 3D images (#1), with the new optional extra
+  `voxel` (scikit-image, tifffile):
+  - `pyshape.load_labels`, `VolumeSource` (folder of TIFF slices, multi-page
+    TIFF or `.npy`, read lazily: sections, samples, regions) and
+    `analyze_labels`: each label is meshed by marching cubes of its voxels
+    (`mesh_label`), scaled by the voxel size (XY and Z) and analysed; per-grain
+    `GrainResult` with voxel count, size in voxels and flags.
+  - `pyshape.segment_volume` / `GreyClass` / `Segmentation`: grey-level
+    classes (particle or ignore; several densities), Gaussian smoothing, a
+    connectivity rule against noise, watershed separation of touching grains,
+    class per grain from its interior median and per-grain surface level.
+  - `pyshape-voxel`: one CSV per grain, summary, optional STL per grain with a
+    JSON report and the labelled image.
+  - Scan (µCT) page of the browser interface: slices uploaded one by one into a
+    temporary job on the local server; Z/Y/X sections, grey value under the
+    pointer, histogram, classes, region, segmentation preview with grain
+    outlines, analysis and downloads (HTTP API under `/api/scan`).
+- `AnalysisResult.source_details`: where a particle comes from (for grains:
+  label, class, voxel size, meshing, voxel count, `voxels_across`, border and
+  ignored-voxel flags), as CSV rows after `source_file` and as summary columns.
+
+### Development
+- `zip.js` shared by the Batch and Scan pages.
+
 ## 0.2.2 (2026-11-30)
 
 Features of the original SHAPE that were missing (checked against

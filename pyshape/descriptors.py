@@ -420,6 +420,73 @@ CONTROLS: dict[str, dict[str, object]] = {
         "always closed, also for an open mesh, and has no cavities. The preview shows the "
         "hull. Needs SciPy (pyshape[analysis]).",
         references=("shape2021",)),
+    "scan_files": _entry(
+        "The scan: a folder of TIFF slices, or one TIFF or .npy file.",
+        "A greyscale µCT scan (one image per slice, in the natural order of the file names), "
+        "or a labelled image in which each grain has its own integer and the background is 0, "
+        "as written by segmentation programs (spam, 3D Slicer, Fiji/MorphoLibJ, Avizo). The "
+        "files are sent one by one to the pySHAPE server on this computer and deleted when "
+        "the page is closed."),
+    "voxel_size": _entry(
+        "Size of a voxel: XY pixel size and Z spacing between slices.",
+        "Lengths, areas, volumes and inertia scale with it. It is never taken from the files: "
+        "scanners and reconstruction programs can disagree (the values found in the files are "
+        "shown below for information). Leave Z empty when the voxels are cubic."),
+    "grey_classes": _entry(
+        "Grey-level ranges that define the particles, and those to ignore.",
+        "Voxels at or above the lowest bound of the particle classes are solid; connected "
+        "solid regions are the grains (split where they touch by the watershed). Each grain "
+        "then belongs to the class that contains the median grey value of its interior, so "
+        "a mix of densities can be analysed, a small dense inclusion does not change the "
+        "grain's class, and grains of an ignore class (e.g. a mineral) are left out. An ignore "
+        "range below the particle threshold (e.g. a container wall darker than the grains) "
+        "flags the grains that touch it. Each grain's surface is set half-way between the "
+        "background and its own grey level."),
+    "region": _entry(
+        "Part of the volume to segment and analyse (voxel indices, last + 1).",
+        "Only this region is read, so large scans can be processed in parts. Memory grows "
+        "with the region (roughly 18 bytes per voxel while segmenting). Grains cut by the "
+        "region border are truncated."),
+    "smoothing": _entry(
+        "Gaussian filter applied before the grey-level classes (σ in voxels).",
+        "Reduces voxel noise, so that noise does not decide which voxels are solid. 0.5 to 1 "
+        "voxel is usually enough; larger values round small features."),
+    "min_region": _entry(
+        "Noise rule: connected specks and holes smaller than this are removed (voxels).",
+        "After the threshold, connected groups of solid voxels smaller than this become "
+        "background, and enclosed holes smaller than this become solid, so that noise is "
+        "judged by connectivity rather than voxel by voxel."),
+    "split": _entry(
+        "How touching grains of the same class are separated.",
+        "Watershed: the distance map of the solid is split along its saddles, from markers "
+        "at its h-maxima. Keep together: each connected region is one grain, which merges "
+        "touching grains."),
+    "h_maxima": _entry(
+        "Depth h of the distance maxima that start a grain (voxels); larger splits less.",
+        "A grain is started at each maximum of the distance map that rises at least h voxels "
+        "above its surroundings. Too small a value splits elongated or angular grains, too "
+        "large a value merges touching ones; check the result on the preview."),
+    "min_voxels": _entry(
+        "Grains with fewer voxels are dropped.",
+        "Removes fragments and grains too small to describe; a grain should be at least about "
+        "10 voxels across for area-based results."),
+    "segment": _entry(
+        "Read the region and label its grains.",
+        "Applies the classes, the noise rule and the watershed to the region; the grain "
+        "outlines are then shown on the preview. A labelled image is read as it is."),
+    "exclude_border": _entry(
+        "Leave out the grains that touch the border of the region.",
+        "Such grains are cut by the border of the region or of the scan, so their shape is "
+        "not their own. Without this option they are analysed with a warning."),
+    "analyse_grains": _entry(
+        "Mesh and analyse every grain.",
+        "Each grain is meshed by marching cubes of its voxels, scaled by the voxel size and "
+        "analysed like any particle; no files are written on the server. One CSV per grain "
+        "and a summary are offered for download."),
+    "section_view": _entry(
+        "Which section of the scan is shown.",
+        "Z shows a slice, Y and X vertical sections. Classes colour each voxel by its grey "
+        "value; grains show the result of the segmentation, with their outlines."),
     "strict_stl": _entry(
         "Read STL files only with the built-in parser.",
         "Without it, an STL file that the built-in parser rejects is read by trimesh when it "

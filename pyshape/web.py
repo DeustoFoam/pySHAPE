@@ -399,13 +399,27 @@ def _preview(nodes: np.ndarray, faces: np.ndarray, cavities: str = "fill") -> di
 
 def create_app() -> FastAPI:
     """Create an ASGI app; no server is started when importing this module."""
+    from contextlib import asynccontextmanager
+
+    from .web_scan import ScanJobs, make_router
+
+    scan_jobs = ScanJobs()
+
+    @asynccontextmanager
+    async def lifespan(_app):
+        yield
+        scan_jobs.close()  # delete every scan job folder when the server stops
+
     application = FastAPI(
+        lifespan=lifespan,
         title="pySHAPE API",
         version=__version__,
         description=API_DESCRIPTION.replace("{table}", _metric_table()),
         license_info={"name": "GPL-3.0", "url": "https://www.gnu.org/licenses/gpl-3.0.html"},
         openapi_tags=[
             {"name": "analysis", "description": "Analyse an uploaded mesh file."},
+            {"name": "scan", "description": "Segment and analyse the grains of a µCT scan or "
+                                            "a labelled 3D image, uploaded slice by slice."},
             {"name": "help", "description": "Descriptions of the results and controls."},
             {"name": "service", "description": "Server status."},
         ],
@@ -420,6 +434,13 @@ def create_app() -> FastAPI:
     @application.get("/batch", include_in_schema=False)
     def batch() -> FileResponse:
         return FileResponse(static / "batch.html")
+
+    @application.get("/scan", include_in_schema=False)
+    def scan() -> FileResponse:
+        return FileResponse(static / "scan.html")
+
+    application.state.scan_jobs = scan_jobs
+    application.include_router(make_router(scan_jobs))
 
     @application.get(
         "/api/health", tags=["service"], summary="Check that the server is running",

@@ -82,7 +82,12 @@ def _web_control_names(page):
     (_web_control_names("batch.html"), {"folder", "files", "recursive", "input_units",
                                         "output_units", "axes", "cavities", "convex_hull", "suffix", "summary", "run",
                                         "stop", "download_all"}),
-], ids=["desktop", "web-single", "web-batch"])
+    (_web_control_names("scan.html"), {"scan_files", "voxel_size", "input_units", "grey_classes",
+                                       "region", "smoothing", "min_region", "split", "h_maxima",
+                                       "min_voxels", "segment", "output_units", "axes",
+                                       "cavities", "exclude_border", "convex_hull",
+                                       "analyse_grains", "section_view"}),
+], ids=["desktop", "web-single", "web-batch", "web-scan"])
 def test_every_control_has_help(names, expected):
     assert names == expected
     for name in names:

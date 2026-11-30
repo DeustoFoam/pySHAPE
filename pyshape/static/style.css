@@ -66,3 +66,16 @@ button.metric-name { background: none; color: inherit; padding: 0; border: 0; bo
   h1 span { display: block; margin-left: 0; }
   canvas { height: 280px; }
 }
+/* Scan page */
+h2.step { margin-top: 1.4rem; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 .6rem; }
+.triple { display: grid; grid-template-columns: auto 1fr 1fr; gap: .3rem .5rem; align-items: center; }
+.class-row { display: grid; grid-template-columns: auto auto 1.3fr 1fr 1fr 1.1fr auto; gap: .25rem; align-items: center; margin-bottom: .3rem; }
+.class-row input:not([type=radio]), .class-row select { padding: .35rem; font-size: .85rem; }
+.class-row.active { outline: 2px solid #e7a52b; outline-offset: 2px; border-radius: .2rem; }
+button.small { padding: .3rem .55rem; }
+input.short { width: 6.5rem; padding: .35rem; }
+select.inline { width: auto; padding: .35rem; }
+#section { height: auto; max-height: 75vh; object-fit: contain; image-rendering: pixelated; background: #000; }
+#histogram { height: 160px; cursor: crosshair; }
+.error-text { color: #9c2525; }

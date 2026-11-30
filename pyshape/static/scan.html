@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>pySHAPE | Scan (µCT)</title>
+  <link rel="icon" href="/static/pyshape-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/help.js" defer></script>
+  <script src="/static/zip.js" defer></script>
+  <script src="/static/scan.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1><img class="brand-icon" src="/static/pyshape-icon.svg" width="44" height="44" alt="">pySHAPE <span>Scan (µCT)</span></h1>
+    <nav aria-label="Pages">
+      <a href="/">Single particle</a>
+      <a href="/batch">Batch</a>
+      <a href="/scan" aria-current="page">Scan (µCT)</a>
+      <a href="/docs">API documentation</a>
+    </nav>
+  </header>
+  <main>
+    <section class="controls" aria-label="Scan controls">
+      <form id="scan-form">
+        <h2>1. Choose the scan</h2>
+        <label for="folder" data-help="scan_files">Folder of TIFF slices</label>
+        <input id="folder" type="file" webkitdirectory multiple>
+        <label for="single" data-help="scan_files">…or one TIFF or .npy file</label>
+        <input id="single" type="file" accept=".tif,.tiff,.npy">
+        <p id="selection" class="hint">A greyscale scan, or a labelled image (one integer per
+          grain, 0 for the background). Files are sent one by one to this computer's pySHAPE
+          server, each up to 32 MiB.</p>
+        <button id="load" type="button" disabled>Load the scan</button>
+        <progress id="upload-progress" value="0" max="1" hidden></progress>
+
+        <h2 class="step">2. Voxel size</h2>
+        <div class="pair">
+          <div><label for="voxel-xy" data-help="voxel_size">XY pixel size</label>
+            <input id="voxel-xy" type="number" min="0" step="any" placeholder="e.g. 6.201"></div>
+          <div><label for="voxel-z" data-help="voxel_size">Z spacing</label>
+            <input id="voxel-z" type="number" min="0" step="any" placeholder="= XY"></div>
+        </div>
+        <label for="units" data-help="input_units">Unit of the voxel size</label>
+        <select id="units">
+          <option value="um">Micrometres</option>
+          <option value="mm">Millimetres</option>
+          <option value="cm">Centimetres</option>
+          <option value="m">Metres</option>
+          <option value="inch">Inches</option>
+          <option value="as-is">As-is (no conversion)</option>
+        </select>
+        <p id="voxel-notes" class="hint"></p>
+
+        <div id="classes-step">
+          <h2 class="step" data-help="grey_classes">3. What is a particle</h2>
+          <p class="hint">Grey-level ranges. A grain belongs to the class that contains the
+            median grey value of its interior; <b>particle</b> classes are analysed,
+            <b>ignore</b> classes are left out (e.g. a mineral, or the container wall).
+            Voxels in no range are background.</p>
+          <div id="classes"></div>
+          <button id="add-class" type="button" class="secondary">Add a class</button>
+        </div>
+
+        <h2 class="step" data-help="region">4. Region</h2>
+        <div class="triple">
+          <span>z</span><input id="z0" type="number" min="0" aria-label="first slice"><input id="z1" type="number" min="1" aria-label="last slice + 1">
+          <span>y</span><input id="y0" type="number" min="0" aria-label="first row"><input id="y1" type="number" min="1" aria-label="last row + 1">
+          <span>x</span><input id="x0" type="number" min="0" aria-label="first column"><input id="x1" type="number" min="1" aria-label="last column + 1">
+        </div>
+        <p id="region-size" class="hint"></p>
+        <button id="whole" type="button" class="secondary">Whole volume</button>
+
+        <div id="segment-step">
+          <h2 class="step">5. Segmentation</h2>
+          <div class="pair">
+            <div><label for="smooth" data-help="smoothing">Smoothing σ (voxels)</label>
+              <input id="smooth" type="number" min="0" max="5" step="0.25" value="1"></div>
+            <div><label for="min-region" data-help="min_region">Noise: min. region</label>
+              <input id="min-region" type="number" min="0" step="1" value="64"></div>
+          </div>
+          <label for="split" data-help="split">Touching grains</label>
+          <select id="split">
+            <option value="watershed">Separate (watershed)</option>
+            <option value="none">Keep connected grains together</option>
+          </select>
+          <div class="pair">
+            <div><label for="h" data-help="h_maxima">Watershed h (voxels)</label>
+              <input id="h" type="number" min="0.5" step="0.5" value="4"></div>
+            <div><label for="seg-min-voxels" data-help="min_voxels">Min. grain voxels</label>
+              <input id="seg-min-voxels" type="number" min="1" step="1" value="200"></div>
+          </div>
+        </div>
+        <button id="segment" type="button" data-help="segment" disabled>Segment</button>
+
+        <h2 class="step">6. Analysis</h2>
+        <label for="output-units" data-help="output_units">Output units</label>
+        <select id="output-units">
+          <option value="same">Same as the voxel size</option>
+          <option value="m">Metres</option>
+          <option value="mm">Millimetres</option>
+          <option value="um">Micrometres</option>
+          <option value="cm">Centimetres</option>
+          <option value="inch">Inches</option>
+        </select>
+        <label for="axes" data-help="axes">Principal dimensions (S, I, L)</label>
+        <select id="axes" name="axes">
+          <option value="pca">PCA-aligned box (fast)</option>
+          <option value="min_volume">Minimum-volume box</option>
+          <option value="min_surface_area">Minimum-surface-area box</option>
+          <option value="min_sum_edges">Minimum-edge-sum box</option>
+          <option value="aabb">Axis-aligned box (depends on orientation)</option>
+          <option value="inertia_ellipsoid">Inertia-equivalent ellipsoid</option>
+          <option value="fitted_ellipsoid">Fitted ellipsoid (least squares)</option>
+        </select>
+        <label for="cavities" data-help="cavities">Pores inside a grain</label>
+        <select id="cavities">
+          <option value="fill">Filled (fill)</option>
+          <option value="keep">Kept as cavities (keep)</option>
+        </select>
+        <label class="check" data-help="exclude_border"><input id="exclude-border" type="checkbox" checked> Leave out grains cut by the region border</label>
+        <label class="check" data-help="convex_hull"><input id="convex-hull" type="checkbox"> Analyse the convex hull instead of each grain</label>
+        <button id="analyse" type="button" data-help="analyse_grains" disabled>Analyse the grains</button>
+      </form>
+      <p id="status" role="status" aria-live="polite">Choose a scan to begin.</p>
+    </section>
+    <div class="workspace">
+      <section aria-labelledby="preview-heading">
+        <div class="preview-heading">
+          <h2 id="preview-heading">Preview</h2>
+          <div class="preview-controls">
+            <label for="axis" data-help="section_view">Section</label>
+            <select id="axis" class="inline">
+              <option value="z">Z (slice)</option>
+              <option value="y">Y</option>
+              <option value="x">X</option>
+            </select>
+            <input id="position" type="range" min="0" max="0" value="0" aria-label="Section position">
+            <input id="position-number" class="short" type="number" min="0" value="0" aria-label="Section position">
+          </div>
+        </div>
+        <div class="preview-controls">
+          <label class="check"><input id="show-classes" type="checkbox" checked> Classes</label>
+          <label class="check"><input id="show-grains" type="checkbox" checked> Grains</label>
+          <label class="check"><input id="show-region" type="checkbox" checked> Region</label>
+          <span>Display range</span>
+          <input id="window-low" class="short" type="number" step="any" aria-label="Darkest grey value shown">
+          <input id="window-high" class="short" type="number" step="any" aria-label="Brightest grey value shown">
+        </div>
+        <canvas id="section" width="800" height="800"></canvas>
+        <p id="readout" class="hint">Move the pointer over the image to read the grey value.</p>
+        <h2>Histogram</h2>
+        <canvas id="histogram" width="800" height="160"></canvas>
+        <p id="histogram-readout" class="hint">Grey values of up to 16 slices (logarithmic count).
+          Click to set the lower bound of the selected class, shift-click its upper bound.</p>
+      </section>
+      <section aria-labelledby="results-heading">
+        <h2 id="results-heading">Grains</h2>
+        <p id="metadata" class="hint"></p>
+        <progress id="progress" value="0" max="1" hidden></progress>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Grain</th><th>Class</th><th>Voxels across</th><th>Volume</th>
+              <th>Wadell sphericity</th><th>Convexity</th><th>Notes</th><th>CSV</th></tr></thead>
+            <tbody id="results"></tbody>
+          </table>
+        </div>
+        <button id="download-all" type="button" disabled>Download all CSVs and the summary (zip)</button>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
