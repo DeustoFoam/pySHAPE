@@ -77,5 +77,10 @@ button.small { padding: .3rem .55rem; }
 input.short { width: 6.5rem; padding: .35rem; }
 select.inline { width: auto; padding: .35rem; }
 #section { width: auto; height: auto; margin: 0 auto; image-rendering: pixelated; background: #000; }
-#histogram { height: 160px; cursor: crosshair; }
+#histogram { height: 190px; cursor: crosshair; background: #fff; border: 1px solid #e2e8ef; }
+.legend .key { display: inline-block; width: 1.6em; height: .8em; vertical-align: -.05em; margin: 0 .3em 0 .9em; }
+.legend .key:first-child { margin-left: 0; }
+.key.band { background: #2a78d640; border-left: 3px solid #2a78d6; }
+.key.window { border-top: 2px dashed #d48a00; height: 0; vertical-align: .25em; }
+.key.picked { background: #35d0ff40; }
 .error-text { color: #9c2525; }

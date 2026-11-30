@@ -163,10 +163,16 @@
           material (or drag a rectangle over it): the selected class (marked in the list of classes)
           gets the range of grey values of the area, from its minimum to its maximum or its average ±
           2 standard deviations; shift-click widens the class to include another area.</p>
-        <h2>Histogram</h2>
-        <canvas id="histogram" width="800" height="160"></canvas>
-        <p id="histogram-readout" class="hint">Grey values of up to 16 slices (logarithmic count).
-          Click to set the lower bound of the selected class, shift-click its upper bound.</p>
+        <h2>Histogram of grey values</h2>
+        <canvas id="histogram" width="800" height="190"></canvas>
+        <p class="legend hint">
+          <span class="key band"></span> class ranges (bold edge: selected class)
+          <span class="key window"></span> display range of the preview (black … white)
+          <span class="key picked"></span> last area picked on the image
+        </p>
+        <p id="histogram-readout" class="hint">Voxel counts of up to 16 slices, on a logarithmic
+          scale. Drag a class edge or a display-range line to move it; click elsewhere to move the
+          nearest edge of the selected class there (shift-click: its upper edge).</p>
       </section>
       <section aria-labelledby="results-heading">
         <h2 id="results-heading">Grains</h2>

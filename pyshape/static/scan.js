@@ -502,66 +502,196 @@ $("section").addEventListener("mousemove", (event) => {
 });
 
 // --- histogram -----------------------------------------------------------------------
+// Grey-value axis below, logarithmic counts. Class edges and the display-range lines are
+// handles that can be dragged; a click elsewhere moves the nearest edge of the selected class.
+
+const PLOT = { left: 10, right: 10, top: 18, bottom: 30 };
+const GRAB = 6;          // pixels within which a handle is grabbed
+let histDrag = null;     // the handle being dragged
+
+function histGeometry() {
+  const canvas = $("histogram");
+  const ratio = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
+    canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio);
+  }
+  const { edges } = info.histogram;
+  const lo = edges[0], hi = edges[edges.length - 1];
+  const x0 = PLOT.left, x1 = w - PLOT.right, y0 = PLOT.top, y1 = h - PLOT.bottom;
+  return { canvas, ratio, w, h, lo, hi, x0, x1, y0, y1,
+    toX: (value) => x0 + ((value - lo) / (hi - lo)) * (x1 - x0),
+    toValue: (px) => lo + ((px - x0) / (x1 - x0)) * (hi - lo) };
+}
+
+function niceTicks(lo, hi, count = 7) {
+  const raw = (hi - lo) / count;
+  const power = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * power).find((s) => s >= raw);
+  const ticks = [];
+  for (let t = Math.ceil(lo / step) * step; t <= hi; t += step) ticks.push(t);
+  return ticks;
+}
+
+// Every draggable line: class edges (selected class first, so it wins ties) and the
+// two display-range lines.
+function histHandles() {
+  const handles = [];
+  const order = classes.map((_, k) => k).sort((a, b) => (b === active) - (a === active));
+  for (const k of order) {
+    handles.push({ kind: "low", k, value: classes[k].low });
+    if (classes[k].high !== null) handles.push({ kind: "high", k, value: classes[k].high });
+  }
+  handles.push({ kind: "window-low", value: Number($("window-low").value) });
+  handles.push({ kind: "window-high", value: Number($("window-high").value) });
+  return handles;
+}
+
+function handleAt(px, g) {
+  let best = null, distance = GRAB;
+  for (const handle of histHandles()) {
+    const d = Math.abs(g.toX(handle.value) - px);
+    if (d < distance || (d === distance && best === null)) { best = handle; distance = d; }
+  }
+  return best;
+}
 
 function drawHistogram() {
   if (!info) return;
-  const canvas = $("histogram");
-  const context = canvas.getContext("2d");
-  const { edges, counts } = info.histogram;
-  const w = canvas.width, h = canvas.height;
-  context.clearRect(0, 0, w, h);
-  const lo = edges[0], hi = edges[edges.length - 1];
-  const x = (value) => ((value - lo) / (hi - lo)) * w;
+  const g = histGeometry();
+  const context = g.canvas.getContext("2d");
+  context.setTransform(g.ratio, 0, 0, g.ratio, 0, 0);
+  context.clearRect(0, 0, g.w, g.h);
+  const { counts } = info.histogram;
+  const clampX = (px) => Math.max(g.x0, Math.min(g.x1, px));
+  // class ranges
   classes.forEach((c, k) => {
-    context.fillStyle = classColor(k) + (k === active ? "55" : "33");
-    const a = Math.max(0, x(c.low)), b = Math.min(w, c.high === null ? w : x(c.high));
-    if (b > a) context.fillRect(a, 0, b - a, h);
+    const a = clampX(g.toX(c.low)), b = clampX(c.high === null ? g.x1 : g.toX(c.high));
+    context.fillStyle = classColor(k) + (k === active ? "40" : "26");
+    if (b > a) context.fillRect(a, g.y0, b - a, g.y1 - g.y0);
   });
+  // counts (log scale)
   const top = Math.log10(Math.max(...counts) + 1);
-  context.fillStyle = "#20334a";
-  const bar = w / counts.length;
+  const bar = (g.x1 - g.x0) / counts.length;
+  context.fillStyle = "#3a4a5c";
   counts.forEach((count, i) => {
-    const height = (Math.log10(count + 1) / top) * (h - 4);
-    context.fillRect(i * bar, h - height, Math.max(bar - 0.5, 0.5), height);
+    const height = (Math.log10(count + 1) / top) * (g.y1 - g.y0);
+    context.fillRect(g.x0 + i * bar, g.y1 - height, Math.max(bar - 0.4, 0.4), height);
   });
-  context.strokeStyle = "#e7a52b";
-  for (const id of ["window-low", "window-high"]) {
-    const position = x(Number($(id).value));
-    context.beginPath(); context.moveTo(position, 0); context.lineTo(position, h); context.stroke();
-  }
-  if (sample) {  // the range of the last area picked on the preview
+  // last area picked on the image
+  if (sample) {
     const [low, high] = sampleRange(sample);
-    const a = Math.max(0, x(low)), b = Math.min(w, x(high));
-    context.fillStyle = "#35d0ff33";
-    if (b > a) context.fillRect(a, 0, b - a, h);
-    context.strokeStyle = "#0a8fbf";
-    context.lineWidth = 2;
-    for (const position of [a, b]) {
-      context.beginPath(); context.moveTo(position, 0); context.lineTo(position, h); context.stroke();
-    }
-    context.lineWidth = 1;
+    const a = clampX(g.toX(low)), b = clampX(g.toX(high));
+    context.fillStyle = "#35d0ff40";
+    if (b > a) context.fillRect(a, g.y0, b - a, g.y1 - g.y0);
   }
+  // display range: dashed amber lines
+  context.setLineDash([4, 3]);
+  context.strokeStyle = "#d48a00";
+  context.lineWidth = 1.5;
+  for (const id of ["window-low", "window-high"]) {
+    const px = g.toX(Number($(id).value));
+    if (px < g.x0 || px > g.x1) continue;
+    context.beginPath(); context.moveTo(px, g.y0); context.lineTo(px, g.y1); context.stroke();
+  }
+  context.setLineDash([]);
+  // class edges, with a grip and the class name
+  context.font = "11px system-ui, sans-serif";
+  classes.forEach((c, k) => {
+    const color = classColor(k);
+    context.strokeStyle = color;
+    context.fillStyle = color;
+    context.lineWidth = k === active ? 3 : 1.5;
+    for (const value of c.high === null ? [c.low] : [c.low, c.high]) {
+      const px = g.toX(value);
+      if (px < g.x0 || px > g.x1) continue;
+      context.beginPath(); context.moveTo(px, g.y0); context.lineTo(px, g.y1); context.stroke();
+      context.beginPath(); context.moveTo(px - 5, g.y0 - 7); context.lineTo(px + 5, g.y0 - 7);
+      context.lineTo(px, g.y0); context.closePath(); context.fill();
+    }
+    const start = clampX(g.toX(c.low));
+    context.fillText(c.name, Math.min(start + 4, g.x1 - context.measureText(c.name).width), g.y0 + 12);
+  });
+  // grey-value axis
+  context.strokeStyle = "#52514e"; context.fillStyle = "#52514e"; context.lineWidth = 1;
+  context.beginPath(); context.moveTo(g.x0, g.y1 + 0.5); context.lineTo(g.x1, g.y1 + 0.5); context.stroke();
+  context.textAlign = "center";
+  for (const tick of niceTicks(g.lo, g.hi)) {
+    const px = g.toX(tick);
+    context.beginPath(); context.moveTo(px, g.y1); context.lineTo(px, g.y1 + 4); context.stroke();
+    context.fillText(String(round(tick)), px, g.y1 + 15);
+  }
+  context.textAlign = "right";
+  context.fillText("grey value", g.x1, g.h - 2);
+  context.textAlign = "left";
+  context.fillText("count (log)", g.x0, 11);
 }
 
-function histogramValue(event) {
-  const canvas = $("histogram");
-  const box = canvas.getBoundingClientRect();
-  const { edges } = info.histogram;
-  const fraction = (event.clientX - box.left) / box.width;
-  return round(edges[0] + fraction * (edges[edges.length - 1] - edges[0]));
+function histogramPixel(event) {
+  return event.clientX - $("histogram").getBoundingClientRect().left;
 }
 
-$("histogram").addEventListener("mousemove", (event) => {
-  if (info) $("histogram-readout").textContent = `Grey value ${histogramValue(event)}. `
-    + "Click to set the lower bound of the selected class, shift-click its upper bound.";
+function moveHandle(handle, value) {
+  value = round(value);
+  if (handle.kind === "window-low" || handle.kind === "window-high") {
+    $(handle.kind).value = value;
+  } else {
+    const c = classes[handle.k];
+    if (handle.kind === "low") c.low = c.high === null ? value : Math.min(value, c.high);
+    else c.high = Math.max(value, c.low);
+  }
+  changed();
+}
+
+$("histogram").addEventListener("mousedown", (event) => {
+  if (!info || event.button !== 0) return;
+  event.preventDefault();
+  const g = histGeometry();
+  const px = histogramPixel(event);
+  const handle = handleAt(px, g);
+  const value = round(g.toValue(px));
+  if (handle) {
+    histDrag = handle;
+    if (handle.k !== undefined && handle.k !== active) { active = handle.k; renderClasses(); }
+    return;
+  }
+  if (!classes.length || info.kind !== "scan") return;
+  // A click away from the lines moves the nearest edge of the selected class (shift: its upper edge).
+  const c = classes[active];
+  const upper = event.shiftKey || (c.high !== null && Math.abs(value - c.high) < Math.abs(value - c.low));
+  moveHandle({ kind: upper ? "high" : "low", k: active }, value);
+  if (upper && c.high === null) c.high = Math.max(value, c.low);
+  renderClasses();
 });
 
-$("histogram").addEventListener("click", (event) => {
-  if (!info || !classes.length || info.kind !== "scan") return;
-  const value = histogramValue(event);
-  if (event.shiftKey) classes[active].high = value; else classes[active].low = value;
-  renderClasses(); changed();
+window.addEventListener("mousemove", (event) => {
+  if (!info) return;
+  const g = histGeometry();
+  const px = histogramPixel(event);
+  if (histDrag) {
+    moveHandle(histDrag, g.toValue(Math.max(g.x0, Math.min(g.x1, px))));
+    return;
+  }
+  if (event.target !== $("histogram")) return;
+  const handle = handleAt(px, g);
+  $("histogram").style.cursor = handle ? "ew-resize" : "crosshair";
+  const value = g.toValue(px);
+  const { edges, counts } = info.histogram;
+  const bin = Math.floor(((value - edges[0]) / (edges[edges.length - 1] - edges[0])) * counts.length);
+  const count = bin >= 0 && bin < counts.length ? counts[bin] : 0;
+  const what = !handle ? "" : handle.kind.startsWith("window") ? " — display-range line (drag to move)"
+    : ` — ${handle.kind === "low" ? "lower" : "upper"} edge of "${classes[handle.k].name}" (drag to move)`;
+  $("histogram-readout").textContent = `Grey value ${round(value)}: ${count} voxels in the sample${what}.`;
 });
+
+window.addEventListener("mouseup", () => {
+  if (!histDrag) return;
+  histDrag = null;
+  renderClasses();
+  drawHistogram();
+});
+
+window.addEventListener("resize", drawHistogram);
 for (const id of ["window-low", "window-high"]) $(id).addEventListener("change", drawHistogram);
 
 // --- segmentation and analysis -----------------------------------------------------
