@@ -32,7 +32,7 @@ from typing import Literal, Optional
 
 import numpy as np
 from fastapi import APIRouter, File, Form, HTTPException, Query, UploadFile
-from fastapi.responses import Response
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from .analysis import OUTPUT_UNITS, UNIT_SCALES
@@ -156,8 +156,13 @@ class ScanJobs:
         self.expire()
         with self.guard:
             if len(self.jobs) >= MAX_JOBS:
-                raise HTTPException(429, f"At most {MAX_JOBS} scans can be open at once; close "
-                                         "another Scan page or wait until its job expires.")
+                # A closed or crashed page cannot always delete its job: make room by
+                # dropping the job idle for longest, unless every job is working.
+                idle = [job for job in self.jobs.values() if not job.lock.locked()]
+                if not idle:
+                    raise HTTPException(429, f"{MAX_JOBS} scans are being processed; wait until "
+                                             "one has finished.")
+                self._drop(min(idle, key=lambda job: job.touched).id)
             job_id = uuid.uuid4().hex
             folder = self._ensure_root() / job_id
             folder.mkdir()
@@ -449,7 +454,7 @@ def make_router(jobs: ScanJobs) -> APIRouter:
         """Returns the grey values of a section as little-endian float32, every `X-Step`-th
         voxel, with the size in the headers `X-Height` and `X-Width` and the section shown in
         `X-Index`. Y and X sections come from a reduced copy that is read in the background
-        after `/open`; until it is ready they answer 409 with the progress."""
+        after `/open`; until it is ready they answer 202 with the progress."""
         job = opened(job_id)
         if axis == "z":
             step = _step(_section_shape(job.source.shape, axis), max_size)
@@ -459,8 +464,9 @@ def make_router(jobs: ScanJobs) -> APIRouter:
         if job.preview is None:
             if state["error"]:
                 raise HTTPException(500, f"Could not prepare the vertical sections: {state['error']}")
-            raise HTTPException(409, f"Preparing the vertical sections: {state['done']} of "
-                                     f"{state['total']} slices read.")
+            # 202: not an error (browsers log 4xx as failed requests); the page retries.
+            return JSONResponse({"detail": f"Preparing the vertical sections: {state['done']} "
+                                           f"of {state['total']} slices read."}, status_code=202)
         step = job.preview_step
         n = job.source.shape["zyx".index(axis)]
         local = min(index, n - 1) // step

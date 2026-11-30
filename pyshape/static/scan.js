@@ -285,7 +285,7 @@ async function loadSection() {
   const query = `axis=${axis}&index=${index}&max_size=${MAX_SECTION}`;
   try {
     const response = await fetch(`/api/scan/jobs/${job}/section?${query}`);
-    if (response.status === 409) {  // the reduced copy for Y and X sections is being read
+    if (response.status === 202) {  // the reduced copy for Y and X sections is being read
       const detail = (await response.json()).detail;
       if (token === sectionToken) {
         $("readout").textContent = `${detail} The section appears when it is ready.`;
@@ -550,7 +550,7 @@ function histHandles() {
 function handleAt(px, g) {
   let best = null, distance = GRAB;
   for (const handle of histHandles()) {
-    const d = Math.abs(g.toX(handle.value) - px);
+    const d = Math.abs(Math.max(g.x0, Math.min(g.x1, g.toX(handle.value))) - px);
     if (d < distance || (d === distance && best === null)) { best = handle; distance = d; }
   }
   return best;
@@ -603,11 +603,21 @@ function drawHistogram() {
     context.fillStyle = color;
     context.lineWidth = k === active ? 3 : 1.5;
     for (const value of c.high === null ? [c.low] : [c.low, c.high]) {
-      const px = g.toX(value);
-      if (px < g.x0 || px > g.x1) continue;
+      const raw = g.toX(value);
+      const px = Math.max(g.x0, Math.min(g.x1, raw));
+      const outside = raw !== px;  // beyond the plotted range: pinned at its border
+      context.setLineDash(outside ? [3, 3] : []);
       context.beginPath(); context.moveTo(px, g.y0); context.lineTo(px, g.y1); context.stroke();
-      context.beginPath(); context.moveTo(px - 5, g.y0 - 7); context.lineTo(px + 5, g.y0 - 7);
-      context.lineTo(px, g.y0); context.closePath(); context.fill();
+      context.setLineDash([]);
+      context.beginPath();
+      if (outside) {  // an arrow pointing out of the plot
+        const dir = raw > px ? 1 : -1;
+        context.moveTo(px - 6 * dir, g.y0 - 11); context.lineTo(px - 6 * dir, g.y0 - 1);
+        context.lineTo(px + 2 * dir, g.y0 - 6);
+      } else {
+        context.moveTo(px - 5, g.y0 - 7); context.lineTo(px + 5, g.y0 - 7); context.lineTo(px, g.y0);
+      }
+      context.closePath(); context.fill();
     }
     const start = clampX(g.toX(c.low));
     context.fillText(c.name, Math.min(start + 4, g.x1 - context.measureText(c.name).width), g.y0 + 12);

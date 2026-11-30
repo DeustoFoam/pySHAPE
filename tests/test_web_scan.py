@@ -47,7 +47,7 @@ def test_scan_workflow(client):
 
     for _ in range(200):  # Y and X sections wait for the reduced copy read in the background
         response = client.get(f"/api/scan/jobs/{job}/section", params={"axis": "y", "index": 30})
-        if response.status_code != 409:
+        if response.status_code != 202:
             break
         assert "Preparing the vertical sections" in response.json()["detail"]
         time.sleep(0.05)
@@ -109,7 +109,10 @@ def test_scan_job_errors(client):
     assert client.get(f"/api/scan/jobs/{job}/section").status_code == 409
     for _ in range(3):
         client.post("/api/scan/jobs")
-    assert client.post("/api/scan/jobs").status_code == 429  # at most 4 jobs
+    # At most 4 jobs: a fifth replaces the job idle for longest (a page that never deleted it).
+    assert client.post("/api/scan/jobs").status_code == 200
+    assert client.get(f"/api/scan/jobs/{job}/progress").status_code == 404
+    assert len(client.app.state.scan_jobs.jobs) == 4
 
 
 def test_stale_job_folders_are_removed(tmp_path):
