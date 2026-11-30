@@ -190,7 +190,12 @@ function renderClasses() {
       classes.splice(index, 1); active = Math.max(0, Math.min(active, classes.length - 1));
       renderClasses(); changed();
     });
-    row.append(pick, swatch, name, low, high, role, remove);
+    const range = document.createElement("div");
+    range.className = "range";
+    const from = document.createElement("span"); from.textContent = "from";
+    const to = document.createElement("span"); to.textContent = "to";
+    range.append(from, low, to, high);
+    row.append(pick, swatch, name, role, remove, range);
     return row;
   });
   $("classes").replaceChildren(...rows);
