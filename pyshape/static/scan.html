@@ -149,14 +149,20 @@
         </div>
         <canvas id="section" width="800" height="800"></canvas>
         <div class="preview-controls">
-          <label class="check" data-help="preview_pick"><input id="pick" type="checkbox" checked> Clicks set the selected class</label>
+          <label for="pick" data-help="preview_pick">Click or drag on the image</label>
+          <select id="pick" class="inline">
+            <option value="minmax">sets the class: min … max of the area</option>
+            <option value="meanstd">sets the class: average ± 2 SD of the area</option>
+            <option value="off">only reads values</option>
+          </select>
           <span>Area</span>
           <input id="pick-size" class="short" type="number" min="1" max="99" step="2" value="7" aria-label="Side of the sampled square, in preview pixels">
           <span class="hint">px (or drag a rectangle)</span>
         </div>
         <p id="readout" class="hint">Move the pointer over the image to read the grey value. Click a
-          material (or drag a rectangle over it): the selected class gets the range of grey values
-          of the area, minimum to maximum; shift-click widens the class to include another area.</p>
+          material (or drag a rectangle over it): the selected class (marked in the list of classes)
+          gets the range of grey values of the area, from its minimum to its maximum or its average ±
+          2 standard deviations; shift-click widens the class to include another area.</p>
         <h2>Histogram</h2>
         <canvas id="histogram" width="800" height="160"></canvas>
         <p id="histogram-readout" class="hint">Grey values of up to 16 slices (logarithmic count).

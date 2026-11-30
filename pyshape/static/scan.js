@@ -421,16 +421,22 @@ function dragRect() {
 }
 
 function sampleArea([c0, r0, c1, r1]) {
-  let min = Infinity, max = -Infinity, n = 0;
+  let min = Infinity, max = -Infinity, sum = 0, squares = 0, n = 0;
   for (let row = r0; row <= r1; row++) {
     for (let col = c0; col <= c1; col++) {
       const value = section.data[row * section.w + col];
       if (value < min) min = value;
       if (value > max) max = value;
-      n++;
+      sum += value; squares += value * value; n++;
     }
   }
-  return { min, max, n };
+  const mean = sum / n;
+  return { min, max, mean, std: Math.sqrt(Math.max(0, squares / n - mean * mean)), n };
+}
+
+// The range an area gives to a class: min … max, or average ± 2 standard deviations.
+function sampleRange(s) {
+  return $("pick").value === "meanstd" ? [s.mean - 2 * s.std, s.mean + 2 * s.std] : [s.min, s.max];
 }
 
 $("section").addEventListener("mousedown", (event) => {
@@ -448,16 +454,22 @@ window.addEventListener("mouseup", (event) => {
   sample = { ...sampleArea(rect), rect, axis: section.axis, index: section.index };
   const voxels = sample.n * section.step * section.step;
   let text = `Area of ${sample.n} preview pixels (${voxels} voxels of this section): grey values `
-    + `${round(sample.min)} … ${round(sample.max)}.`;
-  if ($("pick").checked && info.kind === "scan" && classes.length) {
+    + `${round(sample.min)} … ${round(sample.max)}, average ${round(sample.mean)}, `
+    + `standard deviation ${round(sample.std)}.`;
+  if ($("pick").value !== "off" && info.kind === "scan") {
+    if (!classes.length) {
+      classes.push({ name: "particle", low: 0, high: null, role: "particle" });
+      active = 0;
+    }
     const c = classes[active];
+    const [low, high] = sampleRange(sample);
     if (event.shiftKey) {  // widen the class to include the area
-      c.low = round(Math.min(c.low, sample.min));
-      c.high = c.high === null ? null : round(Math.max(c.high, sample.max));
+      c.low = round(Math.min(c.low, low));
+      c.high = c.high === null ? null : round(Math.max(c.high, high));
       text += ` "${c.name}" widened to ${c.low} … ${c.high === null ? "max" : c.high}.`;
     } else {
-      c.low = round(sample.min);
-      c.high = round(sample.max);
+      c.low = round(low);
+      c.high = round(high);
       text += ` "${c.name}" set to ${c.low} … ${c.high}.`;
     }
     renderClasses(); changed();
@@ -518,7 +530,8 @@ function drawHistogram() {
     context.beginPath(); context.moveTo(position, 0); context.lineTo(position, h); context.stroke();
   }
   if (sample) {  // the range of the last area picked on the preview
-    const a = Math.max(0, x(sample.min)), b = Math.min(w, x(sample.max));
+    const [low, high] = sampleRange(sample);
+    const a = Math.max(0, x(low)), b = Math.min(w, x(high));
     context.fillStyle = "#35d0ff33";
     if (b > a) context.fillRect(a, 0, b - a, h);
     context.strokeStyle = "#0a8fbf";

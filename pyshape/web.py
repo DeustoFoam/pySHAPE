@@ -427,6 +427,15 @@ def create_app() -> FastAPI:
     static = Path(__file__).with_name("static")
     application.mount("/static", StaticFiles(directory=static), name="static")
 
+    @application.middleware("http")
+    async def revalidate_pages(request, call_next):
+        # Pages and their scripts are revalidated on every load (cheap, local), so a
+        # browser never keeps running an outdated script after pySHAPE is updated.
+        response = await call_next(request)
+        if request.url.path.startswith("/static/") or request.url.path in ("/", "/batch", "/scan"):
+            response.headers.setdefault("Cache-Control", "no-cache")
+        return response
+
     @application.get("/", include_in_schema=False)
     def index() -> FileResponse:
         return FileResponse(static / "index.html")

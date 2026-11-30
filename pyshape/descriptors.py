@@ -484,12 +484,13 @@ CONTROLS: dict[str, dict[str, object]] = {
         "analysed like any particle; no files are written on the server. One CSV per grain "
         "and a summary are offered for download."),
     "preview_pick": _entry(
-        "Set the selected class to the range of grey values of an area of the preview.",
-        "Click a material on the preview: the grey values of a small square around the point "
-        "(side set next to it, in preview pixels), or of a dragged rectangle, from minimum to "
-        "maximum, become the range of the selected class; shift-click widens the class to "
-        "include another area. The area is outlined on the preview and its range is marked "
-        "on the histogram. Untick to only read values."),
+        "Set the selected class to the grey values of an area of the preview.",
+        "Click a material on the preview, or drag a rectangle over it: the selected class "
+        "(marked in the list of classes) gets the range of grey values of the area, either "
+        "from its minimum to its maximum or its average ± 2 standard deviations. A click takes "
+        "a small square around the point (side set next to it, in preview pixels). Shift-click "
+        "widens the class to include another area. The area is outlined on the preview and "
+        "its range is marked on the histogram. Choose 'only reads values' to just inspect."),
     "section_view": _entry(
         "Which section of the scan is shown.",
         "Z shows a slice, Y and X vertical sections. Classes colour each voxel by its grey "
