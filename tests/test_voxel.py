@@ -1,0 +1,251 @@
+"""Labelled and greyscale 3D images (#1): loading, meshing, segmentation, analysis."""
+import json
+
+import numpy as np
+import pytest
+
+pytest.importorskip("skimage")
+pytest.importorskip("scipy")
+
+from pyshape import (  # noqa: E402
+    GreyClass, VolumeSource, analyze_labels, load_geometry, load_labels, mesh_label,
+    segment_volume,
+)
+from pyshape.batch import summary_csv_text  # noqa: E402
+from pyshape.voxel import MIN_VOXELS_ACROSS, main  # noqa: E402
+
+
+def ball(shape, centre, radius):
+    z, y, x = np.indices(shape)
+    return (x - centre[0]) ** 2 + (y - centre[1]) ** 2 + (z - centre[2]) ** 2 <= radius ** 2
+
+
+@pytest.fixture
+def labels():
+    """A sphere (label 1), a 30 x 20 x 10 box (label 4) and a small grain on the border (7)."""
+    image = np.zeros((70, 70, 70), dtype=np.uint16)
+    image[ball(image.shape, (25, 25, 25), 18)] = 1
+    image[50:60, 40:60, 35:65] = 4  # z, y, x
+    image[0:4, 64:68, 64:68] = 7
+    return image
+
+
+# --- meshing -------------------------------------------------------------------
+
+def test_mesh_of_a_box_is_closed_outward_and_scaled():
+    mask = np.zeros((10, 20, 30), dtype=bool)
+    mask[2:8, 5:15, 10:20] = True  # 6 x 10 x 10 voxels (z, y, x)
+    nodes, faces = mesh_label(mask, (0.1, 0.2, 0.5), origin=(100, 0, 0))
+    lo, hi = nodes.min(axis=0), nodes.max(axis=0)
+    np.testing.assert_allclose(hi - lo, [10 * 0.1, 10 * 0.2, 6 * 0.5])  # x, y, z extents
+    assert lo[2] == pytest.approx((100 + 2 - 0.5) * 0.5)
+    tri = nodes[faces] - nodes.mean(axis=0)
+    signed = np.einsum("ij,ij->i", tri[:, 0], np.cross(tri[:, 1], tri[:, 2])).sum() / 6
+    assert signed > 0
+    edges = np.sort(np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]]), axis=1)
+    _, counts = np.unique(edges, axis=0, return_counts=True)
+    assert np.all(counts == 2)  # closed and manifold
+
+
+def test_mask_touching_the_crop_is_still_closed():
+    nodes, faces = mesh_label(np.ones((3, 4, 5), dtype=bool), 1.0)
+    edges = np.sort(np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]]), axis=1)
+    assert np.all(np.unique(edges, axis=0, return_counts=True)[1] == 2)
+
+
+# --- analysis of labels --------------------------------------------------------
+
+def test_analyze_labels(labels):
+    grains = {g.label: g for g in analyze_labels(labels, 0.01, units="mm", output_units="mm")}
+    assert sorted(grains) == [1, 4, 7]
+    sphere = grains[1].result.values
+    assert sphere["volume"] == pytest.approx(4 / 3 * np.pi * 0.18 ** 3, rel=0.02)
+    # The voxel surface is too large; the sphericity is low by several per cent.
+    assert sphere["surface_area"] > 1.03 * 4 * np.pi * 0.18 ** 2
+    assert 0.85 < sphere["sphericity_wadell"] < 0.97
+    box = grains[4].result.values
+    assert (box["axis_S"], box["axis_I"], box["axis_L"]) == pytest.approx((0.1, 0.2, 0.3))
+    assert not grains[4].touches_border and grains[7].touches_border
+    assert grains[7].voxels_across < MIN_VOXELS_ACROSS
+    assert any("image border" in w for w in grains[7].result.warnings)
+    assert any("voxels across" in w for w in grains[7].result.warnings)
+    details = grains[4].result.source_details
+    assert details["label"] == 4 and details["n_voxels"] == 6000 and details["n_parts"] == 1
+    rows = grains[4].result.to_csv().splitlines()
+    assert rows[1] == "label,4," and "touches_border,no," in rows
+
+
+def test_anisotropic_voxels(labels):
+    box = analyze_labels(labels, (0.01, 0.02, 0.03), label_ids=[4])[0].result.values
+    # x: 30 voxels of 0.01, y: 20 of 0.02, z: 10 of 0.03
+    assert sorted([box["axis_S"], box["axis_I"], box["axis_L"]]) == pytest.approx([0.3, 0.3, 0.4])
+
+
+def test_skipping_and_options(labels, tmp_path):
+    seen = []
+    grains = analyze_labels(labels, 1.0, min_voxels=100, exclude_border=True,
+                            stl_dir=tmp_path, progress=lambda d, t, g: seen.append((d, t)))
+    by = {g.label: g for g in grains}
+    assert by[7].skipped and by[7].result is None
+    assert seen[-1] == (3, 3)
+    stl = by[4].stl_path
+    assert stl.name == "grain_0004.stl"
+    geometry = load_geometry(stl)
+    assert len(geometry.faces) == by[4].result.values["n_faces"]
+    with pytest.raises(ValueError, match="not in the image"):
+        analyze_labels(labels, 1.0, label_ids=[5])
+    with pytest.raises(ValueError, match="voxel_size"):
+        analyze_labels(labels)
+
+
+def test_label_in_two_parts_gets_a_warning():
+    image = np.zeros((20, 20, 30), dtype=np.uint8)
+    image[5:10, 5:10, 2:8] = 3
+    image[5:10, 5:10, 20:26] = 3
+    grain = analyze_labels(image, 1.0)[0]
+    assert grain.n_parts == 2
+    assert any("separate parts" in w for w in grain.result.warnings)
+
+
+def test_summary_has_the_grain_details(labels):
+    results = [g.result for g in analyze_labels(labels, 1.0)]
+    header, first = summary_csv_text(results).splitlines()[:2]
+    assert header.startswith("source_file,label,voxel_size,meshing,n_voxels,voxels_across,")
+    assert first.split(",")[1] == "1"
+
+
+# --- loading -------------------------------------------------------------------
+
+def test_load_npy_tiff_and_slices(labels, tmp_path):
+    tifffile = pytest.importorskip("tifffile")
+    np.save(tmp_path / "labels.npy", labels)
+    tifffile.imwrite(tmp_path / "stack.tif", labels, resolution=(1 / 0.0062, 1 / 0.0062),
+                     resolutionunit="CENTIMETER")
+    folder = tmp_path / "slices"
+    folder.mkdir()
+    for z in range(labels.shape[0]):  # names that sort wrongly as text
+        tifffile.imwrite(folder / f"slice_{z}.tif", labels[z])
+    for path in (tmp_path / "labels.npy", tmp_path / "stack.tif", folder):
+        image = load_labels(path, voxel_size=2.0)
+        np.testing.assert_array_equal(image.labels, labels)
+        assert image.voxel_size == (2.0, 2.0, 2.0)
+    assert load_labels(folder).source_format == "tiff-slices"
+    assert load_labels(folder).n_files == 70
+    assert any("0.062 mm" in n for n in load_labels(tmp_path / "stack.tif").notes)
+    crop = load_labels(folder, crop=(slice(50, 60), None, slice(30, 70))).labels
+    np.testing.assert_array_equal(crop, labels[50:60, :, 30:70])
+    source = VolumeSource(folder)
+    assert source.shape == (70, 70, 70)
+    np.testing.assert_array_equal(source.section("y", 50, 2), labels[::2, 50, ::2])
+    np.testing.assert_array_equal(source.section("x", 45), labels[:, :, 45])
+
+
+def test_load_rejects_bad_input(tmp_path):
+    tifffile = pytest.importorskip("tifffile")
+    rng = np.random.default_rng(0)
+    np.save(tmp_path / "grey.npy", rng.integers(1000, 30000, (20, 40, 40), dtype=np.uint16))
+    with pytest.raises(ValueError, match="greyscale scan"):
+        load_labels(tmp_path / "grey.npy")
+    np.save(tmp_path / "float.npy", np.full((4, 4, 4), 1.5))
+    with pytest.raises(ValueError, match="integers"):
+        load_labels(tmp_path / "float.npy")
+    np.save(tmp_path / "negative.npy", np.full((4, 4, 4), -1))
+    with pytest.raises(ValueError, match="negative"):
+        load_labels(tmp_path / "negative.npy")
+    folder = tmp_path / "mixed"
+    folder.mkdir()
+    tifffile.imwrite(folder / "a_1.tif", np.zeros((5, 5), np.uint8))
+    tifffile.imwrite(folder / "a_2.tif", np.zeros((5, 6), np.uint8))
+    with pytest.raises(ValueError, match="differ from the first slice"):
+        load_labels(folder)
+    with pytest.raises(ValueError, match="expected"):
+        load_labels(tmp_path / "labels.raw")
+    float_labels = np.zeros((4, 4, 4), np.float32)
+    float_labels[1:3, 1:3, 1:3] = 2
+    np.save(tmp_path / "float_labels.npy", float_labels)
+    assert load_labels(tmp_path / "float_labels.npy").labels.dtype.kind == "u"
+
+
+# --- segmentation of a greyscale scan ------------------------------------------
+
+def scan(noise=15.0, seed=0):
+    """Two touching light spheres, a heavy sphere, a dense 'oxide' sphere and a wall."""
+    shape = (80, 90, 110)
+    grey = np.full(shape, 100.0)
+    grey[ball(shape, (25, 30, 40), 15)] = 300
+    grey[ball(shape, (52, 30, 40), 14)] = 300      # overlaps the first one
+    grey[ball(shape, (55, 65, 40), 13)] = 600      # heavy, apart
+    grey[ball(shape, (20, 70, 40), 9)] = 900       # oxide, apart
+    grey[ball(shape, (52, 30, 40), 2)] = 2000      # bright inclusion inside a light sphere
+    grey[:, :, 100:] = 170                          # container wall, darker than grains
+    return grey + np.random.default_rng(seed).normal(0, noise, shape)
+
+
+CLASSES = [GreyClass("light", 200, 450), GreyClass("heavy", 451, 800),
+           GreyClass("oxide", 801, float("inf"), "ignore"), GreyClass("wall", 140, 199, "ignore")]
+
+
+def test_watershed_separates_touching_grains_and_classes_follow_the_median():
+    seg = segment_volume(scan(), CLASSES, smooth_sigma=1.0, min_region=27, split="watershed",
+                         h=2, min_voxels=50)
+    assert sorted(seg.label_classes.values()) == ["heavy", "light", "light"]
+    assert seg.counts["dropped_ignored"] == 1  # the oxide grain
+    merged = segment_volume(scan(), CLASSES, smooth_sigma=1.0, min_region=27, split="none",
+                            min_voxels=50)
+    assert sorted(merged.label_classes.values()) == ["heavy", "light"]  # touching spheres joined
+    grains = analyze_labels(seg, 0.01, units="mm", output_units="mm")
+    volumes = sorted(g.result.values["volume"] for g in grains)
+    # Separated by the watershed, each light sphere keeps about its own volume.
+    exact = sorted([4 / 3 * np.pi * 0.13 ** 3, 4 / 3 * np.pi * 0.14 ** 3, 4 / 3 * np.pi * 0.15 ** 3])
+    assert volumes == pytest.approx(exact, rel=0.03)
+    classes = {g.result.source_details["class"] for g in grains}
+    assert classes == {"light", "heavy"}
+
+
+def test_noise_rule_and_ignored_voxels():
+    noisy = scan(noise=40.0, seed=1)
+    raw = segment_volume(noisy, CLASSES, split="none")
+    smoothed = segment_volume(noisy, CLASSES, smooth_sigma=1.0, split="none")
+    seg = segment_volume(noisy, CLASSES, smooth_sigma=1.0, min_region=27, split="none")
+    # Noise makes thousands of specks; smoothing and the connectivity rule remove them.
+    assert raw.n_grains > 1000 and smoothed.n_grains > seg.n_grains
+    assert sorted(seg.label_classes.values()) == ["heavy", "light"]  # touching spheres joined
+    assert seg.ignored is not None and seg.ignored[:, :, 105].mean() > 0.9  # the wall
+    grains = {g.result.source_details["class"]: g for g in analyze_labels(seg, 1.0) if g.ok}
+    assert "light" in grains
+
+
+def test_class_validation():
+    with pytest.raises(ValueError, match="overlap"):
+        segment_volume(np.zeros((5, 5, 5)), [GreyClass("a", 0, 10), GreyClass("b", 5, 20)])
+    with pytest.raises(ValueError, match="particle class"):
+        segment_volume(np.zeros((5, 5, 5)), [GreyClass("a", 0, 10, "ignore")])
+    with pytest.raises(ValueError, match="unique"):
+        segment_volume(np.zeros((5, 5, 5)), [GreyClass("a", 0, 1), GreyClass("a", 2, 3)])
+    with pytest.raises(ValueError, match="role"):
+        GreyClass("a", 0, 1, "maybe")
+
+
+# --- command line --------------------------------------------------------------
+
+def test_command_line_labels_and_scan(labels, tmp_path):
+    np.save(tmp_path / "labels.npy", labels)
+    out = tmp_path / "out"
+    assert main([str(tmp_path / "labels.npy"), "--voxel-size", "10", "--units", "um",
+                 "--output-units", "um", "--summary", "--export-stl", "--out", str(out)]) == 0
+    names = sorted(p.name for p in out.iterdir())
+    assert {"grain_0001.csv", "grain_0004.stl", "pyshape_summary.csv",
+            "pyshape_voxel_report.json"} <= set(names)
+    report = json.loads((out / "pyshape_voxel_report.json").read_text(encoding="utf-8"))
+    assert [g["label"] for g in report["grains"]] == [1, 4, 7]
+    assert report["voxel_size"] == [10.0, 10.0, 10.0]
+
+    np.save(tmp_path / "scan.npy", scan().astype(np.float32))
+    out = tmp_path / "scan_out"
+    assert main([str(tmp_path / "scan.npy"), "--voxel-size", "1", "--class", "light:200:450",
+                 "--class", "heavy:451:800", "--ignore", "oxide:801:max", "--h", "2",
+                 "--min-voxels", "50", "--save-labels", "--summary", "--out", str(out)]) == 0
+    summary = (out / "pyshape_summary.csv").read_text(encoding="utf-8").splitlines()
+    assert summary[0].startswith("source_file,label,class,")
+    assert len(summary) == 4
+    assert np.load(out / "labels.npy").max() == 3

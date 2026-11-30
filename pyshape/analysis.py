@@ -157,7 +157,9 @@ class AnalysisResult:
     trimesh fallback. All three are empty for arrays. ``cavities`` records how
     nested closed shells were treated (``"fill"`` or ``"keep"``), and
     ``convex_hull`` whether the convex hull was analysed instead of the
-    particle.
+    particle. ``source_details`` describes where in the source the particle
+    comes from, e.g. its label, voxel size and meshing for a grain of a
+    labelled image (:func:`pyshape.analyze_labels`); empty for mesh files.
     """
 
     metrics: list[Metric]
@@ -172,11 +174,13 @@ class AnalysisResult:
     warnings: list[str] = field(default_factory=list)
     cavities: str = "fill"
     convex_hull: bool = False
+    source_details: dict[str, object] = field(default_factory=dict)
 
     def metadata_rows(self) -> list[tuple[str, str, str]]:
-        """CSV rows after ``source_file``: ``analysed`` (for the convex hull), reader, its
-        version and each warning."""
-        rows = []
+        """CSV rows after ``source_file``: the ``source_details`` (one row each),
+        ``analysed`` (for the convex hull), reader, its version and each warning."""
+        rows = [(key, "yes" if value is True else "no" if value is False else str(value), "")
+                for key, value in self.source_details.items()]
         if self.convex_hull:
             rows.append(("analysed", "convex_hull", ""))
         if self.reader is not None:

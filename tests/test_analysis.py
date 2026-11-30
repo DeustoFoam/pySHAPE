@@ -16,7 +16,7 @@ def test_import_does_not_load_optional_dependencies():
         [sys.executable, "-c",
          "import sys; import pyshape; "
          "assert not any(name in sys.modules for name in "
-         "('tkinter', 'matplotlib', 'fastapi', 'scipy', 'trimesh'))"],
+         "('tkinter', 'matplotlib', 'fastapi', 'scipy', 'trimesh', 'skimage', 'tifffile'))"],
         check=True,
     )
 
@@ -52,7 +52,7 @@ def test_public_api_and_result_shape(tetra_mesh):
     assert set(payload) == {
         "source_name", "input_units", "scale_factor", "axes_method", "metrics",
         "output_units", "output_scale", "reader", "reader_version", "warnings", "cavities",
-        "convex_hull",
+        "convex_hull", "source_details",
     }
     assert payload["axes_method"] == "pca"
     assert set(payload["metrics"][0]) == {

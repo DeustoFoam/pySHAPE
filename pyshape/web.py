@@ -81,6 +81,10 @@ class AnalysisResponse(BaseModel):
                           "cavity, inside two a solid island).")
     convex_hull: bool = Field(False, description="True when the convex hull of the particle "
                               "was analysed instead of the particle.")
+    source_details: dict[str, object] = Field(
+        default_factory=dict, description="Where the particle comes from: for a grain of a "
+        "labelled image or scan, its label, class, voxel size, meshing, voxel count, size in "
+        "voxels and flags (`/api/scan`); empty for mesh files.")
     preview: Optional[Preview] = Field(None, description="Only with `include_preview=true`.")
     csv: Optional[str] = Field(None, description="Only with `include_csv=true`: the CSV text "
                                "that `/api/export` returns for the same request.")

@@ -63,6 +63,10 @@ def find_particle_files(folder: str | Path, *, recursive: bool = False) -> list[
     )
 
 
+def _detail_text(value) -> str:
+    return "" if value is None else "yes" if value is True else "no" if value is False else str(value)
+
+
 def summary_csv_text(
     results: Iterable[AnalysisResult],
     keys: Optional[Iterable[str]] = None,
@@ -73,7 +77,9 @@ def summary_csv_text(
     Columns are ``keys`` or, by default, every default-selected metric of the
     first result, followed by ``reader`` and ``warnings`` (joined by ``" | "``).
     Unavailable values are left empty. ``names`` replaces the ``source_file``
-    column (default: each result's ``source_name``).
+    column (default: each result's ``source_name``). The keys of the results'
+    ``source_details`` (e.g. ``label`` and ``class`` of the grains of a
+    labelled image), if any, become columns after ``source_file``.
     """
     results = list(results)
     names = [r.source_name or "" for r in results] if names is None else list(names)
@@ -89,7 +95,10 @@ def summary_csv_text(
     for key in keys:
         if key not in known:
             raise ValueError(f"Unknown metric: {key}")
-    header = ["source_file"]
+    details: list[str] = []
+    for result in results:
+        details += [k for k in result.source_details if k not in details]
+    header = ["source_file", *details]
     for key in keys:
         unit = unit_label(key, first.input_units, ascii=True, output_units=first.output_units)
         header.append(f"{key} [{unit}]" if unit else key)
@@ -101,6 +110,7 @@ def summary_csv_text(
         values = result.values
         writer.writerow(
             [name]
+            + [_detail_text(result.source_details.get(k)) for k in details]
             + ["" if values.get(key) is None else values[key] for key in keys]
             + [result.reader or "", " | ".join(result.warnings)]
         )
