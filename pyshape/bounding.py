@@ -1,7 +1,7 @@
-"""Oriented bounding boxes used to estimate the principal particle dimensions.
+"""Bounding boxes and spheres used to estimate the principal particle dimensions.
 
-Two methods are provided, mirroring the ``options.Auxiliary_Geometries.OBB``
-choices of the original MATLAB SHAPE:
+The box methods mirror the ``options.Auxiliary_Geometries.OBB`` choices of the
+original MATLAB SHAPE, plus SHAPE's axis-aligned box (AABB):
 
 ``pca``
     Box aligned with the principal directions of the vertex covariance
@@ -22,6 +22,23 @@ choices of the original MATLAB SHAPE:
     rectangle search. This recovers the exact box of polyhedra such as the
     Platonic solids but, like ``minboundbox``, it does not prove global
     optimality for arbitrary point sets. Requires SciPy.
+
+``min_surface_area`` and ``min_sum_edges``
+    The same search, minimising the surface area 2(SI + SL + IL) or the sum
+    of the edge lengths S + I + L of the box instead of its volume (SHAPE's
+    ``minSurfaceArea`` and ``minSumEdges``). For a fixed box axis, the best
+    rectangle around the shadow of the hull is found among the orientations
+    flush with a silhouette edge (exact for the perimeter) and, for the
+    surface area, refined over the angle next to the best one. Requires SciPy.
+
+``aabb``
+    Box aligned with the coordinate axes of the file (SHAPE's AABB). It is
+    not a property of the particle: it changes when the particle is rotated.
+    It suits particles that are already aligned (e.g. scanned in a fixed
+    holder) and comparisons. NumPy only.
+
+:func:`min_bounding_sphere` gives the smallest sphere that encloses the
+vertices (SHAPE's ``Minimal_bounding_sphere``), with Welzl's algorithm.
 """
 from __future__ import annotations
 
@@ -31,8 +48,11 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 # Box methods; AXES_METHODS also lists the ellipsoid methods of pyshape.ellipsoid.
-BOX_METHODS = ("pca", "min_volume")
+BOX_METHODS = ("pca", "min_volume", "min_surface_area", "min_sum_edges", "aabb")
 AXES_METHODS = (*BOX_METHODS, "inertia_ellipsoid", "fitted_ellipsoid")
+# Quantity minimised by each minimal-box method.
+MINIMAL_BOX_OBJECTIVES = {"min_volume": "volume", "min_surface_area": "surface_area",
+                          "min_sum_edges": "sum_edges"}
 # Hulls with at most this many distinct edge directions also test the axes
 # perpendicular to every pair of edges (at most ~45,000 extra candidates).
 MAX_EDGE_PAIR_DIRECTIONS = 300
@@ -59,6 +79,28 @@ class OrientedBox(NamedTuple):
     def volume(self) -> float:
         return float(self.short * self.intermediate * self.long)
 
+    @property
+    def surface_area(self) -> float:
+        """Surface area 2(SI + SL + IL) of the box."""
+        s, i, l = self.short, self.intermediate, self.long
+        return float(2.0 * (s * i + s * l + i * l))
+
+    @property
+    def sum_edges(self) -> float:
+        """S + I + L (a quarter of the total length of the twelve edges)."""
+        return float(self.short + self.intermediate + self.long)
+
+
+class Sphere(NamedTuple):
+    """Sphere with ``center`` (in the coordinates of the mesh) and ``radius``."""
+
+    center: np.ndarray
+    radius: float
+
+    @property
+    def diameter(self) -> float:
+        return 2.0 * self.radius
+
 
 def _sorted_box(spans: np.ndarray, directions: np.ndarray, center: np.ndarray) -> OrientedBox:
     order = np.argsort(spans, kind="stable")
@@ -76,6 +118,13 @@ def pca_box(nodes: ArrayLike) -> OrientedBox:
     lo, hi = projected.min(axis=0), projected.max(axis=0)
     center = mean + ((lo + hi) / 2) @ directions
     return _sorted_box(hi - lo, directions, center)
+
+
+def aabb_box(nodes: ArrayLike) -> OrientedBox:
+    """Box aligned with the coordinate axes (depends on the orientation of the particle)."""
+    points = np.asarray(nodes, dtype=float)
+    lo, hi = points.min(axis=0), points.max(axis=0)
+    return _sorted_box(hi - lo, np.eye(3), (lo + hi) / 2)
 
 
 def _perpendicular_bases(axes: np.ndarray) -> np.ndarray:
@@ -103,7 +152,38 @@ def min_volume_box(nodes: ArrayLike) -> OrientedBox:
     See the module docstring for the search strategy and its guarantees.
     Raises ``ValueError`` when the points do not span three dimensions.
     """
+    return minimal_box(nodes, "volume")
+
+
+def min_surface_area_box(nodes: ArrayLike) -> OrientedBox:
+    """Oriented bounding box of minimum surface area (SHAPE's ``minSurfaceArea``)."""
+    return minimal_box(nodes, "surface_area")
+
+
+def min_sum_edges_box(nodes: ArrayLike) -> OrientedBox:
+    """Oriented bounding box of minimum S + I + L (SHAPE's ``minSumEdges``)."""
+    return minimal_box(nodes, "sum_edges")
+
+
+def _box_measure(objective: str, a, b, h):
+    """Volume, surface area or S + I + L of boxes with cross-section a x b and height h."""
+    if objective == "volume":
+        return a * b * h
+    if objective == "surface_area":
+        return 2.0 * (a * b + h * (a + b))
+    return a + b + h
+
+
+def minimal_box(nodes: ArrayLike, objective: str = "volume") -> OrientedBox:
+    """Oriented bounding box minimising ``objective``: volume, surface_area or sum_edges.
+
+    See the module docstring for the search strategy and its guarantees.
+    Raises ``ValueError`` when the points do not span three dimensions.
+    """
     from scipy.spatial import ConvexHull, QhullError
+
+    if objective not in ("volume", "surface_area", "sum_edges"):
+        raise ValueError("objective must be 'volume', 'surface_area' or 'sum_edges'")
 
     points = np.asarray(nodes, dtype=float)
     origin = points.mean(axis=0)
@@ -142,10 +222,11 @@ def min_volume_box(nodes: ArrayLike) -> OrientedBox:
         candidate_sets.append(np.cross(edge_directions[first], edge_directions[second]))
     candidates = _canonical_directions(np.vstack(candidate_sets))
 
-    # Exact lower bound for each candidate axis: height x shadow area, because
-    # any rectangle enclosing the shadow is at least as large as the shadow.
-    # Candidates are evaluated in increasing bound order and the search stops
-    # when the bound exceeds the best volume found, without changing the result.
+    # Exact lower bound for each candidate axis from the height h and the shadow
+    # area A: any rectangle a x b enclosing the shadow has ab >= A and
+    # a + b >= 2 sqrt(ab) >= 2 sqrt(A). Candidates are evaluated in increasing
+    # bound order and the search stops when the bound exceeds the best value
+    # found, without changing the result.
     corners = hull_points[simplices]
     facet_areas = 0.5 * np.linalg.norm(
         np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]), axis=1
@@ -157,14 +238,17 @@ def min_volume_box(nodes: ArrayLike) -> OrientedBox:
         projected = hull_points @ chunk
         heights[start:start + 256] = projected.max(axis=0) - projected.min(axis=0)
         shadows = 0.5 * (facet_areas @ np.abs(normals @ chunk))
-        bounds[start:start + 256] = heights[start:start + 256] * shadows
+        side = np.sqrt(shadows)
+        bounds[start:start + 256] = _box_measure(objective, side, side,
+                                                 heights[start:start + 256])
     bases = _perpendicular_bases(candidates)
     edge_vectors = hull_points[edge_v1] - hull_points[edge_v0]
     on_outline = np.zeros(len(hull_points), dtype=bool)
     eps = 1e-12
+    from scipy.optimize import minimize, minimize_scalar
 
-    def evaluate(axis: np.ndarray, basis: np.ndarray, height: float):
-        """Exact minimum box volume and axes for a given box axis."""
+    def evaluate(axis: np.ndarray, basis: np.ndarray, height: float, refine: bool = False):
+        """Smallest box measure and its axes for a given box axis."""
         # The shadow boundary is the projection of the silhouette: hull edges
         # whose two facets are not strictly on the same side of the plane
         # perpendicular to the axis. Its edge directions are the only
@@ -184,11 +268,32 @@ def min_volume_box(nodes: ArrayLike) -> OrientedBox:
         cos, sin = np.cos(angles)[:, None], np.sin(angles)[:, None]
         x = cos * planar[:, 0] + sin * planar[:, 1]
         y = cos * planar[:, 1] - sin * planar[:, 0]
-        areas = (x.max(axis=1) - x.min(axis=1)) * (y.max(axis=1) - y.min(axis=1))
-        k = int(np.argmin(areas))
-        c, s = float(cos[k, 0]), float(sin[k, 0])
+        measures = _box_measure(objective, x.max(axis=1) - x.min(axis=1),
+                                y.max(axis=1) - y.min(axis=1), height)
+        k = int(np.argmin(measures))
+        best_measure, best_angle = float(measures[k]), float(angles[k])
+        if refine and objective == "surface_area" and len(angles) > 1:
+            # The area ab and the perimeter a + b are smallest flush with an
+            # edge, but their sum ab + h(a + b) need not be: for the final box,
+            # refine the angle on both sides of the best candidate.
+            def measure(angle):
+                c, s = np.cos(angle), np.sin(angle)
+                xx = c * planar[:, 0] + s * planar[:, 1]
+                yy = c * planar[:, 1] - s * planar[:, 0]
+                return float(_box_measure(objective, np.ptp(xx), np.ptp(yy), height))
+
+            n = len(angles)
+            left = angles[k - 1] - (np.pi / 2 if k == 0 else 0.0)
+            right = angles[(k + 1) % n] + (np.pi / 2 if k + 1 == n else 0.0)
+            for lo, hi in ((left, angles[k]), (angles[k], right)):
+                if hi - lo > 1e-12:
+                    found = minimize_scalar(measure, bounds=(lo, hi), method="bounded",
+                                            options={"xatol": 1e-12})
+                    if found.fun < best_measure:
+                        best_measure, best_angle = float(found.fun), float(found.x)
+        c, s = np.cos(best_angle), np.sin(best_angle)
         u, v = basis[:, 0], basis[:, 1]
-        return float(areas[k] * height), np.array([c * u + s * v, c * v - s * u, axis])
+        return best_measure, np.array([c * u + s * v, c * v - s * u, axis])
 
     best_volume = np.inf
     best = None
@@ -205,27 +310,39 @@ def min_volume_box(nodes: ArrayLike) -> OrientedBox:
 
     # Local refinement: Nelder-Mead over the box axis (two tangent-plane
     # coordinates) from the best discrete candidates. Every evaluation is the
-    # exact rectangle search above, so the result can only improve.
-    from scipy.optimize import minimize
+    # rectangle search above, so the result can only improve. The optimum for
+    # the surface area or the edge sum need not have a face flush with the
+    # hull, so the axes of the minimum-volume box are used as starts too.
+    starts = [(candidates[index], bases[index])
+              for _, index in sorted(evaluated)[:REFINEMENT_STARTS]]
+    if objective != "volume":
+        starts += [(axis, _perpendicular_bases(axis[None])[0])
+                   for axis in minimal_box(points, "volume").directions]
 
-    def objective(step, axis, basis):
+    def refined(step, axis, basis):
         trial = axis + basis @ step
         trial = trial / np.linalg.norm(trial)
         projected = hull_points @ trial
         return evaluate(trial, _perpendicular_bases(trial[None])[0],
                         float(projected.max() - projected.min()))
 
-    for _, index in sorted(evaluated)[:REFINEMENT_STARTS]:
-        axis, basis = candidates[index], bases[index]
-        result = minimize(lambda step: objective(step, axis, basis)[0], np.zeros(2),
+    for axis, basis in starts:
+        result = minimize(lambda step: refined(step, axis, basis)[0], np.zeros(2),
                           method="Nelder-Mead",
                           options={"initial_simplex": [[0, 0], [0.02, 0], [0, 0.02]],
                                    "xatol": 1e-10, "fatol": 1e-15 * best_volume,
                                    "maxiter": 400})
-        volume, directions = objective(result.x, axis, basis)
+        volume, directions = refined(result.x, axis, basis)
         if volume < best_volume * (1 - 1e-12):
             best_volume, best = volume, directions
 
+    if objective == "surface_area":
+        axis = best[2]
+        projected = hull_points @ axis
+        volume, directions = evaluate(axis, _perpendicular_bases(axis[None])[0],
+                                      float(projected.max() - projected.min()), refine=True)
+        if volume < best_volume:
+            best_volume, best = volume, directions
     directions = best
     projected = (points - origin) @ directions.T
     lo, hi = projected.min(axis=0), projected.max(axis=0)
@@ -234,9 +351,71 @@ def min_volume_box(nodes: ArrayLike) -> OrientedBox:
 
 
 def oriented_box(nodes: ArrayLike, method: str = "pca") -> OrientedBox:
-    """Dispatch to :func:`pca_box` or :func:`min_volume_box`."""
+    """Dispatch to :func:`pca_box`, :func:`minimal_box` or :func:`aabb_box`."""
     if method == "pca":
         return pca_box(nodes)
-    if method == "min_volume":
-        return min_volume_box(nodes)
+    if method == "aabb":
+        return aabb_box(nodes)
+    if method in MINIMAL_BOX_OBJECTIVES:
+        return minimal_box(nodes, MINIMAL_BOX_OBJECTIVES[method])
     raise ValueError(f"Unknown axes method '{method}' for a box. Choose one of: {', '.join(BOX_METHODS)}")
+
+
+def _sphere_through(points: np.ndarray) -> tuple[np.ndarray, float]:
+    """Smallest sphere with 1 to 4 points on its surface (circumsphere in their affine hull)."""
+    first = points[0]
+    if len(points) == 1:
+        return first.copy(), 0.0
+    edges = points[1:] - first
+    # Centre = first + edges^T t, with |c - p_k|^2 equal for all k: (2 E E^T) t = |E|^2 row-wise.
+    gram = 2.0 * edges @ edges.T
+    rhs = (edges * edges).sum(axis=1)
+    t = np.linalg.lstsq(gram, rhs, rcond=None)[0]
+    center = first + edges.T @ t
+    return center, float(np.linalg.norm(points - center, axis=1).max())
+
+
+def min_bounding_sphere(nodes: ArrayLike, *, seed: int = 0) -> Sphere:
+    """Smallest sphere enclosing the vertices (Welzl's algorithm, move-to-front form).
+
+    Only the vertices of the convex hull are used when SciPy is installed. The
+    result is unique; ``seed`` only fixes the (random) order of the points,
+    which sets the expected linear running time.
+    """
+    points = np.asarray(nodes, dtype=float)
+    if points.ndim != 2 or points.shape[1] != 3 or not len(points):
+        raise ValueError("nodes must be a non-empty (N, 3) array")
+    origin = points.mean(axis=0)
+    points = np.unique(points - origin, axis=0)
+    try:
+        from scipy.spatial import ConvexHull, QhullError
+        try:
+            points = points[ConvexHull(points).vertices]
+        except QhullError:
+            pass  # flat or degenerate: use every point
+    except ModuleNotFoundError:
+        pass
+    points = points[np.random.default_rng(seed).permutation(len(points))]
+    scale = float(np.abs(points).max()) or 1.0
+    tol = 1e-12 * scale
+
+    def outside(p, center, radius):
+        return np.linalg.norm(p - center) > radius + tol
+
+    center, radius = _sphere_through(points[:1])
+    for i in range(1, len(points)):
+        if not outside(points[i], center, radius):
+            continue
+        center, radius = _sphere_through(points[[i]])
+        for j in range(i):
+            if not outside(points[j], center, radius):
+                continue
+            center, radius = _sphere_through(points[[i, j]])
+            for k in range(j):
+                if not outside(points[k], center, radius):
+                    continue
+                center, radius = _sphere_through(points[[i, j, k]])
+                for m in range(k):
+                    if outside(points[m], center, radius):
+                        center, radius = _sphere_through(points[[i, j, k, m]])
+    return Sphere(center + origin, radius)

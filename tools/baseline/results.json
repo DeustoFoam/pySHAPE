@@ -54,6 +54,14 @@
      "unit": "input_units",
      "value": null
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 1.7320508075688772
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -344,6 +352,14 @@
      "unit": "input_units",
      "value": 1.2909944487358056
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 1.7320508075688772
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -633,6 +649,14 @@
      "label": "Short axis S (min. volume box)",
      "unit": "input_units",
      "value": 1.0
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 1.7320508075688772
     },
     "cavity_volume": {
      "default_selected": false,
@@ -937,6 +961,14 @@
      "unit": "input_units",
      "value": 1.0
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 1.7320508075688772
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -1174,6 +1206,304 @@
     "scipy"
    ]
   },
+  "cuboid_4x2x1_rotated|axes=aabb": {
+   "excluded": [],
+   "meta": {
+    "axes_method": "aabb",
+    "input_units": "as-is",
+    "output_scale": 1.0,
+    "output_units": "as-is",
+    "reader": null,
+    "scale_factor": 1.0,
+    "source_name": null,
+    "warnings": []
+   },
+   "metrics": {
+    "angelidakis_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (axis-aligned box)",
+     "label": "Elongation (Angelidakis et al.)",
+     "unit": "",
+     "value": 0.022866087465122586
+    },
+    "angelidakis_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (axis-aligned box)",
+     "label": "Flatness (Angelidakis et al.)",
+     "unit": "",
+     "value": 0.0682412037544583
+    },
+    "axis_I": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (axis-aligned box)",
+     "label": "Intermediate axis I (axis-aligned box)",
+     "unit": "input_units",
+     "value": 3.759605041385522
+    },
+    "axis_L": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (axis-aligned box)",
+     "label": "Long axis L (axis-aligned box)",
+     "unit": "input_units",
+     "value": 3.936406486766212
+    },
+    "axis_S": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (axis-aligned box)",
+     "label": "Short axis S (axis-aligned box)",
+     "unit": "input_units",
+     "value": 3.27902781276323
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 4.58257569495584
+    },
+    "cavity_volume": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Cavity volume",
+     "unit": "input_units³",
+     "value": null
+    },
+    "centroid_x": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid X",
+     "unit": "input_units",
+     "value": 4.748203892237981
+    },
+    "centroid_y": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid Y",
+     "unit": "input_units",
+     "value": -0.7143323900350299
+    },
+    "centroid_z": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid Z",
+     "unit": "input_units",
+     "value": 2.879802520692761
+    },
+    "convexity": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Convexity (V / V_convex_hull)",
+     "unit": "",
+     "value": 1.0
+    },
+    "inertia_I1": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I1 (unit density)",
+     "unit": "input_units⁵",
+     "value": 3.3333333333333313
+    },
+    "inertia_I2": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I2 (unit density)",
+     "unit": "input_units⁵",
+     "value": 11.333333333333334
+    },
+    "inertia_I3": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I3 (unit density)",
+     "unit": "input_units⁵",
+     "value": 13.333333333333332
+    },
+    "kongfonseca_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (axis-aligned box)",
+     "label": "Elongation (Kong & Fonseca)",
+     "unit": "",
+     "value": 0.04491442791161886
+    },
+    "kongfonseca_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (axis-aligned box)",
+     "label": "Flatness (Kong & Fonseca)",
+     "unit": "",
+     "value": 0.1278265198956073
+    },
+    "n_cavities": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Number of cavities",
+     "unit": "",
+     "value": null
+    },
+    "n_faces": {
+     "default_selected": false,
+     "error": null,
+     "group": "Mesh",
+     "label": "Face count",
+     "unit": "",
+     "value": 12.0
+    },
+    "n_vertices": {
+     "default_selected": false,
+     "error": null,
+     "group": "Mesh",
+     "label": "Vertex count",
+     "unit": "",
+     "value": 8.0
+    },
+    "orientation_C": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Compactness C (surface orientation tensor)",
+     "unit": "",
+     "value": 0.25000000000000017
+    },
+    "orientation_E": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Elongation E (surface orientation tensor)",
+     "unit": "",
+     "value": 0.25000000000000006
+    },
+    "orientation_F": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Flakiness F (surface orientation tensor)",
+     "unit": "",
+     "value": 0.49999999999999983
+    },
+    "orientation_eig1": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f1 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.5714285714285715
+    },
+    "orientation_eig2": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f2 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.28571428571428586
+    },
+    "orientation_eig3": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f3 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.14285714285714296
+    },
+    "porosity": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Porosity (cavity volume / envelope volume)",
+     "unit": "",
+     "value": null
+    },
+    "potticary_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (axis-aligned box)",
+     "label": "Elongation (Potticary et al.)",
+     "unit": "",
+     "value": 0.01610941335960171
+    },
+    "potticary_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (axis-aligned box)",
+     "label": "Flatness (Potticary et al.)",
+     "unit": "",
+     "value": 0.08757640199624603
+    },
+    "sphericity_krumbein": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (axis-aligned box)",
+     "label": "Sphericity (Krumbein)",
+     "unit": "",
+     "value": 0.9266075091175409
+    },
+    "sphericity_wadell": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Sphericity (Wadell)",
+     "unit": "",
+     "value": 0.690853694578487
+    },
+    "surface_area": {
+     "default_selected": true,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Surface area",
+     "unit": "input_units²",
+     "value": 28.0
+    },
+    "surface_area_outer": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Surface area of the envelope (outer surface)",
+     "unit": "input_units²",
+     "value": 28.0
+    },
+    "volume": {
+     "default_selected": true,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Volume (mesh)",
+     "unit": "input_units³",
+     "value": 8.0
+    },
+    "zingg_IL": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (axis-aligned box)",
+     "label": "Zingg ratio I/L",
+     "unit": "",
+     "value": 0.9550855720883812
+    },
+    "zingg_SI": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (axis-aligned box)",
+     "label": "Zingg ratio S/I",
+     "unit": "",
+     "value": 0.8721734801043927
+    }
+   },
+   "requires": [
+    "scipy"
+   ]
+  },
   "cuboid_4x2x1_rotated|axes=fitted_ellipsoid": {
    "excluded": [],
    "meta": {
@@ -1227,6 +1557,14 @@
      "unit": "input_units",
      "value": null
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 4.58257569495584
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -1265,7 +1603,7 @@
      "group": "Form, surface-based (independent of the box)",
      "label": "Convexity (V / V_convex_hull)",
      "unit": "",
-     "value": 0.9999999999999998
+     "value": 1.0
     },
     "inertia_I1": {
      "default_selected": false,
@@ -1517,6 +1855,14 @@
      "unit": "input_units",
      "value": 1.2909944487358052
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 4.58257569495584
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -1555,7 +1901,7 @@
      "group": "Form, surface-based (independent of the box)",
      "label": "Convexity (V / V_convex_hull)",
      "unit": "",
-     "value": 0.9999999999999998
+     "value": 1.0
     },
     "inertia_I1": {
      "default_selected": false,
@@ -1754,10 +2100,10 @@
     "scipy"
    ]
   },
-  "cuboid_4x2x1_rotated|axes=min_volume": {
+  "cuboid_4x2x1_rotated|axes=min_sum_edges": {
    "excluded": [],
    "meta": {
-    "axes_method": "min_volume",
+    "axes_method": "min_sum_edges",
     "input_units": "as-is",
     "output_scale": 1.0,
     "output_units": "as-is",
@@ -1770,42 +2116,50 @@
     "angelidakis_elongation": {
      "default_selected": true,
      "error": null,
-     "group": "Form from S, I, L (minimum-volume box)",
+     "group": "Form from S, I, L (minimum-edge-sum box)",
      "label": "Elongation (Angelidakis et al.)",
      "unit": "",
-     "value": 0.30000000000000004
+     "value": 0.2999999999999998
     },
     "angelidakis_flatness": {
      "default_selected": true,
      "error": null,
-     "group": "Form from S, I, L (minimum-volume box)",
+     "group": "Form from S, I, L (minimum-edge-sum box)",
      "label": "Flatness (Angelidakis et al.)",
      "unit": "",
-     "value": 0.2999999999999998
+     "value": 0.29999999999999993
     },
     "axis_I": {
      "default_selected": false,
      "error": null,
-     "group": "Principal dimensions (minimum-volume box)",
-     "label": "Intermediate axis I (min. volume box)",
+     "group": "Principal dimensions (minimum-edge-sum box)",
+     "label": "Intermediate axis I (min. edge-sum box)",
      "unit": "input_units",
-     "value": 2.0
+     "value": 2.0000000000000004
     },
     "axis_L": {
      "default_selected": false,
      "error": null,
-     "group": "Principal dimensions (minimum-volume box)",
-     "label": "Long axis L (min. volume box)",
+     "group": "Principal dimensions (minimum-edge-sum box)",
+     "label": "Long axis L (min. edge-sum box)",
      "unit": "input_units",
      "value": 4.0
     },
     "axis_S": {
      "default_selected": false,
      "error": null,
-     "group": "Principal dimensions (minimum-volume box)",
-     "label": "Short axis S (min. volume box)",
+     "group": "Principal dimensions (minimum-edge-sum box)",
+     "label": "Short axis S (min. edge-sum box)",
      "unit": "input_units",
-     "value": 1.0000000000000004
+     "value": 1.0000000000000002
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 4.58257569495584
     },
     "cavity_volume": {
      "default_selected": false,
@@ -1845,7 +2199,603 @@
      "group": "Form, surface-based (independent of the box)",
      "label": "Convexity (V / V_convex_hull)",
      "unit": "",
-     "value": 0.9999999999999998
+     "value": 1.0
+    },
+    "inertia_I1": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I1 (unit density)",
+     "unit": "input_units⁵",
+     "value": 3.3333333333333313
+    },
+    "inertia_I2": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I2 (unit density)",
+     "unit": "input_units⁵",
+     "value": 11.333333333333334
+    },
+    "inertia_I3": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I3 (unit density)",
+     "unit": "input_units⁵",
+     "value": 13.333333333333332
+    },
+    "kongfonseca_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-edge-sum box)",
+     "label": "Elongation (Kong & Fonseca)",
+     "unit": "",
+     "value": 0.4999999999999999
+    },
+    "kongfonseca_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-edge-sum box)",
+     "label": "Flatness (Kong & Fonseca)",
+     "unit": "",
+     "value": 0.5
+    },
+    "n_cavities": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Number of cavities",
+     "unit": "",
+     "value": null
+    },
+    "n_faces": {
+     "default_selected": false,
+     "error": null,
+     "group": "Mesh",
+     "label": "Face count",
+     "unit": "",
+     "value": 12.0
+    },
+    "n_vertices": {
+     "default_selected": false,
+     "error": null,
+     "group": "Mesh",
+     "label": "Vertex count",
+     "unit": "",
+     "value": 8.0
+    },
+    "orientation_C": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Compactness C (surface orientation tensor)",
+     "unit": "",
+     "value": 0.25000000000000017
+    },
+    "orientation_E": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Elongation E (surface orientation tensor)",
+     "unit": "",
+     "value": 0.25000000000000006
+    },
+    "orientation_F": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Flakiness F (surface orientation tensor)",
+     "unit": "",
+     "value": 0.49999999999999983
+    },
+    "orientation_eig1": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f1 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.5714285714285715
+    },
+    "orientation_eig2": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f2 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.28571428571428586
+    },
+    "orientation_eig3": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f3 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.14285714285714296
+    },
+    "porosity": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Porosity (cavity volume / envelope volume)",
+     "unit": "",
+     "value": null
+    },
+    "potticary_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-edge-sum box)",
+     "label": "Elongation (Potticary et al.)",
+     "unit": "",
+     "value": 0.28571428571428564
+    },
+    "potticary_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-edge-sum box)",
+     "label": "Flatness (Potticary et al.)",
+     "unit": "",
+     "value": 0.28571428571428575
+    },
+    "sphericity_krumbein": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-edge-sum box)",
+     "label": "Sphericity (Krumbein)",
+     "unit": "",
+     "value": 0.5000000000000001
+    },
+    "sphericity_wadell": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Sphericity (Wadell)",
+     "unit": "",
+     "value": 0.690853694578487
+    },
+    "surface_area": {
+     "default_selected": true,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Surface area",
+     "unit": "input_units²",
+     "value": 28.0
+    },
+    "surface_area_outer": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Surface area of the envelope (outer surface)",
+     "unit": "input_units²",
+     "value": 28.0
+    },
+    "volume": {
+     "default_selected": true,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Volume (mesh)",
+     "unit": "input_units³",
+     "value": 8.0
+    },
+    "zingg_IL": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-edge-sum box)",
+     "label": "Zingg ratio I/L",
+     "unit": "",
+     "value": 0.5000000000000001
+    },
+    "zingg_SI": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-edge-sum box)",
+     "label": "Zingg ratio S/I",
+     "unit": "",
+     "value": 0.5
+    }
+   },
+   "requires": [
+    "scipy"
+   ]
+  },
+  "cuboid_4x2x1_rotated|axes=min_surface_area": {
+   "excluded": [],
+   "meta": {
+    "axes_method": "min_surface_area",
+    "input_units": "as-is",
+    "output_scale": 1.0,
+    "output_units": "as-is",
+    "reader": null,
+    "scale_factor": 1.0,
+    "source_name": null,
+    "warnings": []
+   },
+   "metrics": {
+    "angelidakis_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-surface-area box)",
+     "label": "Elongation (Angelidakis et al.)",
+     "unit": "",
+     "value": 0.2999999999999998
+    },
+    "angelidakis_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-surface-area box)",
+     "label": "Flatness (Angelidakis et al.)",
+     "unit": "",
+     "value": 0.29999999999999993
+    },
+    "axis_I": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (minimum-surface-area box)",
+     "label": "Intermediate axis I (min. area box)",
+     "unit": "input_units",
+     "value": 2.0000000000000004
+    },
+    "axis_L": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (minimum-surface-area box)",
+     "label": "Long axis L (min. area box)",
+     "unit": "input_units",
+     "value": 4.0
+    },
+    "axis_S": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (minimum-surface-area box)",
+     "label": "Short axis S (min. area box)",
+     "unit": "input_units",
+     "value": 1.0000000000000002
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 4.58257569495584
+    },
+    "cavity_volume": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Cavity volume",
+     "unit": "input_units³",
+     "value": null
+    },
+    "centroid_x": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid X",
+     "unit": "input_units",
+     "value": 4.748203892237981
+    },
+    "centroid_y": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid Y",
+     "unit": "input_units",
+     "value": -0.7143323900350299
+    },
+    "centroid_z": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid Z",
+     "unit": "input_units",
+     "value": 2.879802520692761
+    },
+    "convexity": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Convexity (V / V_convex_hull)",
+     "unit": "",
+     "value": 1.0
+    },
+    "inertia_I1": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I1 (unit density)",
+     "unit": "input_units⁵",
+     "value": 3.3333333333333313
+    },
+    "inertia_I2": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I2 (unit density)",
+     "unit": "input_units⁵",
+     "value": 11.333333333333334
+    },
+    "inertia_I3": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I3 (unit density)",
+     "unit": "input_units⁵",
+     "value": 13.333333333333332
+    },
+    "kongfonseca_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-surface-area box)",
+     "label": "Elongation (Kong & Fonseca)",
+     "unit": "",
+     "value": 0.4999999999999999
+    },
+    "kongfonseca_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-surface-area box)",
+     "label": "Flatness (Kong & Fonseca)",
+     "unit": "",
+     "value": 0.5
+    },
+    "n_cavities": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Number of cavities",
+     "unit": "",
+     "value": null
+    },
+    "n_faces": {
+     "default_selected": false,
+     "error": null,
+     "group": "Mesh",
+     "label": "Face count",
+     "unit": "",
+     "value": 12.0
+    },
+    "n_vertices": {
+     "default_selected": false,
+     "error": null,
+     "group": "Mesh",
+     "label": "Vertex count",
+     "unit": "",
+     "value": 8.0
+    },
+    "orientation_C": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Compactness C (surface orientation tensor)",
+     "unit": "",
+     "value": 0.25000000000000017
+    },
+    "orientation_E": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Elongation E (surface orientation tensor)",
+     "unit": "",
+     "value": 0.25000000000000006
+    },
+    "orientation_F": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Flakiness F (surface orientation tensor)",
+     "unit": "",
+     "value": 0.49999999999999983
+    },
+    "orientation_eig1": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f1 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.5714285714285715
+    },
+    "orientation_eig2": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f2 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.28571428571428586
+    },
+    "orientation_eig3": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f3 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.14285714285714296
+    },
+    "porosity": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Porosity (cavity volume / envelope volume)",
+     "unit": "",
+     "value": null
+    },
+    "potticary_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-surface-area box)",
+     "label": "Elongation (Potticary et al.)",
+     "unit": "",
+     "value": 0.28571428571428564
+    },
+    "potticary_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-surface-area box)",
+     "label": "Flatness (Potticary et al.)",
+     "unit": "",
+     "value": 0.28571428571428575
+    },
+    "sphericity_krumbein": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-surface-area box)",
+     "label": "Sphericity (Krumbein)",
+     "unit": "",
+     "value": 0.5000000000000001
+    },
+    "sphericity_wadell": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Sphericity (Wadell)",
+     "unit": "",
+     "value": 0.690853694578487
+    },
+    "surface_area": {
+     "default_selected": true,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Surface area",
+     "unit": "input_units²",
+     "value": 28.0
+    },
+    "surface_area_outer": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Surface area of the envelope (outer surface)",
+     "unit": "input_units²",
+     "value": 28.0
+    },
+    "volume": {
+     "default_selected": true,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Volume (mesh)",
+     "unit": "input_units³",
+     "value": 8.0
+    },
+    "zingg_IL": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-surface-area box)",
+     "label": "Zingg ratio I/L",
+     "unit": "",
+     "value": 0.5000000000000001
+    },
+    "zingg_SI": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-surface-area box)",
+     "label": "Zingg ratio S/I",
+     "unit": "",
+     "value": 0.5
+    }
+   },
+   "requires": [
+    "scipy"
+   ]
+  },
+  "cuboid_4x2x1_rotated|axes=min_volume": {
+   "excluded": [],
+   "meta": {
+    "axes_method": "min_volume",
+    "input_units": "as-is",
+    "output_scale": 1.0,
+    "output_units": "as-is",
+    "reader": null,
+    "scale_factor": 1.0,
+    "source_name": null,
+    "warnings": []
+   },
+   "metrics": {
+    "angelidakis_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-volume box)",
+     "label": "Elongation (Angelidakis et al.)",
+     "unit": "",
+     "value": 0.2999999999999998
+    },
+    "angelidakis_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-volume box)",
+     "label": "Flatness (Angelidakis et al.)",
+     "unit": "",
+     "value": 0.29999999999999993
+    },
+    "axis_I": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (minimum-volume box)",
+     "label": "Intermediate axis I (min. volume box)",
+     "unit": "input_units",
+     "value": 2.0000000000000004
+    },
+    "axis_L": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (minimum-volume box)",
+     "label": "Long axis L (min. volume box)",
+     "unit": "input_units",
+     "value": 4.0
+    },
+    "axis_S": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (minimum-volume box)",
+     "label": "Short axis S (min. volume box)",
+     "unit": "input_units",
+     "value": 1.0000000000000002
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 4.58257569495584
+    },
+    "cavity_volume": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Cavity volume",
+     "unit": "input_units³",
+     "value": null
+    },
+    "centroid_x": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid X",
+     "unit": "input_units",
+     "value": 4.748203892237981
+    },
+    "centroid_y": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid Y",
+     "unit": "input_units",
+     "value": -0.7143323900350299
+    },
+    "centroid_z": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid Z",
+     "unit": "input_units",
+     "value": 2.879802520692761
+    },
+    "convexity": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Convexity (V / V_convex_hull)",
+     "unit": "",
+     "value": 1.0
     },
     "inertia_I1": {
      "default_selected": false,
@@ -1877,7 +2827,7 @@
      "group": "Form from S, I, L (minimum-volume box)",
      "label": "Elongation (Kong & Fonseca)",
      "unit": "",
-     "value": 0.5
+     "value": 0.4999999999999999
     },
     "kongfonseca_flatness": {
      "default_selected": true,
@@ -1885,7 +2835,7 @@
      "group": "Form from S, I, L (minimum-volume box)",
      "label": "Flatness (Kong & Fonseca)",
      "unit": "",
-     "value": 0.4999999999999998
+     "value": 0.5
     },
     "n_cavities": {
      "default_selected": false,
@@ -1973,7 +2923,7 @@
      "group": "Form from S, I, L (minimum-volume box)",
      "label": "Elongation (Potticary et al.)",
      "unit": "",
-     "value": 0.2857142857142857
+     "value": 0.28571428571428564
     },
     "potticary_flatness": {
      "default_selected": true,
@@ -1981,7 +2931,7 @@
      "group": "Form from S, I, L (minimum-volume box)",
      "label": "Flatness (Potticary et al.)",
      "unit": "",
-     "value": 0.2857142857142856
+     "value": 0.28571428571428575
     },
     "sphericity_krumbein": {
      "default_selected": true,
@@ -2029,7 +2979,7 @@
      "group": "Form from S, I, L (minimum-volume box)",
      "label": "Zingg ratio I/L",
      "unit": "",
-     "value": 0.5
+     "value": 0.5000000000000001
     },
     "zingg_SI": {
      "default_selected": true,
@@ -2037,7 +2987,7 @@
      "group": "Form from S, I, L (minimum-volume box)",
      "label": "Zingg ratio S/I",
      "unit": "",
-     "value": 0.5000000000000002
+     "value": 0.5
     }
    },
    "requires": [
@@ -2097,6 +3047,14 @@
      "unit": "input_units",
      "value": 1.0000000000000009
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 4.58257569495584
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -2135,7 +3093,7 @@
      "group": "Form, surface-based (independent of the box)",
      "label": "Convexity (V / V_convex_hull)",
      "unit": "",
-     "value": 0.9999999999999998
+     "value": 1.0
     },
     "inertia_I1": {
      "default_selected": false,
@@ -2387,6 +3345,14 @@
      "unit": "µm",
      "value": 1000.0000000000009
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "µm",
+     "value": 4582.575694955842
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -2425,7 +3391,7 @@
      "group": "Form, surface-based (independent of the box)",
      "label": "Convexity (V / V_convex_hull)",
      "unit": "",
-     "value": 1.0000000000000002
+     "value": 1.0000000000000004
     },
     "inertia_I1": {
      "default_selected": false,
@@ -2677,6 +3643,14 @@
      "unit": "input_units",
      "value": 2.000000000000001
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 6.0
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -2715,7 +3689,7 @@
      "group": "Form, surface-based (independent of the box)",
      "label": "Convexity (V / V_convex_hull)",
      "unit": "",
-     "value": 1.0000000000000009
+     "value": 1.0000000000000018
     },
     "inertia_I1": {
      "default_selected": false,
@@ -2967,6 +3941,14 @@
      "unit": "input_units",
      "value": 1.9942492001529029
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 6.0
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -3005,7 +3987,7 @@
      "group": "Form, surface-based (independent of the box)",
      "label": "Convexity (V / V_convex_hull)",
      "unit": "",
-     "value": 1.0000000000000009
+     "value": 1.0000000000000018
     },
     "inertia_I1": {
      "default_selected": false,
@@ -3257,6 +4239,14 @@
      "unit": "input_units",
      "value": 1.998526460146504
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 6.0
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -3295,7 +4285,7 @@
      "group": "Form, surface-based (independent of the box)",
      "label": "Convexity (V / V_convex_hull)",
      "unit": "",
-     "value": 1.0000000000000009
+     "value": 1.0000000000000018
     },
     "inertia_I1": {
      "default_selected": false,
@@ -3547,6 +4537,14 @@
      "unit": "input_units",
      "value": 1.9999999999999998
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 6.0
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -3585,7 +4583,7 @@
      "group": "Form, surface-based (independent of the box)",
      "label": "Convexity (V / V_convex_hull)",
      "unit": "",
-     "value": 1.0000000000000009
+     "value": 1.0000000000000018
     },
     "inertia_I1": {
      "default_selected": false,
@@ -3878,6 +4876,14 @@
      "label": "Short axis S (fitted ellipsoid)",
      "unit": "input_units",
      "value": null
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 1.6329931618554523
     },
     "cavity_volume": {
      "default_selected": false,
@@ -4247,6 +5253,14 @@
      "unit": "input_units",
      "value": 0.5000000000000003
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 1.6329931618554523
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -4614,6 +5628,14 @@
      "label": "Short axis S (min. volume box)",
      "unit": "input_units",
      "value": 1.0
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 1.6329931618554523
     },
     "cavity_volume": {
      "default_selected": false,
@@ -4996,6 +6018,14 @@
      "unit": "input_units",
      "value": 0.577350269189626
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 1.6329931618554523
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -5364,6 +6394,14 @@
      "unit": "input_units",
      "value": 7.433973741672982e-05
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 7.475987589205192e-05
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -5402,7 +6440,7 @@
      "group": "Form, surface-based (independent of the box)",
      "label": "Convexity (V / V_convex_hull)",
      "unit": "",
-     "value": 0.9999983534485141
+     "value": 0.9999983534485144
     },
     "inertia_I1": {
      "default_selected": false,
@@ -5732,6 +6770,14 @@
      "unit": "input_units",
      "value": 7.396696362904737e-05
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 7.475987589205192e-05
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -5770,7 +6816,7 @@
      "group": "Form, surface-based (independent of the box)",
      "label": "Convexity (V / V_convex_hull)",
      "unit": "",
-     "value": 0.9999983534485141
+     "value": 0.9999983534485144
     },
     "inertia_I1": {
      "default_selected": false,
@@ -6100,6 +7146,14 @@
      "unit": "input_units",
      "value": 7.392622431841383e-05
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 7.475987589205192e-05
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -6138,7 +7192,7 @@
      "group": "Form, surface-based (independent of the box)",
      "label": "Convexity (V / V_convex_hull)",
      "unit": "",
-     "value": 0.9999983534485141
+     "value": 0.9999983534485144
     },
     "inertia_I1": {
      "default_selected": false,
@@ -6468,6 +7522,14 @@
      "unit": "input_units",
      "value": 7.422594106235768e-05
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 7.475987589205192e-05
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -6506,7 +7568,7 @@
      "group": "Form, surface-based (independent of the box)",
      "label": "Convexity (V / V_convex_hull)",
      "unit": "",
-     "value": 0.9999983534485141
+     "value": 0.9999983534485144
     },
     "inertia_I1": {
      "default_selected": false,
@@ -6836,6 +7898,14 @@
      "unit": "input_units",
      "value": 2.763817147016892e-05
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 5.5393126890642867e-05
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -6874,7 +7944,7 @@
      "group": "Form, surface-based (independent of the box)",
      "label": "Convexity (V / V_convex_hull)",
      "unit": "",
-     "value": 0.8106608592903691
+     "value": 0.8106608592903689
     },
     "inertia_I1": {
      "default_selected": false,
@@ -7205,6 +8275,14 @@
      "unit": "input_units",
      "value": 3.0131607487347342e-05
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 5.5393126890642867e-05
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -7243,7 +8321,7 @@
      "group": "Form, surface-based (independent of the box)",
      "label": "Convexity (V / V_convex_hull)",
      "unit": "",
-     "value": 0.8106608592903691
+     "value": 0.8106608592903689
     },
     "inertia_I1": {
      "default_selected": false,
@@ -7574,6 +8652,14 @@
      "unit": "input_units",
      "value": 3.2430123150233066e-05
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 5.5393126890642867e-05
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -7612,7 +8698,7 @@
      "group": "Form, surface-based (independent of the box)",
      "label": "Convexity (V / V_convex_hull)",
      "unit": "",
-     "value": 0.8106608592903691
+     "value": 0.8106608592903689
     },
     "inertia_I1": {
      "default_selected": false,
@@ -7943,6 +9029,14 @@
      "unit": "input_units",
      "value": 3.2467611024788335e-05
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 5.5393126890642867e-05
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -7981,7 +9075,7 @@
      "group": "Form, surface-based (independent of the box)",
      "label": "Convexity (V / V_convex_hull)",
      "unit": "",
-     "value": 0.8106608592903691
+     "value": 0.8106608592903689
     },
     "inertia_I1": {
      "default_selected": false,
@@ -8311,6 +9405,14 @@
      "label": "Short axis S (fitted ellipsoid)",
      "unit": "input_units",
      "value": 2.5869464784546965
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 3.4641016151377544
     },
     "cavity_volume": {
      "default_selected": false,
@@ -8681,6 +9783,14 @@
      "unit": "input_units",
      "value": 2.581988897471602
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 3.4641016151377544
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -9050,6 +10160,14 @@
      "unit": "input_units",
      "value": 2.0
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 3.4641016151377544
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -9418,6 +10536,14 @@
      "label": "Short axis S (min. volume box)",
      "unit": "input_units",
      "value": 2.0
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 3.4641016151377544
     },
     "cavity_volume": {
      "default_selected": false,
@@ -9801,6 +10927,14 @@
      "unit": "input_units",
      "value": 2.0
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 3.4641016151377544
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -10183,6 +11317,14 @@
      "unit": "input_units",
      "value": 2.0
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 3.4641016151377544
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": null,
@@ -10551,6 +11693,14 @@
      "label": "Short axis S (fitted ellipsoid)",
      "unit": "input_units",
      "value": 1.9999999890530038
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 2.000000073359775
     },
     "cavity_volume": {
      "default_selected": false,
@@ -10921,6 +12071,14 @@
      "unit": "input_units",
      "value": 1.9942491892501726
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 2.000000073359775
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -11290,6 +12448,14 @@
      "unit": "input_units",
      "value": 1.9916009576037568
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 2.000000073359775
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -11658,6 +12824,14 @@
      "label": "Short axis S (min. volume box)",
      "unit": "input_units",
      "value": 1.9916009576037568
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 2.000000073359775
     },
     "cavity_volume": {
      "default_selected": false,
@@ -12041,6 +13215,14 @@
      "unit": "input_units",
      "value": 1.99992541154272
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 2.000000073359775
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -12423,6 +13605,14 @@
      "unit": "input_units",
      "value": 1.9931309980497138
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 2.000000073359775
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": null,
@@ -12791,6 +13981,14 @@
      "label": "Short axis S (fitted ellipsoid)",
      "unit": "input_units",
      "value": 5.999999972863892
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 6.000000222035564
     },
     "cavity_volume": {
      "default_selected": false,
@@ -13161,6 +14359,14 @@
      "unit": "input_units",
      "value": 5.98274757347012
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 6.000000222035564
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -13530,6 +14736,14 @@
      "unit": "input_units",
      "value": 5.974802630361783
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 6.000000222035564
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -13898,6 +15112,14 @@
      "label": "Short axis S (min. volume box)",
      "unit": "input_units",
      "value": 5.974802709295122
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 6.000000227378732
     },
     "cavity_volume": {
      "default_selected": false,
@@ -14281,6 +15503,14 @@
      "unit": "input_units",
      "value": 5.975755862841185
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 6.000000222035564
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -14663,6 +15893,14 @@
      "unit": "input_units",
      "value": 5.984186861769336
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 6.000000227378732
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": null,
@@ -15026,6 +16264,14 @@
      "unit": "input_units",
      "value": 1.9999999898073337
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 3.7384836665851533
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -15351,6 +16597,14 @@
      "label": "Short axis S (inertia ellipsoid)",
      "unit": "input_units",
      "value": null
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 3.7384836665851533
     },
     "cavity_volume": {
      "default_selected": false,
@@ -15714,6 +16968,14 @@
      "unit": "input_units",
      "value": 1.9975537171608717
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 3.7384836665851533
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -15951,6 +17213,386 @@
     "scipy"
    ]
   },
+  "file:synthetic/open_ellipsoid.stl|axes=min_volume|convex_hull": {
+   "csv": [
+    [
+     "parameter",
+     "unit"
+    ],
+    [
+     "source_file",
+     ""
+    ],
+    [
+     "analysed",
+     ""
+    ],
+    [
+     "reader",
+     ""
+    ],
+    [
+     "surface_area",
+     "input_units^2"
+    ],
+    [
+     "volume",
+     "input_units^3"
+    ],
+    [
+     "sphericity_wadell",
+     ""
+    ],
+    [
+     "convexity",
+     ""
+    ],
+    [
+     "orientation_C",
+     ""
+    ],
+    [
+     "orientation_F",
+     ""
+    ],
+    [
+     "orientation_E",
+     ""
+    ],
+    [
+     "sphericity_krumbein",
+     ""
+    ],
+    [
+     "potticary_flatness",
+     ""
+    ],
+    [
+     "potticary_elongation",
+     ""
+    ],
+    [
+     "kongfonseca_flatness",
+     ""
+    ],
+    [
+     "kongfonseca_elongation",
+     ""
+    ],
+    [
+     "angelidakis_flatness",
+     ""
+    ],
+    [
+     "angelidakis_elongation",
+     ""
+    ],
+    [
+     "zingg_SI",
+     ""
+    ],
+    [
+     "zingg_IL",
+     ""
+    ]
+   ],
+   "excluded": [],
+   "meta": {
+    "axes_method": "min_volume",
+    "input_units": "as-is",
+    "output_scale": 1.0,
+    "output_units": "as-is",
+    "reader": "builtin-stl",
+    "scale_factor": 1.0,
+    "source_name": "open_ellipsoid.stl",
+    "warnings": []
+   },
+   "metrics": {
+    "angelidakis_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-volume box)",
+     "label": "Elongation (Angelidakis et al.)",
+     "unit": "",
+     "value": 0.11101936924158368
+    },
+    "angelidakis_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-volume box)",
+     "label": "Flatness (Angelidakis et al.)",
+     "unit": "",
+     "value": 0.16455451463705167
+    },
+    "axis_I": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (minimum-volume box)",
+     "label": "Intermediate axis I (min. volume box)",
+     "unit": "input_units",
+     "value": 2.7965751563998285
+    },
+    "axis_L": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (minimum-volume box)",
+     "label": "Long axis L (min. volume box)",
+     "unit": "input_units",
+     "value": 3.5173046588897705
+    },
+    "axis_S": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (minimum-volume box)",
+     "label": "Short axis S (min. volume box)",
+     "unit": "input_units",
+     "value": 1.9975537171608717
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 3.7384836665851533
+    },
+    "cavity_volume": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Cavity volume",
+     "unit": "input_units³",
+     "value": null
+    },
+    "centroid_x": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid X",
+     "unit": "input_units",
+     "value": -0.07147804412876127
+    },
+    "centroid_y": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid Y",
+     "unit": "input_units",
+     "value": 3.391311474299756e-17
+    },
+    "centroid_z": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid Z",
+     "unit": "input_units",
+     "value": 4.978071888880375e-18
+    },
+    "convexity": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Convexity (V / V_convex_hull)",
+     "unit": "",
+     "value": 0.9999999999999992
+    },
+    "inertia_I1": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I1 (unit density)",
+     "unit": "input_units⁵",
+     "value": 6.739002853056562
+    },
+    "inertia_I2": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I2 (unit density)",
+     "unit": "input_units⁵",
+     "value": 10.12611212342972
+    },
+    "inertia_I3": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I3 (unit density)",
+     "unit": "input_units⁵",
+     "value": 12.316989646354962
+    },
+    "kongfonseca_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-volume box)",
+     "label": "Elongation (Kong & Fonseca)",
+     "unit": "",
+     "value": 0.20490960334310043
+    },
+    "kongfonseca_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-volume box)",
+     "label": "Flatness (Kong & Fonseca)",
+     "unit": "",
+     "value": 0.2857142735500723
+    },
+    "n_cavities": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Number of cavities",
+     "unit": "",
+     "value": null
+    },
+    "n_faces": {
+     "default_selected": false,
+     "error": null,
+     "group": "Mesh",
+     "label": "Face count",
+     "unit": "",
+     "value": 1126.0
+    },
+    "n_vertices": {
+     "default_selected": false,
+     "error": null,
+     "group": "Mesh",
+     "label": "Vertex count",
+     "unit": "",
+     "value": 565.0
+    },
+    "orientation_C": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Compactness C (surface orientation tensor)",
+     "unit": "",
+     "value": 0.38487703543130364
+    },
+    "orientation_E": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Elongation E (surface orientation tensor)",
+     "unit": "",
+     "value": 0.2110200580955756
+    },
+    "orientation_F": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Flakiness F (surface orientation tensor)",
+     "unit": "",
+     "value": 0.40410290647312075
+    },
+    "orientation_eig1": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f1 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.5048531204948462
+    },
+    "orientation_eig2": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f2 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.3008405071608542
+    },
+    "orientation_eig3": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f3 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.19430637234429912
+    },
+    "porosity": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Porosity (cavity volume / envelope volume)",
+     "unit": "",
+     "value": null
+    },
+    "potticary_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-volume box)",
+     "label": "Elongation (Potticary et al.)",
+     "unit": "",
+     "value": 0.08671542636730302
+    },
+    "potticary_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-volume box)",
+     "label": "Flatness (Potticary et al.)",
+     "unit": "",
+     "value": 0.19227042750671683
+    },
+    "sphericity_krumbein": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-volume box)",
+     "label": "Sphericity (Krumbein)",
+     "unit": "",
+     "value": 0.767187755083701
+    },
+    "sphericity_wadell": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Sphericity (Wadell)",
+     "unit": "",
+     "value": 0.9401559151035953
+    },
+    "surface_area": {
+     "default_selected": true,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Surface area",
+     "unit": "input_units²",
+     "value": 25.674202075149303
+    },
+    "surface_area_outer": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Surface area of the envelope (outer surface)",
+     "unit": "input_units²",
+     "value": 25.674202075149303
+    },
+    "volume": {
+     "default_selected": true,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Volume (mesh)",
+     "unit": "input_units³",
+     "value": 11.151134911340726
+    },
+    "zingg_IL": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-volume box)",
+     "label": "Zingg ratio I/L",
+     "unit": "",
+     "value": 0.7950903966568995
+    },
+    "zingg_SI": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-volume box)",
+     "label": "Zingg ratio S/I",
+     "unit": "",
+     "value": 0.7142857264499277
+    }
+   },
+   "requires": [
+    "scipy"
+   ]
+  },
   "file:synthetic/open_ellipsoid.stl|axes=pca": {
    "csv": [
     [
@@ -16075,6 +17717,14 @@
      "label": "Short axis S (PCA)",
      "unit": "input_units",
      "value": 1.9999999999999998
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 3.7384836665851533
     },
     "cavity_volume": {
      "default_selected": false,
@@ -16438,6 +18088,14 @@
      "unit": "input_units",
      "value": 1.9999998806325496
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 2.0000020404686865
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -16764,6 +18422,14 @@
      "label": "Short axis S (inertia ellipsoid)",
      "unit": "input_units",
      "value": null
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 2.0000020404686865
     },
     "cavity_volume": {
      "default_selected": false,
@@ -17128,6 +18794,14 @@
      "unit": "input_units",
      "value": 1.9916009576037594
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 2.0000020404686865
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -17490,6 +19164,14 @@
      "label": "Short axis S (PCA)",
      "unit": "input_units",
      "value": 2.0
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 2.0000020404686865
     },
     "cavity_volume": {
      "default_selected": false,
@@ -17860,6 +19542,14 @@
      "unit": "input_units",
      "value": 3.9999999781060076
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 4.00000014671955
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -18228,6 +19918,14 @@
      "label": "Short axis S (inertia ellipsoid)",
      "unit": "input_units",
      "value": 3.988498378500345
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 4.00000014671955
     },
     "cavity_volume": {
      "default_selected": false,
@@ -18598,6 +20296,14 @@
      "unit": "input_units",
      "value": 3.9832019152075135
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 4.00000014671955
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -18966,6 +20672,14 @@
      "label": "Short axis S (min. volume box)",
      "unit": "input_units",
      "value": 3.9832019152075135
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 4.00000014671955
     },
     "cavity_volume": {
      "default_selected": false,
@@ -19349,6 +21063,14 @@
      "unit": "input_units",
      "value": 3.99985082308544
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 4.00000014671955
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -19731,6 +21453,14 @@
      "unit": "input_units",
      "value": 3.9862619960994277
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 4.00000014671955
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": null,
@@ -19969,6 +21699,304 @@
     "manifold3d"
    ]
   },
+  "regular_tetrahedron|axes=aabb": {
+   "excluded": [],
+   "meta": {
+    "axes_method": "aabb",
+    "input_units": "as-is",
+    "output_scale": 1.0,
+    "output_units": "as-is",
+    "reader": null,
+    "scale_factor": 1.0,
+    "source_name": null,
+    "warnings": []
+   },
+   "metrics": {
+    "angelidakis_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (axis-aligned box)",
+     "label": "Elongation (Angelidakis et al.)",
+     "unit": "",
+     "value": 0.0
+    },
+    "angelidakis_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (axis-aligned box)",
+     "label": "Flatness (Angelidakis et al.)",
+     "unit": "",
+     "value": 0.0
+    },
+    "axis_I": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (axis-aligned box)",
+     "label": "Intermediate axis I (axis-aligned box)",
+     "unit": "input_units",
+     "value": 2.0
+    },
+    "axis_L": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (axis-aligned box)",
+     "label": "Long axis L (axis-aligned box)",
+     "unit": "input_units",
+     "value": 2.0
+    },
+    "axis_S": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (axis-aligned box)",
+     "label": "Short axis S (axis-aligned box)",
+     "unit": "input_units",
+     "value": 2.0
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 3.464101615137756
+    },
+    "cavity_volume": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Cavity volume",
+     "unit": "input_units³",
+     "value": null
+    },
+    "centroid_x": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid X",
+     "unit": "input_units",
+     "value": 0.0
+    },
+    "centroid_y": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid Y",
+     "unit": "input_units",
+     "value": 0.0
+    },
+    "centroid_z": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid Z",
+     "unit": "input_units",
+     "value": 0.0
+    },
+    "convexity": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Convexity (V / V_convex_hull)",
+     "unit": "",
+     "value": 0.9999999999999997
+    },
+    "inertia_I1": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I1 (unit density)",
+     "unit": "input_units⁵",
+     "value": 1.0666666666666669
+    },
+    "inertia_I2": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I2 (unit density)",
+     "unit": "input_units⁵",
+     "value": 1.0666666666666669
+    },
+    "inertia_I3": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I3 (unit density)",
+     "unit": "input_units⁵",
+     "value": 1.0666666666666669
+    },
+    "kongfonseca_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (axis-aligned box)",
+     "label": "Elongation (Kong & Fonseca)",
+     "unit": "",
+     "value": 0.0
+    },
+    "kongfonseca_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (axis-aligned box)",
+     "label": "Flatness (Kong & Fonseca)",
+     "unit": "",
+     "value": 0.0
+    },
+    "n_cavities": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Number of cavities",
+     "unit": "",
+     "value": null
+    },
+    "n_faces": {
+     "default_selected": false,
+     "error": null,
+     "group": "Mesh",
+     "label": "Face count",
+     "unit": "",
+     "value": 4.0
+    },
+    "n_vertices": {
+     "default_selected": false,
+     "error": null,
+     "group": "Mesh",
+     "label": "Vertex count",
+     "unit": "",
+     "value": 4.0
+    },
+    "orientation_C": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Compactness C (surface orientation tensor)",
+     "unit": "",
+     "value": 1.0
+    },
+    "orientation_E": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Elongation E (surface orientation tensor)",
+     "unit": "",
+     "value": 0.0
+    },
+    "orientation_F": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Flakiness F (surface orientation tensor)",
+     "unit": "",
+     "value": 0.0
+    },
+    "orientation_eig1": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f1 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.33333333333333337
+    },
+    "orientation_eig2": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f2 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.33333333333333337
+    },
+    "orientation_eig3": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f3 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.33333333333333337
+    },
+    "porosity": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Porosity (cavity volume / envelope volume)",
+     "unit": "",
+     "value": null
+    },
+    "potticary_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (axis-aligned box)",
+     "label": "Elongation (Potticary et al.)",
+     "unit": "",
+     "value": 0.0
+    },
+    "potticary_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (axis-aligned box)",
+     "label": "Flatness (Potticary et al.)",
+     "unit": "",
+     "value": 0.0
+    },
+    "sphericity_krumbein": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (axis-aligned box)",
+     "label": "Sphericity (Krumbein)",
+     "unit": "",
+     "value": 1.0
+    },
+    "sphericity_wadell": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Sphericity (Wadell)",
+     "unit": "",
+     "value": 0.6711392913128503
+    },
+    "surface_area": {
+     "default_selected": true,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Surface area",
+     "unit": "input_units²",
+     "value": 13.856406460551018
+    },
+    "surface_area_outer": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Surface area of the envelope (outer surface)",
+     "unit": "input_units²",
+     "value": 13.856406460551018
+    },
+    "volume": {
+     "default_selected": true,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Volume (mesh)",
+     "unit": "input_units³",
+     "value": 2.6666666666666665
+    },
+    "zingg_IL": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (axis-aligned box)",
+     "label": "Zingg ratio I/L",
+     "unit": "",
+     "value": 1.0
+    },
+    "zingg_SI": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (axis-aligned box)",
+     "label": "Zingg ratio S/I",
+     "unit": "",
+     "value": 1.0
+    }
+   },
+   "requires": [
+    "scipy"
+   ]
+  },
   "regular_tetrahedron|axes=fitted_ellipsoid": {
    "excluded": [],
    "meta": {
@@ -20021,6 +22049,14 @@
      "label": "Short axis S (fitted ellipsoid)",
      "unit": "input_units",
      "value": null
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 3.464101615137756
     },
     "cavity_volume": {
      "default_selected": false,
@@ -20312,6 +22348,14 @@
      "unit": "input_units",
      "value": 2.0
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 3.464101615137756
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -20549,6 +22593,602 @@
     "scipy"
    ]
   },
+  "regular_tetrahedron|axes=min_sum_edges": {
+   "excluded": [],
+   "meta": {
+    "axes_method": "min_sum_edges",
+    "input_units": "as-is",
+    "output_scale": 1.0,
+    "output_units": "as-is",
+    "reader": null,
+    "scale_factor": 1.0,
+    "source_name": null,
+    "warnings": []
+   },
+   "metrics": {
+    "angelidakis_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-edge-sum box)",
+     "label": "Elongation (Angelidakis et al.)",
+     "unit": "",
+     "value": 0.0
+    },
+    "angelidakis_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-edge-sum box)",
+     "label": "Flatness (Angelidakis et al.)",
+     "unit": "",
+     "value": 0.0
+    },
+    "axis_I": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (minimum-edge-sum box)",
+     "label": "Intermediate axis I (min. edge-sum box)",
+     "unit": "input_units",
+     "value": 2.0
+    },
+    "axis_L": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (minimum-edge-sum box)",
+     "label": "Long axis L (min. edge-sum box)",
+     "unit": "input_units",
+     "value": 2.0
+    },
+    "axis_S": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (minimum-edge-sum box)",
+     "label": "Short axis S (min. edge-sum box)",
+     "unit": "input_units",
+     "value": 2.0
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 3.464101615137756
+    },
+    "cavity_volume": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Cavity volume",
+     "unit": "input_units³",
+     "value": null
+    },
+    "centroid_x": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid X",
+     "unit": "input_units",
+     "value": 0.0
+    },
+    "centroid_y": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid Y",
+     "unit": "input_units",
+     "value": 0.0
+    },
+    "centroid_z": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid Z",
+     "unit": "input_units",
+     "value": 0.0
+    },
+    "convexity": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Convexity (V / V_convex_hull)",
+     "unit": "",
+     "value": 0.9999999999999997
+    },
+    "inertia_I1": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I1 (unit density)",
+     "unit": "input_units⁵",
+     "value": 1.0666666666666669
+    },
+    "inertia_I2": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I2 (unit density)",
+     "unit": "input_units⁵",
+     "value": 1.0666666666666669
+    },
+    "inertia_I3": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I3 (unit density)",
+     "unit": "input_units⁵",
+     "value": 1.0666666666666669
+    },
+    "kongfonseca_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-edge-sum box)",
+     "label": "Elongation (Kong & Fonseca)",
+     "unit": "",
+     "value": 0.0
+    },
+    "kongfonseca_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-edge-sum box)",
+     "label": "Flatness (Kong & Fonseca)",
+     "unit": "",
+     "value": 0.0
+    },
+    "n_cavities": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Number of cavities",
+     "unit": "",
+     "value": null
+    },
+    "n_faces": {
+     "default_selected": false,
+     "error": null,
+     "group": "Mesh",
+     "label": "Face count",
+     "unit": "",
+     "value": 4.0
+    },
+    "n_vertices": {
+     "default_selected": false,
+     "error": null,
+     "group": "Mesh",
+     "label": "Vertex count",
+     "unit": "",
+     "value": 4.0
+    },
+    "orientation_C": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Compactness C (surface orientation tensor)",
+     "unit": "",
+     "value": 1.0
+    },
+    "orientation_E": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Elongation E (surface orientation tensor)",
+     "unit": "",
+     "value": 0.0
+    },
+    "orientation_F": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Flakiness F (surface orientation tensor)",
+     "unit": "",
+     "value": 0.0
+    },
+    "orientation_eig1": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f1 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.33333333333333337
+    },
+    "orientation_eig2": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f2 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.33333333333333337
+    },
+    "orientation_eig3": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f3 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.33333333333333337
+    },
+    "porosity": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Porosity (cavity volume / envelope volume)",
+     "unit": "",
+     "value": null
+    },
+    "potticary_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-edge-sum box)",
+     "label": "Elongation (Potticary et al.)",
+     "unit": "",
+     "value": 0.0
+    },
+    "potticary_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-edge-sum box)",
+     "label": "Flatness (Potticary et al.)",
+     "unit": "",
+     "value": 0.0
+    },
+    "sphericity_krumbein": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-edge-sum box)",
+     "label": "Sphericity (Krumbein)",
+     "unit": "",
+     "value": 1.0
+    },
+    "sphericity_wadell": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Sphericity (Wadell)",
+     "unit": "",
+     "value": 0.6711392913128503
+    },
+    "surface_area": {
+     "default_selected": true,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Surface area",
+     "unit": "input_units²",
+     "value": 13.856406460551018
+    },
+    "surface_area_outer": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Surface area of the envelope (outer surface)",
+     "unit": "input_units²",
+     "value": 13.856406460551018
+    },
+    "volume": {
+     "default_selected": true,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Volume (mesh)",
+     "unit": "input_units³",
+     "value": 2.6666666666666665
+    },
+    "zingg_IL": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-edge-sum box)",
+     "label": "Zingg ratio I/L",
+     "unit": "",
+     "value": 1.0
+    },
+    "zingg_SI": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-edge-sum box)",
+     "label": "Zingg ratio S/I",
+     "unit": "",
+     "value": 1.0
+    }
+   },
+   "requires": [
+    "scipy"
+   ]
+  },
+  "regular_tetrahedron|axes=min_surface_area": {
+   "excluded": [],
+   "meta": {
+    "axes_method": "min_surface_area",
+    "input_units": "as-is",
+    "output_scale": 1.0,
+    "output_units": "as-is",
+    "reader": null,
+    "scale_factor": 1.0,
+    "source_name": null,
+    "warnings": []
+   },
+   "metrics": {
+    "angelidakis_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-surface-area box)",
+     "label": "Elongation (Angelidakis et al.)",
+     "unit": "",
+     "value": 0.0
+    },
+    "angelidakis_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-surface-area box)",
+     "label": "Flatness (Angelidakis et al.)",
+     "unit": "",
+     "value": 0.0
+    },
+    "axis_I": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (minimum-surface-area box)",
+     "label": "Intermediate axis I (min. area box)",
+     "unit": "input_units",
+     "value": 2.0
+    },
+    "axis_L": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (minimum-surface-area box)",
+     "label": "Long axis L (min. area box)",
+     "unit": "input_units",
+     "value": 2.0
+    },
+    "axis_S": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (minimum-surface-area box)",
+     "label": "Short axis S (min. area box)",
+     "unit": "input_units",
+     "value": 2.0
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 3.464101615137756
+    },
+    "cavity_volume": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Cavity volume",
+     "unit": "input_units³",
+     "value": null
+    },
+    "centroid_x": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid X",
+     "unit": "input_units",
+     "value": 0.0
+    },
+    "centroid_y": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid Y",
+     "unit": "input_units",
+     "value": 0.0
+    },
+    "centroid_z": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid Z",
+     "unit": "input_units",
+     "value": 0.0
+    },
+    "convexity": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Convexity (V / V_convex_hull)",
+     "unit": "",
+     "value": 0.9999999999999997
+    },
+    "inertia_I1": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I1 (unit density)",
+     "unit": "input_units⁵",
+     "value": 1.0666666666666669
+    },
+    "inertia_I2": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I2 (unit density)",
+     "unit": "input_units⁵",
+     "value": 1.0666666666666669
+    },
+    "inertia_I3": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I3 (unit density)",
+     "unit": "input_units⁵",
+     "value": 1.0666666666666669
+    },
+    "kongfonseca_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-surface-area box)",
+     "label": "Elongation (Kong & Fonseca)",
+     "unit": "",
+     "value": 0.0
+    },
+    "kongfonseca_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-surface-area box)",
+     "label": "Flatness (Kong & Fonseca)",
+     "unit": "",
+     "value": 0.0
+    },
+    "n_cavities": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Number of cavities",
+     "unit": "",
+     "value": null
+    },
+    "n_faces": {
+     "default_selected": false,
+     "error": null,
+     "group": "Mesh",
+     "label": "Face count",
+     "unit": "",
+     "value": 4.0
+    },
+    "n_vertices": {
+     "default_selected": false,
+     "error": null,
+     "group": "Mesh",
+     "label": "Vertex count",
+     "unit": "",
+     "value": 4.0
+    },
+    "orientation_C": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Compactness C (surface orientation tensor)",
+     "unit": "",
+     "value": 1.0
+    },
+    "orientation_E": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Elongation E (surface orientation tensor)",
+     "unit": "",
+     "value": 0.0
+    },
+    "orientation_F": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Flakiness F (surface orientation tensor)",
+     "unit": "",
+     "value": 0.0
+    },
+    "orientation_eig1": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f1 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.33333333333333337
+    },
+    "orientation_eig2": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f2 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.33333333333333337
+    },
+    "orientation_eig3": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f3 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.33333333333333337
+    },
+    "porosity": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Porosity (cavity volume / envelope volume)",
+     "unit": "",
+     "value": null
+    },
+    "potticary_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-surface-area box)",
+     "label": "Elongation (Potticary et al.)",
+     "unit": "",
+     "value": 0.0
+    },
+    "potticary_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-surface-area box)",
+     "label": "Flatness (Potticary et al.)",
+     "unit": "",
+     "value": 0.0
+    },
+    "sphericity_krumbein": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-surface-area box)",
+     "label": "Sphericity (Krumbein)",
+     "unit": "",
+     "value": 1.0
+    },
+    "sphericity_wadell": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Sphericity (Wadell)",
+     "unit": "",
+     "value": 0.6711392913128503
+    },
+    "surface_area": {
+     "default_selected": true,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Surface area",
+     "unit": "input_units²",
+     "value": 13.856406460551018
+    },
+    "surface_area_outer": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Surface area of the envelope (outer surface)",
+     "unit": "input_units²",
+     "value": 13.856406460551018
+    },
+    "volume": {
+     "default_selected": true,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Volume (mesh)",
+     "unit": "input_units³",
+     "value": 2.6666666666666665
+    },
+    "zingg_IL": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-surface-area box)",
+     "label": "Zingg ratio I/L",
+     "unit": "",
+     "value": 1.0
+    },
+    "zingg_SI": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-surface-area box)",
+     "label": "Zingg ratio S/I",
+     "unit": "",
+     "value": 1.0
+    }
+   },
+   "requires": [
+    "scipy"
+   ]
+  },
   "regular_tetrahedron|axes=min_volume": {
    "excluded": [],
    "meta": {
@@ -20601,6 +23241,14 @@
      "label": "Short axis S (min. volume box)",
      "unit": "input_units",
      "value": 2.0
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 3.464101615137756
     },
     "cavity_volume": {
      "default_selected": false,
@@ -20905,6 +23553,14 @@
      "unit": "input_units",
      "value": 2.0
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 3.464101615137756
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -21142,6 +23798,304 @@
     "scipy"
    ]
   },
+  "rough_particle|axes=aabb": {
+   "excluded": [],
+   "meta": {
+    "axes_method": "aabb",
+    "input_units": "as-is",
+    "output_scale": 1.0,
+    "output_units": "as-is",
+    "reader": null,
+    "scale_factor": 1.0,
+    "source_name": null,
+    "warnings": []
+   },
+   "metrics": {
+    "angelidakis_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (axis-aligned box)",
+     "label": "Elongation (Angelidakis et al.)",
+     "unit": "",
+     "value": 0.24390452851839378
+    },
+    "angelidakis_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (axis-aligned box)",
+     "label": "Flatness (Angelidakis et al.)",
+     "unit": "",
+     "value": 0.14893395641894697
+    },
+    "axis_I": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (axis-aligned box)",
+     "label": "Intermediate axis I (axis-aligned box)",
+     "unit": "input_units",
+     "value": 2.004744412362531
+    },
+    "axis_L": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (axis-aligned box)",
+     "label": "Long axis L (axis-aligned box)",
+     "unit": "input_units",
+     "value": 3.3398514138320365
+    },
+    "axis_S": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (axis-aligned box)",
+     "label": "Short axis S (axis-aligned box)",
+     "unit": "input_units",
+     "value": 1.4558969086768512
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 3.3421584472523693
+    },
+    "cavity_volume": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Cavity volume",
+     "unit": "input_units³",
+     "value": null
+    },
+    "centroid_x": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid X",
+     "unit": "input_units",
+     "value": -0.06381706439288219
+    },
+    "centroid_y": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid Y",
+     "unit": "input_units",
+     "value": -0.018983809568491588
+    },
+    "centroid_z": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid Z",
+     "unit": "input_units",
+     "value": -0.00048110431014117483
+    },
+    "convexity": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Convexity (V / V_convex_hull)",
+     "unit": "",
+     "value": 0.9943080863543841
+    },
+    "inertia_I1": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I1 (unit density)",
+     "unit": "input_units⁵",
+     "value": 1.4345306847874078
+    },
+    "inertia_I2": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I2 (unit density)",
+     "unit": "input_units⁵",
+     "value": 3.0116425961784734
+    },
+    "inertia_I3": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I3 (unit density)",
+     "unit": "input_units⁵",
+     "value": 3.4959510890254575
+    },
+    "kongfonseca_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (axis-aligned box)",
+     "label": "Elongation (Kong & Fonseca)",
+     "unit": "",
+     "value": 0.3997504188180777
+    },
+    "kongfonseca_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (axis-aligned box)",
+     "label": "Flatness (Kong & Fonseca)",
+     "unit": "",
+     "value": 0.27377430274958564
+    },
+    "n_cavities": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Number of cavities",
+     "unit": "",
+     "value": null
+    },
+    "n_faces": {
+     "default_selected": false,
+     "error": null,
+     "group": "Mesh",
+     "label": "Face count",
+     "unit": "",
+     "value": 1280.0
+    },
+    "n_vertices": {
+     "default_selected": false,
+     "error": null,
+     "group": "Mesh",
+     "label": "Vertex count",
+     "unit": "",
+     "value": 642.0
+    },
+    "orientation_C": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Compactness C (surface orientation tensor)",
+     "unit": "",
+     "value": 0.2631361929737778
+    },
+    "orientation_E": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Elongation E (surface orientation tensor)",
+     "unit": "",
+     "value": 0.37579850412857163
+    },
+    "orientation_F": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Flakiness F (surface orientation tensor)",
+     "unit": "",
+     "value": 0.36106530289765054
+    },
+    "orientation_eig1": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f1 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.525742760281651
+    },
+    "orientation_eig2": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f2 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.3359152912943098
+    },
+    "orientation_eig3": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f3 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.13834194842403913
+    },
+    "porosity": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Porosity (cavity volume / envelope volume)",
+     "unit": "",
+     "value": null
+    },
+    "potticary_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (axis-aligned box)",
+     "label": "Elongation (Potticary et al.)",
+     "unit": "",
+     "value": 0.1963250390112724
+    },
+    "potticary_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (axis-aligned box)",
+     "label": "Flatness (Potticary et al.)",
+     "unit": "",
+     "value": 0.16141404015368224
+    },
+    "sphericity_krumbein": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (axis-aligned box)",
+     "label": "Sphericity (Krumbein)",
+     "unit": "",
+     "value": 0.6396048985257816
+    },
+    "sphericity_wadell": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Sphericity (Wadell)",
+     "unit": "",
+     "value": 0.8990947961381117
+    },
+    "surface_area": {
+     "default_selected": true,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Surface area",
+     "unit": "input_units²",
+     "value": 15.210825117433528
+    },
+    "surface_area_outer": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Surface area of the envelope (outer surface)",
+     "unit": "input_units²",
+     "value": 15.210825117433528
+    },
+    "volume": {
+     "default_selected": true,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Volume (mesh)",
+     "unit": "input_units³",
+     "value": 4.755664394947953
+    },
+    "zingg_IL": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (axis-aligned box)",
+     "label": "Zingg ratio I/L",
+     "unit": "",
+     "value": 0.6002495811819223
+    },
+    "zingg_SI": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (axis-aligned box)",
+     "label": "Zingg ratio S/I",
+     "unit": "",
+     "value": 0.7262256972504143
+    }
+   },
+   "requires": [
+    "scipy"
+   ]
+  },
   "rough_particle|axes=fitted_ellipsoid": {
    "excluded": [],
    "meta": {
@@ -21195,6 +24149,14 @@
      "unit": "input_units",
      "value": 1.4032590634249875
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 3.3421584472523693
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -21233,7 +24195,7 @@
      "group": "Form, surface-based (independent of the box)",
      "label": "Convexity (V / V_convex_hull)",
      "unit": "",
-     "value": 0.994308086354384
+     "value": 0.9943080863543841
     },
     "inertia_I1": {
      "default_selected": false,
@@ -21485,6 +24447,14 @@
      "unit": "input_units",
      "value": 1.4135363623535415
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 3.3421584472523693
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -21523,7 +24493,7 @@
      "group": "Form, surface-based (independent of the box)",
      "label": "Convexity (V / V_convex_hull)",
      "unit": "",
-     "value": 0.994308086354384
+     "value": 0.9943080863543841
     },
     "inertia_I1": {
      "default_selected": false,
@@ -21722,6 +24692,602 @@
     "scipy"
    ]
   },
+  "rough_particle|axes=min_sum_edges": {
+   "excluded": [],
+   "meta": {
+    "axes_method": "min_sum_edges",
+    "input_units": "as-is",
+    "output_scale": 1.0,
+    "output_units": "as-is",
+    "reader": null,
+    "scale_factor": 1.0,
+    "source_name": null,
+    "warnings": []
+   },
+   "metrics": {
+    "angelidakis_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-edge-sum box)",
+     "label": "Elongation (Angelidakis et al.)",
+     "unit": "",
+     "value": 0.24965517033703466
+    },
+    "angelidakis_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-edge-sum box)",
+     "label": "Flatness (Angelidakis et al.)",
+     "unit": "",
+     "value": 0.14328104403899528
+    },
+    "axis_I": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (minimum-edge-sum box)",
+     "label": "Intermediate axis I (min. edge-sum box)",
+     "unit": "input_units",
+     "value": 1.977545198425397
+    },
+    "axis_L": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (minimum-edge-sum box)",
+     "label": "Long axis L (min. edge-sum box)",
+     "unit": "input_units",
+     "value": 3.3330974272134886
+    },
+    "axis_S": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (minimum-edge-sum box)",
+     "label": "Short axis S (min. edge-sum box)",
+     "unit": "input_units",
+     "value": 1.4526169404850489
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 3.3421584472523693
+    },
+    "cavity_volume": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Cavity volume",
+     "unit": "input_units³",
+     "value": null
+    },
+    "centroid_x": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid X",
+     "unit": "input_units",
+     "value": -0.06381706439288219
+    },
+    "centroid_y": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid Y",
+     "unit": "input_units",
+     "value": -0.018983809568491588
+    },
+    "centroid_z": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid Z",
+     "unit": "input_units",
+     "value": -0.00048110431014117483
+    },
+    "convexity": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Convexity (V / V_convex_hull)",
+     "unit": "",
+     "value": 0.9943080863543841
+    },
+    "inertia_I1": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I1 (unit density)",
+     "unit": "input_units⁵",
+     "value": 1.4345306847874078
+    },
+    "inertia_I2": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I2 (unit density)",
+     "unit": "input_units⁵",
+     "value": 3.0116425961784734
+    },
+    "inertia_I3": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I3 (unit density)",
+     "unit": "input_units⁵",
+     "value": 3.4959510890254575
+    },
+    "kongfonseca_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-edge-sum box)",
+     "label": "Elongation (Kong & Fonseca)",
+     "unit": "",
+     "value": 0.40669445114940733
+    },
+    "kongfonseca_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-edge-sum box)",
+     "label": "Flatness (Kong & Fonseca)",
+     "unit": "",
+     "value": 0.2654443794044848
+    },
+    "n_cavities": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Number of cavities",
+     "unit": "",
+     "value": null
+    },
+    "n_faces": {
+     "default_selected": false,
+     "error": null,
+     "group": "Mesh",
+     "label": "Face count",
+     "unit": "",
+     "value": 1280.0
+    },
+    "n_vertices": {
+     "default_selected": false,
+     "error": null,
+     "group": "Mesh",
+     "label": "Vertex count",
+     "unit": "",
+     "value": 642.0
+    },
+    "orientation_C": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Compactness C (surface orientation tensor)",
+     "unit": "",
+     "value": 0.2631361929737778
+    },
+    "orientation_E": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Elongation E (surface orientation tensor)",
+     "unit": "",
+     "value": 0.37579850412857163
+    },
+    "orientation_F": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Flakiness F (surface orientation tensor)",
+     "unit": "",
+     "value": 0.36106530289765054
+    },
+    "orientation_eig1": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f1 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.525742760281651
+    },
+    "orientation_eig2": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f2 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.3359152912943098
+    },
+    "orientation_eig3": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f3 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.13834194842403913
+    },
+    "porosity": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Porosity (cavity volume / envelope volume)",
+     "unit": "",
+     "value": null
+    },
+    "potticary_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-edge-sum box)",
+     "label": "Elongation (Potticary et al.)",
+     "unit": "",
+     "value": 0.20042883398677047
+    },
+    "potticary_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-edge-sum box)",
+     "label": "Flatness (Potticary et al.)",
+     "unit": "",
+     "value": 0.15522936915496438
+    },
+    "sphericity_krumbein": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-edge-sum box)",
+     "label": "Sphericity (Krumbein)",
+     "unit": "",
+     "value": 0.63707980056707
+    },
+    "sphericity_wadell": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Sphericity (Wadell)",
+     "unit": "",
+     "value": 0.8990947961381117
+    },
+    "surface_area": {
+     "default_selected": true,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Surface area",
+     "unit": "input_units²",
+     "value": 15.210825117433528
+    },
+    "surface_area_outer": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Surface area of the envelope (outer surface)",
+     "unit": "input_units²",
+     "value": 15.210825117433528
+    },
+    "volume": {
+     "default_selected": true,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Volume (mesh)",
+     "unit": "input_units³",
+     "value": 4.755664394947953
+    },
+    "zingg_IL": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-edge-sum box)",
+     "label": "Zingg ratio I/L",
+     "unit": "",
+     "value": 0.5933055488505926
+    },
+    "zingg_SI": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-edge-sum box)",
+     "label": "Zingg ratio S/I",
+     "unit": "",
+     "value": 0.7345556205955153
+    }
+   },
+   "requires": [
+    "scipy"
+   ]
+  },
+  "rough_particle|axes=min_surface_area": {
+   "excluded": [],
+   "meta": {
+    "axes_method": "min_surface_area",
+    "input_units": "as-is",
+    "output_scale": 1.0,
+    "output_units": "as-is",
+    "reader": null,
+    "scale_factor": 1.0,
+    "source_name": null,
+    "warnings": []
+   },
+   "metrics": {
+    "angelidakis_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-surface-area box)",
+     "label": "Elongation (Angelidakis et al.)",
+     "unit": "",
+     "value": 0.250120575221086
+    },
+    "angelidakis_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-surface-area box)",
+     "label": "Flatness (Angelidakis et al.)",
+     "unit": "",
+     "value": 0.14299716498233084
+    },
+    "axis_I": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (minimum-surface-area box)",
+     "label": "Intermediate axis I (min. area box)",
+     "unit": "input_units",
+     "value": 1.9764712246223515
+    },
+    "axis_L": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (minimum-surface-area box)",
+     "label": "Long axis L (min. area box)",
+     "unit": "input_units",
+     "value": 3.334528892289634
+    },
+    "axis_S": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (minimum-surface-area box)",
+     "label": "Short axis S (min. area box)",
+     "unit": "input_units",
+     "value": 1.4526169404850466
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 3.3421584472523693
+    },
+    "cavity_volume": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Cavity volume",
+     "unit": "input_units³",
+     "value": null
+    },
+    "centroid_x": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid X",
+     "unit": "input_units",
+     "value": -0.06381706439288219
+    },
+    "centroid_y": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid Y",
+     "unit": "input_units",
+     "value": -0.018983809568491588
+    },
+    "centroid_z": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid Z",
+     "unit": "input_units",
+     "value": -0.00048110431014117483
+    },
+    "convexity": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Convexity (V / V_convex_hull)",
+     "unit": "",
+     "value": 0.9943080863543841
+    },
+    "inertia_I1": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I1 (unit density)",
+     "unit": "input_units⁵",
+     "value": 1.4345306847874078
+    },
+    "inertia_I2": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I2 (unit density)",
+     "unit": "input_units⁵",
+     "value": 3.0116425961784734
+    },
+    "inertia_I3": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I3 (unit density)",
+     "unit": "input_units⁵",
+     "value": 3.4959510890254575
+    },
+    "kongfonseca_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-surface-area box)",
+     "label": "Elongation (Kong & Fonseca)",
+     "unit": "",
+     "value": 0.40727122527187953
+    },
+    "kongfonseca_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-surface-area box)",
+     "label": "Flatness (Kong & Fonseca)",
+     "unit": "",
+     "value": 0.2650452369916991
+    },
+    "n_cavities": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Number of cavities",
+     "unit": "",
+     "value": null
+    },
+    "n_faces": {
+     "default_selected": false,
+     "error": null,
+     "group": "Mesh",
+     "label": "Face count",
+     "unit": "",
+     "value": 1280.0
+    },
+    "n_vertices": {
+     "default_selected": false,
+     "error": null,
+     "group": "Mesh",
+     "label": "Vertex count",
+     "unit": "",
+     "value": 642.0
+    },
+    "orientation_C": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Compactness C (surface orientation tensor)",
+     "unit": "",
+     "value": 0.2631361929737778
+    },
+    "orientation_E": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Elongation E (surface orientation tensor)",
+     "unit": "",
+     "value": 0.37579850412857163
+    },
+    "orientation_F": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Flakiness F (surface orientation tensor)",
+     "unit": "",
+     "value": 0.36106530289765054
+    },
+    "orientation_eig1": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f1 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.525742760281651
+    },
+    "orientation_eig2": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f2 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.3359152912943098
+    },
+    "orientation_eig3": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f3 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.13834194842403913
+    },
+    "porosity": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Porosity (cavity volume / envelope volume)",
+     "unit": "",
+     "value": null
+    },
+    "potticary_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-surface-area box)",
+     "label": "Elongation (Potticary et al.)",
+     "unit": "",
+     "value": 0.20078866916068852
+    },
+    "potticary_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-surface-area box)",
+     "label": "Flatness (Potticary et al.)",
+     "unit": "",
+     "value": 0.1549035906946835
+    },
+    "sphericity_krumbein": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-surface-area box)",
+     "label": "Sphericity (Krumbein)",
+     "unit": "",
+     "value": 0.6367821441957928
+    },
+    "sphericity_wadell": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Sphericity (Wadell)",
+     "unit": "",
+     "value": 0.8990947961381117
+    },
+    "surface_area": {
+     "default_selected": true,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Surface area",
+     "unit": "input_units²",
+     "value": 15.210825117433528
+    },
+    "surface_area_outer": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Surface area of the envelope (outer surface)",
+     "unit": "input_units²",
+     "value": 15.210825117433528
+    },
+    "volume": {
+     "default_selected": true,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Volume (mesh)",
+     "unit": "input_units³",
+     "value": 4.755664394947953
+    },
+    "zingg_IL": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-surface-area box)",
+     "label": "Zingg ratio I/L",
+     "unit": "",
+     "value": 0.5927287747281205
+    },
+    "zingg_SI": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-surface-area box)",
+     "label": "Zingg ratio S/I",
+     "unit": "",
+     "value": 0.734954763008301
+    }
+   },
+   "requires": [
+    "scipy"
+   ]
+  },
   "rough_particle|axes=min_volume": {
    "excluded": [],
    "meta": {
@@ -21775,6 +25341,14 @@
      "unit": "input_units",
      "value": 1.4526169404850477
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 3.3421584472523693
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -21813,7 +25387,7 @@
      "group": "Form, surface-based (independent of the box)",
      "label": "Convexity (V / V_convex_hull)",
      "unit": "",
-     "value": 0.994308086354384
+     "value": 0.9943080863543841
     },
     "inertia_I1": {
      "default_selected": false,
@@ -22065,6 +25639,14 @@
      "unit": "input_units",
      "value": 1.4558966462504328
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 3.3421584472523693
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -22103,7 +25685,7 @@
      "group": "Form, surface-based (independent of the box)",
      "label": "Convexity (V / V_convex_hull)",
      "unit": "",
-     "value": 0.994308086354384
+     "value": 0.9943080863543841
     },
     "inertia_I1": {
      "default_selected": false,
@@ -22355,6 +25937,14 @@
      "unit": "input_units",
      "value": 1.8458775390835254
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 8.000000000000007
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -22393,7 +25983,7 @@
      "group": "Form, surface-based (independent of the box)",
      "label": "Convexity (V / V_convex_hull)",
      "unit": "",
-     "value": 0.6452668712734065
+     "value": 0.6452668712734064
     },
     "inertia_I1": {
      "default_selected": false,
@@ -22645,6 +26235,14 @@
      "unit": "input_units",
      "value": 2.2075172828735456
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 8.000000000000007
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -22683,7 +26281,7 @@
      "group": "Form, surface-based (independent of the box)",
      "label": "Convexity (V / V_convex_hull)",
      "unit": "",
-     "value": 0.6452668712734065
+     "value": 0.6452668712734064
     },
     "inertia_I1": {
      "default_selected": false,
@@ -22935,6 +26533,14 @@
      "unit": "input_units",
      "value": 2.0
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 8.000000000000007
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -22973,7 +26579,7 @@
      "group": "Form, surface-based (independent of the box)",
      "label": "Convexity (V / V_convex_hull)",
      "unit": "",
-     "value": 0.6452668712734065
+     "value": 0.6452668712734064
     },
     "inertia_I1": {
      "default_selected": false,
@@ -23172,6 +26778,304 @@
     "scipy"
    ]
   },
+  "torus_3_1|axes=min_volume|convex_hull": {
+   "excluded": [],
+   "meta": {
+    "axes_method": "min_volume",
+    "input_units": "as-is",
+    "output_scale": 1.0,
+    "output_units": "as-is",
+    "reader": null,
+    "scale_factor": 1.0,
+    "source_name": null,
+    "warnings": []
+   },
+   "metrics": {
+    "angelidakis_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-volume box)",
+     "label": "Elongation (Angelidakis et al.)",
+     "unit": "",
+     "value": 5.551115123125783e-17
+    },
+    "angelidakis_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-volume box)",
+     "label": "Flatness (Angelidakis et al.)",
+     "unit": "",
+     "value": 0.5993136798650798
+    },
+    "axis_I": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (minimum-volume box)",
+     "label": "Intermediate axis I (min. volume box)",
+     "unit": "input_units",
+     "value": 7.982871385908827
+    },
+    "axis_L": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (minimum-volume box)",
+     "label": "Long axis L (min. volume box)",
+     "unit": "input_units",
+     "value": 7.982871385908828
+    },
+    "axis_S": {
+     "default_selected": false,
+     "error": null,
+     "group": "Principal dimensions (minimum-volume box)",
+     "label": "Short axis S (min. volume box)",
+     "unit": "input_units",
+     "value": 2.0
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 8.000000000000007
+    },
+    "cavity_volume": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Cavity volume",
+     "unit": "input_units³",
+     "value": null
+    },
+    "centroid_x": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid X",
+     "unit": "input_units",
+     "value": 7.100275699356157e-17
+    },
+    "centroid_y": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid Y",
+     "unit": "input_units",
+     "value": -3.1126726014120386e-16
+    },
+    "centroid_z": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Centroid Z",
+     "unit": "input_units",
+     "value": -6.232230526505247e-17
+    },
+    "convexity": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Convexity (V / V_convex_hull)",
+     "unit": "",
+     "value": 1.0000000000000009
+    },
+    "inertia_I1": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I1 (unit density)",
+     "unit": "input_units⁵",
+     "value": 347.5535020669074
+    },
+    "inertia_I2": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I2 (unit density)",
+     "unit": "input_units⁵",
+     "value": 347.5535020669076
+    },
+    "inertia_I3": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Principal inertia I3 (unit density)",
+     "unit": "input_units⁵",
+     "value": 641.928991585658
+    },
+    "kongfonseca_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-volume box)",
+     "label": "Elongation (Kong & Fonseca)",
+     "unit": "",
+     "value": 1.1126051977586865e-16
+    },
+    "kongfonseca_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-volume box)",
+     "label": "Flatness (Kong & Fonseca)",
+     "unit": "",
+     "value": 0.7494635822981751
+    },
+    "n_cavities": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Number of cavities",
+     "unit": "",
+     "value": null
+    },
+    "n_faces": {
+     "default_selected": false,
+     "error": null,
+     "group": "Mesh",
+     "label": "Face count",
+     "unit": "",
+     "value": 860.0
+    },
+    "n_vertices": {
+     "default_selected": false,
+     "error": null,
+     "group": "Mesh",
+     "label": "Vertex count",
+     "unit": "",
+     "value": 432.0
+    },
+    "orientation_C": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Compactness C (surface orientation tensor)",
+     "unit": "",
+     "value": 0.2090772863924174
+    },
+    "orientation_E": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Elongation E (surface orientation tensor)",
+     "unit": "",
+     "value": 7.872339295915883e-17
+    },
+    "orientation_F": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Flakiness F (surface orientation tensor)",
+     "unit": "",
+     "value": 0.7909227136075826
+    },
+    "orientation_eig1": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f1 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.7051417519574728
+    },
+    "orientation_eig2": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f2 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.14742912402126354
+    },
+    "orientation_eig3": {
+     "default_selected": false,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Eigenvalue f3 (surface orientation tensor)",
+     "unit": "",
+     "value": 0.14742912402126349
+    },
+    "porosity": {
+     "default_selected": false,
+     "error": "cavities are filled (cavities='fill')",
+     "group": "Size and mass properties",
+     "label": "Porosity (cavity volume / envelope volume)",
+     "unit": "",
+     "value": null
+    },
+    "potticary_elongation": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-volume box)",
+     "label": "Elongation (Potticary et al.)",
+     "unit": "",
+     "value": 4.943733365109653e-17
+    },
+    "potticary_flatness": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-volume box)",
+     "label": "Flatness (Potticary et al.)",
+     "unit": "",
+     "value": 0.6660310638860961
+    },
+    "sphericity_krumbein": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-volume box)",
+     "label": "Sphericity (Krumbein)",
+     "unit": "",
+     "value": 0.6304107657140382
+    },
+    "sphericity_wadell": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form, surface-based (independent of the box)",
+     "label": "Sphericity (Wadell)",
+     "unit": "",
+     "value": 0.7575094803829565
+    },
+    "surface_area": {
+     "default_selected": true,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Surface area",
+     "unit": "input_units²",
+     "value": 127.42745573914772
+    },
+    "surface_area_outer": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Surface area of the envelope (outer surface)",
+     "unit": "input_units²",
+     "value": 127.42745573914772
+    },
+    "volume": {
+     "default_selected": true,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Volume (mesh)",
+     "unit": "input_units³",
+     "value": 89.1765034350963
+    },
+    "zingg_IL": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-volume box)",
+     "label": "Zingg ratio I/L",
+     "unit": "",
+     "value": 0.9999999999999999
+    },
+    "zingg_SI": {
+     "default_selected": true,
+     "error": null,
+     "group": "Form from S, I, L (minimum-volume box)",
+     "label": "Zingg ratio S/I",
+     "unit": "",
+     "value": 0.25053641770182494
+    }
+   },
+   "requires": [
+    "scipy"
+   ]
+  },
   "torus_3_1|axes=pca": {
    "excluded": [
     "angelidakis_elongation",
@@ -23238,6 +27142,14 @@
      "unit": "input_units",
      "value": 2.0
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 8.000000000000007
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -23276,7 +27188,7 @@
      "group": "Form, surface-based (independent of the box)",
      "label": "Convexity (V / V_convex_hull)",
      "unit": "",
-     "value": 0.6452668712734065
+     "value": 0.6452668712734064
     },
     "inertia_I1": {
      "default_selected": false,
@@ -23527,6 +27439,14 @@
      "label": "Short axis S (fitted ellipsoid)",
      "unit": "input_units",
      "value": 1.8537044565763752
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 2.8
     },
     "cavity_volume": {
      "default_selected": false,
@@ -23819,6 +27739,14 @@
      "unit": "input_units",
      "value": 1.8838369497940355
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 2.8
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -24110,6 +28038,14 @@
      "unit": "input_units",
      "value": 1.97444451480755
     },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 2.8
+    },
     "cavity_volume": {
      "default_selected": false,
      "error": "cavities are filled (cavities='fill')",
@@ -24400,6 +28336,14 @@
      "label": "Short axis S (PCA)",
      "unit": "input_units",
      "value": 2.000000047683715
+    },
+    "bounding_sphere_diameter": {
+     "default_selected": false,
+     "error": null,
+     "group": "Size and mass properties",
+     "label": "Diameter of the minimal bounding sphere",
+     "unit": "input_units",
+     "value": 2.8
     },
     "cavity_volume": {
      "default_selected": false,

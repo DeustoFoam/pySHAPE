@@ -28,12 +28,12 @@ def test_public_api_and_result_shape(tetra_mesh):
     assert result.values["surface_area"] == pytest.approx((3 + np.sqrt(3)) / 2)
     assert result.values["volume"] == pytest.approx(1 / 6)
     assert result.values["centroid_x"] == pytest.approx(0.25)
-    assert len(result.metrics) == len(result.values) == 34
+    assert len(result.metrics) == len(result.values) == 35
     assert set(result.values) == {
         "n_vertices", "n_faces", "surface_area", "surface_area_outer", "volume",
         "n_cavities", "cavity_volume", "porosity",
         "centroid_x", "centroid_y", "centroid_z",
-        "inertia_I1", "inertia_I2", "inertia_I3", "sphericity_wadell",
+        "inertia_I1", "inertia_I2", "inertia_I3", "bounding_sphere_diameter", "sphericity_wadell",
         "orientation_C", "orientation_F", "orientation_E",
         "orientation_eig1", "orientation_eig2", "orientation_eig3",
         "axis_S", "axis_I", "axis_L", "sphericity_krumbein",
@@ -52,6 +52,7 @@ def test_public_api_and_result_shape(tetra_mesh):
     assert set(payload) == {
         "source_name", "input_units", "scale_factor", "axes_method", "metrics",
         "output_units", "output_scale", "reader", "reader_version", "warnings", "cavities",
+        "convex_hull",
     }
     assert payload["axes_method"] == "pca"
     assert set(payload["metrics"][0]) == {
@@ -110,7 +111,7 @@ def test_open_mesh_volume_is_explicit(tetra_mesh):
     faces = faces[:-1]
     result = analyze_mesh(nodes, faces)
     assert result.values["surface_area"] > 0
-    assert len(result.metrics) == 34
+    assert len(result.metrics) == 35
     for key in ["volume", "centroid_x", "centroid_y", "centroid_z", "inertia_I1",
                 "sphericity_wadell", "convexity"]:
         metric = next(m for m in result.metrics if m.key == key)
@@ -344,7 +345,7 @@ GROUP_MEMBERS = {
     "Size and mass properties": {
         "surface_area", "surface_area_outer", "volume", "centroid_x", "centroid_y",
         "centroid_z", "inertia_I1", "inertia_I2", "inertia_I3",
-        "n_cavities", "cavity_volume", "porosity"},
+        "n_cavities", "cavity_volume", "porosity", "bounding_sphere_diameter"},
     "Form, surface-based (independent of the box)": {
         "sphericity_wadell", "convexity", "orientation_C", "orientation_F", "orientation_E",
         "orientation_eig1", "orientation_eig2", "orientation_eig3"},

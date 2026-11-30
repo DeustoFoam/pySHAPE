@@ -4,6 +4,40 @@ All notable changes to pySHAPE. Versions follow the tags of the GitHub
 repository; each release is archived on Zenodo (all versions:
 https://doi.org/10.5281/zenodo.24004678).
 
+## 0.2.2 (2026-11-30)
+
+Features of the original SHAPE that were missing (checked against
+github.com/vsangelidakis/SHAPE).
+
+### New
+- Principal dimensions from three more boxes: `axes="min_surface_area"` and
+  `axes="min_sum_edges"` (oriented boxes of minimum surface area or minimum
+  S + I + L, SHAPE's `minSurfaceArea` and `minSumEdges`; require SciPy) and
+  `axes="aabb"` (box aligned with the coordinate axes, SHAPE's AABB; depends
+  on the orientation of the particle). In the library, `pyshape-batch --axes`,
+  the HTTP API and both interfaces. New `pyshape.minimal_box`,
+  `min_surface_area_box`, `min_sum_edges_box`, `aabb_box`;
+  `OrientedBox.surface_area` and `.sum_edges`.
+- `bounding_sphere_diameter`: diameter of the minimal bounding sphere
+  (SHAPE's `Minimal_bounding_sphere`), exact, with Welzl's algorithm, in the
+  group "Size and mass properties" (not exported by default). Available for
+  open meshes too. New `pyshape.min_bounding_sphere` / `Sphere`. Results now
+  have 35 metrics.
+- Convex hull analysed as a particle (SHAPE's `Convex_hull` particle type):
+  `convex_hull=True` in `analyze_mesh`, `analyze_file`, `analyze_folder`,
+  `pyshape-batch --convex-hull`, the HTTP API (field `convex_hull`) and a
+  check box in both interfaces, whose previews then show the hull. Requires
+  SciPy. The result records it (`convex_hull`), and CSV files gain the row
+  `analysed,convex_hull`. New `pyshape.convex_hull_mesh`.
+
+### Fixed
+- Desktop preview: the coordinates are in the length unit of the results
+  (named in the title) instead of metres; they follow the output units.
+
+### Development
+- `tools/audit.py`: reference cases for the new box methods and the convex
+  hull.
+
 ## 0.2.1 (2026-11-27)
 
 ### New

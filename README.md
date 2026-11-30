@@ -14,9 +14,13 @@ The Python package provides tools for 3D particle geometry and form analysis. It
 
 - Geometry: surface area, enclosed volume, centroid and principal moments of inertia of closed
   triangle meshes (and of tetrahedral meshes)
-- Principal dimensions S, I, L from a PCA-aligned box (fast) or a minimum-volume oriented
-  bounding box (orientation-independent), as in the original SHAPE, or from an
-  equivalent ellipsoid: inertia-equivalent, or least-squares fitted to the surface
+- Principal dimensions S, I, L from a PCA-aligned box (fast), an oriented
+  bounding box of minimum volume, surface area or edge sum
+  (orientation-independent) or the axis-aligned box, as in the original SHAPE,
+  or from an equivalent ellipsoid: inertia-equivalent, or least-squares fitted
+  to the surface
+- Diameter of the minimal bounding sphere, and analysis of the convex hull
+  instead of the particle (`convex_hull=True`), as SHAPE's convex-hull particle
 - Surface-based form (independent of any box): Wadell sphericity, convexity, and
   the surface orientation tensor (compactness C, flakiness F, elongation E)
 - Form from S, I, L: Krumbein sphericity, Zingg ratios, and Potticary, Kong-Fonseca and Angelidakis et al. (2022) flatness/elongation parameters
@@ -149,10 +153,11 @@ json_text = json.dumps(result.to_dict(), allow_nan=False)
 ```
 
 `analyze_file` loads geometry and delegates to `analyze_mesh(nodes, faces)`.
-Both return an `AnalysisResult` containing 34 metric records, always with the
+Both return an `AnalysisResult` containing 35 metric records, always with the
 same keys (unavailable values are `None`, with the reason). No window or
-server is started. Both take `axes=` (how S, I, L are measured) and
-`cavities=` (`"fill"` or `"keep"`, see the contract below). `load_geometry(path)` is also public when you need the
+server is started. Both take `axes=` (how S, I, L are measured),
+`cavities=` (`"fill"` or `"keep"`, see the contract below) and
+`convex_hull=True` (analyse the convex hull instead of the particle). `load_geometry(path)` is also public when you need the
 mesh arrays and source metadata.
 
 ### Batch analysis of a folder
@@ -181,7 +186,8 @@ CSVs instead of overwriting, `--no-overwrite`), `recursive` (include
 subfolders), `summary` (also write `pyshape_summary.csv` with one row per
 particle, with `reader` and `warnings` columns), `keys` (choose the metrics),
 `write_csv=False` (results only), `axes` (`--axes`), `cavities`
-(`--cavities keep`, see the contract below) and `strict_stl` (`--strict-stl`, see
+(`--cavities keep`, see the contract below), `convex_hull` (`--convex-hull`)
+and `strict_stl` (`--strict-stl`, see
 [Reading STL files](#reading-stl-files)). Warnings are in
 `item.result.warnings` and printed by the command.
 Every format `analyze_file` reads is included. Inputs with the same name
@@ -335,15 +341,19 @@ if report.closed:
   1. **Mesh**: vertex and face counts.
   2. **Size and mass properties**: surface area, area of the outer surface
      (`surface_area_outer`), volume, centroid, principal moments of inertia
-     I1–I3 (unit density), and `n_cavities`, `cavity_volume` and `porosity`
-     (values only with `cavities="keep"`).
+     I1–I3 (unit density), `n_cavities`, `cavity_volume` and `porosity`
+     (values only with `cavities="keep"`), and the diameter of the minimal
+     bounding sphere (`bounding_sphere_diameter`: the smallest sphere that
+     contains every vertex, computed exactly with Welzl's algorithm; available
+     for open meshes too).
   3. **Form, surface-based (independent of the box)**: Wadell sphericity,
      convexity, and the surface orientation tensor indices compactness C,
      flakiness F and elongation E (Orosz et al., 2021) with its eigenvalues
      f1 ≥ f2 ≥ f3.
   4. **Principal dimensions (<method>)**: S, I, L; the group name states the
-     `axes` method (PCA box, minimum-volume box, inertia-equivalent ellipsoid
-     or fitted ellipsoid).
+     `axes` method (PCA box, minimum-volume, minimum-surface-area,
+     minimum-edge-sum or axis-aligned box, inertia-equivalent ellipsoid or
+     fitted ellipsoid).
   5. **Form from S, I, L (<method>)**: Krumbein sphericity, Zingg ratios S/I
      and I/L, and the Potticary et al. (2015), Kong & Fonseca (2018) and
      Angelidakis et al. (2022) flatness/elongation. They depend on the `axes`
@@ -363,6 +373,13 @@ if report.closed:
   quadratically with the number of convex-hull vertices (about 1 s for 2,500
   and 12 s for 10,000 hull vertices on a laptop); for very dense meshes use
   a decimated copy or the PCA box.
+- `axes="min_surface_area"` and `axes="min_sum_edges"` use the oriented box of
+  minimum surface area 2(SI + SL + IL) or minimum S + I + L (SHAPE's
+  `minSurfaceArea` and `minSumEdges`; require SciPy). The search is that of the
+  minimum-volume box, also started from the minimum-volume box, so it takes
+  about twice as long. `axes="aabb"` uses the box aligned with the coordinate
+  axes of the file (SHAPE's AABB): it changes when the particle is rotated, so
+  it describes the particle only when the particle is aligned with the axes.
 - `axes="inertia_ellipsoid"` and `axes="fitted_ellipsoid"` take S, I, L as
   the full axes 2c ≤ 2b ≤ 2a of an equivalent ellipsoid (`pyshape.ellipsoid`;
   NumPy only):
@@ -386,13 +403,15 @@ if report.closed:
   reach but little material, so the form indices and Zingg classes from them are not directly
   comparable with box-based ones. The equivalent ellipsoid generally does not
   have the particle's volume.
-- None of the four methods assumes that the particle is at the coordinate
+- None of the methods assumes that the particle is at the coordinate
   origin. The boxes are centred on the midpoint of the vertex extents along
   their directions, the inertia-equivalent ellipsoid on the barycentre (volume
   centroid), and the fitted ellipsoid on the centre of the fitted quadric,
   which is fitted along with the axes and need not be the barycentre.
-  `pca_box`, `min_volume_box`, `inertia_ellipsoid` and `fitted_ellipsoid`
-  return the centre (`.center`) with the directions. No result depends on
+  `pca_box`, `min_volume_box`, `min_surface_area_box`, `min_sum_edges_box`,
+  `aabb_box`, `inertia_ellipsoid` and `fitted_ellipsoid` return the centre
+  (`.center`) with the directions; `min_bounding_sphere` returns the centre
+  and radius of the bounding sphere. No result depends on
   where the particle is: the tests check this for offsets up to 10⁵ times the
   particle size.
 - Closed, orientable mesh shells have their triangle winding corrected
@@ -427,6 +446,15 @@ if report.closed:
   - `n_cavities`, `cavity_volume` (envelope minus material volume) and
     `porosity` (cavity volume / envelope volume) are reported. With the
     default `cavities="fill"` they are unavailable, with the reason.
+- **Convex hull** (`convex_hull=True` in `analyze_mesh`, `analyze_file`,
+  `analyze_folder`, `pyshape-batch --convex-hull`, the HTTP API and both
+  interfaces; requires SciPy): the convex hull of the vertices is analysed
+  instead of the particle, as SHAPE's `Convex_hull` particle type. Every
+  result refers to the hull (its convexity is 1); comparing it with the
+  particle shows how much the concavities change each result. The hull is
+  closed also for an open mesh, and has no cavities. CSV files gain the row
+  `analysed,convex_hull` after `source_file`. `convex_hull_mesh(nodes)` returns
+  the hull's vertices and outward triangles.
 
   Shells of the same depth that may overlap (e.g. two overlapping voids) are
   merged with Manifold; a solid with separate cavities needs no extra package.
@@ -593,12 +621,14 @@ It lets you:
   3MF and DAE via `trimesh`, which are transparently unified into the same
   triangle-mesh representation used for STL.
 - **Choose the method and the treatment of nested shells** — "Principal
-  dimensions (S, I, L)" selects the PCA or minimum-volume box, or the
-  inertia-equivalent or fitted ellipsoid; "Nested shells" selects `fill`
-  (all solid) or `keep` (cavities). Changing "Nested shells" prepares the
+  dimensions (S, I, L)" selects the PCA, a minimal (volume, surface area,
+  edge sum) or the axis-aligned box, or the inertia-equivalent or fitted
+  ellipsoid; "Nested shells" selects `fill` (all solid) or `keep` (cavities);
+  "Analyse the convex hull" analyses and shows the convex hull instead of
+  the particle. Changing "Nested shells" or the convex hull prepares the
   loaded mesh again.
 - **Review result parameters and tick which to export** — clicking
-  "Calculate results" computes the same 34 results as the library, in the
+  "Calculate results" computes the same 35 results as the library, in the
   same groups (mesh; size and mass properties, including the cavity results;
   surface-based form; principal dimensions; form from S, I, L), each shown
   with a checkbox.
@@ -610,7 +640,8 @@ It lets you:
   "Avoid overwrite" to automatically append a progressive counter
   (`<name>_SHAPE_1.csv`, `_2.csv`, ...) instead of overwriting an existing
   export.
-- **Preview the geometry** — a 3D view with an XYZ axes triad scaled to the
+- **Preview the geometry** — a 3D view, with coordinates in the length unit
+  of the results (named in the title), and an XYZ axes triad scaled to the
   mesh's bounding box and a slow auto-rotation (pauses while you drag to
   rotate manually). The outer side of the surface is light blue and the inner
   side darker blue, so the inside showing through an opening is not mistaken
