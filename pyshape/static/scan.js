@@ -284,7 +284,16 @@ async function loadSection() {
   const token = ++sectionToken;
   const query = `axis=${axis}&index=${index}&max_size=${MAX_SECTION}`;
   try {
-    const response = await api(`/api/scan/jobs/${job}/section?${query}`);
+    const response = await fetch(`/api/scan/jobs/${job}/section?${query}`);
+    if (response.status === 409) {  // the reduced copy for Y and X sections is being read
+      const detail = (await response.json()).detail;
+      if (token === sectionToken) {
+        $("readout").textContent = `${detail} The section appears when it is ready.`;
+        setTimeout(() => { if (token === sectionToken) loadSection(); }, 1000);
+      }
+      return;
+    }
+    if (!response.ok) throw new Error((await response.json()).detail || response.statusText);
     const data = new Float32Array(await response.arrayBuffer());
     let labels = null;
     if (segmented) {
@@ -292,14 +301,33 @@ async function loadSection() {
       labels = new Uint32Array(await labelled.arrayBuffer());
     }
     if (token !== sectionToken) return;  // a newer request is on its way
-    section = { axis, index, data, w: Number(response.headers.get("X-Width")),
-      h: Number(response.headers.get("X-Height")), step: Number(response.headers.get("X-Step")) };
+    section = { axis, index: Number(response.headers.get("X-Index")), data,
+      w: Number(response.headers.get("X-Width")), h: Number(response.headers.get("X-Height")),
+      step: Number(response.headers.get("X-Step")) };
     grains = labels;
     draw();
   } catch (error) {
     status(`Could not read the section: ${error.message}`, true);
   }
 }
+
+// Display size of the preview: true to scale (voxel size), fitting the width and 75 % of
+// the window height.
+function fitSection() {
+  const canvas = $("section");
+  if (!section) return;
+  const [dx, dy, dz] = voxelSize() || [1, 1, 1];
+  const [across, down] = { z: [dx, dy], y: [dx, dz], x: [dy, dz] }[section.axis];
+  const width = section.w * across, height = section.h * down;  // physical size
+  const parent = getComputedStyle(canvas.parentElement);
+  const available = canvas.parentElement.clientWidth - parseFloat(parent.paddingLeft)
+    - parseFloat(parent.paddingRight);
+  const scale = Math.min(available / width, (0.75 * window.innerHeight) / height);
+  canvas.style.width = `${Math.floor(width * scale)}px`;
+  canvas.style.height = `${Math.floor(height * scale)}px`;
+}
+window.addEventListener("resize", fitSection);
+for (const id of ["voxel-xy", "voxel-z"]) $(id).addEventListener("input", fitSection);
 
 function hexToRgb(hex) {
   const n = parseInt(hex.slice(1), 16);
@@ -318,7 +346,8 @@ function draw() {
   const canvas = $("section");
   if (!section) return;
   const { w, h, data, step } = section;
-  canvas.width = w; canvas.height = h;
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  fitSection();
   const context = canvas.getContext("2d");
   const image = context.createImageData(w, h);
   const low = Number($("window-low").value), high = Number($("window-high").value);
@@ -357,10 +386,93 @@ function draw() {
     context.setLineDash([6, 4]);
     context.strokeRect(c0 / step, r0 / step, (c1 - c0) / step, (r1 - r0) / step);
   }
+  // The area being dragged, or the last sampled area of this section.
+  const shown = drag ? dragRect() : sample && sample.axis === section.axis && sample.index === section.index
+    ? sample.rect : null;
+  if (shown) {
+    const [c0, r0, c1, r1] = shown;
+    context.setLineDash([]);
+    context.lineWidth = Math.max(1, w / 500);
+    context.strokeStyle = "#35d0ff";
+    context.strokeRect(c0, r0, c1 - c0 + 1, r1 - r0 + 1);
+  }
 }
+
+// --- picking grey values on the preview ------------------------------------------------
+
+let sample = null;  // { min, max, n, rect: [c0, r0, c1, r1], axis, index } (preview pixels)
+let drag = null;    // { start: [col, row], end: [col, row] } while the button is down
+
+function pixelAt(event) {
+  const box = $("section").getBoundingClientRect();
+  const col = Math.floor((event.clientX - box.left) * section.w / box.width);
+  const row = Math.floor((event.clientY - box.top) * section.h / box.height);
+  return [Math.max(0, Math.min(section.w - 1, col)), Math.max(0, Math.min(section.h - 1, row))];
+}
+
+function dragRect() {
+  const [a, b] = drag.start, [c, d] = drag.end;
+  if (Math.abs(c - a) < 2 && Math.abs(d - b) < 2) {  // a click: a square around the point
+    const half = Math.floor(Math.max(1, Number($("pick-size").value) || 7) / 2);
+    return [Math.max(0, a - half), Math.max(0, b - half),
+      Math.min(section.w - 1, a + half), Math.min(section.h - 1, b + half)];
+  }
+  return [Math.min(a, c), Math.min(b, d), Math.max(a, c), Math.max(b, d)];
+}
+
+function sampleArea([c0, r0, c1, r1]) {
+  let min = Infinity, max = -Infinity, n = 0;
+  for (let row = r0; row <= r1; row++) {
+    for (let col = c0; col <= c1; col++) {
+      const value = section.data[row * section.w + col];
+      if (value < min) min = value;
+      if (value > max) max = value;
+      n++;
+    }
+  }
+  return { min, max, n };
+}
+
+$("section").addEventListener("mousedown", (event) => {
+  if (!section || event.button !== 0) return;
+  event.preventDefault();
+  const at = pixelAt(event);
+  drag = { start: at, end: at };
+  draw();
+});
+
+window.addEventListener("mouseup", (event) => {
+  if (!drag) return;
+  const rect = dragRect();
+  drag = null;
+  sample = { ...sampleArea(rect), rect, axis: section.axis, index: section.index };
+  const voxels = sample.n * section.step * section.step;
+  let text = `Area of ${sample.n} preview pixels (${voxels} voxels of this section): grey values `
+    + `${round(sample.min)} … ${round(sample.max)}.`;
+  if ($("pick").checked && info.kind === "scan" && classes.length) {
+    const c = classes[active];
+    if (event.shiftKey) {  // widen the class to include the area
+      c.low = round(Math.min(c.low, sample.min));
+      c.high = c.high === null ? null : round(Math.max(c.high, sample.max));
+      text += ` "${c.name}" widened to ${c.low} … ${c.high === null ? "max" : c.high}.`;
+    } else {
+      c.low = round(sample.min);
+      c.high = round(sample.max);
+      text += ` "${c.name}" set to ${c.low} … ${c.high}.`;
+    }
+    renderClasses(); changed();
+  } else {
+    draw(); drawHistogram();
+  }
+  status(text);
+});
 
 $("section").addEventListener("mousemove", (event) => {
   if (!section) return;
+  if (drag) {
+    drag.end = pixelAt(event);
+    draw();
+  }
   const canvas = $("section");
   const box = canvas.getBoundingClientRect();
   const col = Math.floor((event.clientX - box.left) * section.w / box.width);
@@ -404,6 +516,17 @@ function drawHistogram() {
   for (const id of ["window-low", "window-high"]) {
     const position = x(Number($(id).value));
     context.beginPath(); context.moveTo(position, 0); context.lineTo(position, h); context.stroke();
+  }
+  if (sample) {  // the range of the last area picked on the preview
+    const a = Math.max(0, x(sample.min)), b = Math.min(w, x(sample.max));
+    context.fillStyle = "#35d0ff33";
+    if (b > a) context.fillRect(a, 0, b - a, h);
+    context.strokeStyle = "#0a8fbf";
+    context.lineWidth = 2;
+    for (const position of [a, b]) {
+      context.beginPath(); context.moveTo(position, 0); context.lineTo(position, h); context.stroke();
+    }
+    context.lineWidth = 1;
   }
 }
 

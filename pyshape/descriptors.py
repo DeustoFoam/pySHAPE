@@ -483,6 +483,13 @@ CONTROLS: dict[str, dict[str, object]] = {
         "Each grain is meshed by marching cubes of its voxels, scaled by the voxel size and "
         "analysed like any particle; no files are written on the server. One CSV per grain "
         "and a summary are offered for download."),
+    "preview_pick": _entry(
+        "Set the selected class to the range of grey values of an area of the preview.",
+        "Click a material on the preview: the grey values of a small square around the point "
+        "(side set next to it, in preview pixels), or of a dragged rectangle, from minimum to "
+        "maximum, become the range of the selected class; shift-click widens the class to "
+        "include another area. The area is outlined on the preview and its range is marked "
+        "on the histogram. Untick to only read values."),
     "section_view": _entry(
         "Which section of the scan is shown.",
         "Z shows a slice, Y and X vertical sections. Classes colour each voxel by its grey "

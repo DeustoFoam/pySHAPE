@@ -76,6 +76,6 @@ h2.step { margin-top: 1.4rem; }
 button.small { padding: .3rem .55rem; }
 input.short { width: 6.5rem; padding: .35rem; }
 select.inline { width: auto; padding: .35rem; }
-#section { height: auto; max-height: 75vh; object-fit: contain; image-rendering: pixelated; background: #000; }
+#section { width: auto; height: auto; margin: 0 auto; image-rendering: pixelated; background: #000; }
 #histogram { height: 160px; cursor: crosshair; }
 .error-text { color: #9c2525; }

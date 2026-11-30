@@ -4,14 +4,22 @@ A scan is too large for one upload, so the browser creates a **job** and sends
 the slices one request at a time (each under the upload limit of the other
 pages) into a temporary folder of the job. The server then reads only what
 each step needs: a section for the preview, a sample for the histogram, the
-chosen region for the segmentation. The job folder is deleted when the
-browser deletes the job, when the job has been idle for
-:data:`JOB_IDLE_SECONDS`, and when the server stops. The server never reads a
-path given in a request: files are stored under numbered names.
+chosen region for the segmentation. Vertical (Y and X) sections would need
+every slice, so a reduced copy of the volume (at most :data:`PREVIEW_SIZE`
+voxels per side) is read once in the background when the scan is opened, and
+those sections come from it.
+
+The job folder is deleted when the browser deletes the job, when the job has
+been idle for :data:`JOB_IDLE_SECONDS`, and when the server stops. A server
+that was killed cannot clean up, so each server holds a lock in its folder,
+and folders whose lock nobody holds are removed when a server opens its
+first job. The server never reads a path given in a request: files are stored
+under numbered names.
 """
 from __future__ import annotations
 
 import math
+import os
 import re
 import shutil
 import tempfile
@@ -36,6 +44,10 @@ MAX_JOB_BYTES = 64 * 1024 ** 3
 MAX_JOBS = 4
 JOB_IDLE_SECONDS = 3 * 3600
 SCAN_EXTENSIONS = (".tif", ".tiff", ".npy")
+PREVIEW_SIZE = 512             # voxels per side of the reduced copy for vertical sections
+PREVIEW_MAX_BYTES = 512 * 1024 ** 2
+ROOT_PREFIX = "pyshape-scan-"
+LOCK_NAME = "server.lock"
 _JOB_ID = re.compile(r"^[0-9a-f]{32}$")
 
 
@@ -57,15 +69,74 @@ class ScanJob:
     segmentation: Optional[dict] = None
     progress: dict = field(default_factory=lambda: {"stage": "", "done": 0, "total": 0})
     lock: threading.Lock = field(default_factory=threading.Lock)
+    preview: Optional[np.ndarray] = None   # reduced copy for vertical sections
+    preview_step: int = 1
+    preview_state: dict = field(default_factory=lambda: {"done": 0, "total": 0, "error": None})
+    closed: bool = False
+
+
+def _try_lock(handle) -> bool:
+    """Non-blocking exclusive lock on the first byte of an open file."""
+    try:
+        if os.name == "nt":
+            import msvcrt
+
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return True
+    except OSError:
+        return False
+
+
+def remove_stale_roots(base: Optional[Path] = None, *, keep: Optional[Path] = None) -> list[Path]:
+    """Remove job folders left by servers that were killed (their lock is free).
+
+    Folders without a lock file (older versions) are removed after an hour.
+    Returns the folders removed.
+    """
+    base = Path(base or tempfile.gettempdir())
+    removed = []
+    for folder in base.glob(f"{ROOT_PREFIX}*"):
+        if not folder.is_dir() or folder == keep:
+            continue
+        lock = folder / LOCK_NAME
+        if lock.exists():
+            try:
+                with lock.open("r+b") as handle:
+                    if not _try_lock(handle):
+                        continue  # a running server owns it
+            except OSError:
+                continue
+        elif time.time() - folder.stat().st_mtime < 3600:
+            continue
+        shutil.rmtree(folder, ignore_errors=True)
+        if not folder.exists():
+            removed.append(folder)
+    return removed
 
 
 class ScanJobs:
-    """The jobs of one server, in a private temporary folder."""
+    """The jobs of one server, in a private temporary folder created with the first job."""
 
     def __init__(self):
-        self.root = Path(tempfile.mkdtemp(prefix="pyshape-scan-"))
+        self.root: Optional[Path] = None
+        self._lock_handle = None
         self.jobs: dict[str, ScanJob] = {}
         self.guard = threading.Lock()
+
+    def _ensure_root(self) -> Path:
+        if self.root is None:
+            remove_stale_roots()
+            self.root = Path(tempfile.mkdtemp(prefix=ROOT_PREFIX))
+            self._lock_handle = (self.root / LOCK_NAME).open("w+b")
+            self._lock_handle.write(b"\0")
+            self._lock_handle.flush()
+            _try_lock(self._lock_handle)
+        return self.root
 
     def expire(self) -> None:
         now = time.monotonic()
@@ -77,6 +148,8 @@ class ScanJobs:
     def _drop(self, job_id: str) -> None:
         job = self.jobs.pop(job_id, None)
         if job is not None:
+            job.closed = True
+            job.preview = None
             shutil.rmtree(job.folder, ignore_errors=True)
 
     def create(self) -> ScanJob:
@@ -86,7 +159,7 @@ class ScanJobs:
                 raise HTTPException(429, f"At most {MAX_JOBS} scans can be open at once; close "
                                          "another Scan page or wait until its job expires.")
             job_id = uuid.uuid4().hex
-            folder = self.root / job_id
+            folder = self._ensure_root() / job_id
             folder.mkdir()
             job = ScanJob(job_id, folder)
             self.jobs[job_id] = job
@@ -110,7 +183,12 @@ class ScanJobs:
         with self.guard:
             for job_id in list(self.jobs):
                 self._drop(job_id)
-        shutil.rmtree(self.root, ignore_errors=True)
+            if self._lock_handle is not None:
+                self._lock_handle.close()
+                self._lock_handle = None
+            if self.root is not None:
+                shutil.rmtree(self.root, ignore_errors=True)
+                self.root = None
 
 
 # --- request and response models -------------------------------------------------
@@ -224,11 +302,36 @@ def _step(shape2d, max_size: int) -> int:
     return max(1, math.ceil(max(shape2d) / max_size))
 
 
-def _binary(array: np.ndarray, dtype: str, step: int) -> Response:
+def _binary(array: np.ndarray, dtype: str, step: int, index: int) -> Response:
     array = np.ascontiguousarray(array, dtype=dtype)
     return Response(array.tobytes(), media_type="application/octet-stream", headers={
         "X-Height": str(array.shape[0]), "X-Width": str(array.shape[1]), "X-Step": str(step),
-        "Cache-Control": "no-store"})
+        "X-Index": str(index), "Cache-Control": "no-store"})
+
+
+def _preview_step(shape, itemsize: int) -> int:
+    step = max(1, math.ceil(max(shape) / PREVIEW_SIZE))
+    while math.prod(math.ceil(n / step) for n in shape) * itemsize > PREVIEW_MAX_BYTES:
+        step += 1
+    return step
+
+
+def _build_preview(job: ScanJob) -> None:
+    """Read every preview_step-th slice once, reduced, for the Y and X sections."""
+    source = job.source
+    step = job.preview_step
+    nz, ny, nx = source.shape
+    try:
+        preview = np.empty((math.ceil(nz / step), math.ceil(ny / step), math.ceil(nx / step)),
+                           dtype=source.dtype)
+        for i, z in enumerate(range(0, nz, step)):
+            if job.closed:
+                return
+            preview[i] = source._slice(z)[::step, ::step]
+            job.preview_state["done"] = i + 1
+        job.preview = preview
+    except Exception as exc:  # reported to the page by the section request
+        job.preview_state["error"] = f"{type(exc).__name__}: {exc}"
 
 
 def _section_shape(shape, axis: str):
@@ -313,6 +416,11 @@ def make_router(jobs: ScanJobs) -> APIRouter:
             except ValueError:
                 kind = "scan"
         job.kind = kind
+        job.preview = None
+        job.preview_step = _preview_step(source.shape, np.dtype(source.dtype).itemsize)
+        job.preview_state = {"done": 0, "total": math.ceil(source.shape[0] / job.preview_step),
+                             "error": None}
+        threading.Thread(target=_build_preview, args=(job,), daemon=True).start()
         low, high = np.percentile(values, [0.1, 99.9])
         if high <= low:
             high = low + 1
@@ -339,10 +447,25 @@ def make_router(jobs: ScanJobs) -> APIRouter:
     def section(job_id: str, axis: Literal["z", "y", "x"] = "z", index: int = Query(0, ge=0),
                 max_size: int = Query(800, ge=64, le=4096)) -> Response:
         """Returns the grey values of a section as little-endian float32, every `X-Step`-th
-        voxel, with the size in the headers `X-Height` and `X-Width`."""
+        voxel, with the size in the headers `X-Height` and `X-Width` and the section shown in
+        `X-Index`. Y and X sections come from a reduced copy that is read in the background
+        after `/open`; until it is ready they answer 409 with the progress."""
         job = opened(job_id)
-        step = _step(_section_shape(job.source.shape, axis), max_size)
-        return _binary(job.source.section(axis, index, step), "<f4", step)
+        if axis == "z":
+            step = _step(_section_shape(job.source.shape, axis), max_size)
+            index = min(index, job.source.shape[0] - 1)
+            return _binary(job.source.section(axis, index, step), "<f4", step, index)
+        state = job.preview_state
+        if job.preview is None:
+            if state["error"]:
+                raise HTTPException(500, f"Could not prepare the vertical sections: {state['error']}")
+            raise HTTPException(409, f"Preparing the vertical sections: {state['done']} of "
+                                     f"{state['total']} slices read.")
+        step = job.preview_step
+        n = job.source.shape["zyx".index(axis)]
+        local = min(index, n - 1) // step
+        data = job.preview[:, local, :] if axis == "y" else job.preview[:, :, local]
+        return _binary(data, "<f4", step, local * step)
 
     @router.get("/jobs/{job_id}/labels-section", summary="Grain labels of a section",
                 response_class=Response)
@@ -355,7 +478,12 @@ def make_router(jobs: ScanJobs) -> APIRouter:
         if job.labels is None:
             raise HTTPException(409, "Segment the scan first.")
         shape = job.source.shape
-        step = _step(_section_shape(shape, axis), max_size)
+        if axis == "z":
+            step = _step(_section_shape(shape, axis), max_size)
+            index = min(index, shape[0] - 1)
+        else:  # the grid of the reduced copy, as /section
+            step = job.preview_step
+            index = (min(index, shape["zyx".index(axis)] - 1) // step) * step
         full = np.zeros(_section_shape(shape, axis), dtype=np.uint32)
         zs, ys, xs = job.crop
         axis_slice = {"z": zs, "y": ys, "x": xs}[axis]
@@ -367,7 +495,7 @@ def make_router(jobs: ScanJobs) -> APIRouter:
                 full[zs, xs] = job.labels[:, local, :]
             else:
                 full[zs, ys] = job.labels[:, :, local]
-        return _binary(full[::step, ::step], "<u4", step)
+        return _binary(full[::step, ::step], "<u4", step, index)
 
     @router.post("/jobs/{job_id}/segment", summary="Segment the scan (or read the labels)",
                  response_model=SegmentResponse)

@@ -1,5 +1,7 @@
 """Scan page API (#1): upload slices, open, preview, segment, analyse, delete."""
 import io
+import os
+import time
 
 import numpy as np
 import pytest
@@ -43,7 +45,13 @@ def test_scan_workflow(client):
     assert 100 < info["suggested_threshold"] < 600
     assert len(info["histogram"]["counts"]) == 256
 
-    response = client.get(f"/api/scan/jobs/{job}/section", params={"axis": "y", "index": 30})
+    for _ in range(200):  # Y and X sections wait for the reduced copy read in the background
+        response = client.get(f"/api/scan/jobs/{job}/section", params={"axis": "y", "index": 30})
+        if response.status_code != 409:
+            break
+        assert "Preparing the vertical sections" in response.json()["detail"]
+        time.sleep(0.05)
+    assert response.headers["X-Index"] == "30" and response.headers["X-Step"] == "1"
     h, w = int(response.headers["X-Height"]), int(response.headers["X-Width"])
     section = np.frombuffer(response.content, dtype="<f4").reshape(h, w)
     np.testing.assert_array_equal(section, volume[:, 30, :])
@@ -102,3 +110,29 @@ def test_scan_job_errors(client):
     for _ in range(3):
         client.post("/api/scan/jobs")
     assert client.post("/api/scan/jobs").status_code == 429  # at most 4 jobs
+
+
+def test_stale_job_folders_are_removed(tmp_path):
+    from pyshape.web_scan import LOCK_NAME, ScanJobs, remove_stale_roots
+
+    stale = tmp_path / "pyshape-scan-old"
+    (stale / "job").mkdir(parents=True)
+    (stale / LOCK_NAME).write_bytes(b"\0")             # lock file nobody holds: killed server
+    unlocked_old = tmp_path / "pyshape-scan-ancient"   # no lock file, older than an hour
+    unlocked_old.mkdir()
+    os.utime(unlocked_old, (time.time() - 7200, time.time() - 7200))
+    recent = tmp_path / "pyshape-scan-recent"          # no lock file, recent: kept
+    recent.mkdir()
+    jobs = ScanJobs()
+    assert jobs.root is None                            # nothing created before the first job
+    jobs.create()                                       # in the real temporary folder
+    try:
+        held = jobs.root
+        removed = remove_stale_roots(tmp_path)
+        assert sorted(p.name for p in removed) == ["pyshape-scan-ancient", "pyshape-scan-old"]
+        assert recent.exists()
+        assert held not in remove_stale_roots(held.parent)  # a running server's folder stays
+        assert held.exists()
+    finally:
+        jobs.close()
+    assert not held.exists()
