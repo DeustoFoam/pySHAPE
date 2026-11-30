@@ -3,6 +3,7 @@
   "analysis.AXES_METHODS": "bounding.AXES_METHODS",
   "analysis.CAVITY_MODES": "preprocess.CAVITY_MODES",
   "analysis.LoadedGeometry": "io.LoadedGeometry",
+  "analysis.MINIMAL_BOX_OBJECTIVES": "bounding.MINIMAL_BOX_OBJECTIVES",
   "analysis.closed_surface_inertia_tensor": "geometry.closed_surface_inertia_tensor",
   "analysis.csv_text": "export.csv_text",
   "analysis.fitted_ellipsoid": "ellipsoid.fitted_ellipsoid",
@@ -12,6 +13,7 @@
   "analysis.form_parameters_zingg": "form.form_parameters_zingg",
   "analysis.inertia_ellipsoid_from_moments": "ellipsoid.inertia_ellipsoid_from_moments",
   "analysis.load_geometry": "io.load_geometry",
+  "analysis.min_bounding_sphere": "bounding.min_bounding_sphere",
   "analysis.open_mesh_warning": "repair.open_mesh_warning",
   "analysis.oriented_box": "bounding.oriented_box",
   "analysis.prepare_mesh": "preprocess.prepare_mesh",
@@ -41,6 +43,7 @@
   "gui.apply_output_units": "analysis.apply_output_units",
   "gui.axis_triad": "gui_core.axis_triad",
   "gui.compute_metrics": "gui_core.compute_metrics",
+  "gui.convex_hull_mesh": "analysis.convex_hull_mesh",
   "gui.face_normals": "gui_core.face_normals",
   "gui.geo_metadata_rows": "gui_core.geo_metadata_rows",
   "gui.load_geometry": "gui_core.load_geometry",
@@ -81,6 +84,7 @@
   "web.analyze_mesh": "analysis.analyze_mesh",
   "web.attach_source": "analysis.attach_source",
   "web.compute_metrics": "analysis.compute_metrics",
+  "web.convex_hull_mesh": "analysis.convex_hull_mesh",
   "web.load_geometry": "io.load_geometry",
   "web.prepare_solid": "preprocess.prepare_solid",
   "web.scale_nodes": "analysis.scale_nodes"
@@ -95,6 +99,9 @@
     "--cavities": {
      "choices": "list(CAVITY_MODES)",
      "default": "'fill'"
+    },
+    "--convex-hull": {
+     "action": "'store_true'"
     },
     "--keys": {},
     "--no-overwrite": {
@@ -188,11 +195,14 @@
   "OrientedBox",
   "PreparedSolid",
   "RepairReport",
+  "Sphere",
+  "aabb_box",
   "analyze_file",
   "analyze_folder",
   "analyze_mesh",
   "closed_surface_inertia_tensor",
   "compute_metrics",
+  "convex_hull_mesh",
   "convexity",
   "diagnose_mesh",
   "find_particle_files",
@@ -206,7 +216,11 @@
   "inertia_ellipsoid",
   "load_geometry",
   "load_stl",
+  "min_bounding_sphere",
+  "min_sum_edges_box",
+  "min_surface_area_box",
   "min_volume_box",
+  "minimal_box",
   "oriented_box",
   "pca_box",
   "prepare_mesh",
@@ -298,6 +312,12 @@
      "default": "'fill'",
      "kind": "positional_or_keyword",
      "name": "cavities"
+    },
+    {
+     "annotation": "bool",
+     "default": "False",
+     "kind": "positional_or_keyword",
+     "name": "convex_hull"
     }
    ],
    "returns": null
@@ -470,6 +490,12 @@
      "default": "'fill'",
      "kind": "keyword_only",
      "name": "cavities"
+    },
+    {
+     "annotation": "bool",
+     "default": "False",
+     "kind": "keyword_only",
+     "name": "convex_hull"
     }
    ],
    "returns": "AnalysisResult"
@@ -516,6 +542,12 @@
      "default": "'fill'",
      "kind": "keyword_only",
      "name": "cavities"
+    },
+    {
+     "annotation": "bool",
+     "default": "False",
+     "kind": "keyword_only",
+     "name": "convex_hull"
     }
    ],
    "returns": "AnalysisResult"
@@ -606,9 +638,31 @@
      "default": "'fill'",
      "kind": "keyword_only",
      "name": "cavities"
+    },
+    {
+     "annotation": "bool",
+     "default": "False",
+     "kind": "keyword_only",
+     "name": "convex_hull"
     }
    ],
    "returns": "list[Metric]"
+  },
+  "analysis.convex_hull_mesh": {
+   "bases": [],
+   "deprecated": null,
+   "exported": true,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "ArrayLike",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "nodes"
+    }
+   ],
+   "returns": "tuple[np.ndarray, np.ndarray]"
   },
   "analysis.convex_hull_volume": {
    "bases": [],
@@ -931,6 +985,12 @@
      "default": "'fill'",
      "kind": "keyword_only",
      "name": "cavities"
+    },
+    {
+     "annotation": "bool",
+     "default": "False",
+     "kind": "keyword_only",
+     "name": "convex_hull"
     }
    ],
    "returns": "BatchResult"
@@ -1012,6 +1072,24 @@
    "params": [],
    "returns": null
   },
+  "bounding.OrientedBox.sum_edges": {
+   "bases": [],
+   "deprecated": null,
+   "exported": true,
+   "interface": false,
+   "kind": "property",
+   "params": [],
+   "returns": "float"
+  },
+  "bounding.OrientedBox.surface_area": {
+   "bases": [],
+   "deprecated": null,
+   "exported": true,
+   "interface": false,
+   "kind": "property",
+   "params": [],
+   "returns": "float"
+  },
   "bounding.OrientedBox.volume": {
    "bases": [],
    "deprecated": null,
@@ -1020,6 +1098,96 @@
    "kind": "property",
    "params": [],
    "returns": "float"
+  },
+  "bounding.Sphere": {
+   "bases": [
+    "NamedTuple"
+   ],
+   "deprecated": null,
+   "exported": true,
+   "interface": false,
+   "kind": "class",
+   "params": [],
+   "returns": null
+  },
+  "bounding.Sphere.diameter": {
+   "bases": [],
+   "deprecated": null,
+   "exported": true,
+   "interface": false,
+   "kind": "property",
+   "params": [],
+   "returns": "float"
+  },
+  "bounding.aabb_box": {
+   "bases": [],
+   "deprecated": null,
+   "exported": true,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "ArrayLike",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "nodes"
+    }
+   ],
+   "returns": "OrientedBox"
+  },
+  "bounding.min_bounding_sphere": {
+   "bases": [],
+   "deprecated": null,
+   "exported": true,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "ArrayLike",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "nodes"
+    },
+    {
+     "annotation": "int",
+     "default": "0",
+     "kind": "keyword_only",
+     "name": "seed"
+    }
+   ],
+   "returns": "Sphere"
+  },
+  "bounding.min_sum_edges_box": {
+   "bases": [],
+   "deprecated": null,
+   "exported": true,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "ArrayLike",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "nodes"
+    }
+   ],
+   "returns": "OrientedBox"
+  },
+  "bounding.min_surface_area_box": {
+   "bases": [],
+   "deprecated": null,
+   "exported": true,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "ArrayLike",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "nodes"
+    }
+   ],
+   "returns": "OrientedBox"
   },
   "bounding.min_volume_box": {
    "bases": [],
@@ -1033,6 +1201,28 @@
      "default": null,
      "kind": "positional_or_keyword",
      "name": "nodes"
+    }
+   ],
+   "returns": "OrientedBox"
+  },
+  "bounding.minimal_box": {
+   "bases": [],
+   "deprecated": null,
+   "exported": true,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "ArrayLike",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "nodes"
+    },
+    {
+     "annotation": "str",
+     "default": "'volume'",
+     "kind": "positional_or_keyword",
+     "name": "objective"
     }
    ],
    "returns": "OrientedBox"

@@ -446,6 +446,15 @@ def cases() -> list[dict]:
         for axes in ("pca", "min_volume", "inertia_ellipsoid", "fitted_ellipsoid"):
             out.append({"id": f"{name}|axes={axes}", "mesh": name, "axes": axes,
                         "units": "as-is", "output_units": "m"})
+    # Methods added in 0.2.2, on a few meshes (the minimal boxes are slow).
+    for name in ("cuboid_4x2x1_rotated", "regular_tetrahedron", "rough_particle"):
+        for axes in ("min_surface_area", "min_sum_edges", "aabb"):
+            out.append({"id": f"{name}|axes={axes}", "mesh": name, "axes": axes,
+                        "units": "as-is", "output_units": "m"})
+    for name in ("torus_3_1", "file:synthetic/open_ellipsoid.stl"):
+        out.append({"id": f"{name}|axes=min_volume|convex_hull", "mesh": name,
+                    "axes": "min_volume", "units": "as-is", "output_units": "m",
+                    "convex_hull": True})
     out.append({"id": "cuboid_4x2x1_rotated|units=mm->um", "mesh": "cuboid_4x2x1_rotated",
                 "axes": "min_volume", "units": "mm", "output_units": "um"})
     # Nested shells as cavities (static files in examples/assets/synthetic).
@@ -466,6 +475,8 @@ def run_case(case: dict, meshes: dict) -> dict:
     options = dict(axes=case["axes"], units=case["units"], output_units=case["output_units"])
     if case.get("cavities", "fill") != "fill":
         options["cavities"] = case["cavities"]
+    if case.get("convex_hull"):
+        options["convex_hull"] = True
     if isinstance(mesh, Path):
         geometry = load_geometry(mesh)
         nodes, faces = geometry.nodes, geometry.faces

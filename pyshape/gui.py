@@ -7,11 +7,13 @@ Lets a user:
   * export the ticked parameters to CSV next to the input file, with a
     configurable filename suffix and optional progressive numbering to
     avoid overwriting previous exports,
-  * choose how the principal dimensions S, I, L are measured (PCA or
-    minimum-volume box, inertia-equivalent or fitted ellipsoid) and how nested
-    closed shells are treated ("Nested shells": all solid, or cavities),
-  * preview the geometry in a slowly auto-rotating 3D view with an XYZ axes
-    triad scaled to the mesh's bounding box, drawn beneath the translucent
+  * choose how the principal dimensions S, I, L are measured (PCA, minimal
+    or axis-aligned box, inertia-equivalent or fitted ellipsoid), how nested
+    closed shells are treated ("Nested shells": all solid, or cavities) and
+    whether the convex hull is analysed instead of the particle,
+  * preview the geometry in a slowly auto-rotating 3D view, with coordinates
+    in the length unit of the results and an XYZ axes triad scaled to the
+    mesh's bounding box, drawn beneath the translucent
     surface; each triangle is coloured by the side facing the viewer (light
     blue outside, darker blue inside), cavity walls are orange, and an opacity
     slider (5 to 100 %, default 20 %) controls how much shows through,
@@ -40,7 +42,9 @@ from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 from .analysis import (
     OUTPUT_UNITS,
     UNIT_SCALES,
+    _UNIT_SYMBOLS,
     apply_output_units,
+    convex_hull_mesh,
     resolve_output_units,
     scale_nodes,
     unit_label,
@@ -142,6 +146,7 @@ class ShapeGUI(tk.Tk):
         self.loaded_units = "as-is"
         self.loaded_scale = 1.0
         self.output_effective = "m"
+        self.metrics_hull = False  # whether the results on screen are of the convex hull
         self.metrics: list[Metric] = []
         self.metric_vars: Dict[str, tk.BooleanVar] = {}
 
@@ -205,7 +210,7 @@ class ShapeGUI(tk.Tk):
         self.output_units_combo.grid(row=row, column=1, sticky="w", pady=(4, 0))
         self._tooltip(self.output_units_combo, "output_units")
         self.units_var.trace_add("write", lambda *a: self._sync_output_state())
-        self.output_units_var.trace_add("write", lambda *a: self._refresh_units_summary())
+        self.output_units_var.trace_add("write", lambda *a: self._on_output_units())
         self._sync_output_state()
         row += 1
         ttk.Label(parent, text=UNITS_HINT, foreground="#555", wraplength=320, justify="left").grid(
@@ -236,6 +241,20 @@ class ShapeGUI(tk.Tk):
         cavities_combo.grid(row=row, column=1, sticky="w", pady=(6, 0))
         cavities_combo.bind("<<ComboboxSelected>>", lambda _event: self._prepare_loaded())
         self._tooltip(cavities_combo, "cavities")
+        row += 1
+
+        hull_frame = ttk.Frame(parent)
+        hull_frame.grid(row=row, column=0, columnspan=3, sticky="w", pady=(4, 0))
+        self.hull_var = tk.BooleanVar(value=False)
+        hull_check = ttk.Checkbutton(
+            hull_frame, text="Analyse the convex hull instead of the particle",
+            variable=self.hull_var, command=self._prepare_loaded,
+        )
+        hull_check.pack(side="left")
+        self._tooltip(hull_check, "convex_hull")
+        entry = descriptors.control_help("convex_hull")
+        if entry is not None:
+            self._help_button(hull_frame, "Convex hull", entry).pack(side="left", padx=(4, 0))
         row += 1
 
         load = ttk.Button(parent, text="Load", command=self.load_mesh)
@@ -394,7 +413,7 @@ class ShapeGUI(tk.Tk):
         try:
             geo = load_geometry(path)
             nodes, scale = scale_nodes(geo.nodes, units)
-            solid = prepare_solid(nodes, geo.faces, cavities=self.cavities_var.get())
+            prepared = self._prepare(nodes, geo.faces)
         except Exception as exc:
             messagebox.showerror("Load error", str(exc))
             return
@@ -404,8 +423,7 @@ class ShapeGUI(tk.Tk):
         note = open_mesh_warning(geo.nodes, geo.faces) if _volume_error(geo.faces) else None
         self.mesh_notes = [note] if note else []
         self.raw_nodes, self.raw_faces = nodes, geo.faces
-        self.nodes, self.faces = solid.nodes, solid.faces
-        self.cavity_mask = solid.cavity_faces
+        self.nodes, self.faces, self.cavity_mask = prepared
         nodes, faces = self.nodes, self.faces
         self.loaded_units, self.loaded_scale = units, scale
         self.metrics = []
@@ -427,16 +445,23 @@ class ShapeGUI(tk.Tk):
         if geo.warnings:
             messagebox.showwarning("Read with a fallback", "\n\n".join(geo.warnings))
 
+    def _prepare(self, nodes, faces):
+        """Surface to show: the prepared mesh, or its convex hull; with cavity-wall flags."""
+        if self.hull_var.get():
+            nodes, faces = convex_hull_mesh(nodes)
+        solid = prepare_solid(nodes, faces, cavities=self.cavities_var.get())
+        return solid.nodes, solid.faces, solid.cavity_faces
+
     def _prepare_loaded(self):
-        """Prepare the loaded mesh again after the nested-shell choice changed."""
+        """Prepare the loaded mesh again after the nested-shell or convex-hull choice changed."""
         if getattr(self, "raw_nodes", None) is None:
             return
         try:
-            solid = prepare_solid(self.raw_nodes, self.raw_faces, cavities=self.cavities_var.get())
+            prepared = self._prepare(self.raw_nodes, self.raw_faces)
         except Exception as exc:
             messagebox.showerror("Preparation error", str(exc))
             return
-        self.nodes, self.faces, self.cavity_mask = solid.nodes, solid.faces, solid.cavity_faces
+        self.nodes, self.faces, self.cavity_mask = prepared
         self.metrics = []
         self._clear_results()
         self._render_mesh()
@@ -444,6 +469,20 @@ class ShapeGUI(tk.Tk):
     def _output_choice(self) -> str:
         choice = self.output_units_var.get()
         return "same" if choice == SAME_AS_INPUT else choice
+
+    def _on_output_units(self):
+        self._refresh_units_summary()
+        if self.nodes is not None:
+            self._render_mesh()
+
+    def _display_units(self) -> tuple[float, str]:
+        """Factor from the stored coordinates (metres, or input units for as-is) to the
+        coordinates shown in the preview, and the name of their unit."""
+        effective = (self.output_effective if self.metrics
+                     else resolve_output_units(self.loaded_units, self._output_choice()))
+        if effective == "as-is":
+            return 1.0, "input units"
+        return 1.0 / OUTPUT_UNITS[effective], _UNIT_SYMBOLS[effective]
 
     def _sync_output_state(self):
         """Output units are meaningless for as-is input: disable the selector."""
@@ -479,15 +518,18 @@ class ShapeGUI(tk.Tk):
             return
         try:
             self.metrics = compute_metrics(self.raw_nodes, self.raw_faces, axes=self.axes_var.get(),
-                                           cavities=self.cavities_var.get())
+                                           cavities=self.cavities_var.get(),
+                                           convex_hull=self.hull_var.get())
         except Exception as exc:
             messagebox.showerror("Compute error", str(exc))
             return
         self.output_effective, _ = apply_output_units(
             self.metrics, self.loaded_units, self._output_choice(),
         )
+        self.metrics_hull = self.hull_var.get()
         self._refresh_units_summary()
         self._populate_results()
+        self._render_mesh()
 
     def _populate_results(self):
         self._clear_results()
@@ -636,7 +678,8 @@ class ShapeGUI(tk.Tk):
             return
         try:
             write_csv(out_path, selected, source_name=self.geo.source_path.name,
-                      metadata=geo_metadata_rows(self.geo)
+                      metadata=([("analysed", "convex_hull", "")] if self.metrics_hull else [])
+                      + geo_metadata_rows(self.geo)
                       + [("warning", text, "") for text in self.mesh_notes])
         except Exception as exc:
             messagebox.showerror("Export error", str(exc))
@@ -649,11 +692,16 @@ class ShapeGUI(tk.Tk):
     def _render_mesh(self):
         self.ax.clear()
         self._mesh_collection = None
-        self.ax.set_title("Geometry preview")
         if self.nodes is None or self.faces is None:
+            self.ax.set_title("Geometry preview")
             self.canvas.draw()
             return
-        verts = [self.nodes[idx] for idx in self.faces]
+        # Coordinates in the length unit of the results (the stored mesh is in metres).
+        factor, unit = self._display_units()
+        shown = self.nodes * factor
+        self.ax.set_title(("Convex hull" if self.hull_var.get() else "Geometry preview")
+                          + f" ({unit})")
+        verts = [shown[idx] for idx in self.faces]
         # Edges help on coarse meshes but turn dense meshes black; shade instead.
         dense = len(self.faces) > EDGE_FACE_LIMIT
         self._normals = face_normals(self.nodes, self.faces)
@@ -669,8 +717,8 @@ class ShapeGUI(tk.Tk):
         self._mesh_collection.set_zorder(2)
         self.ax.add_collection3d(self._mesh_collection)
 
-        mins = self.nodes.min(axis=0)
-        maxs = self.nodes.max(axis=0)
+        mins = shown.min(axis=0)
+        maxs = shown.max(axis=0)
         center = (mins + maxs) / 2.0
         size = float((maxs - mins).max())
         if size <= 0:
@@ -681,7 +729,7 @@ class ShapeGUI(tk.Tk):
         self.ax.set_zlim(*lims[2])
         self.ax.set_box_aspect([1, 1, 1])
 
-        self._draw_axis_triad()
+        self._draw_axis_triad(shown)
         self.ax.view_init(elev=20, azim=self._azim)
         self._mesh_collection.set_facecolor(self._face_colors())
         self.canvas.draw()
@@ -708,8 +756,8 @@ class ShapeGUI(tk.Tk):
                 float(self.ax.elev), float(self.ax.azim)):
             self.after_idle(self._recolor_mesh)
 
-    def _draw_axis_triad(self):
-        center, length = axis_triad(self.nodes)
+    def _draw_axis_triad(self, nodes):
+        center, length = axis_triad(nodes)
         colors = {"X": "r", "Y": "g", "Z": "b"}
         for axis_name, direction in zip("XYZ", np.eye(3)):
             end = center + direction * length

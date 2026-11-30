@@ -122,10 +122,12 @@ def analyze_folder(
     progress: Optional[Callable[[int, int, BatchItem], None]] = None,
     strict_stl: bool = False,
     cavities: str = "fill",
+    convex_hull: bool = False,
 ) -> BatchResult:
     """Analyse every supported particle file in ``folder``.
 
-    ``units``, ``axes``, ``output_units``, ``strict_stl`` and ``cavities`` are as in
+    ``units``, ``axes``, ``output_units``, ``strict_stl``, ``cavities`` and
+    ``convex_hull`` are as in
     :func:`pyshape.analyze_file` and apply to every file; warnings (e.g. an STL
     file read by the trimesh fallback) are in each item's ``result.warnings``. With ``write_csv`` (default) each result is
     written next to its input as ``<stem><suffix>.csv`` (``keys`` selects the
@@ -156,7 +158,7 @@ def analyze_folder(
         try:
             item.result = analyze_file(
                 path, units=units, axes=axes, output_units=output_units, strict_stl=strict_stl,
-                cavities=cavities,
+                cavities=cavities, convex_hull=convex_hull,
             )
             if write_csv:
                 text = item.result.to_csv(keys)
@@ -207,6 +209,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--cavities", default="fill", choices=list(CAVITY_MODES),
                         help="nested closed shells: fill (all solid; default) or keep "
                              "(even-odd rule: a shell inside another is a cavity)")
+    parser.add_argument("--convex-hull", action="store_true",
+                        help="analyse the convex hull of each particle instead of the "
+                             "particle (needs scipy)")
     parser.add_argument("--strict-stl", action="store_true",
                         help="read STL files only with the built-in parser: a file it "
                              "rejects fails instead of being retried with trimesh")
@@ -225,7 +230,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             keys=None if args.keys is None else args.keys.split(","), suffix=args.suffix,
             avoid_overwrite=args.no_overwrite, recursive=args.recursive,
             summary=args.summary, progress=report, strict_stl=args.strict_stl,
-            cavities=args.cavities,
+            cavities=args.cavities, convex_hull=args.convex_hull,
         )
     except (ValueError, NotADirectoryError) as exc:
         parser.error(str(exc))

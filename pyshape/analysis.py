@@ -8,7 +8,7 @@ from typing import Iterable, Optional
 import numpy as np
 from numpy.typing import ArrayLike
 
-from .bounding import AXES_METHODS, oriented_box
+from .bounding import AXES_METHODS, MINIMAL_BOX_OBJECTIVES, min_bounding_sphere, oriented_box
 from .ellipsoid import fitted_ellipsoid, inertia_ellipsoid_from_moments
 from .export import csv_text
 from .form import (
@@ -35,10 +35,16 @@ GROUP_SURFACE_FORM = "Form, surface-based (independent of the box)"
 # Per axes method: short label used in metric labels, name of the source of
 # S, I, L, and the group of S, I, L.
 AXES_SOURCES = {"pca": "PCA box", "min_volume": "minimum-volume box",
+                "min_surface_area": "minimum-surface-area box",
+                "min_sum_edges": "minimum-edge-sum box",
+                "aabb": "axis-aligned box",
                 "inertia_ellipsoid": "inertia-equivalent ellipsoid",
                 "fitted_ellipsoid": "fitted ellipsoid"}
 AXES_LABELS = {method: (short, f"Principal dimensions ({AXES_SOURCES[method]})")
                for method, short in (("pca", "PCA"), ("min_volume", "min. volume box"),
+                                     ("min_surface_area", "min. area box"),
+                                     ("min_sum_edges", "min. edge-sum box"),
+                                     ("aabb", "axis-aligned box"),
                                      ("inertia_ellipsoid", "inertia ellipsoid"),
                                      ("fitted_ellipsoid", "fitted ellipsoid"))}
 
@@ -54,7 +60,7 @@ LENGTH_POWERS = {
     "surface_area": 2, "surface_area_outer": 2, "volume": 3, "cavity_volume": 3,
     "centroid_x": 1, "centroid_y": 1, "centroid_z": 1,
     "inertia_I1": 5, "inertia_I2": 5, "inertia_I3": 5,
-    "axis_S": 1, "axis_I": 1, "axis_L": 1,
+    "axis_S": 1, "axis_I": 1, "axis_L": 1, "bounding_sphere_diameter": 1,
 }
 _SUPERSCRIPTS = {1: "", 2: "²", 3: "³", 5: "⁵"}
 
@@ -149,7 +155,9 @@ class AnalysisResult:
     ``reader_version`` the trimesh version when trimesh was used, and
     ``warnings`` lists notes about the input, e.g. an STL file read by the
     trimesh fallback. All three are empty for arrays. ``cavities`` records how
-    nested closed shells were treated (``"fill"`` or ``"keep"``).
+    nested closed shells were treated (``"fill"`` or ``"keep"``), and
+    ``convex_hull`` whether the convex hull was analysed instead of the
+    particle.
     """
 
     metrics: list[Metric]
@@ -163,10 +171,14 @@ class AnalysisResult:
     reader_version: Optional[str] = None
     warnings: list[str] = field(default_factory=list)
     cavities: str = "fill"
+    convex_hull: bool = False
 
     def metadata_rows(self) -> list[tuple[str, str, str]]:
-        """CSV rows after ``source_file``: reader, its version and each warning."""
+        """CSV rows after ``source_file``: ``analysed`` (for the convex hull), reader, its
+        version and each warning."""
         rows = []
+        if self.convex_hull:
+            rows.append(("analysed", "convex_hull", ""))
         if self.reader is not None:
             rows.append(("reader", self.reader, ""))
         if self.reader_version is not None:
@@ -270,8 +282,34 @@ def convex_hull_volume(nodes: np.ndarray) -> float:
         raise ValueError("Cannot construct a three-dimensional convex hull") from exc
 
 
+def convex_hull_mesh(nodes: ArrayLike) -> tuple[np.ndarray, np.ndarray]:
+    """Vertices and outward-oriented triangles of the convex hull of ``nodes`` (SciPy).
+
+    Coplanar hull facets are triangulated; only hull vertices are kept.
+    """
+    from scipy.spatial import ConvexHull, QhullError
+
+    points = np.asarray(nodes, dtype=float)
+    origin = points.mean(axis=0)
+    try:
+        hull = ConvexHull(points - origin)
+    except QhullError as exc:
+        raise ValueError("Cannot construct a three-dimensional convex hull") from exc
+    remap = np.full(len(points), -1, dtype=np.intp)
+    remap[hull.vertices] = np.arange(len(hull.vertices))
+    faces = remap[hull.simplices]
+    hull_nodes = points[hull.vertices]
+    # Orient every facet along the outward normal of its plane.
+    tri = hull_nodes[faces]
+    normal = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+    flip = np.einsum("ij,ij->i", normal, hull.equations[:, :3]) < 0
+    faces[flip] = faces[flip][:, ::-1]
+    return hull_nodes, faces
+
+
 def compute_metrics(
     nodes: ArrayLike, faces: ArrayLike, *, axes: str = "pca", cavities: str = "fill",
+    convex_hull: bool = False,
 ) -> list[Metric]:
     """Calculate mesh descriptors with a stable set of keys.
 
@@ -280,13 +318,20 @@ def compute_metrics(
     union (overlap counted once, internal surfaces excluded; several closed
     shells to merge need the ``mesh`` extra). Open meshes retain surface and
     form descriptors but expose volume-dependent metrics as errors. Missing
-    SciPy makes only convexity unavailable with the default PCA axes. The 34
+    SciPy makes only convexity unavailable with the default PCA axes. The 35
     metrics are grouped by what they depend on (:func:`result_groups`).
+
+    ``convex_hull=True`` analyses the convex hull of the particle instead of
+    the particle (as SHAPE's ``Convex_hull`` particle type): every result then
+    refers to the hull, whose convexity is 1. It needs SciPy.
 
     ``axes`` selects how the short/intermediate/long dimensions S, I, L used by
     the axis-based form indices are measured: ``"pca"`` (principal directions
-    of the vertices; default), ``"min_volume"`` (minimum-volume oriented
-    bounding box, which requires SciPy; see :mod:`pyshape.bounding`),
+    of the vertices; default), ``"min_volume"``, ``"min_surface_area"`` or
+    ``"min_sum_edges"`` (oriented bounding box of minimum volume, surface area
+    or S + I + L, which require SciPy; see :mod:`pyshape.bounding`),
+    ``"aabb"`` (box aligned with the coordinate axes, which depends on the
+    orientation of the particle),
     ``"inertia_ellipsoid"`` (full axes of the ellipsoid with the same volume
     and principal moments; needs a closed surface) or ``"fitted_ellipsoid"``
     (area-weighted least-squares ellipsoid through the surface vertices); see
@@ -307,6 +352,15 @@ def compute_metrics(
     """
     if axes not in AXES_METHODS:
         raise ValueError(f"Unknown axes method '{axes}'. Choose one of: {', '.join(AXES_METHODS)}")
+    if convex_hull:
+        try:
+            nodes, faces = convex_hull_mesh(validate_mesh(nodes, faces)[0])
+        except ModuleNotFoundError as exc:
+            if exc.name not in {"scipy", "scipy.spatial"}:
+                raise
+            raise ImportError(
+                "convex_hull=True requires scipy; install with: pip install 'pyshape[analysis]'"
+            ) from exc
     solid = prepare_solid(nodes, faces, cavities=cavities)
     nodes, faces = solid.nodes, solid.faces
     separate_envelope = solid.n_cavities is not None and solid.n_cavities > 0
@@ -352,6 +406,8 @@ def compute_metrics(
     for i, value in enumerate(moments, 1):
         add(f"inertia_I{i}", f"Principal inertia I{i} (unit density)", value,
             GROUP_SIZE, False, volume_error)
+    add("bounding_sphere_diameter", "Diameter of the minimal bounding sphere",
+        min_bounding_sphere(nodes).diameter, GROUP_SIZE, False)
 
     # Envelope (outer surface, cavities filled): the form descriptors use it.
     env_volume, env_centroid, env_moments, env_axes = volume, centroid, moments, principal_axes
@@ -430,7 +486,7 @@ def compute_metrics(
             if exc.name not in {"scipy", "scipy.spatial"}:
                 raise
             raise ImportError(
-                "axes='min_volume' requires scipy; install with: pip install 'pyshape[analysis]'"
+                f"axes='{axes}' requires scipy; install with: pip install 'pyshape[analysis]'"
             ) from exc
     if dims_error is None:
         short, intermediate, long = dims.short, dims.intermediate, dims.long
@@ -467,12 +523,13 @@ def compute_metrics(
 
 def analyze_mesh(
     nodes: ArrayLike, faces: ArrayLike, *, units: str = "as-is", axes: str = "pca",
-    output_units: str = "m", cavities: str = "fill",
+    output_units: str = "m", cavities: str = "fill", convex_hull: bool = False,
 ) -> AnalysisResult:
     """Analyze arrays; explicit physical units convert lengths to metres.
 
-    ``axes`` selects the principal dimensions and ``cavities`` (``"fill"``,
-    default, or ``"keep"``) how nested shells are treated; see
+    ``axes`` selects the principal dimensions, ``cavities`` (``"fill"``,
+    default, or ``"keep"``) how nested shells are treated and
+    ``convex_hull=True`` analyses the convex hull instead of the particle; see
     :func:`compute_metrics`.
     ``output_units`` (``"m"`` by default, or ``"mm"``, ``"um"``, ``"cm"``,
     ``"inch"``, ``"same"``) sets the length unit of the dimensional results;
@@ -486,13 +543,15 @@ def analyze_mesh(
     resolve_output_units(units if units == "as-is" else "m", output_units)  # validate early
     raw_vertices, indices = validate_mesh(nodes, faces)
     vertices, scale = scale_nodes(raw_vertices, units)
-    metrics = compute_metrics(vertices, indices, axes=axes, cavities=cavities)
+    metrics = compute_metrics(vertices, indices, axes=axes, cavities=cavities,
+                              convex_hull=convex_hull)
     effective, factor = apply_output_units(metrics, units, output_units)
     result = AnalysisResult(
         metrics, input_units=units, scale_factor=scale, axes_method=axes,
         output_units=effective, output_scale=factor, cavities=cavities,
+        convex_hull=convex_hull,
     )
-    if any(m.key == "volume" and m.error == _NOT_CLOSED for m in metrics):
+    if not convex_hull and any(m.key == "volume" and m.error == _NOT_CLOSED for m in metrics):
         note = open_mesh_warning(raw_vertices, indices)
         if note:
             result.warnings.append(note)
@@ -501,7 +560,7 @@ def analyze_mesh(
 
 def analyze_file(
     path: str | Path, *, units: str = "as-is", axes: str = "pca", output_units: str = "m",
-    strict_stl: bool = False, cavities: str = "fill",
+    strict_stl: bool = False, cavities: str = "fill", convex_hull: bool = False,
 ) -> AnalysisResult:
     """Load and analyze a supported mesh file; no GUI or server is needed.
 
@@ -514,7 +573,7 @@ def analyze_file(
     geometry = load_geometry(path, strict_stl=strict_stl)
     result = analyze_mesh(
         geometry.nodes, geometry.faces, units=units, axes=axes, output_units=output_units,
-        cavities=cavities,
+        cavities=cavities, convex_hull=convex_hull,
     )
     return attach_source(result, geometry)
 

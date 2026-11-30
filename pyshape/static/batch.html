@@ -51,6 +51,9 @@
         <select id="axes" name="axes">
           <option value="pca">PCA-aligned box (fast)</option>
           <option value="min_volume">Minimum-volume box</option>
+          <option value="min_surface_area">Minimum-surface-area box</option>
+          <option value="min_sum_edges">Minimum-edge-sum box</option>
+          <option value="aabb">Axis-aligned box (depends on orientation)</option>
           <option value="inertia_ellipsoid">Inertia-equivalent ellipsoid</option>
           <option value="fitted_ellipsoid">Fitted ellipsoid (least squares)</option>
         </select>
@@ -59,6 +62,7 @@
           <option value="fill">All solid (fill)</option>
           <option value="keep">Inner shells are cavities (keep)</option>
         </select>
+        <label class="check" data-help="convex_hull"><input id="convex-hull" type="checkbox"> Analyse the convex hull instead of the particle</label>
         <p class="hint">The same settings apply to every file. They work as on the
           single-particle page.</p>
         <label for="suffix" data-help="suffix">CSV filename suffix</label>

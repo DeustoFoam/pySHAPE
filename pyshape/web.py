@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 from . import __version__
 from .analysis import (
     AXES_LABELS, LENGTH_POWERS, OUTPUT_UNITS, UNIT_SCALES,
-    AnalysisResult, analyze_mesh, attach_source, compute_metrics, scale_nodes,
+    AnalysisResult, analyze_mesh, attach_source, compute_metrics, convex_hull_mesh, scale_nodes,
 )
 from . import descriptors
 from . import io as io_module
@@ -60,11 +60,13 @@ class Preview(BaseModel):
 
 
 class AnalysisResponse(BaseModel):
-    metrics: list[MetricRecord] = Field(description="All 34 results, in a fixed order.")
+    metrics: list[MetricRecord] = Field(description="All 35 results, in a fixed order.")
     source_name: Optional[str] = Field(description="Uploaded file name, without folders.")
     input_units: str = Field(description="Units of the coordinates in the file.")
     scale_factor: float = Field(description="Metres per input unit (1 for as-is).")
-    axes_method: str = Field(description="How S, I and L were measured: pca, min_volume, inertia_ellipsoid or fitted_ellipsoid.")
+    axes_method: str = Field(description="How S, I and L were measured: pca, min_volume, "
+                             "min_surface_area, min_sum_edges, aabb, inertia_ellipsoid or "
+                             "fitted_ellipsoid.")
     output_units: str = Field(description="Length unit of the results, or as-is.")
     output_scale: float = Field(description="Factor applied to lengths after conversion to metres.")
     reader: Optional[str] = Field(description="Reader of the file: `builtin-stl` (STL, built-in "
@@ -77,6 +79,8 @@ class AnalysisResponse(BaseModel):
     cavities: str = Field(description="How nested closed shells were treated: `fill` (all "
                           "solid) or `keep` (even-odd rule: a shell inside one other shell is a "
                           "cavity, inside two a solid island).")
+    convex_hull: bool = Field(False, description="True when the convex hull of the particle "
+                              "was analysed instead of the particle.")
     preview: Optional[Preview] = Field(None, description="Only with `include_preview=true`.")
     csv: Optional[str] = Field(None, description="Only with `include_csv=true`: the CSV text "
                                "that `/api/export` returns for the same request.")
@@ -155,8 +159,10 @@ def _choices(values) -> dict[str, object]:
 UNITS_DOC = ("Units of the coordinates in the file. `as-is` keeps them unchanged, and the "
              "results are then in the file's own units.")
 AXES_DOC = ("How the principal dimensions S, I, L are measured: `pca` (box aligned with the "
-            "principal directions, fast), `min_volume` (minimum-volume box, "
-            "orientation-independent, slower), `inertia_ellipsoid` (full axes of the "
+            "principal directions, fast), `min_volume`, `min_surface_area` or `min_sum_edges` "
+            "(box of minimum volume, surface area or S + I + L; orientation-independent, "
+            "slower), `aabb` (box aligned with the coordinate axes of the file; depends on "
+            "the orientation), `inertia_ellipsoid` (full axes of the "
             "ellipsoid with the same volume and principal moments of inertia) or "
             "`fitted_ellipsoid` (area-weighted least-squares ellipsoid through the surface "
             "vertices). Ellipsoid axes are not enclosing dimensions.")
@@ -166,6 +172,8 @@ CAVITIES_DOC = ("How nested closed shells are treated: `fill` (default; every sh
                 "centroid, inertia and `surface_area` refer to the material, the form "
                 "descriptors to the outer envelope, and `n_cavities`, `cavity_volume` and "
                 "`porosity` are reported (with `fill` they are unavailable, with the reason).")
+HULL_DOC = ("Analyse the convex hull of the particle instead of the particle (needs scipy). "
+            "Every result then refers to the hull; its convexity is 1.")
 OUTPUT_DOC = ("Length unit of the results: areas in its square, volumes in its cube, "
               "inertia per unit density in its fifth power. `same` follows `units`. "
               "Ignored when `units` is `as-is`.")
@@ -253,7 +261,7 @@ def _glb_external_references(path: Path) -> list[str]:
 
 def _analyze_upload(
     file: UploadFile, units: str, axes: str = "pca", output_units: str = "m",
-    cavities: str = "fill",
+    cavities: str = "fill", convex_hull: bool = False,
 ) -> tuple[AnalysisResult, np.ndarray, np.ndarray]:
     name = (file.filename or "").replace("\\", "/").rsplit("/", 1)[-1]
     # The reader is chosen by the extension (io.load_geometry); every mesh is
@@ -308,15 +316,17 @@ def _analyze_upload(
         try:
             result = analyze_mesh(
                 geometry.nodes, geometry.faces, units=units, axes=axes, output_units=output_units,
-                cavities=cavities,
+                cavities=cavities, convex_hull=convex_hull,
             )
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
         except ImportError as exc:
             raise HTTPException(503, str(exc)) from exc
         attach_source(result, geometry, name)  # file name, reader and load warnings
-        nodes, _ = scale_nodes(geometry.nodes, units)
-        return result, nodes, geometry.faces
+        nodes, faces = scale_nodes(geometry.nodes, units)[0], geometry.faces
+        if convex_hull:
+            nodes, faces = convex_hull_mesh(nodes)
+        return result, nodes, faces
 
 
 def _cluster_vertices(nodes: np.ndarray, faces: np.ndarray, cells: int) -> tuple[np.ndarray, np.ndarray]:
@@ -444,11 +454,13 @@ def create_app() -> FastAPI:
                                  "`/api/export` would return, so one request gives both."),
         keys: Optional[str] = Form(None, description="With `include_csv`: " + KEYS_DOC),
         cavities: str = Form("fill", description=CAVITIES_DOC, **_choices(CAVITY_MODES)),
+        convex_hull: bool = Form(False, description=HULL_DOC),
     ) -> dict[str, object]:
         """Returns every result of the particle as a record with key, label, group,
         value, unit and, when unavailable, the reason, together with the units and
         method used. The records match `pyshape.analyze_file(...).to_dict()`."""
-        result, nodes, faces = _analyze_upload(file, units, axes, output_units, cavities)
+        result, nodes, faces = _analyze_upload(file, units, axes, output_units, cavities,
+                                               convex_hull)
         payload = result.to_dict()
         if include_preview:
             payload["preview"] = _preview(nodes, faces, cavities)
@@ -481,10 +493,11 @@ def create_app() -> FastAPI:
         output_units: str = Form("m", description=OUTPUT_DOC,
                                  **_choices(["same", *OUTPUT_UNITS])),
         cavities: str = Form("fill", description=CAVITIES_DOC, **_choices(CAVITY_MODES)),
+        convex_hull: bool = Form(False, description=HULL_DOC),
     ) -> Response:
         """Returns the selected results as a CSV file (`results.csv`), as written by
         `AnalysisResult.to_csv`. Units use plain ASCII (`mm^2`, `um`)."""
-        result, _, _ = _analyze_upload(file, units, axes, output_units, cavities)
+        result, _, _ = _analyze_upload(file, units, axes, output_units, cavities, convex_hull)
         try:
             text = result.to_csv(None if keys is None else keys.split(","))
         except ValueError as exc:

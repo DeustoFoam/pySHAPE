@@ -1,6 +1,11 @@
 "use strict";
 
 const $ = (id) => document.getElementById(id);
+const AXES_NAMES = {
+  pca: "PCA", min_volume: "minimum-volume box", min_surface_area: "minimum-surface-area box",
+  min_sum_edges: "minimum-edge-sum box", aabb: "axis-aligned box",
+  inertia_ellipsoid: "inertia-equivalent ellipsoid", fitted_ellipsoid: "fitted ellipsoid",
+};
 const MAX_BYTES = 32 * 1024 * 1024;
 // Same list as pyshape.web.WEB_EXTENSIONS (checked by the tests).
 const EXTENSIONS = [".stl", ".obj", ".ply", ".off", ".glb", ".3mf", ".dae"];
@@ -22,7 +27,7 @@ function syncOutputUnits() {
 
 function setBusy(value) {
   busy = value;
-  for (const id of ["run", "folder", "files", "recursive", "units", "output-units", "axes", "cavities", "suffix", "summary"]) {
+  for (const id of ["run", "folder", "files", "recursive", "units", "output-units", "axes", "cavities", "convex-hull", "suffix", "summary"]) {
     $(id).disabled = value;
   }
   if (!value) {
@@ -102,6 +107,7 @@ async function analyse(file) {
   data.append("units", $("units").value);
   data.append("axes", $("axes").value);
   data.append("cavities", $("cavities").value);
+  data.append("convex_hull", String($("convex-hull").checked));
   data.append("output_units", $("output-units").value);
   data.append("include_csv", "true");
   const response = await fetch("/api/analyze", { method: "POST", body: data });
@@ -157,7 +163,7 @@ $("batch-form").addEventListener("submit", async (event) => {
       link.replaceChildren(downloadLink(result.csv, name));
       if (!$("metadata").textContent) {
         $("metadata").textContent = `Input: ${result.input_units} | Output: ${result.output_units}`
-          + ` | Axes: ${({pca: "PCA", min_volume: "minimum-volume box", inertia_ellipsoid: "inertia-equivalent ellipsoid", fitted_ellipsoid: "fitted ellipsoid"})[result.axes_method] || result.axes_method}.`;
+          + ` | Axes: ${(AXES_NAMES[result.axes_method] || result.axes_method)}${result.convex_hull ? " | Convex hull analysed" : ""}.`;
       }
     } catch (error) {
       failed++;

@@ -1,11 +1,17 @@
 "use strict";
 
 const $ = (id) => document.getElementById(id);
+const AXES_NAMES = {
+  pca: "PCA", min_volume: "minimum-volume box", min_surface_area: "minimum-surface-area box",
+  min_sum_edges: "minimum-edge-sum box", aabb: "axis-aligned box",
+  inertia_ellipsoid: "inertia-equivalent ellipsoid", fitted_ellipsoid: "fitted ellipsoid",
+};
 let analysisFile = null;
 let analysisUnits = "as-is";
 let analysisAxes = "pca";
 let analysisOutput = "same";
 let analysisCavities = "fill";
+let analysisHull = false;
 let busy = false;
 let triangles = [];
 let cavityTriangles = [];
@@ -114,6 +120,8 @@ $("analyze-form").addEventListener("submit", async (event) => {
   data.append("axes", axes);
   const cavities = $("cavities").value;
   data.append("cavities", cavities);
+  const convexHull = $("convex-hull").checked;
+  data.append("convex_hull", String(convexHull));
   data.append("output_units", outputUnits);
   data.append("include_preview", "true");
   try {
@@ -126,12 +134,13 @@ $("analyze-form").addEventListener("submit", async (event) => {
     triangles = result.preview.triangles;
     cavityTriangles = result.preview.cavity_triangles || [];
     analysisCavities = cavities;
+    analysisHull = convexHull;
     zoom = 1;
     const unitNames = { m: "m", mm: "mm", um: "µm", cm: "cm", inch: "in" };
     const out = unitNames[result.output_units];
     $("metadata").textContent = `${result.source_name} | Input: ${result.input_units}`
       + (out ? ` | Output: ${result.output_units}` : "")
-      + ` | Axes: ${({pca: "PCA", min_volume: "minimum-volume box", inertia_ellipsoid: "inertia-equivalent ellipsoid", fitted_ellipsoid: "fitted ellipsoid"})[result.axes_method] || result.axes_method}. `
+      + ` | Axes: ${(AXES_NAMES[result.axes_method] || result.axes_method)}${result.convex_hull ? " | Convex hull analysed" : ""}. `
       + (out ? `Results in ${out} (area: ${out}², volume: ${out}³, inertia: ${out}⁵).`
              : "Results use the input units of the file.");
     $("preview-info").textContent = `Showing ${result.preview.shown_faces} of ${result.preview.total_faces} faces. `
@@ -169,6 +178,7 @@ $("export").addEventListener("click", async () => {
   data.append("units", analysisUnits);
   data.append("axes", analysisAxes);
   data.append("cavities", analysisCavities);
+  data.append("convex_hull", String(analysisHull));
   data.append("output_units", analysisOutput);
   data.append("keys", keys.join(","));
   setBusy(true);

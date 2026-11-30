@@ -55,6 +55,11 @@ REFERENCES: dict[str, dict[str, str]] = {
         "url": "https://doi.org/10.1016/j.powtec.2021.08.054",
     },
     "tonon2005": {"citation": "Tonon (2005).", "url": ""},
+    "welzl1991": {
+        "citation": "Welzl (1991). Smallest enclosing disks (balls and ellipsoids). Lecture "
+                    "Notes in Computer Science, 555, 359-370.",
+        "url": "https://doi.org/10.1007/BFb0038202",
+    },
 }
 
 _BOX = ("The principal dimensions S, I, L, and so the method chosen under Principal "
@@ -155,6 +160,16 @@ METRICS: dict[str, dict[str, object]] = {
             "A closed mesh. " + _NO_BOX, ("tonon2005", "shape2021"))
         for i, order in ((1, "smallest"), (2, "intermediate"), (3, "largest"))
     },
+    "bounding_sphere_diameter": _entry(
+        "Diameter of the smallest sphere that contains the particle.",
+        "Diameter of the minimal bounding (circumscribed) sphere of the vertices, as SHAPE's "
+        "Minimal_bounding_sphere, computed exactly with Welzl's algorithm. It does not depend "
+        "on the orientation or position of the particle, and it is at least the long "
+        "dimension of any box (for a sphere it equals its diameter). Available for open "
+        "meshes too.",
+        "D = 2 min over centres c of max |x − c| over the vertices x",
+        "The vertices only (in practice those of the convex hull). " + _NO_BOX,
+        ("welzl1991", "shape2021")),
     "sphericity_wadell": _entry(
         "Surface area of the sphere of equal volume divided by the particle's surface area.",
         "True sphericity: 1 for a sphere and smaller for any other shape. It uses only the "
@@ -213,8 +228,9 @@ METRICS: dict[str, dict[str, object]] = {
         f"axis_{axis}": _entry(
             f"{name} principal dimension {axis} (S ≤ I ≤ L).",
             f"{name} principal dimension, measured with the method chosen under Principal "
-            "dimensions (S, I, L): an edge of the PCA or minimum-volume box, or a full axis "
-            "of the inertia-equivalent or fitted ellipsoid, sorted so that S ≤ I ≤ L. "
+            "dimensions (S, I, L): an edge of the PCA, minimal (volume, surface area or edge "
+            "sum) or axis-aligned box, or a full axis of the inertia-equivalent or fitted "
+            "ellipsoid, sorted so that S ≤ I ≤ L. "
             "Every index computed from S, I, L "
             "(Krumbein sphericity, Zingg ratios, flatness and elongation) inherits the "
             "method. With cavities kept (cavities = keep), S, I, L are measured on the outer "
@@ -297,6 +313,32 @@ AXES_METHODS: dict[str, dict[str, object]] = {
         "hull (facet normals, edge directions) and are refined locally. The cost grows "
         "roughly quadratically with the number of hull vertices.",
         depends_on="SciPy (pyshape[analysis]).", references=("shape2021",)),
+    "min_surface_area": _entry(
+        "Oriented bounding box of minimum surface area (orientation-independent, slower).",
+        "S, I, L are the edges of the box of smallest surface area 2(SI + SL + IL) that "
+        "contains the particle (SHAPE's minSurfaceArea option). The search is the one of "
+        "the minimum-volume box, also started from the minimum-volume box, so it takes "
+        "about twice as long. The box is usually close to the minimum-volume box.",
+        formula="minimise 2 (S I + S L + I L)",
+        depends_on="SciPy (pyshape[analysis]).", references=("shape2021",)),
+    "min_sum_edges": _entry(
+        "Oriented bounding box of minimum S + I + L (orientation-independent, slower).",
+        "S, I, L are the edges of the box with the smallest sum S + I + L that contains the "
+        "particle (SHAPE's minSumEdges option). The search is the one of the minimum-volume "
+        "box, also started from the minimum-volume box, so it takes about twice as long. "
+        "Compared with the minimum-volume box, it tends to balance the three edges.",
+        formula="minimise S + I + L",
+        depends_on="SciPy (pyshape[analysis]).", references=("shape2021",)),
+    "aabb": _entry(
+        "Box aligned with the X, Y, Z axes of the file (depends on orientation).",
+        "S, I, L are the extents of the vertices along the coordinate axes, sorted (SHAPE's "
+        "axis-aligned bounding box, AABB). Unlike every other method, the result changes "
+        "when the particle is rotated, so it describes the particle only if the particle "
+        "is aligned with the axes, e.g. when scanned in a fixed holder; use it for such "
+        "particles or for comparison.",
+        formula="S ≤ I ≤ L = sorted (x_max − x_min, y_max − y_min, z_max − z_min)",
+        depends_on="NumPy only; the orientation of the particle in the file.",
+        references=("shape2021",)),
     "inertia_ellipsoid": _entry(
         "Full axes of the ellipsoid with the particle's volume and principal moments of inertia.",
         "S, I, L are the full axes 2c, 2b, 2a of the uniform ellipsoid that has the particle's "
@@ -350,8 +392,9 @@ CONTROLS: dict[str, dict[str, object]] = {
         "unaffected."),
     "axes": _entry(
         "How the principal dimensions S, I, L are measured.",
-        "Chooses how S ≤ I ≤ L are measured: as the edges of an oriented bounding box (PCA "
-        "or minimum volume) or as the full axes of an equivalent ellipsoid "
+        "Chooses how S ≤ I ≤ L are measured: as the edges of a bounding box (PCA, minimum "
+        "volume, minimum surface area, minimum edge sum, or aligned with the axes of the "
+        "file) or as the full axes of an equivalent ellipsoid "
         "(inertia-equivalent or fitted). It affects only the principal dimensions and the "
         "indices computed from them (Krumbein sphericity, Zingg ratios, flatness and "
         "elongation); the other results do not depend on it. With cavities kept, every "
@@ -369,6 +412,14 @@ CONTROLS: dict[str, dict[str, object]] = {
         "unavailable with fill). A shell that crosses a shell of the other kind (a cavity "
         "breaking through the outer surface) is an error. In the preview, cavity walls are "
         "orange."),
+    "convex_hull": _entry(
+        "Analyse the convex hull of the particle instead of the particle.",
+        "Every result then refers to the convex hull: the smallest convex solid that contains "
+        "every vertex, as SHAPE's Convex_hull particle. Its convexity is 1, and comparing it "
+        "with the particle shows how much the concavities change each result. The hull is "
+        "always closed, also for an open mesh, and has no cavities. The preview shows the "
+        "hull. Needs SciPy (pyshape[analysis]).",
+        references=("shape2021",)),
     "strict_stl": _entry(
         "Read STL files only with the built-in parser.",
         "Without it, an STL file that the built-in parser rejects is read by trimesh when it "
@@ -384,7 +435,7 @@ CONTROLS: dict[str, dict[str, object]] = {
     "calculate": _entry(
         "Compute all results for the mesh.",
         "Computes every result with the chosen principal-dimensions method, nested-shell "
-        "treatment and output units. "
+        "treatment, surface (particle or convex hull) and output units. "
         "Results that cannot be computed (e.g. volume of an open mesh) are shown as n/a "
         "with the reason."),
     "results": _entry(
@@ -458,8 +509,8 @@ CONTROLS: dict[str, dict[str, object]] = {
 GROUPS: dict[str, str] = {
     "Mesh": "The triangle mesh that is analysed, after preparation.",
     "Size and mass properties":
-        "Surface area, volume, centroid and inertia of the material, and the cavities "
-        "(cavities = keep).",
+        "Surface area, volume, centroid and inertia of the material, the cavities "
+        "(cavities = keep) and the bounding sphere.",
     "Form, surface-based (independent of the box)":
         "Form indices from the surface itself (the outer surface when cavities are kept); "
         "no bounding box or ellipsoid is needed.",
