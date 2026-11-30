@@ -5,8 +5,11 @@ message: >-
 title: "pySHAPE: a Python library and graphical interfaces for three-dimensional particle shape characterisation"
 type: software
 version: 0.2.2
-doi: 10.5281/zenodo.24004678
+doi: 10.5281/zenodo.24680471
 identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24680471
+    description: Version DOI (pySHAPE 0.2.2)
   - type: doi
     value: 10.5281/zenodo.24004678
     description: Concept DOI (all versions, resolves to the latest)
