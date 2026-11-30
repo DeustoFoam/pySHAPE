@@ -247,7 +247,7 @@ class ShapeGUI(tk.Tk):
         hull_frame.grid(row=row, column=0, columnspan=3, sticky="w", pady=(4, 0))
         self.hull_var = tk.BooleanVar(value=False)
         hull_check = ttk.Checkbutton(
-            hull_frame, text="Analyse the convex hull instead of the particle",
+            hull_frame, text="Analyse the particle's convex hull (not the particle itself)",
             variable=self.hull_var, command=self._prepare_loaded,
         )
         hull_check.pack(side="left")

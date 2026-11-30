@@ -720,9 +720,9 @@ It lets you:
   dimensions (S, I, L)" selects the PCA, a minimal (volume, surface area,
   edge sum) or the axis-aligned box, or the inertia-equivalent or fitted
   ellipsoid; "Nested shells" selects `fill` (all solid) or `keep` (cavities);
-  "Analyse the convex hull" analyses and shows the convex hull instead of
-  the particle. Changing "Nested shells" or the convex hull prepares the
-  loaded mesh again.
+  "Analyse the particle's convex hull" analyses and shows the convex hull
+  instead of the particle. Changing "Nested shells" or the convex-hull option
+  prepares the loaded mesh again.
 - **Review result parameters and tick which to export** — clicking
   "Calculate results" computes the same 35 results as the library, in the
   same groups (mesh; size and mass properties, including the cavity results;
