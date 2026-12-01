@@ -1,11 +1,20 @@
-"""Grains of a labelled 3D image (e.g. a segmented µCT scan), meshed and analysed (#1).
+"""Grains of a 3D image (a µCT scan or a labelled image), meshed and analysed (#1).
 
-pySHAPE does no segmentation. The input is a **labelled image**: one integer
-per grain, 0 for the background, as written by segmentation tools (spam,
-3D Slicer, Fiji/MorphoLibJ, Avizo, ...). Each label is cropped, padded so that
-its surface is closed, meshed by marching cubes (scikit-image, Lewiner
-variant) at level 0.5 of its mask, scaled by the voxel size and analysed by
-:func:`pyshape.analyze_mesh` like any other particle.
+The grains come from either input:
+
+* a **labelled image**: one integer per grain, 0 for the background, as written
+  by segmentation tools (spam, 3D Slicer, Fiji/MorphoLibJ, Avizo, ...), read by
+  :func:`load_labels`;
+* a **greyscale scan**, read by :func:`load_scan` (or a crop of it through
+  :class:`VolumeSource`) and labelled by :func:`pyshape.segment.segment_volume`
+  from grey-level classes; :func:`analyze_labels` accepts its
+  :class:`~pyshape.segment.Segmentation` directly, with the class of each grain.
+
+Each label is cropped, padded so that its surface is closed, meshed by
+marching cubes (scikit-image, Lewiner variant) at level 0.5 of its mask,
+scaled by the voxel size and analysed by :func:`pyshape.analyze_mesh` like any
+other particle. The command line (``pyshape-voxel``) and the Scan page of the
+browser interface use these functions.
 
 Axes and units. The array is indexed ``(z, y, x)``: slice, row, column. The
 voxel size is given as ``(dx, dy, dz)`` (or one number for cubic voxels) in
@@ -19,8 +28,9 @@ sphere, several per cent with marching cubes), which lowers the Wadell
 sphericity and distorts the surface orientation tensor. Volume, inertia and
 the principal dimensions converge. Each grain reports its size in voxels
 (``voxels_across``: diameter of the sphere of equal voxel volume) and gets a
-warning below :data:`MIN_VOXELS_ACROSS`. No smoothing is applied, so that the
-results describe the segmented grain exactly.
+warning below :data:`MIN_VOXELS_ACROSS`. The mesh is not smoothed, so that the
+results describe the labelled grain exactly (the smoothing option of the
+segmentation acts on the grey values, before the grains are labelled).
 
 Needs the ``voxel`` extra (scikit-image, tifffile; SciPy comes with
 scikit-image). Importing :mod:`pyshape` loads none of them.
@@ -168,8 +178,9 @@ def _check_not_greyscale(labels: np.ndarray, name: str) -> None:
     if differ > 0.5 * count:
         raise ValueError(
             f"{name}: this looks like a greyscale scan, not a labelled image ({differ / count:.0%} "
-            "of neighbouring voxels differ). Segment it first, so that each grain has one "
-            "integer label and the background is 0 (see 'From CT to pySHAPE' in the README).")
+            "of neighbouring voxels differ). Give its grey-level classes (--class, or the Scan "
+            "page) to segment it, or segment it elsewhere so that each grain has one integer "
+            "label and the background is 0 (see 'From CT to pySHAPE' in the README).")
 
 
 Crop = Sequence[Optional[slice]]
