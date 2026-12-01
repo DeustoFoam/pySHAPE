@@ -315,6 +315,61 @@ def test_block_plan():
         assert math.prod(scan_shape) < plan["processed"] < 3 * math.prod(scan_shape)
     with pytest.raises(ValueError, match="memory budget"):
         plan_blocks(scan_shape, memory=10 * 1024 ** 2, margin=70)
+def scan8(noise=3.0, smooth=0.0, seed=0):
+    """scan() as an 8-bit image: background 40, grains 80 and 140, oxide 200, wall 54."""
+    from scipy import ndimage
+
+    grey = 0.2 * scan(noise=0) + 20
+    grey = grey + np.random.default_rng(seed).normal(0, noise, grey.shape)
+    if smooth:
+        grey = ndimage.gaussian_filter(grey, smooth)
+    return np.clip(np.round(grey), 0, 255).astype(np.uint8)
+
+
+CLASSES_8BIT = [GreyClass("light", 60, 110), GreyClass("heavy", 111, 180),
+                GreyClass("oxide", 181, float("inf"), "ignore"),
+                GreyClass("wall", 48, 59, "ignore")]
+
+
+@pytest.mark.parametrize("volume", [
+    scan8(), scan8(noise=0.5), scan8(noise=3, smooth=1), scan8(noise=1, smooth=1),
+    scan().astype(np.uint16), (10 * scan() - 5000).astype(np.int16),
+], ids=["uint8", "uint8-low-noise", "uint8-smoothed", "uint8-smoothed-low-noise", "uint16",
+        "int16-signed"])
+def test_scans_are_not_taken_for_labels(volume, tmp_path):
+    # 8-bit scans have few grey values: smooth or little noisy, their neighbouring voxels
+    # are often equal, but each grey value is scattered over many specks.
+    from pyshape.voxel import _check_not_greyscale
+
+    with pytest.raises(ValueError, match="greyscale scan"):
+        _check_not_greyscale(volume, "scan")
+    with pytest.raises(ValueError, match="greyscale scan"):  # as /open probes it
+        _check_not_greyscale(np.repeat(volume[40:41], 2, axis=0), "probe")
+    np.save(tmp_path / "scan.npy", volume)
+    with pytest.raises(ValueError, match="greyscale scan|negative"):
+        load_labels(tmp_path / "scan.npy")
+
+
+def test_label_images_of_any_type_are_accepted(labels):
+    from pyshape.voxel import _check_not_greyscale
+
+    rng = np.random.default_rng(3)
+    packed = np.zeros((40, 120, 120), np.uint16)  # many grains per slice
+    for label in range(1, 200):
+        centre = rng.uniform([0, 0, 0], [120, 120, 40])
+        packed[ball(packed.shape, centre, rng.uniform(4, 10)) & (packed == 0)] = label
+    for image in (labels, labels.astype(np.uint8), packed, packed.astype(np.uint32),
+                  (packed % 250 + 1) * (packed > 0).astype(np.uint8),
+                  (packed > 0).astype(np.uint8) * 255):  # a binary mask stays one label
+        _check_not_greyscale(image, "labels")
+
+
+def test_segmentation_of_an_8bit_scan():
+    for smooth in (1.0, 0.0):  # with smoothing (float) and on the 8-bit values themselves
+        seg = segment_volume(scan8(), CLASSES_8BIT, smooth_sigma=smooth, min_region=27,
+                             split="watershed", h=2, min_voxels=50)
+        assert sorted(seg.label_classes.values()) == ["heavy", "light", "light"]
+        assert seg.counts["dropped_ignored"] == 1 and seg.ignored[:, :, 105].mean() > 0.8
 
 
 def test_class_validation():
@@ -351,3 +406,22 @@ def test_command_line_labels_and_scan(labels, tmp_path):
     assert summary[0].startswith("source_file,label,class,")
     assert len(summary) == 4
     assert np.load(out / "labels.npy").max() == 3
+
+
+def test_command_line_8bit_scan(tmp_path, capsys):
+    tifffile = pytest.importorskip("tifffile")
+    volume = scan8(noise=1, smooth=1)
+    folder = tmp_path / "slices"
+    folder.mkdir()
+    for z in range(volume.shape[0]):
+        tifffile.imwrite(folder / f"slice_{z}.tif", volume[z])
+    out = tmp_path / "out"
+    assert main([str(folder), "--voxel-size", "6", "--units", "um", "--class", "light:60:110",
+                 "--class", "heavy:111:180", "--ignore", "oxide:181:max", "--ignore",
+                 "wall:48:59", "--smooth", "0", "--h", "2", "--min-voxels", "50", "--summary",
+                 "--out", str(out)]) == 0
+    summary = (out / "pyshape_summary.csv").read_text(encoding="utf-8").splitlines()
+    assert sorted(row.split(",")[2] for row in summary[1:]) == ["heavy", "light", "light"]
+    with pytest.raises(SystemExit):  # without classes it would be read as labels
+        main([str(folder), "--voxel-size", "6", "--out", str(tmp_path / "labels_out")])
+    assert "looks like a greyscale scan" in capsys.readouterr().err

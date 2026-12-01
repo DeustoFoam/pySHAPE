@@ -633,18 +633,24 @@ function histGeometry() {
   if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
     canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio);
   }
-  const { edges } = info.histogram;
-  const lo = edges[0], hi = edges[edges.length - 1];
+  const { edges, integer } = info.histogram;
+  // Whole grey values (8- and 16-bit scans): bin k holds edges[k] … edges[k+1] − 1, and each
+  // value is drawn over its own unit width centred on it, so a bin of one value sits on its tick.
+  const half = integer ? 0.5 : 0;
+  const lo = edges[0] - half, hi = edges[edges.length - 1] - half;
   const x0 = PLOT.left, x1 = w - PLOT.right, y0 = PLOT.top, y1 = h - PLOT.bottom;
-  return { canvas, ratio, w, h, lo, hi, x0, x1, y0, y1,
+  return { canvas, ratio, w, h, lo, hi, x0, x1, y0, y1, half,
     toX: (value) => x0 + ((value - lo) / (hi - lo)) * (x1 - x0),
     toValue: (px) => lo + ((px - x0) / (x1 - x0)) * (hi - lo) };
 }
 
-function niceTicks(lo, hi, count = 7) {
+// Grey values set on the histogram: whole numbers for an integer scan.
+const snap = (value) => (info.histogram.integer ? Math.round(value) : round(value));
+
+function niceTicks(lo, hi, count = 7, minStep = 0) {
   const raw = (hi - lo) / count;
   const power = 10 ** Math.floor(Math.log10(raw));
-  const step = [1, 2, 2.5, 5, 10].map((m) => m * power).find((s) => s >= raw);
+  const step = Math.max(minStep, [1, 2, 2.5, 5, 10].map((m) => m * power).find((s) => s >= raw));
   const ticks = [];
   for (let t = Math.ceil(lo / step) * step; t <= hi; t += step) ticks.push(t);
   return ticks;
@@ -687,20 +693,34 @@ function drawHistogram() {
     context.fillStyle = classColor(k) + (k === active ? "40" : "26");
     if (b > a) context.fillRect(a, g.y0, b - a, g.y1 - g.y0);
   });
-  // counts (log scale)
+  // counts (log scale): separate bars when they are wide, else one outline (no seams)
   const top = Math.log10(Math.max(...counts) + 1);
   const bar = (g.x1 - g.x0) / counts.length;
+  const heightOf = (count) => (Math.log10(count + 1) / top) * (g.y1 - g.y0);
   context.fillStyle = "#3a4a5c";
-  counts.forEach((count, i) => {
-    const height = (Math.log10(count + 1) / top) * (g.y1 - g.y0);
-    context.fillRect(g.x0 + i * bar, g.y1 - height, Math.max(bar - 0.4, 0.4), height);
-  });
-  // last area picked on the image
+  if (bar >= 4) {
+    counts.forEach((count, i) => {
+      const height = heightOf(count);
+      context.fillRect(g.x0 + i * bar, g.y1 - height, bar - 1, height);
+    });
+  } else {
+    context.beginPath();
+    context.moveTo(g.x0, g.y1);
+    counts.forEach((count, i) => {
+      const y = g.y1 - heightOf(count);
+      context.lineTo(g.x0 + i * bar, y);
+      context.lineTo(g.x0 + (i + 1) * bar, y);
+    });
+    context.lineTo(g.x1, g.y1);
+    context.closePath();
+    context.fill();
+  }
+  // last area picked on the image (its grey values, at least 2 px wide)
   if (sample) {
     const [low, high] = sampleRange(sample);
-    const a = clampX(g.toX(low)), b = clampX(g.toX(high));
+    const a = clampX(g.toX(low - g.half)), b = clampX(g.toX(high + g.half));
     context.fillStyle = "#35d0ff40";
-    if (b > a) context.fillRect(a, g.y0, b - a, g.y1 - g.y0);
+    if (b > a || (a > g.x0 && a < g.x1)) context.fillRect(a, g.y0, Math.max(b - a, 2), g.y1 - g.y0);
   }
   // display range: dashed amber lines
   context.setLineDash([4, 3]);
@@ -743,10 +763,13 @@ function drawHistogram() {
   context.strokeStyle = "#52514e"; context.fillStyle = "#52514e"; context.lineWidth = 1;
   context.beginPath(); context.moveTo(g.x0, g.y1 + 0.5); context.lineTo(g.x1, g.y1 + 0.5); context.stroke();
   context.textAlign = "center";
-  for (const tick of niceTicks(g.lo, g.hi)) {
+  const count = Math.max(3, Math.min(9, Math.floor((g.x1 - g.x0) / 80)));
+  for (const tick of niceTicks(g.lo, g.hi, count, info.histogram.integer ? 1 : 0)) {
     const px = g.toX(tick);
     context.beginPath(); context.moveTo(px, g.y1); context.lineTo(px, g.y1 + 4); context.stroke();
-    context.fillText(String(round(tick)), px, g.y1 + 15);
+    const label = String(round(tick));
+    const half = context.measureText(label).width / 2;  // kept inside the canvas
+    context.fillText(label, Math.max(half, Math.min(g.w - half, px)), g.y1 + 15);
   }
   context.textAlign = "right";
   context.fillText("grey value", g.x1, g.h - 2);
@@ -759,7 +782,7 @@ function histogramPixel(event) {
 }
 
 function moveHandle(handle, value) {
-  value = round(value);
+  value = snap(value);
   if (handle.kind === "window-low" || handle.kind === "window-high") {
     $(handle.kind).value = value;
   } else {
@@ -776,7 +799,7 @@ $("histogram").addEventListener("mousedown", (event) => {
   const g = histGeometry();
   const px = histogramPixel(event);
   const handle = handleAt(px, g);
-  const value = round(g.toValue(px));
+  const value = snap(g.toValue(px));
   if (handle) {
     histDrag = handle;
     if (handle.k !== undefined && handle.k !== active) { active = handle.k; renderClasses(); }
@@ -803,12 +826,16 @@ window.addEventListener("mousemove", (event) => {
   const handle = handleAt(px, g);
   $("histogram").style.cursor = handle ? "ew-resize" : "crosshair";
   const value = g.toValue(px);
-  const { edges, counts } = info.histogram;
-  const bin = Math.floor(((value - edges[0]) / (edges[edges.length - 1] - edges[0])) * counts.length);
-  const count = bin >= 0 && bin < counts.length ? counts[bin] : 0;
+  const { edges, counts, integer } = info.histogram;
+  const bin = Math.floor(((value - g.lo) / (g.hi - g.lo)) * counts.length);
+  const inside = bin >= 0 && bin < counts.length;
+  const count = inside ? counts[bin] : 0;
+  const values = !inside || !integer ? `Grey value ${snap(value)}`
+    : edges[bin + 1] - edges[bin] === 1 ? `Grey value ${edges[bin]}`
+    : `Grey values ${edges[bin]} … ${edges[bin + 1] - 1}`;
   const what = !handle ? "" : handle.kind.startsWith("window") ? " — display-range line (drag to move)"
     : ` — ${handle.kind === "low" ? "lower" : "upper"} edge of "${classes[handle.k].name}" (drag to move)`;
-  $("histogram-readout").textContent = `Grey value ${round(value)}: ${count} voxels in the sample${what}.`;
+  $("histogram-readout").textContent = `${values}: ${count} voxels in the sample${what}.`;
 });
 
 window.addEventListener("mouseup", () => {
@@ -946,6 +973,33 @@ async function saveTo(folder, finished, texts = outputs, names = meshes) {
   }
 }
 
+// Histograms and Zingg diagram of the grains (charts.js), in the colours of their classes;
+// cleared whenever the table is.
+const charts = resultCharts({
+  noun: "grains", one: "grain",
+  color: (name, i) => {
+    const k = classes.findIndex((c) => c.name === name);
+    return k >= 0 ? classColor(k) : COLORS[i % COLORS.length];
+  },
+  order: (names) => {
+    const rank = (name) => {
+      const k = classes.findIndex((c) => c.name === name);
+      return k < 0 ? Infinity : k;
+    };
+    return names.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+  },
+});
+new MutationObserver(() => { if (!$("results").rows.length) charts.update([]); })
+  .observe($("results"), { childList: true });
+
+function chartGrains(result) {
+  return result.grains.filter((grain) => grain.result).map((grain) => ({
+    name: grain.name, group: grain.class,
+    metrics: [...grain.result.metrics, { key: "voxels_across", value: grain.voxels_across,
+      label: "Voxels across (equivalent diameter in voxels)", unit: "", group: "Grain" }],
+  }));
+}
+
 function cell(text, className = "") {
   const td = document.createElement("td");
   td.textContent = text;
@@ -991,6 +1045,7 @@ function showResults(result) {
   if (result.summary_csv) outputs.push({ path: "pyshape_summary.csv", text: result.summary_csv });
   if (result.settings_text) outputs.push({ path: SETTINGS_FILE, text: result.settings_text });
   $("results").replaceChildren(...rows);
+  charts.update(chartGrains(result));
   $("metadata").textContent = unit ? `Volumes in ${unit}.` : "";
   const finished = `Finished: ${analysed} grains analysed, ${skipped} skipped, ${failed} failed.`;
   status(finished, failed > 0 && !analysed);

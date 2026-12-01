@@ -37,13 +37,49 @@ def upload_slices(client, volume):
     return job
 
 
+def upload_one_file(client, volume, name):
+    """The whole volume as one multi-page TIFF or .npy file."""
+    buffer = io.BytesIO()
+    if name.endswith(".npy"):
+        np.save(buffer, volume)
+    else:
+        tifffile.imwrite(buffer, volume)
+    job = client.post("/api/scan/jobs").json()["job_id"]
+    response = client.post(f"/api/scan/jobs/{job}/files", data={"index": "0"},
+                           files={"file": (name, buffer.getvalue())})
+    assert response.status_code == 200, response.text
+    return job
+
+
+def histogram_sample(volume):
+    """The voxels /open counts: every second voxel of up to 16 evenly spaced slices."""
+    nz = volume.shape[0]
+    return volume[np.unique(np.linspace(0, nz - 1, min(16, nz)).astype(int)), ::2, ::2]
+
+
+def check_histogram(histogram, volume):
+    """The histogram spans the whole range of the sample; whole grey values get integer edges."""
+    sample = histogram_sample(volume).astype(np.float64)
+    edges, counts = np.array(histogram["edges"]), np.array(histogram["counts"])
+    assert len(edges) == len(counts) + 1 and counts.sum() == sample.size
+    assert edges[0] <= sample.min() < edges[1] and edges[-2] <= sample.max() <= edges[-1]
+    if histogram["integer"]:
+        assert np.all(edges == np.round(edges)) and len(set(np.diff(edges))) == 1
+        assert sample.max() < edges[-1]  # the last bin holds edges[-2] ... edges[-1] - 1
+    return edges, counts
+
+
 def test_scan_workflow(client):
     volume = scan().astype(np.uint16)
     job = upload_slices(client, volume)
     info = client.post(f"/api/scan/jobs/{job}/open").json()
     assert info["shape"] == list(volume.shape) and info["kind"] == "scan"
     assert 100 < info["suggested_threshold"] < 600
-    assert len(info["histogram"]["counts"]) == 256
+    assert info["histogram"]["integer"]
+    edges, counts = check_histogram(info["histogram"], volume)
+    assert 256 <= len(counts) <= 512 and edges[1] - edges[0] == 4  # ~2000 grey values
+    assert edges[-1] > 1900  # the bright inclusion, beyond the 99.9 percentile
+    assert info["window"][0] < 120 and info["window"][1] < 1000  # percentiles, as before
 
     for _ in range(200):  # Y and X sections wait for the reduced copy read in the background
         response = client.get(f"/api/scan/jobs/{job}/section", params={"axis": "y", "index": 30})
@@ -94,6 +130,73 @@ def test_scan_workflow(client):
     assert client.delete(f"/api/scan/jobs/{job}").status_code == 200
     assert not folder.exists()
     assert client.get(f"/api/scan/jobs/{job}/progress").status_code == 404
+
+
+SCALES = {  # grey value = a * scan() + b, in the range of each data type
+    "uint8": (0.2, 20),        # background 40, grains 80 and 140, wall 54, noise 3
+    "uint16": (20.0, 0.0),
+    "int16": (10.0, -5000.0),  # signed: background -4000, grains -2000 and 1000
+    "float32": (0.001, 0.0),   # e.g. attenuation coefficients
+}
+
+
+@pytest.mark.parametrize("dtype, layout, smooth", [
+    ("uint8", "slices", 0.0), ("uint8", "slices", 1.0), ("uint8", "stack.npy", 0.0),
+    ("uint16", "stack.tif", 0.0), ("int16", "stack.npy", 0.0), ("float32", "stack.tif", 0.0),
+], ids=["uint8-slices", "uint8-smooth-slices", "uint8-npy", "uint16-tiff", "int16-npy",
+        "float32-tiff"])
+def test_scan_of_each_data_type(client, dtype, layout, smooth):
+    from scipy import ndimage
+
+    a, b = SCALES[dtype]
+    grey = a * scan() + b
+    if smooth:  # smoothed noise: neighbouring 8-bit voxels are often equal
+        grey = ndimage.gaussian_filter(grey, smooth)
+    if np.dtype(dtype).kind in "iu":
+        limits = np.iinfo(dtype)
+        grey = np.clip(np.round(grey), limits.min, limits.max)
+    volume = grey.astype(dtype)
+    job = upload_slices(client, volume) if layout == "slices" else upload_one_file(client, volume, layout)
+    info = client.post(f"/api/scan/jobs/{job}/open").json()
+    assert info["kind"] == "scan" and info["dtype"] == dtype
+    assert info["format"] == {"slices": "tiff-slices", "stack.tif": "tiff", "stack.npy": "npy"}[layout]
+    assert info["histogram"]["integer"] == (dtype != "float32")
+    edges, counts = check_histogram(info["histogram"], volume)
+    if dtype == "uint8":  # one bin per grey value, up to the inclusion (clipped at 255)
+        assert np.all(np.diff(edges) == 1) and (smooth or edges[-1] == 256)
+    level = lambda value: a * value + b  # noqa: E731 - grey level of scan() value
+    assert level(100) < info["suggested_threshold"] < level(600)  # background < t < heavy
+    assert info["window"][0] < level(300) < info["window"][1]
+
+    response = client.get(f"/api/scan/jobs/{job}/section", params={"axis": "z", "index": 40})
+    section = np.frombuffer(response.content, dtype="<f4").reshape(90, 110)
+    np.testing.assert_array_equal(section, volume[40].astype(np.float32))
+
+    classes = [{"name": c.name, "low": a * c.low + b, "high": min(a * c.high + b, 1e300),
+                "role": c.role} for c in CLASSES]
+    segmented = client.post(f"/api/scan/jobs/{job}/segment", json={  # smoothed once only
+        "classes": classes, "voxel_size": [1, 1, 1], "smooth_sigma": 0 if smooth else 1,
+        "h": 2, "min_voxels": 50}).json()
+    assert segmented["grains"] == 3, segmented
+    result = client.post(f"/api/scan/jobs/{job}/analyze",
+                         json={"voxel_size": [10, 10, 10], "units": "um", "stl": True}).json()
+    analysed = [g for g in result["grains"] if g["result"]]
+    assert sorted(g["class"] for g in analysed) == ["heavy", "light", "light"]
+    assert all(g["stl"] for g in analysed)
+    exported = client.post(f"/api/scan/jobs/{job}/meshes",
+                           json={"voxel_size": [10, 10, 10], "units": "um"}).json()
+    assert sum(1 for g in exported["grains"] if g["stl"]) == 3
+
+
+def test_histogram_skips_values_that_are_not_numbers(client):
+    volume = (0.001 * scan()).astype(np.float32)
+    volume[:, :5, :5] = np.nan  # outside the field of view of some reconstructions
+    job = upload_one_file(client, volume, "scan.npy")
+    info = client.post(f"/api/scan/jobs/{job}/open").json()
+    assert info["kind"] == "scan" and not info["histogram"]["integer"]
+    edges = np.array(info["histogram"]["edges"])
+    assert np.all(np.isfinite(edges)) and len(edges) == 513
+    assert np.isfinite(info["suggested_threshold"]) and np.all(np.isfinite(info["window"]))
 
 
 def test_labelled_image_in_one_file(client):

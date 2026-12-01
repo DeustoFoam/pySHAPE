@@ -15,6 +15,8 @@ let outputs = [];     // { path, text } CSVs ready to download
 let summaryRows = []; // analysis results, in table order, for the summary CSV
 let busy = false;
 let stopRequested = false;
+// Histograms and Zingg diagram of the results (charts.js), next to the table.
+const charts = resultCharts({ noun: "particles", one: "particle" });
 
 function status(message, error = false) {
   $("status").textContent = message;
@@ -81,6 +83,7 @@ function showSelection() {
         + ($("recursive").checked ? "" : " (subfolders are off)") : "") + "."
     : "No files chosen. Each file may be up to 32 MiB.";
   $("run").disabled = busy || !files.length;
+  charts.update([]);
   status(files.length ? "Ready. Press Analyse all." : "Choose a folder or files to begin.");
 }
 
@@ -172,6 +175,7 @@ $("batch-form").addEventListener("submit", async (event) => {
     }
     $("progress").value = i + 1;
   }
+  charts.update(summaryRows.map(({ path, result }) => ({ name: path, group: "", metrics: result.metrics })));
   if ($("summary").checked && summaryRows.length) {
     outputs.push({ path: "pyshape_summary.csv", text: summaryCsv(summaryRows) });
   }

@@ -18,6 +18,7 @@ under numbered names.
 """
 from __future__ import annotations
 
+import itertools
 import math
 import os
 import re
@@ -47,6 +48,7 @@ JOB_IDLE_SECONDS = 3 * 3600
 SCAN_EXTENSIONS = (".tif", ".tiff", ".npy")
 PREVIEW_SIZE = 512             # voxels per side of the reduced copy for vertical sections
 PREVIEW_MAX_BYTES = 512 * 1024 ** 2
+HISTOGRAM_BINS = 512           # at most, over the whole grey range of the sample
 ROOT_PREFIX = "pyshape-scan-"
 LOCK_NAME = "server.lock"
 _JOB_ID = re.compile(r"^[0-9a-f]{32}$")
@@ -212,8 +214,12 @@ class Upload(BaseModel):
 
 
 class Histogram(BaseModel):
-    edges: list[float] = Field(description="Bin edges (one more than `counts`).")
+    edges: list[float] = Field(description="Bin edges (one more than `counts`), from the lowest "
+                                           "to the highest grey value of the sample.")
     counts: list[int] = Field(description="Voxels per bin, from a sample of up to 16 slices.")
+    integer: bool = Field(False, description="True when the grey values are whole numbers (an "
+                                             "8- or 16-bit scan): the edges are integers and bin "
+                                             "k holds the values edges[k] ... edges[k+1] - 1.")
 
 
 class ScanInfo(BaseModel):
@@ -424,6 +430,36 @@ def _section_shape(shape, axis: str):
     return {"z": (ny, nx), "y": (nz, nx), "x": (nz, ny)}[axis]
 
 
+def _bin_widths():
+    """Whole-number bin widths 1, 2, 4, 5, 10, 20, 25, 40, 50, 100, ... (at most twice apart)."""
+    for power in itertools.count():
+        for mantissa in (1, 2, 2.5, 4, 5):
+            width = mantissa * 10 ** power
+            if width == int(width):
+                yield int(width)
+
+
+def _grey_histogram(values: np.ndarray, integer: bool) -> dict:
+    """Histogram of the sample over its whole range, from its lowest to its highest value.
+
+    Whole grey values (``integer``) get integer edges and the same number of values in
+    every bin: one value per bin when the range fits in :data:`HISTOGRAM_BINS` bins (an
+    8-bit scan), otherwise a round number of values (a 16-bit scan), so that no bin gets
+    more grey values than its neighbours.
+    """
+    low, high = float(values.min()), float(values.max())
+    if integer:
+        width = next(w for w in _bin_widths() if high // w - low // w + 1 <= HISTOGRAM_BINS)
+        start = low // width * width
+        n = int(high // width - low // width) + 1
+        counts = np.bincount(((values - start) // width).astype(np.int64), minlength=n)
+        edges = start + width * np.arange(n + 1)
+    else:
+        counts, edges = np.histogram(values, bins=HISTOGRAM_BINS,
+                                     range=(low, high if high > low else low + 1))
+    return {"edges": edges.tolist(), "counts": counts.tolist(), "integer": integer}
+
+
 def make_router(jobs: ScanJobs) -> APIRouter:
     router = APIRouter(prefix="/api/scan", tags=["scan"])
 
@@ -491,6 +527,11 @@ def make_router(jobs: ScanJobs) -> APIRouter:
                 raise HTTPException(422, str(exc)) from exc
         source = job.source
         values = sample.astype(np.float64)
+        values = values[np.isfinite(values)]  # NaN outside the field of view of some programs
+        if not values.size:
+            values = np.zeros(1)
+        integer = bool(np.issubdtype(source.dtype, np.integer) or source.dtype == bool
+                       or np.all(values == np.floor(values)))
         kind = "scan"
         if np.issubdtype(source.dtype, np.integer) or source.dtype == bool:
             try:
@@ -506,10 +547,9 @@ def make_router(jobs: ScanJobs) -> APIRouter:
         job.preview_state = {"done": 0, "total": math.ceil(source.shape[0] / job.preview_step),
                              "error": None}
         threading.Thread(target=_build_preview, args=(job,), daemon=True).start()
-        low, high = np.percentile(values, [0.1, 99.9])
+        low, high = np.percentile(values, [0.1, 99.9])  # range of the Otsu threshold
         if high <= low:
             high = low + 1
-        counts, edges = np.histogram(values, bins=256, range=(low, high))
         threshold = None
         if kind == "scan":
             from skimage.filters import threshold_otsu
@@ -519,7 +559,7 @@ def make_router(jobs: ScanJobs) -> APIRouter:
         return {"shape": list(source.shape), "dtype": str(source.dtype), "format": source.format,
                 "files": len(source.files), "kind": kind, "notes": source.notes,
                 "window": window, "suggested_threshold": threshold,
-                "histogram": {"edges": edges.tolist(), "counts": counts.tolist()}}
+                "histogram": _grey_histogram(values, integer)}
 
     def opened(job_id: str) -> ScanJob:
         job = jobs.get(job_id)

@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="/static/style.css">
   <script src="/static/help.js" defer></script>
   <script src="/static/zip.js" defer></script>
+  <script src="/static/charts.js" defer></script>
   <script src="/static/batch.js" defer></script>
 </head>
 <body>
@@ -88,11 +89,42 @@
       <section aria-labelledby="results-heading">
         <h2 id="results-heading">Files</h2>
         <p id="metadata" class="hint"></p>
-        <div class="table-scroll">
-          <table>
-            <thead><tr><th>#</th><th>File</th><th>Status</th><th>CSV</th></tr></thead>
-            <tbody id="files-table"></tbody>
-          </table>
+        <div id="result-tabs" class="result-tabs" role="tablist" aria-label="Views of the results">
+          <button id="result-tab-table" type="button" role="tab" aria-selected="true" aria-controls="result-panel-table">Table</button>
+          <button id="result-tab-histogram" type="button" role="tab" aria-selected="false" aria-controls="result-panel-histogram" tabindex="-1" disabled>Histograms</button>
+          <button id="result-tab-zingg" type="button" role="tab" aria-selected="false" aria-controls="result-panel-zingg" tabindex="-1" disabled>Zingg</button>
+        </div>
+        <div id="result-panel-table" role="tabpanel" aria-labelledby="result-tab-table">
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>#</th><th>File</th><th>Status</th><th>CSV</th></tr></thead>
+              <tbody id="files-table"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="result-panel-histogram" role="tabpanel" aria-labelledby="result-tab-histogram" hidden>
+          <div class="chart-controls">
+            <label for="result-metric" data-help="result_histogram">Result</label>
+            <select id="result-metric" class="inline"></select>
+            <label for="result-bins">Bins</label>
+            <select id="result-bins" class="inline">
+              <option value="auto">automatic</option>
+              <option>5</option><option>10</option><option>20</option><option>40</option>
+            </select>
+          </div>
+          <div id="result-histogram-legend" class="chart-legend"></div>
+          <canvas id="result-histogram" class="chart" tabindex="0" role="img" aria-describedby="result-histogram-readout"></canvas>
+          <p id="result-histogram-readout" class="hint" aria-live="polite"></p>
+          <div class="table-scroll"><table id="result-histogram-stats" class="chart-stats"></table></div>
+        </div>
+        <div id="result-panel-zingg" role="tabpanel" aria-labelledby="result-tab-zingg" hidden>
+          <h3 data-help="zingg_diagram">Zingg diagram</h3>
+          <p class="hint">Form of each particle from its principal dimensions S ≤ I ≤ L: I/L across,
+            S/I up, divided at 2/3 into the four classes of Zingg (1935).</p>
+          <div id="result-zingg-legend" class="chart-legend"></div>
+          <canvas id="result-zingg" class="chart square" tabindex="0" role="img" aria-describedby="result-zingg-readout"></canvas>
+          <p id="result-zingg-readout" class="hint" aria-live="polite"></p>
+          <div class="table-scroll"><table id="result-zingg-stats" class="chart-stats"></table></div>
         </div>
       </section>
     </section>

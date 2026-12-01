@@ -401,7 +401,11 @@ In the browser, the **Scan (µCT)** page of `pyshape-web` does the same
 interactively: choose the folder of slices (sent one by one to the local server
 and deleted when the page is closed), browse Z, Y and X sections, read the grey
 value under the pointer, set the classes on the histogram, choose the region,
-segment, check the grain outlines on the sections, and analyse. The CSV of
+segment, check the grain outlines on the sections, and analyse. The histogram
+of grey values covers the whole range of the scan (one bin per grey value for an
+8-bit scan); 8- and 16-bit, signed 16-bit and 32-bit float scans are read as
+they are. Next to the table of grains, the **Histograms** and **Zingg** tabs
+chart the results as on the Batch page, by grain class. The CSV of
 each grain, the summary and, if asked, each grain's mesh (STL) are written to a
 working folder, by default `pySHAPE` inside the scan folder (Edge and Chrome can
 write to a folder; other browsers download them as a zip). **Export the grain
@@ -610,7 +614,12 @@ Open <http://127.0.0.1:8000>. The interface has two pages:
   CSV, or a zip with one CSV per particle named after its mesh file (files
   with the same name in different formats get `_1`, `_2`, ...), plus an
   optional summary CSV. To write the CSVs straight next to the files, use
-  `pyshape-batch` instead.
+  `pyshape-batch` instead. Once the files are analysed, the **Histograms** tab
+  shows the distribution of any result (equivalent diameter by default; also
+  volume, Wadell and Krumbein sphericity, convexity, S, I, L, flatness,
+  elongation, ...) with its mean, median and range, and the **Zingg** tab the
+  Zingg diagram (I/L against S/I, with the spheres, discs, rods and blades of
+  Zingg, 1935); the Table tab keeps the list of files.
 
 **In-app help.** On both pages, hovering over a control or a result shows a
 one-line description. The **?** next to a control, or a click on a result's
