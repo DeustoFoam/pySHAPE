@@ -672,6 +672,9 @@ def main(argv: Optional[list[str]] = None) -> int:
                       help="separate touching grains (default: watershed)")
     scan.add_argument("--h", type=float, default=4.0,
                       help="watershed h-maxima depth in voxels; larger splits less (default: 4)")
+    scan.add_argument("--memory", type=float, default=None, metavar="GB",
+                      help="memory the segmentation may use; a larger region is segmented in "
+                           "blocks (default: half of the free memory)")
     scan.add_argument("--save-labels", action="store_true",
                       help="also write the labelled image as labels.npy")
     parser.add_argument("--axes", default="pca", choices=list(AXES_METHODS),
@@ -696,6 +699,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     args = parser.parse_args(argv)
     if len(args.voxel_size) not in (1, 3):
         parser.error("--voxel-size takes one value or three (dx dy dz)")
+    out = args.out or args.path.parent / f"{args.path.stem if args.path.is_file() else args.path.name}_pyshape"
+    temporary = []  # label files of the segmentation not asked for (--save-labels)
     try:
         crop = _parse_crop(args.crop)
         source = VolumeSource(args.path)
@@ -703,18 +708,31 @@ def main(argv: Optional[list[str]] = None) -> int:
             print(f"note: {note}")
         segmentation_settings = None
         if args.classes:
-            from .segment import segment_volume
+            from .segment import segment_source
 
             classes = ([_parse_class(c, "particle") for c in args.classes]
                        + [_parse_class(c, "ignore") for c in args.ignore])
-            print(f"Reading {args.path.name} ...", flush=True)
-            volume = source.read(crop)
-            print(f"Segmenting {volume.shape[0]} x {volume.shape[1]} x {volume.shape[2]} voxels ...",
-                  flush=True)
-            image = segment_volume(volume, classes, voxel_size=args.voxel_size,
+            region = source._crop(crop)
+            print(f"Segmenting {' x '.join(str(r.stop - r.start) for r in region)} voxels of "
+                  f"{args.path.name} ...", flush=True)
+            out.mkdir(parents=True, exist_ok=True)
+
+            def allocate(name, shape, dtype):  # on disk: the labels of a whole scan are large
+                path = out / ("labels.npy" if name == "labels" and args.save_labels
+                              else f".{name}_tmp.npy")
+                if path.name.startswith("."):
+                    temporary.append(path)
+                return np.lib.format.open_memmap(path, mode="w+", dtype=dtype, shape=shape)
+
+            def stage(name, done, total):
+                if total > 1:
+                    print(f"  {name}: {done} of {total}", flush=True)
+
+            image = segment_source(source, classes, crop=crop, voxel_size=args.voxel_size,
                                    smooth_sigma=args.smooth, min_region=args.min_region,
-                                   split=args.split, h=args.h)
-            del volume
+                                   split=args.split, h=args.h,
+                                   memory=None if args.memory is None else args.memory * 1024 ** 3,
+                                   allocate=allocate, progress=stage)
             segmentation_settings = image.settings
             print(f"{image.n_grains} grains: " + ", ".join(
                 f"{k} {v}" for k, v in image.counts.items()), flush=True)
@@ -726,9 +744,8 @@ def main(argv: Optional[list[str]] = None) -> int:
             label_array = image.labels
     except (ValueError, ImportError, OSError) as exc:
         parser.error(str(exc))
-    out = args.out or args.path.parent / f"{args.path.stem if args.path.is_file() else args.path.name}_pyshape"
     out.mkdir(parents=True, exist_ok=True)
-    if args.save_labels:
+    if args.save_labels and not isinstance(label_array, np.memmap):
         np.save(out / "labels.npy", label_array)
     keys = None if args.keys is None else args.keys.split(",")
     width = max(4, len(str(int(label_array.max(initial=0)))))
@@ -771,6 +788,16 @@ def main(argv: Optional[list[str]] = None) -> int:
     skipped = [g for g in grains if g.skipped]
     print(f"Done: {len(analysed)} grains analysed, {len(skipped)} skipped, {len(failed)} failed. "
           f"Results in {out}")
+    if temporary:  # close the memory maps, then delete the files
+        import gc
+
+        del image, label_array
+        gc.collect()
+        for path in temporary:
+            try:
+                path.unlink()
+            except OSError:
+                pass
     return 1 if failed else 0
 
 
