@@ -17,8 +17,7 @@ change). Each entry has:
     Keys of ``REFERENCES``.
 
 ``CONTROLS`` holds the same fields (``formula`` and ``depends_on`` may be
-empty) for the controls of the desktop and browser interfaces, keyed by a
-control name. ``AXES_METHODS`` explains each choice of the principal-axes
+empty) for the controls of the browser interface, keyed by a control name. ``AXES_METHODS`` explains each choice of the principal-axes
 control, keyed by the method name of :data:`pyshape.bounding.AXES_METHODS`;
 ``GROUPS`` gives an optional line for result groups. The browser interface
 reads all of this from ``GET /api/descriptors`` (:func:`as_dict`).
@@ -378,9 +377,12 @@ CONTROLS: dict[str, dict[str, object]] = {
     "file": _entry(
         "Mesh file of the particle.",
         "STL (ASCII or binary) is read by pySHAPE's built-in parser. OBJ, PLY, OFF, GLB, 3MF "
-        "and DAE (and glTF on the desktop) are read by trimesh (pyshape[mesh]). Every mesh "
-        "becomes a triangle mesh; closed shells are oriented and several shells are combined "
-        "as a solid union, or, with Nested shells = keep, nested shells become cavities."),
+        "and DAE are read by trimesh (pyshape[mesh]). Every mesh becomes a triangle mesh; "
+        "closed shells are oriented and several shells are combined as a solid union, or, "
+        "with Nested shells = keep, nested shells become cavities. The mesh is never "
+        "repaired: if the surface is open, a warning says whether the openings look like "
+        "small gaps left by export or rounding, which the separate command pyshape-repair "
+        "can close in a copy of the file, or like holes."),
     "input_units": _entry(
         "Units of the coordinates in the file.",
         "Declares what one unit of the file's coordinates means (µm, mm, cm, m or inch) so "
@@ -543,14 +545,6 @@ CONTROLS: dict[str, dict[str, object]] = {
         "Read STL files only with the built-in parser.",
         "Without it, an STL file that the built-in parser rejects is read by trimesh when it "
         "is installed, with a warning. With it, the parser's error is raised instead."),
-    "load": _entry(
-        "Read the file and show the mesh.",
-        "Reads the file with the chosen input units, prepares the mesh (orientation, solid "
-        "union and, with Nested shells = keep, the cavities) and shows the preview. Results "
-        "are computed separately; changing Nested shells prepares the loaded mesh again. The "
-        "mesh is never repaired: if the surface is open, a warning says whether the openings "
-        "look like small gaps left by export or rounding, which the separate command "
-        "pyshape-repair can close in a copy of the file, or like holes."),
     "calculate": _entry(
         "Compute all results for the mesh.",
         "Computes every result with the chosen principal-dimensions method, nested-shell "
@@ -568,16 +562,11 @@ CONTROLS: dict[str, dict[str, object]] = {
     "select_none": _entry("Untick every result.", "Unticks all results."),
     "export": _entry(
         "Save the ticked results as CSV.",
-        "Writes one row per ticked result with its value and unit (named by metric key in "
-        "the browser, by the result's label in the desktop viewer). The first rows name the "
-        "source file and its reader."),
+        "Writes one row per ticked result, named by its metric key, with its value and "
+        "unit. The first rows name the source file and its reader."),
     "suffix": _entry(
         "Text added to the file name of the CSV.",
         "The CSV is named after the mesh file plus this suffix, e.g. particle_SHAPE.csv."),
-    "avoid_overwrite": _entry(
-        "Append _1, _2, ... instead of overwriting an existing CSV.",
-        "When a CSV with the same name exists, a progressive number is appended to the new "
-        "file name."),
     "opacity": _entry(
         "Opacity of the surface in the preview (5 to 100 %, default 20 %).",
         "The default is low (20 %), so that what lies behind or inside the surface (the "

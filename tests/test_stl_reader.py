@@ -13,7 +13,6 @@ import pytest
 
 from pyshape import analyze_file, analyze_folder, analyze_mesh, io, load_geometry, load_stl
 from pyshape.batch import main as batch_main
-from pyshape.gui_core import geo_metadata_rows, reader_text
 
 REPO = Path(__file__).resolve().parents[1]
 ASSETS = REPO / "examples" / "assets"
@@ -221,8 +220,6 @@ def test_fallback_is_recorded_with_a_warning(stl_path, broken_parser):
                          ["reader", "trimesh-fallback", ""],
                          ["reader_version", trimesh.__version__, ""]]
     assert rows[4][0] == "warning" and REASON in rows[4][1]
-    assert geo_metadata_rows(geometry) == [tuple(row) for row in rows[2:5]]
-    assert "fallback" in reader_text(geometry.reader, geometry.reader_version)
     with pytest.warns(io.STLFallbackWarning, match="rejected it"):
         load_stl(stl_path)
 

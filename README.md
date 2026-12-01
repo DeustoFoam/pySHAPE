@@ -4,7 +4,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24004678.svg)](https://doi.org/10.5281/zenodo.24004678)
 
-[Features](#features) · [Project layout](#project-layout) · [Installation](#requirements-and-installation) · [Run the GUIs](#run-the-graphical-interfaces) · [Quick start](#quick-start) · [Input and results](#input-and-result-contract) · [HTTP API & Web GUI](#optional-http-api-and-html-gui) · [Examples](#examples) · [Desktop GUI](#desktop-gui) · [Tests](#tests) · [Publishing](#building-and-publishing) · [Citation](#citation-and-acknowledgement) · [License](#license) · [Branding](#logo-and-branding)
+[Features](#features) · [Project layout](#project-layout) · [Installation](#requirements-and-installation) · [Run the browser interface](#run-the-browser-interface) · [Quick start](#quick-start) · [Input and results](#input-and-result-contract) · [HTTP API & Web GUI](#optional-http-api-and-html-gui) · [Examples](#examples) · [Tests](#tests) · [Publishing](#building-and-publishing) · [Citation](#citation-and-acknowledgement) · [License](#license) · [Branding](#logo-and-branding)
 
 This repository contains a lightweight Python port of selected functionality from SHAPE, the SHape Analyser for Particle Engineering. It is derivative work based on the original project by Vasileios Angelidakis, Sadegh Nadimi, and Stefano Utili. Visit the [original SHAPE GitHub repository](https://github.com/vsangelidakis/SHAPE) for the full MATLAB toolbox and project history.
 
@@ -39,10 +39,10 @@ The Python package provides tools for 3D particle geometry and form analysis. It
 - Diagnosis of open meshes (gaps left by export or rounding, or holes) and a
   separate, conservative repair command (`pyshape-repair`) that writes a
   repaired copy of the file with a report; the analysis never changes the input
-- Optional local HTTP API and HTML viewer, plus the existing desktop viewer; both
-  previews colour the outer and inner side of the surface and the cavity walls
-  differently and have an opacity control (default 20 %)
-- In-app help in both viewers: a short description on hover and, on click, the definition,
+- Optional local HTTP API and browser interface, running on your computer; the
+  preview colours the outer and inner side of the surface and the cavity walls
+  differently and has an opacity control (default 20 %)
+- In-app help: a short description on hover and, on click, the definition,
   formula and references of each result and control
 
 ## Project layout
@@ -60,8 +60,7 @@ The Python package provides tools for 3D particle geometry and form analysis. It
 - `pyshape/batch.py` — batch analysis of a folder (`pyshape-batch`)
 - `pyshape/repair.py` — diagnosis of open meshes and the repair command
   (`diagnose_mesh`, `repair_mesh`, `pyshape-repair`)
-- `pyshape/descriptors.py` — help texts of the results and controls, used by both viewers
-- `pyshape/gui.py` (with the Tk-free helpers in `pyshape/gui_core.py`) — desktop viewer
+- `pyshape/descriptors.py` — help texts of the results and controls, used by the browser interface
 - `pyshape/web.py` and `pyshape/static/` — optional API and browser viewer
 - `examples/` — runnable demos and bundled STL assets;
   `examples/assets/synthetic/` is a fixed collection of synthetic test particles
@@ -77,8 +76,7 @@ The Python package provides tools for 3D particle geometry and form analysis. It
 ## Requirements and installation
 
 Python 3.12 or later is required (tested on 3.12, 3.14 and 3.15). The core
-library depends only on NumPy and does not import Tk, Matplotlib, FastAPI, or
-SciPy at startup. On Python 3.15 the solid-union backend (`manifold3d`) has no
+library depends only on NumPy and does not import FastAPI or SciPy at startup. On Python 3.15 the solid-union backend (`manifold3d`) has no
 binary wheel yet, so multi-component particles need Python 3.12 to 3.14 for now.
 
 From a local checkout:
@@ -107,7 +105,6 @@ Optional extras can be combined:
 | `mesh` | Trimesh loaders and Manifold solid unions for multi-sphere/multi-component particles; some file formats need additional trimesh dependencies |
 | `analysis` | SciPy convex-hull volume and convexity |
 | `web` | FastAPI, Uvicorn, multipart uploads, the bundled HTML viewer, and the multi-component union backend |
-| `gui` | Matplotlib, Trimesh, and SciPy for the desktop viewer; Tk must be installed through your OS |
 | `voxel` | scikit-image, tifffile and SciPy for µCT scans and labelled 3D images (`pyshape-voxel`, the Scan page) |
 | `dev` | Pytest, HTTP test client, and build tooling |
 
@@ -117,22 +114,21 @@ To install all development and viewer dependencies:
 python -m pip install -r requirements.txt
 ```
 
-### Run the graphical interfaces
+### Run the browser interface
 
-Install once (from the repository folder), then start either interface:
+Install once (from the repository folder), then start the interface:
 
 ```bash
-python -m pip install ".[gui,web,mesh,analysis]"
+python -m pip install ".[web,mesh,analysis]"
 
-python -m pyshape.gui    # desktop interface
-python -m pyshape.web    # browser interface: open http://127.0.0.1:8000
+python -m pyshape.web    # then open http://127.0.0.1:8000
 ```
 
-These commands work from any folder. Do not run the file directly
-(`python pyshape/gui.py`): it is part of the package and fails with
+This command works from any folder. Do not run the file directly
+(`python pyshape/web.py`): it is part of the package and fails with
 `attempted relative import with no known parent package`.
 
-The install also creates the shortcuts `pyshape-gui`, `pyshape-web` and
+The install also creates the shortcuts `pyshape-web` and
 `pyshape-batch` (see [Batch analysis](#batch-analysis-of-a-folder)). If pip
 warns that its `Scripts` folder "is not on PATH", either add that folder to
 PATH or keep using the `python -m` commands above.
@@ -340,7 +336,7 @@ result.warnings
 ```
 
 The same text is in the CSV files (`warning` rows), the batch summary and
-both interfaces. `diagnose_mesh(nodes, faces)` returns the counts behind it.
+the browser interface. `diagnose_mesh(nodes, faces)` returns the counts behind it.
 
 Small gaps can be closed by a separate step, which writes a new file that can
 be inspected, kept with the data and analysed like any other:
@@ -633,8 +629,8 @@ on disk, parallel analysis), all on the synthetic scan.
   overlapping material counts once, and internal surfaces are excluded from
   area and orientation calculations. By default (`cavities="fill"`) nested
   shells are additional solid components, not cavities. Install `.[mesh]` for
-  Python-library use; the web
-  and desktop extras already include the union backend. Missing union support
+  Python-library use; the `web`
+  extra already includes the union backend. Missing union support
   raises an explicit dependency error, never a sum-of-volumes fallback.
   Single-shell winding correction remains NumPy-only.
 - Boolean unions operate on the supplied triangle surfaces, not fitted ideal
@@ -643,8 +639,8 @@ on disk, parallel analysis), all on the synthetic scan.
   describe the union mesh. Self-intersections within a shell are unsupported;
   this is not a general mesh-repair tool.
 - **Internal cavities** (`cavities="keep"` in `analyze_mesh`, `analyze_file`,
-  `analyze_folder`, `pyshape-batch --cavities keep`, the HTTP API and both
-  interfaces): nested closed shells follow the even-odd rule, so a shell
+  `analyze_folder`, `pyshape-batch --cavities keep`, the HTTP API and the
+  browser interface): nested closed shells follow the even-odd rule, so a shell
   inside one other shell is a cavity and a shell inside a cavity a solid
   island, whatever their winding in the file. Then:
   - volume, centroid, principal inertia and `surface_area` refer to the
@@ -688,7 +684,6 @@ on disk, parallel analysis), all on the synthetic scan.
   metric keys. Pass `keys=[...]` for an explicit selection; unknown,
   unavailable, or empty selections raise `ValueError`.
   `write_csv(path, keys=...)` overwrites the chosen destination.
-  The legacy desktop CSV continues using its original display labels.
 
 ### Optional HTTP API and HTML GUI
 
@@ -742,8 +737,7 @@ pages:
 one-line description. The **?** next to a control, or a click on a result's
 name, opens its definition, formula, what it depends on (e.g. the bounding box)
 and its references. The texts live in `pyshape.descriptors`, keyed by metric
-key and control name, and are served as JSON by `GET /api/descriptors`; the
-desktop viewer shows the same texts.
+key and control name, and are served as JSON by `GET /api/descriptors`.
 
 ![pySHAPE browser interface showing a generated multi-sphere particle, its solid-union preview, and grouped analysis results](docs/images/web-viewer.png)
 
@@ -836,62 +830,12 @@ python examples/form_metrics_demo.py
 python examples/shapes_gallery.py
 ```
 
-The optional GUI viewer is in `examples/gui_shape_viewer.py`; it requires Tk and Matplotlib.
-
 `examples/assets/synthetic/` holds 14 synthetic particles (binary STL,
 dimensionless coordinates) for tests and for trying the interfaces: sphere,
 ellipsoid, cuboid, subdivided cube, regular tetrahedron, torus, rough
 particle, two overlapping spheres, two open surfaces (one with a hole, one
 with small gaps along a seam), and four solids with cavities. `python examples/make_synthetic_assets.py` regenerates them; their
 [README](examples/assets/synthetic/README.md) says what each is for.
-
-## Desktop GUI
-
-A desktop viewer is available in `pyshape/gui.py` (requires Tk, Matplotlib, and
-for non-STL formats or the convexity metric, `trimesh` and `scipy`):
-
-```bash
-python -m pip install ".[gui]"
-pyshape-gui
-# or
-python -m pyshape.gui
-# or
-python examples/gui_shape_viewer.py
-```
-
-It lets you:
-
-- **Load compatible geometry** — STL natively, plus OBJ, PLY, OFF, glTF/GLB,
-  3MF and DAE via `trimesh`, which are transparently unified into the same
-  triangle-mesh representation used for STL.
-- **Choose the method and the treatment of nested shells** — "Principal
-  dimensions (S, I, L)" selects the PCA, a minimal (volume, surface area,
-  edge sum) or the axis-aligned box, or the inertia-equivalent or fitted
-  ellipsoid; "Nested shells" selects `fill` (all solid) or `keep` (cavities);
-  "Analyse the particle's convex hull" analyses and shows the convex hull
-  instead of the particle. Changing "Nested shells" or the convex-hull option
-  prepares the loaded mesh again.
-- **Review result parameters and tick which to export** — clicking
-  "Calculate results" computes the same 35 results as the library, in the
-  same groups (mesh; size and mass properties, including the cavity results;
-  surface-based form; principal dimensions; form from S, I, L), each shown
-  with a checkbox.
-- **Read what a result or control means** — hovering shows a one-line
-  description; the **?** next to it opens a help window with the definition,
-  formula and references (links open in the system browser).
-- **Export to CSV** — by default the file is written next to the input as
-  `<name><suffix>.csv` (suffix defaults to `_SHAPE`, and is editable). Toggle
-  "Avoid overwrite" to automatically append a progressive counter
-  (`<name>_SHAPE_1.csv`, `_2.csv`, ...) instead of overwriting an existing
-  export.
-- **Preview the geometry** — a 3D view, with coordinates in the length unit
-  of the results (named in the title), and an XYZ axes triad scaled to the
-  mesh's bounding box and a slow auto-rotation (pauses while you drag to
-  rotate manually). The outer side of the surface is light blue and the inner
-  side darker blue, so the inside showing through an opening is not mistaken
-  for the outside; cavity walls are orange (darker from behind). The surface
-  is drawn at 20 % opacity by default (slider from 5 % to opaque), and the
-  axes are drawn beneath it, so the surface veils them.
 
 ## Tests
 

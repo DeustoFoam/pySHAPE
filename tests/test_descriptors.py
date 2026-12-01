@@ -57,24 +57,12 @@ def test_orientation_indices_formulas():
         assert descriptors.METRICS[key]["references"] == ["bagiorosz2020", "orosz2021"]
 
 
-def _gui_control_names():
-    """Control names used by the desktop GUI, read from its source (no Tk import)."""
-    source = (PACKAGE / "gui.py").read_text(encoding="utf-8")
-    names = set(re.findall(r'_help_label\(\s*[\w.]+,\s*"[^"]*",\s*"([a-z_]+)"\)', source))
-    names |= set(re.findall(r'_tooltip\(\s*[\w.]+,\s*"([a-z_]+)"\)', source))
-    return names
-
-
 def _web_control_names(page):
     return set(re.findall(r'data-help="([a-z_]+)"', (PACKAGE / "static" / page).read_text(
         encoding="utf-8")))
 
 
 @pytest.mark.parametrize("names, expected", [
-    (_gui_control_names(), {"file", "input_units", "output_units", "axes", "load", "calculate",
-                            "results", "select_all", "select_none", "suffix", "avoid_overwrite",
-                            "export", "auto_rotate", "opacity", "surface_sides", "cavities",
-                            "convex_hull"}),
     (_web_control_names("index.html"), {"file", "input_units", "output_units", "axes",
                                         "calculate", "results", "select_all", "select_none",
                                         "suffix", "export", "auto_rotate", "opacity",
@@ -92,7 +80,7 @@ def _web_control_names(page):
                                        "keep_stl", "csv_output", "work_folder", "memory_limit", "export_meshes",
                                        "result_histogram", "result_cumulative", "zingg_diagram",
                                        "classification", "download_all", "segment_workers"}),
-], ids=["desktop", "web-single", "web-batch", "web-scan"])
+], ids=["web-single", "web-batch", "web-scan"])
 def test_every_control_has_help(names, expected):
     assert names == expected
     for name in names:

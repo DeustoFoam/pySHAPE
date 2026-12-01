@@ -48,5 +48,4 @@ library changes. An example whose extras are not installed is skipped.
 |---|---|
 | `stl_area_and_orientation.py`, `tetra_volume_inertia.py`, `form_metrics_demo.py` | Single low-level functions (area, orientation tensor, tetrahedral inertia, form indices) |
 | `shapes_gallery.py`, `util_meshes.py` | Area and orientation tensor of simple shapes (cube, icosahedron, sphere, ellipsoid), and the helpers that build them |
-| `gui_shape_viewer.py` | Starts the desktop viewer (`pyshape.gui`) |
 | `make_synthetic_assets.py`, `make_synthetic_scan.py` | Regenerate the data in `assets/` |

@@ -55,3 +55,22 @@ def test_obj_loader(tmp_path):
     assert geometry.source_format == "obj"
     assert geometry.converted_from_native
     assert geometry.faces.shape == (1, 3)
+
+
+def test_load_geometry_stl():
+    from pathlib import Path
+
+    repo_root = Path(__file__).resolve().parents[1]
+    stl_path = repo_root / "examples" / "assets" / "Tetrahedron_ascii.stl"
+    geo = io.load_geometry(stl_path)
+    assert geo.source_format == "stl"
+    assert geo.converted_from_native is False
+    assert geo.nodes.shape[1] == 3
+    assert geo.faces.shape[1] == 3
+
+
+def test_load_geometry_unsupported_extension(tmp_path):
+    bogus = tmp_path / "file.xyz"
+    bogus.write_text("nope")
+    with pytest.raises(ValueError):
+        io.load_geometry(bogus)

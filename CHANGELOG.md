@@ -6,6 +6,22 @@ https://doi.org/10.5281/zenodo.24004678).
 
 ## Unreleased
 
+### Removed
+- The desktop (Tkinter) interface (#12): `pyshape/gui.py`, its helpers
+  `pyshape/gui_core.py`, the `pyshape-gui` command, the `gui` extra
+  (Matplotlib was used only there) and `examples/gui_shape_viewer.py`. The
+  browser interface (`pyshape-web`) does everything it did, plus batch
+  analysis, the Scan page and the result charts, and also runs locally and
+  offline. pySHAPE is now used as a Python module (with the command-line tools)
+  or through the browser interface and its HTTP API. Version 0.2.2
+  (https://doi.org/10.5281/zenodo.24680471), the last one with the desktop
+  interface, stays available and citable. Only the desktop interface opened
+  text glTF (`.gltf`) files; the browser pages accept `.glb` only, because a
+  `.gltf` file usually refers to separate files. The Python module and
+  `pyshape-batch` still read `.gltf`. The help texts of its two controls of
+  its own (Load, Avoid overwrite) are gone; the note that the mesh is never
+  repaired is now in the help of the file control.
+
 ### New
 - Grains of µCT scans and labelled 3D images (#1), with the new optional extra
   `voxel` (scikit-image, tifffile):

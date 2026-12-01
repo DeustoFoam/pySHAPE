@@ -31,7 +31,7 @@ function status(message, error = false) {
   $("status").classList.toggle("error", error);
 }
 
-// Same names as pyshape.gui_core.reader_text.
+// Readable names of the readers of pyshape.io.load_geometry (result.reader).
 function readerText(result) {
   const version = result.reader_version ? ` ${result.reader_version}` : "";
   return {

@@ -1,1 +1,1 @@
--e .[mesh,analysis,gui,web,dev]
+-e .[mesh,analysis,web,dev]

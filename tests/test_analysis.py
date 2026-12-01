@@ -405,3 +405,41 @@ def test_results_grouped_by_dependency(cube_mesh, axes, source):
     labels = {m.key: m.label for m in metrics}
     for key in ("orientation_C", "orientation_F", "orientation_E", "orientation_eig1"):
         assert labels[key].endswith("(surface orientation tensor)")
+
+
+def _cube(side: float = 1.0):
+    s = side
+    nodes = np.array([
+        [0, 0, 0], [s, 0, 0], [s, s, 0], [0, s, 0],
+        [0, 0, s], [s, 0, s], [s, s, s], [0, s, s],
+    ], dtype=float)
+    faces = np.array([
+        [0, 1, 2], [0, 2, 3],
+        [4, 6, 5], [4, 7, 6],
+        [0, 4, 5], [0, 5, 1],
+        [1, 5, 6], [1, 6, 2],
+        [2, 6, 7], [2, 7, 3],
+        [3, 7, 4], [3, 4, 0],
+    ], dtype=int)
+    return nodes, faces
+
+
+def test_compute_metrics_cube():
+    nodes, faces = _cube(2.0)
+    metrics = compute_metrics(nodes, faces)
+    by_key = {m.key: m for m in metrics}
+    assert np.isclose(by_key["surface_area"].value, 24.0)
+    assert np.isclose(by_key["volume"].value, 8.0)
+    assert np.isclose(by_key["sphericity_wadell"].value, (np.pi ** (1 / 3) * (6 * 8) ** (2 / 3)) / 24.0)
+    assert by_key["axis_S"].value <= by_key["axis_I"].value <= by_key["axis_L"].value
+    assert by_key["convexity"].error is None
+    assert np.isclose(by_key["convexity"].value, 1.0, atol=1e-6)
+
+
+def test_metric_text_formatting():
+    ok = analysis.Metric("k", "Label", 1.23456789)
+    assert ok.text == "1.23457"
+    na = analysis.Metric("k", "Label", None, error="boom")
+    assert na.text == "n/a (boom)"
+    missing = analysis.Metric("k", "Label", None)
+    assert missing.text == "n/a"

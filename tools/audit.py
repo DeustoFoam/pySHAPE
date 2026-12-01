@@ -43,10 +43,10 @@ CAVITY_FILES = ("hollow_sphere", "cube_with_spherical_void", "sphere_with_two_ca
 # (a hole, and gaps that pyshape-repair closes).
 OPEN_FILES = ("open_ellipsoid", "sphere_with_gaps")
 
-# Modules whose internals belong to an interface (GUI/server) rather than to the
+# Modules whose internals belong to an interface (the server) rather than to the
 # library: changes there are reported as WARN, not BREAKING (their CLI options
 # and HTTP routes are still checked strictly).
-INTERFACE_MODULES = {"gui", "web"}
+INTERFACE_MODULES = {"web"}
 DEPRECATION_WARNINGS = {"DeprecationWarning", "PendingDeprecationWarning", "FutureWarning"}
 # Results that depend on the PCA box; they are not compared for meshes whose
 # principal directions are not unique (the box then depends on round-off).

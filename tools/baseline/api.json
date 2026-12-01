@@ -33,44 +33,6 @@
   "batch.check_classification": "form.check_classification",
   "batch.make_export_path": "export.make_export_path",
   "batch.unit_label": "analysis.unit_label",
-  "gui.AXES_METHODS": "bounding.AXES_METHODS",
-  "gui.CAVITY_MODES": "preprocess.CAVITY_MODES",
-  "gui.LoadedGeometry": "gui_core.LoadedGeometry",
-  "gui.Metric": "gui_core.Metric",
-  "gui.OUTPUT_UNITS": "analysis.OUTPUT_UNITS",
-  "gui.PREVIEW_OPACITY": "gui_core.PREVIEW_OPACITY",
-  "gui.SUPPORTED_EXTENSIONS": "gui_core.SUPPORTED_EXTENSIONS",
-  "gui.UNIT_SCALES": "analysis.UNIT_SCALES",
-  "gui.apply_output_units": "analysis.apply_output_units",
-  "gui.axis_triad": "gui_core.axis_triad",
-  "gui.compute_metrics": "gui_core.compute_metrics",
-  "gui.convex_hull_mesh": "analysis.convex_hull_mesh",
-  "gui.face_normals": "gui_core.face_normals",
-  "gui.geo_metadata_rows": "gui_core.geo_metadata_rows",
-  "gui.load_geometry": "gui_core.load_geometry",
-  "gui.make_export_path": "gui_core.make_export_path",
-  "gui.open_mesh_warning": "repair.open_mesh_warning",
-  "gui.prepare_solid": "preprocess.prepare_solid",
-  "gui.preview_face_colors": "gui_core.preview_face_colors",
-  "gui.reader_text": "gui_core.reader_text",
-  "gui.resolve_output_units": "analysis.resolve_output_units",
-  "gui.scale_nodes": "analysis.scale_nodes",
-  "gui.unit_label": "analysis.unit_label",
-  "gui.units_summary": "gui_core.units_summary",
-  "gui.view_direction": "gui_core.view_direction",
-  "gui.write_csv": "gui_core.write_csv",
-  "gui_core.LoadedGeometry": "io.LoadedGeometry",
-  "gui_core.Metric": "analysis.Metric",
-  "gui_core.NATIVE_EXTENSIONS": "io.NATIVE_EXTENSIONS",
-  "gui_core.SUPPORTED_EXTENSIONS": "io.SUPPORTED_EXTENSIONS",
-  "gui_core.TRIMESH_EXTENSIONS": "io.TRIMESH_EXTENSIONS",
-  "gui_core.compute_metrics": "analysis.compute_metrics",
-  "gui_core.convex_hull_volume": "analysis.convex_hull_volume",
-  "gui_core.estimate_axes": "analysis.estimate_axes",
-  "gui_core.load_geometry": "io.load_geometry",
-  "gui_core.make_export_path": "export.make_export_path",
-  "gui_core.mesh_volume_centroid": "analysis.mesh_volume_centroid",
-  "gui_core.write_csv": "export.write_csv",
   "preprocess.surface_area": "geometry.surface_area",
   "repair.surface_area": "geometry.surface_area",
   "repair.validate_mesh": "preprocess.validate_mesh",
@@ -151,10 +113,6 @@
     }
    },
    "target": "pyshape.batch:main"
-  },
-  "pyshape-gui": {
-   "options": {},
-   "target": "pyshape.gui:main"
   },
   "pyshape-repair": {
    "options": {
@@ -317,6 +275,7 @@
   "PreparedSolid",
   "RepairReport",
   "Segmentation",
+  "SegmentationCancelled",
   "Sphere",
   "VolumeSource",
   "aabb_box",
@@ -340,6 +299,7 @@
   "inertia_ellipsoid",
   "load_geometry",
   "load_labels",
+  "load_scan",
   "load_stl",
   "mesh_label",
   "min_bounding_sphere",
@@ -355,6 +315,7 @@
   "roughness_functions",
   "sa",
   "sdq",
+  "segment_source",
   "segment_volume",
   "sku",
   "sphericity_krumbein",
@@ -2308,268 +2269,6 @@
    ],
    "returns": "Tuple[float, np.ndarray, np.ndarray, np.ndarray, np.ndarray]"
   },
-  "gui.ShapeGUI": {
-   "bases": [
-    "tk.Tk"
-   ],
-   "deprecated": null,
-   "exported": false,
-   "interface": true,
-   "kind": "class",
-   "params": [],
-   "returns": null
-  },
-  "gui.ShapeGUI.__init__": {
-   "bases": [],
-   "deprecated": null,
-   "exported": false,
-   "interface": true,
-   "kind": "method",
-   "params": [],
-   "returns": null
-  },
-  "gui.ShapeGUI.browse_file": {
-   "bases": [],
-   "deprecated": null,
-   "exported": false,
-   "interface": true,
-   "kind": "method",
-   "params": [],
-   "returns": null
-  },
-  "gui.ShapeGUI.calculate_metrics": {
-   "bases": [],
-   "deprecated": null,
-   "exported": false,
-   "interface": true,
-   "kind": "method",
-   "params": [],
-   "returns": null
-  },
-  "gui.ShapeGUI.export_csv": {
-   "bases": [],
-   "deprecated": null,
-   "exported": false,
-   "interface": true,
-   "kind": "method",
-   "params": [],
-   "returns": null
-  },
-  "gui.ShapeGUI.load_mesh": {
-   "bases": [],
-   "deprecated": null,
-   "exported": false,
-   "interface": true,
-   "kind": "method",
-   "params": [],
-   "returns": null
-  },
-  "gui.Tooltip": {
-   "bases": [],
-   "deprecated": null,
-   "exported": false,
-   "interface": true,
-   "kind": "class",
-   "params": [],
-   "returns": null
-  },
-  "gui.Tooltip.__init__": {
-   "bases": [],
-   "deprecated": null,
-   "exported": false,
-   "interface": true,
-   "kind": "method",
-   "params": [
-    {
-     "annotation": "tk.Widget",
-     "default": null,
-     "kind": "positional_or_keyword",
-     "name": "widget"
-    },
-    {
-     "annotation": "Union[str, Callable[[], str]]",
-     "default": null,
-     "kind": "positional_or_keyword",
-     "name": "text"
-    },
-    {
-     "annotation": "int",
-     "default": "TOOLTIP_DELAY_MS",
-     "kind": "positional_or_keyword",
-     "name": "delay"
-    }
-   ],
-   "returns": null
-  },
-  "gui.main": {
-   "bases": [],
-   "deprecated": null,
-   "exported": false,
-   "interface": true,
-   "kind": "function",
-   "params": [],
-   "returns": null
-  },
-  "gui_core.axis_triad": {
-   "bases": [],
-   "deprecated": null,
-   "exported": false,
-   "interface": false,
-   "kind": "function",
-   "params": [
-    {
-     "annotation": "np.ndarray",
-     "default": null,
-     "kind": "positional_or_keyword",
-     "name": "nodes"
-    }
-   ],
-   "returns": "tuple[np.ndarray, float]"
-  },
-  "gui_core.face_normals": {
-   "bases": [],
-   "deprecated": null,
-   "exported": false,
-   "interface": false,
-   "kind": "function",
-   "params": [
-    {
-     "annotation": "np.ndarray",
-     "default": null,
-     "kind": "positional_or_keyword",
-     "name": "nodes"
-    },
-    {
-     "annotation": "np.ndarray",
-     "default": null,
-     "kind": "positional_or_keyword",
-     "name": "faces"
-    }
-   ],
-   "returns": "np.ndarray"
-  },
-  "gui_core.geo_metadata_rows": {
-   "bases": [],
-   "deprecated": null,
-   "exported": false,
-   "interface": false,
-   "kind": "function",
-   "params": [
-    {
-     "annotation": "LoadedGeometry",
-     "default": null,
-     "kind": "positional_or_keyword",
-     "name": "geo"
-    }
-   ],
-   "returns": "list[tuple[str, str, str]]"
-  },
-  "gui_core.preview_face_colors": {
-   "bases": [],
-   "deprecated": null,
-   "exported": false,
-   "interface": false,
-   "kind": "function",
-   "params": [
-    {
-     "annotation": "np.ndarray",
-     "default": null,
-     "kind": "positional_or_keyword",
-     "name": "normals"
-    },
-    {
-     "annotation": "np.ndarray",
-     "default": null,
-     "kind": "positional_or_keyword",
-     "name": "view"
-    },
-    {
-     "annotation": "float",
-     "default": "1.0",
-     "kind": "positional_or_keyword",
-     "name": "opacity"
-    },
-    {
-     "annotation": "Optional[np.ndarray]",
-     "default": "None",
-     "kind": "positional_or_keyword",
-     "name": "cavity"
-    }
-   ],
-   "returns": "np.ndarray"
-  },
-  "gui_core.reader_text": {
-   "bases": [],
-   "deprecated": null,
-   "exported": false,
-   "interface": false,
-   "kind": "function",
-   "params": [
-    {
-     "annotation": null,
-     "default": null,
-     "kind": "positional_or_keyword",
-     "name": "reader"
-    },
-    {
-     "annotation": null,
-     "default": "None",
-     "kind": "positional_or_keyword",
-     "name": "version"
-    }
-   ],
-   "returns": "str"
-  },
-  "gui_core.units_summary": {
-   "bases": [],
-   "deprecated": null,
-   "exported": false,
-   "interface": false,
-   "kind": "function",
-   "params": [
-    {
-     "annotation": "str",
-     "default": null,
-     "kind": "positional_or_keyword",
-     "name": "units"
-    },
-    {
-     "annotation": "float",
-     "default": null,
-     "kind": "positional_or_keyword",
-     "name": "scale"
-    },
-    {
-     "annotation": "str",
-     "default": "'m'",
-     "kind": "positional_or_keyword",
-     "name": "output_units"
-    }
-   ],
-   "returns": "str"
-  },
-  "gui_core.view_direction": {
-   "bases": [],
-   "deprecated": null,
-   "exported": false,
-   "interface": false,
-   "kind": "function",
-   "params": [
-    {
-     "annotation": "float",
-     "default": null,
-     "kind": "positional_or_keyword",
-     "name": "elev"
-    },
-    {
-     "annotation": "float",
-     "default": null,
-     "kind": "positional_or_keyword",
-     "name": "azim"
-    }
-   ],
-   "returns": "np.ndarray"
-  },
   "io.LoadedGeometry": {
    "bases": [],
    "deprecated": null,
@@ -3483,7 +3182,7 @@
     "RuntimeError"
    ],
    "deprecated": null,
-   "exported": false,
+   "exported": true,
    "interface": false,
    "kind": "class",
    "params": [],
@@ -3694,7 +3393,7 @@
   "segment.segment_source": {
    "bases": [],
    "deprecated": null,
-   "exported": false,
+   "exported": true,
    "interface": false,
    "kind": "function",
    "params": [
@@ -4461,7 +4160,7 @@
   "voxel.load_scan": {
    "bases": [],
    "deprecated": null,
-   "exported": false,
+   "exported": true,
    "interface": false,
    "kind": "function",
    "params": [
