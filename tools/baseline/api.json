@@ -246,8 +246,11 @@
     "--host": {
      "default": "'127.0.0.1'"
     },
+    "--no-browser": {
+     "action": "'store_true'"
+    },
     "--port": {
-     "default": "8000",
+     "default": "None",
      "type": "int"
     },
     "--work-dir": {
@@ -4311,6 +4314,59 @@
    "params": [],
    "returns": null
   },
+  "web.bind_server_socket": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": true,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "str",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "host"
+    },
+    {
+     "annotation": "Optional[int]",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "port"
+    }
+   ],
+   "returns": "socket.socket"
+  },
+  "web.browser_url": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": true,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "str",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "host"
+    },
+    {
+     "annotation": "int",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "port"
+    }
+   ],
+   "returns": "str"
+  },
+  "web.can_open_browser": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": true,
+   "kind": "function",
+   "params": [],
+   "returns": "bool"
+  },
   "web.create_app": {
    "bases": [],
    "deprecated": null,
@@ -4326,8 +4382,43 @@
    "exported": false,
    "interface": true,
    "kind": "function",
-   "params": [],
+   "params": [
+    {
+     "annotation": "Optional[list[str]]",
+     "default": "None",
+     "kind": "positional_or_keyword",
+     "name": "argv"
+    }
+   ],
    "returns": "None"
+  },
+  "web.start_message": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": true,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "str",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "url"
+    },
+    {
+     "annotation": "str",
+     "default": "''",
+     "kind": "keyword_only",
+     "name": "port_note"
+    },
+    {
+     "annotation": "str",
+     "default": "''",
+     "kind": "keyword_only",
+     "name": "browser"
+    }
+   ],
+   "returns": "str"
   },
   "web_scan.AnalyzeRequest": {
    "bases": [

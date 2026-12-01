@@ -147,6 +147,13 @@ https://doi.org/10.5281/zenodo.24004678).
   (`mm³`, `mm⁵`, `µm`); the CSV files keep ASCII units. README: printing
   `metric.unit` on Windows with the output redirected (cp1252, no `⁵`) needs
   UTF-8 mode (`python -X utf8`, `PYTHONUTF8=1`).
+- Starting `pyshape-web` (#12): the interface opens in the browser once the
+  server is ready (`--no-browser` to turn it off; not on Linux without a
+  graphical session). Without `--port`, port 8000 is used, or the first free
+  port after it; a port given with `--port` that is in use stops the start with
+  a message. The start-up message gives the address, how to stop the server and
+  the command that starts it again (`python -m pyshape.web` when `pyshape-web`
+  is not on PATH).
 
 ### Development
 - `zip.js` shared by the Batch and Scan pages; the tab bar of the results

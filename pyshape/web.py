@@ -3,7 +3,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import shutil
+import socket
 import struct
+import sys
+import threading
+import time
+import webbrowser
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Optional
@@ -563,22 +570,142 @@ def create_app() -> FastAPI:
 app = create_app()
 
 
-def main() -> None:
+DEFAULT_PORT = 8000
+# Without --port: 8000, or the first free port after it (issue #12).
+PORT_TRIES = 100
+
+
+def _bind(host: str, port: int) -> socket.socket:
+    """Listening socket on ``host:port``; OSError if the port is in use."""
+    family = socket.AF_INET6 if ":" in host else socket.AF_INET
+    sock = socket.socket(family, socket.SOCK_STREAM)
+    try:
+        if os.name != "nt":
+            # Restart at once after a stop (TIME_WAIT); on Linux and macOS this
+            # never shares a port that another server listens on. On Windows
+            # SO_REUSEADDR would, so it is not set there.
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        sock.bind((host, port))
+        sock.listen(2048)
+    except OSError:
+        sock.close()
+        raise
+    sock.set_inheritable(True)
+    return sock
+
+
+def bind_server_socket(host: str, port: Optional[int]) -> socket.socket:
+    """Socket for the server: ``port``, or with ``None`` the first free port from 8000.
+
+    An explicit port that is in use raises ``SystemExit`` with a message, so a
+    chosen address never changes silently.
+    """
+    if port is not None:
+        try:
+            return _bind(host, port)
+        except OSError as error:
+            raise SystemExit(
+                f"pySHAPE cannot use port {port} on {host}: {error.strerror or error}. "
+                "Another program, or pySHAPE itself, may be using it. Choose another "
+                "port with --port, or leave --port out to use the first free port "
+                f"from {DEFAULT_PORT}.") from None
+    last: Optional[OSError] = None
+    for candidate in range(DEFAULT_PORT, DEFAULT_PORT + PORT_TRIES):
+        try:
+            return _bind(host, candidate)
+        except OSError as error:
+            last = error
+    try:
+        return _bind(host, 0)  # any free port, chosen by the system
+    except OSError as error:
+        raise SystemExit(f"pySHAPE cannot listen on {host}: {error.strerror or error}") from last
+
+
+def browser_url(host: str, port: int) -> str:
+    """Address to open in a browser for a server listening on ``host:port``."""
+    if host in ("0.0.0.0", ""):
+        host = "127.0.0.1"
+    elif host == "::":
+        host = "::1"
+    return f"http://[{host}]:{port}/" if ":" in host else f"http://{host}:{port}/"
+
+
+def can_open_browser() -> bool:
+    """False where a browser would open in the terminal or not at all.
+
+    On Linux and other Unix systems (not macOS) without a graphical session,
+    :mod:`webbrowser` falls back to text browsers such as lynx, which would
+    take over the terminal that runs the server.
+    """
+    if sys.platform in ("win32", "darwin"):
+        return True
+    return bool(os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
+
+
+def start_message(url: str, *, port_note: str = "", browser: str = "") -> str:
+    """Lines printed once the server is ready: where it is, how to stop and restart it."""
+    command = ("pyshape-web" if shutil.which("pyshape-web")
+               else "python -m pyshape.web (the pyshape-web command is not on PATH)")
+    lines = [f"pySHAPE {__version__}: the browser interface is running at {url}"]
+    if port_note:
+        lines.append(f"  {port_note}")
+    if browser:
+        lines.append(f"  {browser}")
+    lines += [
+        "  Keep this window open while you use it; press Ctrl+C here to stop it.",
+        f"  To start it again: {command}",
+    ]
+    return "\n".join(lines)
+
+
+def main(argv: Optional[list[str]] = None) -> None:
     """Serve locally by default; remote deployment needs separate hardening."""
     import uvicorn
 
     parser = argparse.ArgumentParser(description="pySHAPE local API and browser viewer")
     parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--port", type=int, default=None,
+                        help=f"port to listen on; default: {DEFAULT_PORT}, or the first free "
+                             "port after it")
+    parser.add_argument("--no-browser", action="store_true",
+                        help="do not open the interface in the browser at start")
     parser.add_argument("--work-dir", default=None,
                         help="folder for the temporary files of the Scan page (uploaded slices, "
                              "labels); default: .pyshape-temp in the current folder")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if args.work_dir:
-        import os
-
         os.environ["PYSHAPE_WORK_DIR"] = str(Path(args.work_dir).resolve())
-    uvicorn.run("pyshape.web:app", host=args.host, port=args.port)
+    sock = bind_server_socket(args.host, args.port)
+    port = sock.getsockname()[1]
+    url = browser_url(args.host, port)
+    port_note = ""
+    if args.port is None and port != DEFAULT_PORT:
+        port_note = f"(port {DEFAULT_PORT} is in use, so it uses port {port})"
+    server = uvicorn.Server(uvicorn.Config("pyshape.web:app", host=args.host, port=port))
+
+    def announce() -> None:
+        while not server.started:
+            if server.should_exit:
+                return
+            time.sleep(0.05)
+        if args.no_browser:
+            browser = "Open this address in a browser."
+        elif not can_open_browser():
+            browser = "No graphical session: open this address in a browser."
+        else:
+            try:
+                opened = webbrowser.open(url)
+            except Exception:  # a broken browser setup must not stop the server
+                opened = False
+            browser = ("Opened in your browser; if it does not show, open this address."
+                       if opened else "Could not open a browser: open this address in one.")
+        print(start_message(url, port_note=port_note, browser=browser), flush=True)
+
+    threading.Thread(target=announce, name="pyshape-announce", daemon=True).start()
+    try:
+        server.run(sockets=[sock])
+    finally:
+        sock.close()
 
 
 if __name__ == "__main__":

@@ -121,8 +121,13 @@ Install once (from the repository folder), then start the interface:
 ```bash
 python -m pip install ".[web,mesh,analysis]"
 
-python -m pyshape.web    # then open http://127.0.0.1:8000
+python -m pyshape.web    # opens http://127.0.0.1:8000 in your browser
 ```
+
+The interface opens in your browser once the server is ready, and the window
+that started it says where it runs: keep that window open while you use the
+interface, and press Ctrl+C there to stop it. If port 8000 is in use, the first
+free port after it is used and named in that message.
 
 This command works from any folder. Do not run the file directly
 (`python pyshape/web.py`): it is part of the package and fails with
@@ -691,10 +696,24 @@ on disk, parallel analysis), all on the synthetic scan.
 python -m pip install ".[web,analysis]"
 pyshape-web
 # Equivalent:
-python -m pyshape.web --host 127.0.0.1 --port 8000
+python -m pyshape.web
 ```
 
-Open <http://127.0.0.1:8000>. The pages share one layout: the settings on the
+The server listens on 127.0.0.1 (this computer only) and opens
+<http://127.0.0.1:8000> in the browser when it is ready; the start-up message
+gives the address, how to stop the server, and the command that starts it again
+(`python -m pyshape.web` when `pyshape-web` is not on PATH). Options:
+
+- `--port N`: listen on port N. Without it, port 8000 is used, or the first free
+  port after it when 8000 is taken (the message says which); a port given with
+  `--port` that is in use stops the start with a message instead.
+- `--no-browser`: do not open the browser (e.g. on a server, or when calling the
+  HTTP API from another program). Without a graphical session on Linux the
+  browser is not opened either.
+- `--host`: the address to listen on (default `127.0.0.1`).
+- `--work-dir`: the folder of the Scan page's temporary files (see above).
+
+The pages share one layout: the settings on the
 left, then (beside them) the preview, if any, and a **Results** section with
 the download button in its heading and the results in tabs (Table first). The
 **Scan (µCT)** page is described [above](#from-ct-to-pyshape-scans-and-labelled-images). The other two
@@ -762,7 +781,7 @@ analysis sessions are retained. CSV export resubmits and analyses the file.
 Browser downloads follow the browser's save/duplicate-filename behaviour rather
 than writing alongside a file on the server.
 
-Call it from another application:
+Call it from another application (here on port 8000):
 
 ```bash
 curl -F "file=@particle.stl" -F "units=mm" \
