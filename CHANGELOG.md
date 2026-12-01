@@ -61,8 +61,11 @@ https://doi.org/10.5281/zenodo.24004678).
   or to `pyshape-web --work-dir` (`PYSHAPE_WORK_DIR`), instead of the system's
   temporary folder.
 - Distance map of the watershed (`segment.distance_map`) with the values of
-  SciPy's and about a third of its temporary memory; the segmentation peak
-  drops from about 56 to 39 bytes per voxel (watershed) and 22 (without).
+  SciPy's and about a third of its temporary memory, and the watershed of
+  scikit-image run on padded arrays built once (identical labels; the public
+  function is used if its internals differ): the segmentation peak drops from
+  about 56 to 28 bytes per voxel with the watershed (22 without), so blocks can
+  be about twice as large for the same memory.
 - `examples/assets/synthetic_scan/`: a synthetic 16-bit scan of known grains
   with its exact labels (`examples/make_synthetic_scan.py`).
 - `AnalysisResult.source_details`: where a particle comes from (for grains:

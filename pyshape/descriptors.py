@@ -490,7 +490,7 @@ CONTROLS: dict[str, dict[str, object]] = {
         "large a value merges touching ones; check the result on the preview."),
     "memory_limit": _entry(
         "Memory the segmentation may use; a larger region is segmented in blocks.",
-        "The segmentation needs about 40 bytes per voxel with the watershed (27 without), "
+        "The segmentation needs about 30 bytes per voxel with the watershed (25 without), "
         "far more than the scan. A region that does not fit is cut into blocks with an "
         "overlapping margin sized from the grains, so that each grain is segmented whole by "
         "one block; the whole scan can then be segmented on any computer, at the cost of "

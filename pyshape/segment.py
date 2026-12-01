@@ -66,7 +66,7 @@ ROLES = ("particle", "ignore")
 SPLIT_METHODS = ("none", "watershed")
 #: Peak memory of the segmentation, in bytes per voxel of a block (measured on a
 #: 16-bit scan, with some reserve), for each way of separating touching grains.
-BYTES_PER_VOXEL = {"watershed": 42.0, "none": 27.0}
+BYTES_PER_VOXEL = {"watershed": 31.0, "none": 25.0}
 #: Bytes per voxel of the region kept after the segmentation (labels and the
 #: ignored-voxel mask), in memory or on disk.
 BYTES_PER_VOXEL_KEPT = 5.0
@@ -236,12 +236,14 @@ def _segment_block(read: Callable, ext, threshold: float, spacing, *, smooth_sig
         step = tuple(slice((-int(o)) % marker_step, None, marker_step) for o in origin)
         coarse, _ = ndimage.label(morphology.h_maxima(distance[step], h),
                                   structure=np.ones((3, 3, 3)))
-        markers = np.zeros(distance.shape, dtype=np.int32)
-        markers[step] = coarse
-        del coarse
-        np.negative(distance, out=distance)  # the watershed floods from the maxima
-        regions = segmentation.watershed(distance, markers, mask=foreground)
-        del distance, markers
+        regions = _watershed(distance, foreground, coarse, step)
+        if regions is None:  # this scikit-image has other internals: its public function
+            markers = np.zeros(distance.shape, dtype=np.int32)
+            markers[step] = coarse
+            np.negative(distance, out=distance)  # the watershed floods from the maxima
+            regions = segmentation.watershed(distance, markers, mask=foreground)
+            del markers
+        del distance, coarse
         unseeded = foreground & (regions == 0)
         if unseeded.any():  # a grain without a marker is kept whole
             extra, _ = ndimage.label(unseeded)
@@ -275,6 +277,38 @@ def _segment_block(read: Callable, ext, threshold: float, spacing, *, smooth_sig
             medians[region - 1] = float(np.median(grey[box][core if core.any() else own]))
         del eroded
     return _Block(grey, foreground, regions, list(boxes), sizes, medians, centroids)
+
+
+def _watershed(distance: np.ndarray, foreground: np.ndarray, coarse: np.ndarray, step):
+    """The watershed of scikit-image (``watershed(-distance, markers, mask=foreground)``,
+    markers ``coarse`` on the grid ``step``) with its padded arrays built once, here.
+
+    The public function converts and pads the image, markers and mask, which costs
+    about 26 bytes per voxel on top of its inputs; this builds them directly (about
+    13) and calls the same flooding routine, so the labels are identical. Returns
+    None when this version of scikit-image has other internals.
+    """
+    try:
+        from skimage.segmentation import _watershed as ws
+
+        connectivity, offset = ws._validate_connectivity(3, 1, None)
+        flood = ws._watershed_cy.watershed_raveled
+        neighbours = ws._offsets_to_raveled_neighbors
+    except (ImportError, AttributeError, TypeError):
+        return None
+    shape = tuple(n + 2 for n in distance.shape)  # a zero border, as the routine requires
+    inner = (slice(1, -1),) * 3
+    output = np.zeros(shape, dtype=np.int32)
+    output[inner][step] = coarse * foreground[step]  # markers inside the mask only
+    mask = np.zeros(shape, dtype=np.int8)
+    mask[inner] = foreground
+    image = np.zeros(shape, dtype=np.float64)
+    np.negative(distance, out=image[inner])
+    flood(image.ravel(), np.flatnonzero(output), neighbours(shape, connectivity, center=offset),
+          mask.ravel(), np.array(image.strides, dtype=np.intp) // image.itemsize, 0.0,
+          output.ravel(), False)
+    del image, mask
+    return np.ascontiguousarray(output[inner])
 
 
 def _ignore_below(classes: Sequence[GreyClass], threshold: float) -> list[GreyClass]:

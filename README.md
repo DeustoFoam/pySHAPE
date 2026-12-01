@@ -413,8 +413,8 @@ meshes (STL)** writes the meshes right after the segmentation, without analysing
 them. Both write `pyshape_settings.txt`, which records the scan, region, voxel
 size, classes and segmentation settings.
 
-**Whole scans and memory.** The segmentation needs about 40 bytes per voxel at
-its peak with the watershed (27 without), far more than the scan itself, so a
+**Whole scans and memory.** The segmentation needs about 30 bytes per voxel at
+its peak with the watershed (25 without), far more than the scan itself, so a
 region that does not fit in the memory budget (by default half of the free
 memory; `--memory GB`, or *Memory limit* on the Scan page) is segmented in
 **blocks**. Each block is processed with an overlapping margin sized from the

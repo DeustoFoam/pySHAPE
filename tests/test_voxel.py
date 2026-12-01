@@ -444,3 +444,22 @@ def test_parallel_analysis_gives_the_same_results():
         if a.result is not None:
             assert a.result.values == b.result.values and a.result.warnings == b.result.warnings
     assert seen == list(range(1, 13)) and all(g.ok for g in many)
+
+
+def test_lean_watershed_matches_scikit_image():
+    from scipy import ndimage
+    from skimage import morphology, segmentation
+
+    from pyshape.segment import _watershed, distance_map
+
+    grey = ndimage.gaussian_filter(np.random.default_rng(3).random((40, 50, 60)), 2.5)
+    foreground = grey > np.percentile(grey, 45)
+    distance = distance_map(foreground, (1.5, 1.0, 1.0))
+    step = (slice(1, None, 2), slice(0, None, 2), slice(1, None, 2))
+    coarse, _ = ndimage.label(morphology.h_maxima(distance[step], 1.0), structure=np.ones((3, 3, 3)))
+    markers = np.zeros(distance.shape, dtype=np.int32)
+    markers[step] = coarse
+    expected = segmentation.watershed(-distance, markers, mask=foreground)
+    regions = _watershed(distance, foreground, coarse, step)
+    assert regions is not None and coarse.max() > 5
+    np.testing.assert_array_equal(regions, expected)
