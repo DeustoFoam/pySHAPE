@@ -79,13 +79,11 @@ function folderChosen(files, dir = null) {
 $("folder").addEventListener("change", () => folderChosen([...$("folder").files]));
 
 // Back to the plain folder input (no default working folder) if the picker cannot be used.
-function classicFolderInput(reason) {
+function classicFolderInput(message) {
   $("folder").hidden = false;
-  $("choose-folder").hidden = true;
-  document.querySelector("label[for=choose-folder]").htmlFor = "folder";
-  status(`The folder picker failed (${reason}). Choose the folder with the field below `
-    + "instead; then pick the working folder with Change… in step 6.", true);
-  console.error("showDirectoryPicker:", reason);
+  status(`${message} You can also choose the folder with the field below the button; the `
+    + "working folder is then picked with Change… in step 6.", true);
+  console.error("showDirectoryPicker:", message);
 }
 
 if (CAN_WRITE) {  // a folder handle instead of a list of files
@@ -94,11 +92,15 @@ if (CAN_WRITE) {  // a folder handle instead of a list of files
   document.querySelector("label[for=folder]").htmlFor = "choose-folder";
   $("choose-folder").addEventListener("click", async () => {
     let dir;
+    status("Choose the folder in the dialog. Edge may then ask whether this page may view "
+      + "its files: allow it.");
     try {
       dir = await window.showDirectoryPicker({ id: "pyshape-scan", mode: "read" });
     } catch (error) {
-      if (error.name !== "AbortError") classicFolderInput(`${error.name}: ${error.message}`);
-      return;  // AbortError: the dialog was cancelled
+      classicFolderInput(error.name === "AbortError"
+        ? "No folder was chosen: the dialog was closed, or viewing the files was not allowed."
+        : `The folder picker failed (${error.name}: ${error.message}).`);
+      return;
     }
     status(`Listing ${dir.name}...`);
     try {
@@ -110,7 +112,7 @@ if (CAN_WRITE) {  // a folder handle instead of a list of files
       status(chosen.length ? `Folder ${dir.name} chosen; load the scan.`
         : `No .tif or .tiff files in ${dir.name}.`, !chosen.length);
     } catch (error) {
-      classicFolderInput(`reading ${dir.name}: ${error.name}: ${error.message}`);
+      classicFolderInput(`Could not read ${dir.name} (${error.name}: ${error.message}).`);
     }
   });
 }
