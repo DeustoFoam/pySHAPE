@@ -87,7 +87,8 @@ def test_summary_and_keys(folder):
     assert float(table[1][1]) == pytest.approx(batch.succeeded[0].result.values["volume"])
     assert all(row[3:] == ["builtin-stl", ""] for row in table[1:])
     assert [row[0] for row in rows(batch.succeeded[0].csv_path)[1:]] == [
-        "source_file", "reader", "volume", "n_faces"]
+        "source_file", "reader", "input_units", "output_units", "axes_method", "cavities",
+        "pyshape_version", "volume", "n_faces"]
 
 
 def test_unknown_key_fails_each_file(folder):
@@ -112,3 +113,19 @@ def test_command_line(folder, capsys):
     assert (folder / SUMMARY_NAME).exists()
     (folder / "broken.stl").unlink()
     assert main([str(folder)]) == 0
+
+
+@pytest.mark.parametrize("option, particles, summary", [
+    ([], False, True), (["--csv", "particles"], True, False), (["--csv", "both"], True, True),
+    (["--summary"], True, True),
+])
+def test_command_line_output_choice_and_settings_file(folder, option, particles, summary):
+    from pyshape.batch import SETTINGS_NAME
+
+    main([str(folder), "--axes", "min_volume", "--recursive", *option])  # one file is broken
+    per_particle = [p for p in folder.rglob("*.csv") if p.name != SUMMARY_NAME]
+    assert bool(per_particle) == particles
+    assert (folder / SUMMARY_NAME).exists() == summary
+    settings = (folder / SETTINGS_NAME).read_text(encoding="utf-8")
+    assert settings.startswith("pySHAPE ") and "principal dimensions (S, I, L): min_volume" in settings
+    assert f"summary: {'yes' if summary else 'no'}" in settings

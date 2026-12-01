@@ -92,6 +92,7 @@
   "web.scale_nodes": "analysis.scale_nodes",
   "web_scan.AXES_METHODS": "bounding.AXES_METHODS",
   "web_scan.CAVITY_MODES": "preprocess.CAVITY_MODES",
+  "web_scan.MESHING_DESCRIPTION": "voxel.MESHING_DESCRIPTION",
   "web_scan.OUTPUT_UNITS": "analysis.OUTPUT_UNITS",
   "web_scan.UNIT_SCALES": "analysis.UNIT_SCALES"
  },
@@ -108,6 +109,10 @@
     },
     "--convex-hull": {
      "action": "'store_true'"
+    },
+    "--csv": {
+     "choices": "CSV_CHOICES",
+     "default": "None"
     },
     "--keys": {},
     "--no-overwrite": {
@@ -192,6 +197,10 @@
      "action": "'store_true'"
     },
     "--crop": {},
+    "--csv": {
+     "choices": "('summary', 'particles', 'both')",
+     "default": "None"
+    },
     "--exclude-border": {
      "action": "'store_true'"
     },
@@ -208,6 +217,10 @@
     },
     "--keys": {},
     "--labels": {},
+    "--memory": {
+     "default": "None",
+     "type": "float"
+    },
     "--min-region": {
      "default": "64",
      "type": "int"
@@ -248,6 +261,10 @@
      "nargs": "'+'",
      "type": "float"
     },
+    "--workers": {
+     "default": "None",
+     "type": "int"
+    },
     "path": {
      "type": "Path"
     }
@@ -262,6 +279,9 @@
     "--port": {
      "default": "8000",
      "type": "int"
+    },
+    "--work-dir": {
+     "default": "None"
     }
    },
    "target": "pyshape.web:main"
@@ -1002,6 +1022,52 @@
    "params": [],
    "returns": "list[BatchItem]"
   },
+  "batch.analysis_settings": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "str",
+     "default": null,
+     "kind": "keyword_only",
+     "name": "units"
+    },
+    {
+     "annotation": "str",
+     "default": null,
+     "kind": "keyword_only",
+     "name": "output_units"
+    },
+    {
+     "annotation": "str",
+     "default": null,
+     "kind": "keyword_only",
+     "name": "axes"
+    },
+    {
+     "annotation": "str",
+     "default": null,
+     "kind": "keyword_only",
+     "name": "cavities"
+    },
+    {
+     "annotation": "bool",
+     "default": null,
+     "kind": "keyword_only",
+     "name": "convex_hull"
+    },
+    {
+     "annotation": null,
+     "default": "None",
+     "kind": "keyword_only",
+     "name": "keys"
+    }
+   ],
+   "returns": "dict[str, object]"
+  },
   "batch.analyze_folder": {
    "bases": [],
    "deprecated": null,
@@ -1133,6 +1199,28 @@
     }
    ],
    "returns": "int"
+  },
+  "batch.settings_text": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "str",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "title"
+    },
+    {
+     "annotation": "dict[str, dict[str, object]]",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "sections"
+    }
+   ],
+   "returns": "str"
   },
   "batch.summary_csv_text": {
    "bases": [],
@@ -3264,6 +3352,26 @@
    "params": [],
    "returns": "int"
   },
+  "segment.SegmentationCancelled": {
+   "bases": [
+    "RuntimeError"
+   ],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "class",
+   "params": [],
+   "returns": null
+  },
+  "segment.available_memory": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [],
+   "returns": "Optional[int]"
+  },
   "segment.check_classes": {
    "bases": [],
    "deprecated": null,
@@ -3302,6 +3410,43 @@
    ],
    "returns": "Optional[GreyClass]"
   },
+  "segment.default_memory_budget": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [],
+   "returns": "int"
+  },
+  "segment.distance_map": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "np.ndarray",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "mask"
+    },
+    {
+     "annotation": null,
+     "default": "None",
+     "kind": "positional_or_keyword",
+     "name": "sampling"
+    },
+    {
+     "annotation": "int",
+     "default": "16",
+     "kind": "positional_or_keyword",
+     "name": "chunk"
+    }
+   ],
+   "returns": "np.ndarray"
+  },
   "segment.particle_threshold": {
    "bases": [],
    "deprecated": null,
@@ -3317,6 +3462,158 @@
     }
    ],
    "returns": "float"
+  },
+  "segment.plan_blocks": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "Sequence[int]",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "shape"
+    },
+    {
+     "annotation": "str",
+     "default": "'watershed'",
+     "kind": "keyword_only",
+     "name": "split"
+    },
+    {
+     "annotation": "Optional[int]",
+     "default": "None",
+     "kind": "keyword_only",
+     "name": "memory"
+    },
+    {
+     "annotation": "int",
+     "default": "48",
+     "kind": "keyword_only",
+     "name": "margin"
+    },
+    {
+     "annotation": "Optional[Sequence[int]]",
+     "default": "None",
+     "kind": "keyword_only",
+     "name": "block_shape"
+    }
+   ],
+   "returns": "dict"
+  },
+  "segment.segment_source": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": null,
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "source"
+    },
+    {
+     "annotation": "Sequence[GreyClass | dict]",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "classes"
+    },
+    {
+     "annotation": null,
+     "default": "None",
+     "kind": "keyword_only",
+     "name": "crop"
+    },
+    {
+     "annotation": null,
+     "default": "1.0",
+     "kind": "keyword_only",
+     "name": "voxel_size"
+    },
+    {
+     "annotation": "float",
+     "default": "0.0",
+     "kind": "keyword_only",
+     "name": "smooth_sigma"
+    },
+    {
+     "annotation": "int",
+     "default": "0",
+     "kind": "keyword_only",
+     "name": "min_region"
+    },
+    {
+     "annotation": "str",
+     "default": "'none'",
+     "kind": "keyword_only",
+     "name": "split"
+    },
+    {
+     "annotation": "float",
+     "default": "2.0",
+     "kind": "keyword_only",
+     "name": "h"
+    },
+    {
+     "annotation": "int",
+     "default": "2",
+     "kind": "keyword_only",
+     "name": "marker_step"
+    },
+    {
+     "annotation": "int",
+     "default": "1",
+     "kind": "keyword_only",
+     "name": "min_voxels"
+    },
+    {
+     "annotation": "bool",
+     "default": "True",
+     "kind": "keyword_only",
+     "name": "refine_levels"
+    },
+    {
+     "annotation": "Optional[float]",
+     "default": "None",
+     "kind": "keyword_only",
+     "name": "memory"
+    },
+    {
+     "annotation": "Optional[Sequence[int]]",
+     "default": "None",
+     "kind": "keyword_only",
+     "name": "block_shape"
+    },
+    {
+     "annotation": "Optional[int]",
+     "default": "None",
+     "kind": "keyword_only",
+     "name": "margin"
+    },
+    {
+     "annotation": "Optional[Callable[[str, tuple, np.dtype], np.ndarray]]",
+     "default": "None",
+     "kind": "keyword_only",
+     "name": "allocate"
+    },
+    {
+     "annotation": "Optional[Callable[[str, int, int], None]]",
+     "default": "None",
+     "kind": "keyword_only",
+     "name": "progress"
+    },
+    {
+     "annotation": "Optional[Callable[[], bool]]",
+     "default": "None",
+     "kind": "keyword_only",
+     "name": "cancel"
+    }
+   ],
+   "returns": "Segmentation"
   },
   "segment.segment_volume": {
    "bases": [],
@@ -3384,6 +3681,24 @@
      "default": "True",
      "kind": "keyword_only",
      "name": "refine_levels"
+    },
+    {
+     "annotation": "Optional[int]",
+     "default": "None",
+     "kind": "keyword_only",
+     "name": "memory"
+    },
+    {
+     "annotation": "Optional[Sequence[int]]",
+     "default": "None",
+     "kind": "keyword_only",
+     "name": "block_shape"
+    },
+    {
+     "annotation": "Optional[int]",
+     "default": "None",
+     "kind": "keyword_only",
+     "name": "margin"
     }
    ],
    "returns": "Segmentation"
@@ -3718,9 +4033,82 @@
      "default": "None",
      "kind": "keyword_only",
      "name": "progress"
+    },
+    {
+     "annotation": "int",
+     "default": "1",
+     "kind": "keyword_only",
+     "name": "workers"
     }
    ],
    "returns": "list[GrainResult]"
+  },
+  "voxel.default_workers": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [],
+   "returns": "int"
+  },
+  "voxel.export_meshes": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": null,
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "labels"
+    },
+    {
+     "annotation": "VoxelSize",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "voxel_size"
+    },
+    {
+     "annotation": "str | Path",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "stl_dir"
+    },
+    {
+     "annotation": "str",
+     "default": "'grain_'",
+     "kind": "keyword_only",
+     "name": "prefix"
+    },
+    {
+     "annotation": "Optional[dict[int, str]]",
+     "default": "None",
+     "kind": "keyword_only",
+     "name": "label_classes"
+    },
+    {
+     "annotation": "int",
+     "default": "1",
+     "kind": "keyword_only",
+     "name": "min_voxels"
+    },
+    {
+     "annotation": "bool",
+     "default": "False",
+     "kind": "keyword_only",
+     "name": "exclude_border"
+    },
+    {
+     "annotation": "Optional[Callable[[int, int], None]]",
+     "default": "None",
+     "kind": "keyword_only",
+     "name": "progress"
+    }
+   ],
+   "returns": "list[dict]"
   },
   "voxel.grain_report": {
    "bases": [],
@@ -4033,6 +4421,17 @@
    "params": [],
    "returns": null
   },
+  "web_scan.MeshRequest": {
+   "bases": [
+    "BaseModel"
+   ],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "class",
+   "params": [],
+   "returns": null
+  },
   "web_scan.Progress": {
    "bases": [
     "BaseModel"
@@ -4135,6 +4534,12 @@
      "name": "segmentation"
     },
     {
+     "annotation": "Optional[dict]",
+     "default": "None",
+     "kind": "positional_or_keyword",
+     "name": "segment_counts"
+    },
+    {
      "annotation": "dict",
      "default": "field(default_factory=lambda: {'stage': '', 'done': 0, 'total': 0})",
      "kind": "positional_or_keyword",
@@ -4145,6 +4550,42 @@
      "default": "field(default_factory=threading.Lock)",
      "kind": "positional_or_keyword",
      "name": "lock"
+    },
+    {
+     "annotation": "Optional[np.ndarray]",
+     "default": "None",
+     "kind": "positional_or_keyword",
+     "name": "preview"
+    },
+    {
+     "annotation": "int",
+     "default": "1",
+     "kind": "positional_or_keyword",
+     "name": "preview_step"
+    },
+    {
+     "annotation": "dict",
+     "default": "field(default_factory=lambda: {'done': 0, 'total': 0, 'error': None})",
+     "kind": "positional_or_keyword",
+     "name": "preview_state"
+    },
+    {
+     "annotation": "bool",
+     "default": "False",
+     "kind": "positional_or_keyword",
+     "name": "closed"
+    },
+    {
+     "annotation": "threading.Event",
+     "default": "field(default_factory=threading.Event)",
+     "kind": "positional_or_keyword",
+     "name": "stop"
+    },
+    {
+     "annotation": "int",
+     "default": "0",
+     "kind": "positional_or_keyword",
+     "name": "runs"
     }
    ],
    "returns": null
@@ -4164,7 +4605,14 @@
    "exported": false,
    "interface": false,
    "kind": "method",
-   "params": [],
+   "params": [
+    {
+     "annotation": "Optional[str | Path]",
+     "default": "None",
+     "kind": "positional_or_keyword",
+     "name": "base"
+    }
+   ],
    "returns": null
   },
   "web_scan.ScanJobs.close": {
@@ -4274,6 +4722,28 @@
     }
    ],
    "returns": "APIRouter"
+  },
+  "web_scan.remove_stale_roots": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "Optional[Path]",
+     "default": "None",
+     "kind": "positional_or_keyword",
+     "name": "base"
+    },
+    {
+     "annotation": "Optional[Path]",
+     "default": "None",
+     "kind": "keyword_only",
+     "name": "keep"
+    }
+   ],
+   "returns": "list[Path]"
   }
  },
  "routes": [

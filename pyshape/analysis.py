@@ -178,7 +178,11 @@ class AnalysisResult:
 
     def metadata_rows(self) -> list[tuple[str, str, str]]:
         """CSV rows after ``source_file``: the ``source_details`` (one row each),
-        ``analysed`` (for the convex hull), reader, its version and each warning."""
+        ``analysed`` (for the convex hull), how the results were computed (units,
+        principal-dimension method, cavities, pySHAPE version), the reader, its
+        version and each warning, so that a file read alone says how it was made."""
+        from . import __version__
+
         rows = [(key, "yes" if value is True else "no" if value is False else str(value), "")
                 for key, value in self.source_details.items()]
         if self.convex_hull:
@@ -188,6 +192,9 @@ class AnalysisResult:
         if self.reader_version is not None:
             rows.append(("reader_version", self.reader_version, ""))
         rows.extend(("warning", text, "") for text in self.warnings)
+        rows += [("input_units", self.input_units, ""), ("output_units", self.output_units, ""),
+                 ("axes_method", self.axes_method, ""), ("cavities", self.cavities, ""),
+                 ("pyshape_version", __version__, "")]
         return rows
 
     @property
@@ -500,7 +507,7 @@ def compute_metrics(
     for axis, label, value in (
         ("S", "Short", short), ("I", "Intermediate", intermediate), ("L", "Long", long),
     ):
-        add(f"axis_{axis}", f"{label} axis {axis} ({method_label})", value, axes_group, False,
+        add(f"axis_{axis}", f"{label} axis {axis} ({method_label})", value, axes_group, True,
             dims_error)
     dims_group = f"Form from S, I, L ({AXES_SOURCES[axes]})"
 

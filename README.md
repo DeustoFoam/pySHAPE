@@ -183,14 +183,27 @@ The same from the command line (exit code 1 if any file failed):
 
 ```bash
 pyshape-batch particles/ --units mm --output-units mm
-pyshape-batch particles/ --recursive --summary --suffix _SHAPE --no-overwrite
+pyshape-batch particles/ --recursive --csv both --suffix _SHAPE --no-overwrite
 ```
+
+By default the command writes only the summary, `pyshape_summary.csv` (one row
+per particle, the unit in each column header); `--csv particles` writes one CSV
+per particle next to its file instead, and `--csv both` both (`--summary`, from
+earlier versions, means `both`). Each per-particle CSV is a
+`parameter,value,unit` table that also records the input and output units, the
+method of the principal dimensions, the treatment of pores and the pySHAPE
+version, so that a file read alone says how it was made. Every run also writes
+`pyshape_settings.txt` with the settings of the whole run. The CSV files have no
+preamble: they are plain tables that spreadsheets and `pandas.read_csv` read as
+they are, and the settings are in the separate text file. The principal
+dimensions S, I and L are among the default results.
 
 Options: `suffix` (added to each CSV name), `avoid_overwrite` (number new
 CSVs instead of overwriting, `--no-overwrite`), `recursive` (include
-subfolders), `summary` (also write `pyshape_summary.csv` with one row per
-particle, with `reader` and `warnings` columns), `keys` (choose the metrics),
-`write_csv=False` (results only), `axes` (`--axes`), `cavities`
+subfolders), `summary` (write `pyshape_summary.csv` with one row per
+particle, with `reader` and `warnings` columns), `write_csv` (one CSV per
+particle; `write_csv=False, summary=False`: results only), `keys` (choose the
+metrics), `axes` (`--axes`), `cavities`
 (`--cavities keep`, see the contract below), `convex_hull` (`--convex-hull`)
 and `strict_stl` (`--strict-stl`, see
 [Reading STL files](#reading-stl-files)). Warnings are in
@@ -386,7 +399,8 @@ for grain in grains:
 A labelled image is read with `load_labels(path, voxel_size=..., crop=...)`
 (a greyscale scan given by mistake is rejected) and analysed the same way.
 
-The same from the command line (one CSV per grain in `<input>_pyshape/`):
+The same from the command line (in `<input>_pyshape/`: the summary,
+`pyshape_settings.txt` and, with `--csv particles` or `both`, one CSV per grain):
 
 ```bash
 # a labelled image
@@ -643,9 +657,10 @@ Open <http://127.0.0.1:8000>. The interface has two pages:
 - **Batch** (`/batch`): choose a folder (optionally with subfolders) or several
   mesh files and analyse them all with the same settings. A table shows the
   status of each file. Failed files are reported and skipped. Download each
-  CSV, or a zip with one CSV per particle named after its mesh file (files
-  with the same name in different formats get `_1`, `_2`, ...), plus an
-  optional summary CSV. To write the CSVs straight next to the files, use
+  CSV from the table, or a zip with the chosen CSV files (summary only by
+  default; one CSV per particle named after its mesh file, files with the same
+  name in different formats getting `_1`, `_2`, ...; or both) and
+  `pyshape_settings.txt`. To write the files straight into the folder, use
   `pyshape-batch` instead. Once the files are analysed, the **Histograms** tab
   shows the distribution of any result (equivalent diameter by default; also
   volume, Wadell and Krumbein sphericity, convexity, S, I, L, flatness,

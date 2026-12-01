@@ -143,7 +143,7 @@ function showWorkFolder() {
   $("work-folder").classList.toggle("missing", save && !workDir && !scanDir);
   $("work-hint").textContent = !save
     ? `Results stay on this page; download them as a zip${keep ? " (STL files included)" : ""}.`
-    : "The CSV of each grain, the summary" + (keep ? " and the STL files (in the voxel-size units)" : "")
+    : "The chosen CSV files, pyshape_settings.txt" + (keep ? " and the STL files (in the voxel-size units)" : "")
       + " are written there after the analysis; files of the same name are replaced."
       + (workDir || scanDir ? "" : " The scan was not chosen as a folder, so choose the working folder.");
 }
@@ -156,7 +156,7 @@ $("choose-work").addEventListener("click", async () => {
   } catch { /* cancelled */ }
   showWorkFolder();
 });
-for (const id of ["keep-stl", "save-folder"]) $(id).addEventListener("change", showWorkFolder);
+for (const id of ["keep-stl", "save-folder", "csv-output"]) $(id).addEventListener("change", showWorkFolder);
 showWorkFolder();
 
 // The working folder, with permission to write (asked here, on the click on Analyse).
@@ -1042,7 +1042,7 @@ function showResults(result) {
       a.download = `${grain.name}.csv`;
       a.textContent = "CSV";
       link.append(a);
-      outputs.push({ path: `${grain.name}.csv`, text: grain.csv });
+      if ($("csv-output").value !== "summary") outputs.push({ path: `${grain.name}.csv`, text: grain.csv });
       analysed++;
     } else if (grain.error) failed++; else skipped++;
     if (grain.stl) {
@@ -1056,7 +1056,9 @@ function showResults(result) {
     tr.append(link);
     rows.push(tr);
   }
-  if (result.summary_csv) outputs.push({ path: "pyshape_summary.csv", text: result.summary_csv });
+  if (result.summary_csv && $("csv-output").value !== "particles") {
+    outputs.push({ path: "pyshape_summary.csv", text: result.summary_csv });
+  }
   if (result.settings_text) outputs.push({ path: SETTINGS_FILE, text: result.settings_text });
   $("results").replaceChildren(...rows);
   charts.update(chartGrains(result));

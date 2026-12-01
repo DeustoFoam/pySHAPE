@@ -70,7 +70,12 @@
           single-particle page.</p>
         <label for="suffix" data-help="suffix">CSV filename suffix</label>
         <input id="suffix" value="" placeholder="none: particle.stl → particle.csv">
-        <label class="check" data-help="summary"><input id="summary" type="checkbox"> Also make a summary CSV (one row per particle)</label>
+        <label for="csv-output" data-help="csv_output">CSV files</label>
+        <select id="csv-output">
+          <option value="summary">Summary only (one row per particle)</option>
+          <option value="particles">One CSV per particle</option>
+          <option value="both">Both</option>
+        </select>
         <button id="run" type="submit" data-help="run" disabled>Analyse all</button>
         <button id="stop" type="button" class="secondary" data-help="stop" hidden>Stop after current file</button>
       </form>
@@ -78,11 +83,12 @@
       <progress id="progress" max="1" value="0" hidden></progress>
       <section aria-labelledby="download-heading">
         <h2 id="download-heading">Download results</h2>
-        <button id="download-all" type="button" data-help="download_all" disabled>Download all CSVs (.zip)</button>
-        <p class="hint">The zip holds one CSV per particle, with the same name as its mesh file
-          and in the same subfolder. Single CSVs can be downloaded from the table.
-          Each CSV has the standard selection of results. With the Python package,
-          <code>pyshape-batch FOLDER</code> writes the CSVs straight next to the files.</p>
+        <button id="download-all" type="button" data-help="download_all" disabled>Download the results (.zip)</button>
+        <p class="hint">The zip holds the CSV files chosen above (the summary, one CSV per
+          particle with the same name as its mesh file and in the same subfolder, or both) and
+          <code>pyshape_settings.txt</code>, which records how the results were computed.
+          Single CSVs can be downloaded from the table. With the Python package,
+          <code>pyshape-batch FOLDER</code> writes the same files into the folder.</p>
       </section>
     </section>
     <section class="workspace" aria-label="Batch results">

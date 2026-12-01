@@ -38,6 +38,7 @@ scikit-image). Importing :mod:`pyshape` loads none of them.
 from __future__ import annotations
 
 import json
+import time
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -711,6 +712,44 @@ def _parse_class(text: str, role: str):
                      else float(high), role)
 
 
+def _write_settings(path, args, source, image, segmentation, grains, choice, seconds):
+    """pyshape_settings.txt of a pyshape-voxel run: scan, segmentation, analysis, result."""
+    from .batch import analysis_settings, settings_text
+
+    region = source._crop(_parse_crop(args.crop))
+    sections = {"Scan": {
+        "source": args.path, "kind": "greyscale scan" if segmentation else "labelled image",
+        "shape (z, y, x)": " x ".join(map(str, source.shape)), "data type": source.dtype,
+        "region": " ".join(f"{a} {r.start}:{r.stop}" for a, r in zip("zyx", region)),
+        "voxel size (dx, dy, dz)": " ".join(f"{v:g}" for v in np.broadcast_to(
+            np.asarray(args.voxel_size, dtype=float), 3)) + f" {args.units}"}}
+    if segmentation:
+        entries = {}
+        for c in segmentation.get("classes", []):
+            high = "max" if c["high"] == float("inf") else f"{c['high']:g}"
+            entries[f"class {c['name']}"] = f"{c['low']:g} ... {high} ({c['role']})"
+        entries.update({k: v for k, v in segmentation.items() if k not in ("classes", "blocks")})
+        for key, value in (segmentation.get("blocks") or {}).items():
+            entries[f"blocks: {key}"] = " ".join(map(str, value)) if isinstance(value, list) else value
+        sections["Segmentation"] = entries
+        sections["Segmentation result"] = {k.replace("_", " "): v
+                                           for k, v in getattr(image, "counts", {}).items()}
+    sections["Analysis"] = {
+        **analysis_settings(units=args.units, output_units=args.output_units, axes=args.axes,
+                            cavities=args.cavities, convex_hull=args.convex_hull,
+                            keys=None if args.keys is None else args.keys.split(",")),
+        "meshing": MESHING_DESCRIPTION, "min. grain voxels": args.min_voxels,
+        "grains touching the border left out": args.exclude_border,
+        "processes": args.workers or default_workers()}
+    sections["Result"] = {
+        "grains analysed": sum(1 for g in grains if g.ok),
+        "grains skipped": sum(1 for g in grains if g.skipped),
+        "grains failed": sum(1 for g in grains if g.error),
+        "analysis seconds": round(seconds, 1), "CSV files": choice,
+        "STL files": args.export_stl, "labels saved": args.save_labels}
+    path.write_text(settings_text("pyshape-voxel", sections), encoding="utf-8")
+
+
 def main(argv: Optional[list[str]] = None) -> int:
     """Command line: ``pyshape-voxel PATH --voxel-size D [options]``."""
     import argparse
@@ -770,8 +809,11 @@ def main(argv: Optional[list[str]] = None) -> int:
                         help="output folder (default: <input name>_pyshape next to the input)")
     parser.add_argument("--prefix", default="grain_", help="file name prefix (default: grain_)")
     parser.add_argument("--keys", help="comma-separated metric keys (default: standard selection)")
+    parser.add_argument("--csv", choices=("summary", "particles", "both"), default=None,
+                        help="what to write: summary (pyshape_summary.csv, one row per grain; "
+                             "default), particles (one CSV per grain) or both")
     parser.add_argument("--summary", action="store_true",
-                        help="also write pyshape_summary.csv with one row per grain")
+                        help="the same as --csv both (kept from earlier versions)")
     parser.add_argument("--export-stl", action="store_true",
                         help="also write one STL per grain and a JSON report")
     args = parser.parse_args(argv)
@@ -808,7 +850,7 @@ def main(argv: Optional[list[str]] = None) -> int:
 
             image = segment_source(source, classes, crop=crop, voxel_size=args.voxel_size,
                                    smooth_sigma=args.smooth, min_region=args.min_region,
-                                   split=args.split, h=args.h,
+                                   split=args.split, h=args.h, min_voxels=args.min_voxels,
                                    memory=None if args.memory is None else args.memory * 1024 ** 3,
                                    allocate=allocate, progress=stage)
             segmentation_settings = image.settings
@@ -835,6 +877,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(f"[{done}/{total}] label {grain.label}: {state}", flush=True)
 
     try:
+        analysis_start = time.monotonic()
         grains = analyze_labels(
             image, args.voxel_size, units=args.units, output_units=args.output_units,
             axes=args.axes, cavities=args.cavities, convex_hull=args.convex_hull,
@@ -846,10 +889,12 @@ def main(argv: Optional[list[str]] = None) -> int:
     except (ValueError, ImportError) as exc:
         parser.error(str(exc))
     analysed = [g for g in grains if g.ok]
-    for grain in analysed:
-        (out / f"{args.prefix}{grain.label:0{width}d}.csv").write_text(
-            grain.result.to_csv(keys), encoding="utf-8", newline="")
-    if args.summary and analysed:
+    choice = args.csv or ("both" if args.summary else "summary")
+    if choice != "summary":
+        for grain in analysed:
+            (out / f"{args.prefix}{grain.label:0{width}d}.csv").write_text(
+                grain.result.to_csv(keys), encoding="utf-8", newline="")
+    if choice != "particles" and analysed:
         (out / "pyshape_summary.csv").write_text(
             summary_csv_text([g.result for g in analysed], keys,
                              [f"{args.prefix}{g.label:0{width}d}" for g in analysed]),
@@ -865,6 +910,8 @@ def main(argv: Optional[list[str]] = None) -> int:
             encoding="utf-8")
     failed = [g for g in grains if g.error]
     skipped = [g for g in grains if g.skipped]
+    _write_settings(out / "pyshape_settings.txt", args, source, image, segmentation_settings,
+                    grains, choice, time.monotonic() - analysis_start)
     print(f"Done: {len(analysed)} grains analysed, {len(skipped)} skipped, {len(failed)} failed. "
           f"Results in {out}")
     if temporary:  # close the memory maps, then delete the files

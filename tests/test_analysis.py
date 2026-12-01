@@ -187,7 +187,12 @@ def test_csv_selection_and_default_export(tetra_mesh, tmp_path):
     rows = list(csv.reader(io.StringIO(result.to_csv(["surface_area", "volume"]))))
     assert rows[0] == ["parameter", "value", "unit"]
     assert rows[1] == ["source_file", result.source_name, ""]
-    assert [row[0] for row in rows[2:]] == ["surface_area", "volume"]
+    from pyshape import __version__
+
+    assert rows[2:7] == [["input_units", "as-is", ""], ["output_units", "as-is", ""],
+                         ["axes_method", "pca", ""], ["cavities", "fill", ""],
+                         ["pyshape_version", __version__, ""]]
+    assert [row[0] for row in rows[7:]] == ["surface_area", "volume"]
     assert "n_vertices" not in result.to_csv()
     path = tmp_path / "results.csv"
     result.write_csv(path, ["volume"])
@@ -237,8 +242,8 @@ def test_units_of_dimensional_metrics(tetra_mesh):
     raw = analyze_mesh(*tetra_mesh)
     assert {m.key: m.unit for m in raw.metrics}["volume"] == "input_units³"
     rows = list(csv.reader(io.StringIO(si.to_csv(["surface_area", "inertia_I1", "convexity"]))))
-    assert rows[1:] == [
-        ["surface_area", rows[1][1], "m^2"], ["inertia_I1", rows[2][1], "m^5"], ["convexity", rows[3][1], ""],
+    assert [(r[0], r[2]) for r in rows[1:] if r[0] in ("surface_area", "inertia_I1", "convexity")] == [
+        ("surface_area", "m^2"), ("inertia_I1", "m^5"), ("convexity", ""),
     ]
 
 
@@ -279,7 +284,8 @@ def test_mm_output_equals_metres_scaled(cube_mesh):
     assert units["convexity"] == ""
     rows = list(csv.reader(io.StringIO(in_mm.to_csv(["volume", "inertia_I1"]))))
     assert rows[0] == ["parameter", "value", "unit"]  # no source_file row for arrays
-    assert [row[2] for row in rows[1:]] == ["mm^3", "mm^5"]
+    assert [row[2] for row in rows[-2:]] == ["mm^3", "mm^5"]
+    assert ["output_units", "mm", ""] in rows
     # a 'same' request with mm input gives the input numbers back for lengths
     same = analyze_mesh(*cube_mesh, units="mm", output_units="same")
     assert same.output_units == "mm" and same.values == in_mm.values

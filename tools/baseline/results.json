@@ -1,5 +1,5 @@
 {
- "batch_summary_header": "source_file,surface_area [input_units^2],volume [input_units^3],sphericity_wadell,convexity,orientation_C,orientation_F,orientation_E,sphericity_krumbein,potticary_flatness,potticary_elongation,kongfonseca_flatness,kongfonseca_elongation,angelidakis_flatness,angelidakis_elongation,zingg_SI,zingg_IL,reader,warnings",
+ "batch_summary_header": "source_file,surface_area [input_units^2],volume [input_units^3],sphericity_wadell,convexity,orientation_C,orientation_F,orientation_E,axis_S [input_units],axis_I [input_units],axis_L [input_units],sphericity_krumbein,potticary_flatness,potticary_elongation,kongfonseca_flatness,kongfonseca_elongation,angelidakis_flatness,angelidakis_elongation,zingg_SI,zingg_IL,reader,warnings",
  "cases": {
   "cube|axes=fitted_ellipsoid": {
    "excluded": [],
@@ -31,7 +31,7 @@
      "value": null
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": "ellipsoid fit failed: an ellipsoid fit needs at least nine points with positive weight",
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Intermediate axis I (fitted ellipsoid)",
@@ -39,7 +39,7 @@
      "value": null
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": "ellipsoid fit failed: an ellipsoid fit needs at least nine points with positive weight",
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Long axis L (fitted ellipsoid)",
@@ -47,7 +47,7 @@
      "value": null
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": "ellipsoid fit failed: an ellipsoid fit needs at least nine points with positive weight",
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Short axis S (fitted ellipsoid)",
@@ -329,7 +329,7 @@
      "value": 5.551115123125783e-17
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Intermediate axis I (inertia ellipsoid)",
@@ -337,7 +337,7 @@
      "value": 1.2909944487358056
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Long axis L (inertia ellipsoid)",
@@ -345,7 +345,7 @@
      "value": 1.2909944487358058
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Short axis S (inertia ellipsoid)",
@@ -627,7 +627,7 @@
      "value": 0.0
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Intermediate axis I (min. volume box)",
@@ -635,7 +635,7 @@
      "value": 1.0
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Long axis L (min. volume box)",
@@ -643,7 +643,7 @@
      "value": 1.0
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Short axis S (min. volume box)",
@@ -938,7 +938,7 @@
      "value": 0.0
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Intermediate axis I (PCA)",
@@ -946,7 +946,7 @@
      "value": 1.0
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Long axis L (PCA)",
@@ -954,7 +954,7 @@
      "value": 1.0
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Short axis S (PCA)",
@@ -1236,7 +1236,7 @@
      "value": 0.0682412037544583
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (axis-aligned box)",
      "label": "Intermediate axis I (axis-aligned box)",
@@ -1244,7 +1244,7 @@
      "value": 3.759605041385522
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (axis-aligned box)",
      "label": "Long axis L (axis-aligned box)",
@@ -1252,7 +1252,7 @@
      "value": 3.936406486766212
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (axis-aligned box)",
      "label": "Short axis S (axis-aligned box)",
@@ -1534,7 +1534,7 @@
      "value": null
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": "ellipsoid fit failed: an ellipsoid fit needs at least nine points with positive weight",
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Intermediate axis I (fitted ellipsoid)",
@@ -1542,7 +1542,7 @@
      "value": null
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": "ellipsoid fit failed: an ellipsoid fit needs at least nine points with positive weight",
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Long axis L (fitted ellipsoid)",
@@ -1550,7 +1550,7 @@
      "value": null
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": "ellipsoid fit failed: an ellipsoid fit needs at least nine points with positive weight",
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Short axis S (fitted ellipsoid)",
@@ -1832,7 +1832,7 @@
      "value": 0.30000000000000004
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Intermediate axis I (inertia ellipsoid)",
@@ -1840,7 +1840,7 @@
      "value": 2.5819888974716103
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Long axis L (inertia ellipsoid)",
@@ -1848,7 +1848,7 @@
      "value": 5.163977794943222
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Short axis S (inertia ellipsoid)",
@@ -2130,7 +2130,7 @@
      "value": 0.29999999999999993
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-edge-sum box)",
      "label": "Intermediate axis I (min. edge-sum box)",
@@ -2138,7 +2138,7 @@
      "value": 2.0000000000000004
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-edge-sum box)",
      "label": "Long axis L (min. edge-sum box)",
@@ -2146,7 +2146,7 @@
      "value": 4.0
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-edge-sum box)",
      "label": "Short axis S (min. edge-sum box)",
@@ -2428,7 +2428,7 @@
      "value": 0.29999999999999993
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-surface-area box)",
      "label": "Intermediate axis I (min. area box)",
@@ -2436,7 +2436,7 @@
      "value": 2.0000000000000004
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-surface-area box)",
      "label": "Long axis L (min. area box)",
@@ -2444,7 +2444,7 @@
      "value": 4.0
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-surface-area box)",
      "label": "Short axis S (min. area box)",
@@ -2726,7 +2726,7 @@
      "value": 0.29999999999999993
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Intermediate axis I (min. volume box)",
@@ -2734,7 +2734,7 @@
      "value": 2.0000000000000004
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Long axis L (min. volume box)",
@@ -2742,7 +2742,7 @@
      "value": 4.0
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Short axis S (min. volume box)",
@@ -3024,7 +3024,7 @@
      "value": 0.2999999999999998
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Intermediate axis I (PCA)",
@@ -3032,7 +3032,7 @@
      "value": 2.000000000000001
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Long axis L (PCA)",
@@ -3040,7 +3040,7 @@
      "value": 4.0
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Short axis S (PCA)",
@@ -3322,7 +3322,7 @@
      "value": 0.29999999999999993
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Intermediate axis I (min. volume box)",
@@ -3330,7 +3330,7 @@
      "value": 2000.000000000001
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Long axis L (min. volume box)",
@@ -3338,7 +3338,7 @@
      "value": 4000.000000000001
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Short axis S (min. volume box)",
@@ -3620,7 +3620,7 @@
      "value": 0.32142857142857106
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Intermediate axis I (fitted ellipsoid)",
@@ -3628,7 +3628,7 @@
      "value": 3.999999999999999
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Long axis L (fitted ellipsoid)",
@@ -3636,7 +3636,7 @@
      "value": 6.000000000000012
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Short axis S (fitted ellipsoid)",
@@ -3918,7 +3918,7 @@
      "value": 0.32142857142857084
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Intermediate axis I (inertia ellipsoid)",
@@ -3926,7 +3926,7 @@
      "value": 3.9884984003058004
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Long axis L (inertia ellipsoid)",
@@ -3934,7 +3934,7 @@
      "value": 5.982747600458698
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Short axis S (inertia ellipsoid)",
@@ -4216,7 +4216,7 @@
      "value": 0.3209875716978777
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Intermediate axis I (min. volume box)",
@@ -4224,7 +4224,7 @@
      "value": 3.9932383807350442
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Long axis L (min. volume box)",
@@ -4232,7 +4232,7 @@
      "value": 5.992790951324725
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Short axis S (min. volume box)",
@@ -4514,7 +4514,7 @@
      "value": 0.3214285714285714
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Intermediate axis I (PCA)",
@@ -4522,7 +4522,7 @@
      "value": 4.0
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Long axis L (PCA)",
@@ -4530,7 +4530,7 @@
      "value": 6.0
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Short axis S (PCA)",
@@ -4797,6 +4797,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -4854,7 +4874,7 @@
      "value": null
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": "ellipsoid fit failed: an ellipsoid fit needs at least nine points with positive weight",
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Intermediate axis I (fitted ellipsoid)",
@@ -4862,7 +4882,7 @@
      "value": null
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": "ellipsoid fit failed: an ellipsoid fit needs at least nine points with positive weight",
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Long axis L (fitted ellipsoid)",
@@ -4870,7 +4890,7 @@
      "value": null
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": "ellipsoid fit failed: an ellipsoid fit needs at least nine points with positive weight",
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Short axis S (fitted ellipsoid)",
@@ -5137,6 +5157,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -5163,6 +5203,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -5230,7 +5282,7 @@
      "value": 0.33333333333333304
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Intermediate axis I (inertia ellipsoid)",
@@ -5238,7 +5290,7 @@
      "value": 0.9999999999999999
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Long axis L (inertia ellipsoid)",
@@ -5246,7 +5298,7 @@
      "value": 1.0
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Short axis S (inertia ellipsoid)",
@@ -5513,6 +5565,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -5539,6 +5611,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -5606,7 +5690,7 @@
      "value": 0.0
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Intermediate axis I (min. volume box)",
@@ -5614,7 +5698,7 @@
      "value": 1.0
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Long axis L (min. volume box)",
@@ -5622,7 +5706,7 @@
      "value": 1.0
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Short axis S (min. volume box)",
@@ -5889,6 +5973,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -5915,6 +6019,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -5995,7 +6111,7 @@
      "value": 0.3576316063539397
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Intermediate axis I (PCA)",
@@ -6003,7 +6119,7 @@
      "value": 1.2247448713915892
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Long axis L (PCA)",
@@ -6011,7 +6127,7 @@
      "value": 1.414213562373095
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Short axis S (PCA)",
@@ -6278,6 +6394,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -6304,6 +6440,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -6371,7 +6519,7 @@
      "value": 0.0011448637549316687
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Intermediate axis I (fitted ellipsoid)",
@@ -6379,7 +6527,7 @@
      "value": 7.451015026534031e-05
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Long axis L (fitted ellipsoid)",
@@ -6387,7 +6535,7 @@
      "value": 7.454095231029377e-05
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Short axis S (fitted ellipsoid)",
@@ -6654,6 +6802,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -6680,6 +6848,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -6747,7 +6927,7 @@
      "value": 0.0012189856112033715
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Intermediate axis I (inertia ellipsoid)",
@@ -6755,7 +6935,7 @@
      "value": 7.414751305342766e-05
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Long axis L (inertia ellipsoid)",
@@ -6763,7 +6943,7 @@
      "value": 7.417968405674908e-05
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Short axis S (inertia ellipsoid)",
@@ -7030,6 +7210,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -7056,6 +7256,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -7123,7 +7335,7 @@
      "value": 0.000271341411020698
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Intermediate axis I (min. volume box)",
@@ -7131,7 +7343,7 @@
      "value": 7.396635369925133e-05
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Long axis L (min. volume box)",
@@ -7139,7 +7351,7 @@
      "value": 7.397094707337965e-05
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Short axis S (min. volume box)",
@@ -7406,6 +7618,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -7432,6 +7664,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -7499,7 +7743,7 @@
      "value": 0.0003816102063378124
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Intermediate axis I (PCA)",
@@ -7507,7 +7751,7 @@
      "value": 7.428261344845968e-05
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Long axis L (PCA)",
@@ -7515,7 +7759,7 @@
      "value": 7.433085700074465e-05
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Short axis S (PCA)",
@@ -7782,6 +8026,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -7808,6 +8072,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -7875,7 +8151,7 @@
      "value": 0.023969504090205207
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Intermediate axis I (fitted ellipsoid)",
@@ -7883,7 +8159,7 @@
      "value": 2.923541701017443e-05
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Long axis L (fitted ellipsoid)",
@@ -7891,7 +8167,7 @@
      "value": 6.551499822165549e-05
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Short axis S (fitted ellipsoid)",
@@ -8159,6 +8435,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -8185,6 +8481,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -8252,7 +8560,7 @@
      "value": 0.011003310649069065
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Intermediate axis I (inertia ellipsoid)",
@@ -8260,7 +8568,7 @@
      "value": 3.088912612980123e-05
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Long axis L (inertia ellipsoid)",
@@ -8268,7 +8576,7 @@
      "value": 6.230992245201979e-05
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Short axis S (inertia ellipsoid)",
@@ -8536,6 +8844,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -8562,6 +8890,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -8629,7 +8969,7 @@
      "value": 1.64451219947237e-06
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Intermediate axis I (min. volume box)",
@@ -8637,7 +8977,7 @@
      "value": 3.2430237308666085e-05
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Long axis L (min. volume box)",
@@ -8645,7 +8985,7 @@
      "value": 5.4774463005808445e-05
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Short axis S (min. volume box)",
@@ -8913,6 +9253,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -8939,6 +9299,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -9006,7 +9378,7 @@
      "value": 0.069523145058355
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Intermediate axis I (PCA)",
@@ -9014,7 +9386,7 @@
      "value": 3.749533020929807e-05
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Long axis L (PCA)",
@@ -9022,7 +9394,7 @@
      "value": 5.405510005158912e-05
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Short axis S (PCA)",
@@ -9290,6 +9662,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -9316,6 +9708,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -9383,7 +9787,7 @@
      "value": 0.0032167260474618153
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Intermediate axis I (fitted ellipsoid)",
@@ -9391,7 +9795,7 @@
      "value": 2.6036431834217404
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Long axis L (fitted ellipsoid)",
@@ -9399,7 +9803,7 @@
      "value": 2.603643183421743
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Short axis S (fitted ellipsoid)",
@@ -9667,6 +10071,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -9693,6 +10117,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -9760,7 +10196,7 @@
      "value": 2.220446049250313e-16
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Intermediate axis I (inertia ellipsoid)",
@@ -9768,7 +10204,7 @@
      "value": 2.5819888974716028
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Long axis L (inertia ellipsoid)",
@@ -9776,7 +10212,7 @@
      "value": 2.581988897471605
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Short axis S (inertia ellipsoid)",
@@ -10044,6 +10480,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -10070,6 +10526,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -10137,7 +10605,7 @@
      "value": 0.0
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Intermediate axis I (min. volume box)",
@@ -10145,7 +10613,7 @@
      "value": 2.0
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Long axis L (min. volume box)",
@@ -10153,7 +10621,7 @@
      "value": 2.0
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Short axis S (min. volume box)",
@@ -10421,6 +10889,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -10447,6 +10935,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -10514,7 +11014,7 @@
      "value": 0.0
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Intermediate axis I (min. volume box)",
@@ -10522,7 +11022,7 @@
      "value": 2.0
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Long axis L (min. volume box)",
@@ -10530,7 +11030,7 @@
      "value": 2.0
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Short axis S (min. volume box)",
@@ -10798,6 +11298,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -10824,6 +11344,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -10904,7 +11436,7 @@
      "value": 0.09611796797792432
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Intermediate axis I (PCA)",
@@ -10912,7 +11444,7 @@
      "value": 2.42535625036333
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Long axis L (PCA)",
@@ -10920,7 +11452,7 @@
      "value": 2.42535625036333
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Short axis S (PCA)",
@@ -11188,6 +11720,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -11214,6 +11766,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -11294,7 +11858,7 @@
      "value": 0.16204060378000879
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Intermediate axis I (PCA)",
@@ -11302,7 +11866,7 @@
      "value": 2.773500981126145
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Long axis L (PCA)",
@@ -11310,7 +11874,7 @@
      "value": 2.7735009811261455
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Short axis S (PCA)",
@@ -11578,6 +12142,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -11604,6 +12188,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -11671,7 +12267,7 @@
      "value": 1.1102230246251565e-16
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Intermediate axis I (fitted ellipsoid)",
@@ -11679,7 +12275,7 @@
      "value": 1.9999999890530042
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Long axis L (fitted ellipsoid)",
@@ -11687,7 +12283,7 @@
      "value": 1.9999999890530045
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Short axis S (fitted ellipsoid)",
@@ -11955,6 +12551,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -11981,6 +12597,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -12048,7 +12676,7 @@
      "value": 5.551115123125783e-17
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Intermediate axis I (inertia ellipsoid)",
@@ -12056,7 +12684,7 @@
      "value": 1.9942491892501728
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Long axis L (inertia ellipsoid)",
@@ -12064,7 +12692,7 @@
      "value": 1.9942491892501735
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Short axis S (inertia ellipsoid)",
@@ -12332,6 +12960,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -12358,6 +13006,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -12425,7 +13085,7 @@
      "value": 5.384137580222159e-12
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Intermediate axis I (min. volume box)",
@@ -12433,7 +13093,7 @@
      "value": 1.9916009576252032
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Long axis L (min. volume box)",
@@ -12441,7 +13101,7 @@
      "value": 1.9931093128114854
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Short axis S (min. volume box)",
@@ -12709,6 +13369,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -12735,6 +13415,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -12802,7 +13494,7 @@
      "value": 5.384137580222159e-12
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Intermediate axis I (min. volume box)",
@@ -12810,7 +13502,7 @@
      "value": 1.9916009576252032
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Long axis L (min. volume box)",
@@ -12818,7 +13510,7 @@
      "value": 1.9931093128114854
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Short axis S (min. volume box)",
@@ -13086,6 +13778,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -13112,6 +13824,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -13192,7 +13916,7 @@
      "value": 1.8086154119800746e-05
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Intermediate axis I (PCA)",
@@ -13200,7 +13924,7 @@
      "value": 1.9999977547695733
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Long axis L (PCA)",
@@ -13208,7 +13932,7 @@
      "value": 2.0
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Short axis S (PCA)",
@@ -13476,6 +14200,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -13502,6 +14246,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -13582,7 +14338,7 @@
      "value": 0.0016700108663975644
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Intermediate axis I (PCA)",
@@ -13590,7 +14346,7 @@
      "value": 1.9997992349443814
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Long axis L (PCA)",
@@ -13598,7 +14354,7 @@
      "value": 2.0
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Short axis S (PCA)",
@@ -13866,6 +14622,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -13892,6 +14668,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -13959,7 +14747,7 @@
      "value": 5.551115123125783e-17
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Intermediate axis I (fitted ellipsoid)",
@@ -13967,7 +14755,7 @@
      "value": 5.999999972863893
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Long axis L (fitted ellipsoid)",
@@ -13975,7 +14763,7 @@
      "value": 5.999999972863895
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Short axis S (fitted ellipsoid)",
@@ -14243,6 +15031,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -14269,6 +15077,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -14336,7 +15156,7 @@
      "value": 5.551115123125783e-17
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Intermediate axis I (inertia ellipsoid)",
@@ -14344,7 +15164,7 @@
      "value": 5.98274757347012
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Long axis L (inertia ellipsoid)",
@@ -14352,7 +15172,7 @@
      "value": 5.982747573470121
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Short axis S (inertia ellipsoid)",
@@ -14620,6 +15440,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -14646,6 +15486,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -14713,7 +15565,7 @@
      "value": 1.6853535678151843e-08
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Intermediate axis I (min. volume box)",
@@ -14721,7 +15573,7 @@
      "value": 5.974802831754913
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Long axis L (min. volume box)",
@@ -14729,7 +15581,7 @@
      "value": 5.979328134542573
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Short axis S (min. volume box)",
@@ -14997,6 +15849,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -15023,6 +15895,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -15090,7 +15974,7 @@
      "value": 5.7938839281845844e-09
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Intermediate axis I (min. volume box)",
@@ -15098,7 +15982,7 @@
      "value": 5.974802778529758
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Long axis L (min. volume box)",
@@ -15106,7 +15990,7 @@
      "value": 5.979328122742591
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Short axis S (min. volume box)",
@@ -15374,6 +16258,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -15400,6 +16304,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -15480,7 +16396,7 @@
      "value": 0.0014369465552752092
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Intermediate axis I (PCA)",
@@ -15488,7 +16404,7 @@
      "value": 5.992954265567201
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Long axis L (PCA)",
@@ -15496,7 +16412,7 @@
      "value": 6.0
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Short axis S (PCA)",
@@ -15764,6 +16680,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -15790,6 +16726,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -15870,7 +16818,7 @@
      "value": 0.0004590410688716795
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Intermediate axis I (PCA)",
@@ -15878,7 +16826,7 @@
      "value": 5.989683364025872
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Long axis L (PCA)",
@@ -15886,7 +16834,7 @@
      "value": 6.0
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Short axis S (PCA)",
@@ -16158,6 +17106,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -16172,6 +17140,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -16241,7 +17221,7 @@
      "value": 0.16161616092261122
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Intermediate axis I (fitted ellipsoid)",
@@ -16249,7 +17229,7 @@
      "value": 2.7999999824030377
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Long axis L (fitted ellipsoid)",
@@ -16257,7 +17237,7 @@
      "value": 3.9999999939504955
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Short axis S (fitted ellipsoid)",
@@ -16528,6 +17508,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -16575,7 +17575,7 @@
      "value": null
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": "inertia-equivalent ellipsoid unavailable: volume requires a closed, manifold triangle mesh",
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Intermediate axis I (inertia ellipsoid)",
@@ -16583,7 +17583,7 @@
      "value": null
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": "inertia-equivalent ellipsoid unavailable: volume requires a closed, manifold triangle mesh",
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Long axis L (inertia ellipsoid)",
@@ -16591,7 +17591,7 @@
      "value": null
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": "inertia-equivalent ellipsoid unavailable: volume requires a closed, manifold triangle mesh",
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Short axis S (inertia ellipsoid)",
@@ -16862,6 +17862,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -16876,6 +17896,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -16945,7 +17977,7 @@
      "value": 0.16455451463705167
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Intermediate axis I (min. volume box)",
@@ -16953,7 +17985,7 @@
      "value": 2.7965751563998285
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Long axis L (min. volume box)",
@@ -16961,7 +17993,7 @@
      "value": 3.5173046588897705
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Short axis S (min. volume box)",
@@ -17232,6 +18264,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -17258,6 +18310,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -17325,7 +18389,7 @@
      "value": 0.16455451463705167
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Intermediate axis I (min. volume box)",
@@ -17333,7 +18397,7 @@
      "value": 2.7965751563998285
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Long axis L (min. volume box)",
@@ -17341,7 +18405,7 @@
      "value": 3.5173046588897705
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Short axis S (min. volume box)",
@@ -17612,6 +18676,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -17626,6 +18710,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -17695,7 +18791,7 @@
      "value": 0.1645768158793557
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Intermediate axis I (PCA)",
@@ -17703,7 +18799,7 @@
      "value": 2.7999999523162837
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Long axis L (PCA)",
@@ -17711,7 +18807,7 @@
      "value": 3.5173046588897705
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Short axis S (PCA)",
@@ -17982,6 +19078,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -17996,6 +19112,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -18065,7 +19193,7 @@
      "value": 6.560118115395142e-08
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Intermediate axis I (fitted ellipsoid)",
@@ -18073,7 +19201,7 @@
      "value": 2.000000143037276
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Long axis L (fitted ellipsoid)",
@@ -18081,7 +19209,7 @@
      "value": 2.000000163693138
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Short axis S (fitted ellipsoid)",
@@ -18353,6 +19481,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -18400,7 +19548,7 @@
      "value": null
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": "inertia-equivalent ellipsoid unavailable: volume requires a closed, manifold triangle mesh",
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Intermediate axis I (inertia ellipsoid)",
@@ -18408,7 +19556,7 @@
      "value": null
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": "inertia-equivalent ellipsoid unavailable: volume requires a closed, manifold triangle mesh",
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Long axis L (inertia ellipsoid)",
@@ -18416,7 +19564,7 @@
      "value": null
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": "inertia-equivalent ellipsoid unavailable: volume requires a closed, manifold triangle mesh",
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Short axis S (inertia ellipsoid)",
@@ -18688,6 +19836,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -18702,6 +19870,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -18771,7 +19951,7 @@
      "value": 5.383471446407384e-12
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Intermediate axis I (min. volume box)",
@@ -18779,7 +19959,7 @@
      "value": 1.991600957625203
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Long axis L (min. volume box)",
@@ -18787,7 +19967,7 @@
      "value": 1.993109312811485
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Short axis S (min. volume box)",
@@ -19059,6 +20239,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -19073,6 +20273,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -19142,7 +20354,7 @@
      "value": 4.7683693082944956e-07
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Intermediate axis I (PCA)",
@@ -19150,7 +20362,7 @@
      "value": 2.000001907348633
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Long axis L (PCA)",
@@ -19158,7 +20370,7 @@
      "value": 2.000001907348633
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Short axis S (PCA)",
@@ -19426,6 +20638,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -19452,6 +20684,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -19519,7 +20763,7 @@
      "value": 1.1102230246251565e-16
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Intermediate axis I (fitted ellipsoid)",
@@ -19527,7 +20771,7 @@
      "value": 3.9999999781060085
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Long axis L (fitted ellipsoid)",
@@ -19535,7 +20779,7 @@
      "value": 3.999999978106009
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Short axis S (fitted ellipsoid)",
@@ -19803,6 +21047,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -19829,6 +21093,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -19896,7 +21172,7 @@
      "value": 5.551115123125783e-17
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Intermediate axis I (inertia ellipsoid)",
@@ -19904,7 +21180,7 @@
      "value": 3.9884983785003456
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Long axis L (inertia ellipsoid)",
@@ -19912,7 +21188,7 @@
      "value": 3.988498378500347
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Short axis S (inertia ellipsoid)",
@@ -20180,6 +21456,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -20206,6 +21502,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -20273,7 +21581,7 @@
      "value": 5.384137580222159e-12
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Intermediate axis I (min. volume box)",
@@ -20281,7 +21589,7 @@
      "value": 3.9832019152504063
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Long axis L (min. volume box)",
@@ -20289,7 +21597,7 @@
      "value": 3.986218625622971
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Short axis S (min. volume box)",
@@ -20557,6 +21865,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -20583,6 +21911,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -20650,7 +21990,7 @@
      "value": 5.384137580222159e-12
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Intermediate axis I (min. volume box)",
@@ -20658,7 +21998,7 @@
      "value": 3.9832019152504063
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Long axis L (min. volume box)",
@@ -20666,7 +22006,7 @@
      "value": 3.986218625622971
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Short axis S (min. volume box)",
@@ -20934,6 +22274,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -20960,6 +22320,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -21040,7 +22412,7 @@
      "value": 1.8086154119800746e-05
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Intermediate axis I (PCA)",
@@ -21048,7 +22420,7 @@
      "value": 3.9999955095391466
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Long axis L (PCA)",
@@ -21056,7 +22428,7 @@
      "value": 4.0
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Short axis S (PCA)",
@@ -21324,6 +22696,26 @@
      ""
     ],
     [
+     "input_units",
+     ""
+    ],
+    [
+     "output_units",
+     ""
+    ],
+    [
+     "axes_method",
+     ""
+    ],
+    [
+     "cavities",
+     ""
+    ],
+    [
+     "pyshape_version",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -21350,6 +22742,18 @@
     [
      "orientation_E",
      ""
+    ],
+    [
+     "axis_S",
+     "input_units"
+    ],
+    [
+     "axis_I",
+     "input_units"
+    ],
+    [
+     "axis_L",
+     "input_units"
     ],
     [
      "sphericity_krumbein",
@@ -21430,7 +22834,7 @@
      "value": 0.0016700108663975644
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Intermediate axis I (PCA)",
@@ -21438,7 +22842,7 @@
      "value": 3.9995984698887628
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Long axis L (PCA)",
@@ -21446,7 +22850,7 @@
      "value": 4.0
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Short axis S (PCA)",
@@ -21729,7 +23133,7 @@
      "value": 0.0
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (axis-aligned box)",
      "label": "Intermediate axis I (axis-aligned box)",
@@ -21737,7 +23141,7 @@
      "value": 2.0
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (axis-aligned box)",
      "label": "Long axis L (axis-aligned box)",
@@ -21745,7 +23149,7 @@
      "value": 2.0
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (axis-aligned box)",
      "label": "Short axis S (axis-aligned box)",
@@ -22027,7 +23431,7 @@
      "value": null
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": "ellipsoid fit failed: an ellipsoid fit needs at least nine points with positive weight",
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Intermediate axis I (fitted ellipsoid)",
@@ -22035,7 +23439,7 @@
      "value": null
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": "ellipsoid fit failed: an ellipsoid fit needs at least nine points with positive weight",
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Long axis L (fitted ellipsoid)",
@@ -22043,7 +23447,7 @@
      "value": null
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": "ellipsoid fit failed: an ellipsoid fit needs at least nine points with positive weight",
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Short axis S (fitted ellipsoid)",
@@ -22325,7 +23729,7 @@
      "value": 0.0
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Intermediate axis I (inertia ellipsoid)",
@@ -22333,7 +23737,7 @@
      "value": 2.0
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Long axis L (inertia ellipsoid)",
@@ -22341,7 +23745,7 @@
      "value": 2.0
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Short axis S (inertia ellipsoid)",
@@ -22623,7 +24027,7 @@
      "value": 0.0
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-edge-sum box)",
      "label": "Intermediate axis I (min. edge-sum box)",
@@ -22631,7 +24035,7 @@
      "value": 2.0
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-edge-sum box)",
      "label": "Long axis L (min. edge-sum box)",
@@ -22639,7 +24043,7 @@
      "value": 2.0
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-edge-sum box)",
      "label": "Short axis S (min. edge-sum box)",
@@ -22921,7 +24325,7 @@
      "value": 0.0
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-surface-area box)",
      "label": "Intermediate axis I (min. area box)",
@@ -22929,7 +24333,7 @@
      "value": 2.0
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-surface-area box)",
      "label": "Long axis L (min. area box)",
@@ -22937,7 +24341,7 @@
      "value": 2.0
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-surface-area box)",
      "label": "Short axis S (min. area box)",
@@ -23219,7 +24623,7 @@
      "value": 0.0
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Intermediate axis I (min. volume box)",
@@ -23227,7 +24631,7 @@
      "value": 2.0
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Long axis L (min. volume box)",
@@ -23235,7 +24639,7 @@
      "value": 2.0
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Short axis S (min. volume box)",
@@ -23530,7 +24934,7 @@
      "value": 0.0
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Intermediate axis I (PCA)",
@@ -23538,7 +24942,7 @@
      "value": 2.0
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Long axis L (PCA)",
@@ -23546,7 +24950,7 @@
      "value": 2.0
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Short axis S (PCA)",
@@ -23828,7 +25232,7 @@
      "value": 0.14893395641894697
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (axis-aligned box)",
      "label": "Intermediate axis I (axis-aligned box)",
@@ -23836,7 +25240,7 @@
      "value": 2.004744412362531
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (axis-aligned box)",
      "label": "Long axis L (axis-aligned box)",
@@ -23844,7 +25248,7 @@
      "value": 3.3398514138320365
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (axis-aligned box)",
      "label": "Short axis S (axis-aligned box)",
@@ -24126,7 +25530,7 @@
      "value": 0.1665414848090332
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Intermediate axis I (fitted ellipsoid)",
@@ -24134,7 +25538,7 @@
      "value": 2.0060696779826426
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Long axis L (fitted ellipsoid)",
@@ -24142,7 +25546,7 @@
      "value": 3.3055104190244537
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Short axis S (fitted ellipsoid)",
@@ -24424,7 +25828,7 @@
      "value": 0.1643091542171367
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Intermediate axis I (inertia ellipsoid)",
@@ -24432,7 +25836,7 @@
      "value": 2.008693568269318
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Long axis L (inertia ellipsoid)",
@@ -24440,7 +25844,7 @@
      "value": 3.266100381067
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Short axis S (inertia ellipsoid)",
@@ -24722,7 +26126,7 @@
      "value": 0.14328104403899528
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-edge-sum box)",
      "label": "Intermediate axis I (min. edge-sum box)",
@@ -24730,7 +26134,7 @@
      "value": 1.977545198425397
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-edge-sum box)",
      "label": "Long axis L (min. edge-sum box)",
@@ -24738,7 +26142,7 @@
      "value": 3.3330974272134886
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-edge-sum box)",
      "label": "Short axis S (min. edge-sum box)",
@@ -25020,7 +26424,7 @@
      "value": 0.14299716498233084
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-surface-area box)",
      "label": "Intermediate axis I (min. area box)",
@@ -25028,7 +26432,7 @@
      "value": 1.9764712246223515
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-surface-area box)",
      "label": "Long axis L (min. area box)",
@@ -25036,7 +26440,7 @@
      "value": 3.334528892289634
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-surface-area box)",
      "label": "Short axis S (min. area box)",
@@ -25318,7 +26722,7 @@
      "value": 0.14299716498233056
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Intermediate axis I (min. volume box)",
@@ -25326,7 +26730,7 @@
      "value": 1.976471224622352
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Long axis L (min. volume box)",
@@ -25334,7 +26738,7 @@
      "value": 3.3345288922896397
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Short axis S (min. volume box)",
@@ -25616,7 +27020,7 @@
      "value": 0.14892283560950392
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Intermediate axis I (PCA)",
@@ -25624,7 +27028,7 @@
      "value": 2.004699134184843
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Long axis L (PCA)",
@@ -25632,7 +27036,7 @@
      "value": 3.3398525695692847
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Short axis S (PCA)",
@@ -25914,7 +27318,7 @@
      "value": 0.6901504213770423
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Intermediate axis I (fitted ellipsoid)",
@@ -25922,7 +27326,7 @@
      "value": 10.068791167500017
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Long axis L (fitted ellipsoid)",
@@ -25930,7 +27334,7 @@
      "value": 10.068791167500047
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Short axis S (fitted ellipsoid)",
@@ -26212,7 +27616,7 @@
      "value": 0.6338504694658923
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Intermediate axis I (inertia ellipsoid)",
@@ -26220,7 +27624,7 @@
      "value": 9.850492348619944
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Long axis L (inertia ellipsoid)",
@@ -26228,7 +27632,7 @@
      "value": 9.850492348619948
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Short axis S (inertia ellipsoid)",
@@ -26510,7 +27914,7 @@
      "value": 0.5993136798650798
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Intermediate axis I (min. volume box)",
@@ -26518,7 +27922,7 @@
      "value": 7.982871385908828
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Long axis L (min. volume box)",
@@ -26526,7 +27930,7 @@
      "value": 7.982871385908828
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Short axis S (min. volume box)",
@@ -26808,7 +28212,7 @@
      "value": 0.5993136798650798
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Intermediate axis I (min. volume box)",
@@ -26816,7 +28220,7 @@
      "value": 7.982871385908827
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Long axis L (min. volume box)",
@@ -26824,7 +28228,7 @@
      "value": 7.982871385908828
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Short axis S (min. volume box)",
@@ -27119,7 +28523,7 @@
      "value": 0.6000000000000001
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Intermediate axis I (PCA)",
@@ -27127,7 +28531,7 @@
      "value": 8.0
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Long axis L (PCA)",
@@ -27135,7 +28539,7 @@
      "value": 8.0
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Short axis S (PCA)",
@@ -27417,7 +28821,7 @@
      "value": 0.00013722297445473153
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Intermediate axis I (fitted ellipsoid)",
@@ -27425,7 +28829,7 @@
      "value": 1.8542358557080754
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Long axis L (fitted ellipsoid)",
@@ -27433,7 +28837,7 @@
      "value": 2.8172989202335685
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (fitted ellipsoid)",
      "label": "Short axis S (fitted ellipsoid)",
@@ -27716,7 +29120,7 @@
      "value": 2.0816624626385227e-05
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Intermediate axis I (inertia ellipsoid)",
@@ -27724,7 +29128,7 @@
      "value": 1.8839183335837335
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Long axis L (inertia ellipsoid)",
@@ -27732,7 +29136,7 @@
      "value": 2.7703090957739263
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (inertia-equivalent ellipsoid)",
      "label": "Short axis S (inertia ellipsoid)",
@@ -28015,7 +29419,7 @@
      "value": 0.0010481407597109915
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Intermediate axis I (min. volume box)",
@@ -28023,7 +29427,7 @@
      "value": 1.9786747359427386
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Long axis L (min. volume box)",
@@ -28031,7 +29435,7 @@
      "value": 2.640302437744464
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (minimum-volume box)",
      "label": "Short axis S (min. volume box)",
@@ -28314,7 +29718,7 @@
      "value": 5.551115123125783e-17
     },
     "axis_I": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Intermediate axis I (PCA)",
@@ -28322,7 +29726,7 @@
      "value": 2.000000047683715
     },
     "axis_L": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Long axis L (PCA)",
@@ -28330,7 +29734,7 @@
      "value": 2.8
     },
     "axis_S": {
-     "default_selected": false,
+     "default_selected": true,
      "error": null,
      "group": "Principal dimensions (PCA box)",
      "label": "Short axis S (PCA)",

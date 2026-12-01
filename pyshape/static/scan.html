@@ -126,6 +126,12 @@
         </select>
         <label class="check" data-help="exclude_border"><input id="exclude-border" type="checkbox" checked> Leave out grains cut by the region border</label>
         <label class="check" data-help="convex_hull"><input id="convex-hull" type="checkbox"> Analyse each grain's own convex hull (not the grain itself)</label>
+        <label for="csv-output" data-help="csv_output">CSV files</label>
+        <select id="csv-output">
+          <option value="summary">Summary only (one row per grain)</option>
+          <option value="particles">One CSV per grain</option>
+          <option value="both">Both</option>
+        </select>
         <label class="check" data-help="keep_stl"><input id="keep-stl" type="checkbox"> Keep each grain's mesh (STL)</label>
         <div id="work-step">
           <label class="check" data-help="work_folder"><input id="save-folder" type="checkbox" checked> Save the results in a working folder</label>

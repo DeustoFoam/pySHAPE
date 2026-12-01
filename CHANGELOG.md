@@ -53,6 +53,17 @@ https://doi.org/10.5281/zenodo.24004678).
   disk a few slices at a time. The Scan page shows the progress per block with
   the time left and has a Stop button (`POST /api/scan/jobs/{id}/stop`); the
   free disk space is checked before segmenting.
+- CSV outputs: `pyshape-batch`, `pyshape-voxel`, the Batch page and the Scan page
+  write the summary only by default; `--csv particles|both` (and the *CSV files*
+  choice on the pages) add one CSV per particle (`--summary` means `both`).
+  Every batch and scan run writes `pyshape_settings.txt` (units, method of the
+  principal dimensions, cavities, convex hull, results selected, pySHAPE
+  version, date; and the scan, segmentation and blocks for `pyshape-voxel`).
+  The per-particle CSV also records `input_units`, `output_units`,
+  `axes_method`, `cavities` and `pyshape_version`, and the principal dimensions
+  `axis_S`, `axis_I`, `axis_L` are now default results (summary columns
+  included). `pyshape-voxel` passes `--min-voxels` to the segmentation too, as
+  the Scan page does.
 - Grains analysed in parallel processes: `analyze_labels(..., workers=)`,
   `pyshape-voxel --workers` (default: all cores but one), and the Scan page;
   identical results, and the analysis falls back to one process if the workers

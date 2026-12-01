@@ -29,7 +29,7 @@ function syncOutputUnits() {
 
 function setBusy(value) {
   busy = value;
-  for (const id of ["run", "folder", "files", "recursive", "units", "output-units", "axes", "cavities", "convex-hull", "suffix", "summary"]) {
+  for (const id of ["run", "folder", "files", "recursive", "units", "output-units", "axes", "cavities", "convex-hull", "suffix", "csv-output"]) {
     $(id).disabled = value;
   }
   if (!value) {
@@ -157,7 +157,7 @@ $("batch-form").addEventListener("submit", async (event) => {
       if (file.size > MAX_BYTES) throw new Error("The file exceeds the 32 MiB limit.");
       const result = await analyse(file);
       const name = csvPath(path, taken);
-      outputs.push({ path: name, text: result.csv });
+      if ($("csv-output").value !== "summary") outputs.push({ path: name, text: result.csv });
       summaryRows.push({ path, result });
       const unavailable = result.metrics.filter((metric) => metric.error).length;
       state.textContent = (unavailable ? `done (${unavailable} parameters unavailable)` : "done")
@@ -176,9 +176,10 @@ $("batch-form").addEventListener("submit", async (event) => {
     $("progress").value = i + 1;
   }
   charts.update(summaryRows.map(({ path, result }) => ({ name: path, group: "", metrics: result.metrics })));
-  if ($("summary").checked && summaryRows.length) {
+  if ($("csv-output").value !== "particles" && summaryRows.length) {
     outputs.push({ path: "pyshape_summary.csv", text: summaryCsv(summaryRows) });
   }
+  if (summaryRows.length) outputs.push({ path: "pyshape_settings.txt", text: settingsText(summaryRows, failed) });
   const done = $("progress").value;
   const ok = done - failed;
   const stopped = done < files.length ? ` Stopped after ${done} of ${files.length} files.` : "";
@@ -186,6 +187,27 @@ $("batch-form").addEventListener("submit", async (event) => {
     + (ok ? " Download the zip, or single CSVs from the table." : ""), failed > 0 && !ok);
   setBusy(false);
 });
+
+// How the results were computed, as pyshape_settings.txt of pyshape-batch.
+function settingsText(rows, failed) {
+  const first = rows[0].result;
+  const version = (first.csv.match(/^pyshape_version,([^,\r\n]*)/m) || [, "?"])[1];
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T`
+    + `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  const choice = $("csv-output").value;
+  const yes = (value) => value ? "yes" : "no";
+  return [`pySHAPE ${version}, batch analysis (browser), ${stamp}`, "",
+    "Files",
+    `  files: ${rows.length + failed}`, `  analysed: ${rows.length}`, `  failed: ${failed}`,
+    `  one CSV per particle: ${yes(choice !== "summary")}`, `  summary: ${yes(choice !== "particles")}`, "",
+    "Analysis",
+    `  input units: ${first.input_units}`, `  output units: ${first.output_units}`,
+    `  principal dimensions (S, I, L): ${first.axes_method}`, `  pores (cavities): ${first.cavities}`,
+    `  convex hull analysed instead: ${yes(first.convex_hull)}`,
+    "  results in the CSV files: standard selection", ""].join("\n");
+}
 
 // Same layout as pyshape.batch.summary_csv_text: one row per particle.
 function summaryCsv(rows) {

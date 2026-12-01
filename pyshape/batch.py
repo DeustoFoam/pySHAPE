@@ -18,6 +18,41 @@ from .export import make_export_path
 from .io import SUPPORTED_EXTENSIONS
 
 SUMMARY_NAME = "pyshape_summary.csv"
+SETTINGS_NAME = "pyshape_settings.txt"
+#: What the batch commands write: the summary (one row per particle), one CSV per
+#: particle, or both.
+CSV_CHOICES = ("summary", "particles", "both")
+
+
+def settings_text(title: str, sections: dict[str, dict[str, object]]) -> str:
+    """Readable record of how results were made (``pyshape_settings.txt``): a title
+    line with the pySHAPE version and the date, then ``Section`` / ``  key: value``."""
+    from datetime import datetime
+
+    from . import __version__
+
+    def value(v):
+        if isinstance(v, bool):
+            return "yes" if v else "no"
+        if isinstance(v, float):
+            return f"{v:.6g}"
+        return "-" if v is None or v == "" else str(v)
+
+    lines = [f"pySHAPE {__version__}, {title}, {datetime.now().isoformat(timespec='seconds')}", ""]
+    for name, entries in sections.items():
+        lines.append(name)
+        lines.extend(f"  {key}: {value(v)}" for key, v in entries.items())
+        lines.append("")
+    return "\n".join(lines)
+
+
+def analysis_settings(*, units: str, output_units: str, axes: str, cavities: str,
+                      convex_hull: bool, keys=None) -> dict[str, object]:
+    """The ``Analysis`` section of a settings file."""
+    return {"input units": units, "output units": output_units,
+            "principal dimensions (S, I, L)": axes, "pores (cavities)": cavities,
+            "convex hull analysed instead": convex_hull,
+            "results in the CSV files": "standard selection" if keys is None else ", ".join(keys)}
 
 
 @dataclass
@@ -186,6 +221,14 @@ def analyze_folder(
         batch.items.append(item)
         if progress is not None:
             progress(index, len(files), item)
+    if (write_csv or summary) and batch.items:
+        (folder / SETTINGS_NAME).write_text(settings_text("batch analysis", {
+            "Files": {"folder": folder, "subfolders": recursive, "files": len(batch.items),
+                      "analysed": len(batch.succeeded), "failed": len(batch.failed),
+                      "one CSV per particle": write_csv, "summary": bool(summary)},
+            "Analysis": analysis_settings(units=units, output_units=output_units, axes=axes,
+                                          cavities=cavities, convex_hull=convex_hull, keys=keys),
+        }), encoding="utf-8")
     if summary and batch.succeeded:
         batch.summary_path = folder / SUMMARY_NAME
         text = summary_csv_text(
@@ -200,7 +243,8 @@ def analyze_folder(
 def main(argv: Optional[list[str]] = None) -> int:
     """Command line: ``pyshape-batch FOLDER [options]``; exit code 1 if any file failed."""
     parser = argparse.ArgumentParser(
-        description="Analyse every particle file in a folder and write one CSV per particle."
+        description="Analyse every particle file in a folder: a summary CSV (one row per "
+                    "particle), one CSV per particle, or both, and pyshape_settings.txt."
     )
     parser.add_argument("folder", type=Path)
     parser.add_argument("--units", default="as-is", choices=list(UNIT_SCALES),
@@ -214,8 +258,11 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--no-overwrite", action="store_true",
                         help="keep existing CSVs and number the new ones")
     parser.add_argument("--recursive", action="store_true", help="include subfolders")
+    parser.add_argument("--csv", choices=CSV_CHOICES, default=None,
+                        help=f"what to write: summary ({SUMMARY_NAME}, one row per particle; "
+                             "default), particles (one CSV next to each file) or both")
     parser.add_argument("--summary", action="store_true",
-                        help=f"also write {SUMMARY_NAME} with one row per particle")
+                        help="the same as --csv both (kept from earlier versions)")
     parser.add_argument("--cavities", default="fill", choices=list(CAVITY_MODES),
                         help="nested closed shells: fill (all solid; default) or keep "
                              "(even-odd rule: a shell inside another is a cavity)")
@@ -229,17 +276,20 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     def report(done: int, total: int, item: BatchItem) -> None:
         name = item.path.relative_to(args.folder) if item.path.is_relative_to(args.folder) else item.path
-        outcome = f"-> {item.csv_path.name}" if item.ok and item.csv_path else f"FAILED: {item.error}"
+        outcome = (f"-> {item.csv_path.name}" if item.ok and item.csv_path else "analysed"
+                   if item.ok else f"FAILED: {item.error}")
         print(f"[{done}/{total}] {name} {outcome}", flush=True)
         for text in item.result.warnings if item.result is not None else ():
             print(f"    warning: {text}", flush=True)
 
+    choice = args.csv or ("both" if args.summary else "summary")
     try:
         batch = analyze_folder(
             args.folder, units=args.units, axes=args.axes, output_units=args.output_units,
             keys=None if args.keys is None else args.keys.split(","), suffix=args.suffix,
             avoid_overwrite=args.no_overwrite, recursive=args.recursive,
-            summary=args.summary, progress=report, strict_stl=args.strict_stl,
+            write_csv=choice != "summary", summary=choice != "particles", progress=report,
+            strict_stl=args.strict_stl,
             cavities=args.cavities, convex_hull=args.convex_hull,
         )
     except (ValueError, NotADirectoryError) as exc:

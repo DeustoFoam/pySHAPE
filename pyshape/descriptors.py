@@ -450,8 +450,8 @@ CONTROLS: dict[str, dict[str, object]] = {
     "work_folder": _entry(
         "Folder where the results are written after the analysis.",
         "By default a pySHAPE folder inside the scan folder, created when needed; Change… "
-        "picks another one. It receives the CSV of each grain, pyshape_summary.csv and, if "
-        "kept, the STL files, and the meshes exported after the segmentation; files of the same name are replaced. The browser asks once for "
+        "picks another one. It receives the chosen CSV files (the summary, one per grain, or "
+        "both), pyshape_settings.txt and, if kept, the STL files, and the meshes exported after the segmentation; files of the same name are replaced. The browser asks once for "
         "permission to write there. Writing to a folder needs Edge or Chrome; other browsers "
         "download the results as a zip."),
     "grey_classes": _entry(
@@ -597,12 +597,16 @@ CONTROLS: dict[str, dict[str, object]] = {
                     "Choose one or more mesh files instead of a folder."),
     "recursive": _entry("Also analyse mesh files in subfolders.",
                         "Includes mesh files in the subfolders of the chosen folder."),
-    "summary": _entry(
-        "Also make one CSV with one row per particle.",
-        "Adds pyshape_summary.csv: one row per particle and one column per result exported "
-        "by default."),
+    "csv_output": _entry(
+        "Which CSV files to make: a summary, one per particle, or both.",
+        "Summary only (default): pyshape_summary.csv, one row per particle and one column per "
+        "result exported by default, with the unit in the header. One CSV per particle: a "
+        "parameter,value,unit table per particle, which also records the units, the method of "
+        "the principal dimensions, the treatment of pores and the pySHAPE version, so that a "
+        "file read alone says how it was made. The two hold the same results. Every run also "
+        "writes pyshape_settings.txt, which records the settings of the whole run."),
     "run": _entry("Analyse every chosen file.",
-                  "Analyses the files one after the other and makes one CSV per particle."),
+                  "Analyses the files one after the other and makes the chosen CSV files."),
     "stop": _entry("Stop after the file being analysed.",
                    "The files analysed so far stay available for download."),
     "download_all": _entry(
