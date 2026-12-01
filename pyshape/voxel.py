@@ -160,27 +160,54 @@ def _as_labels(array: np.ndarray, name: str) -> np.ndarray:
     elif not np.issubdtype(array.dtype, np.integer):
         raise ValueError(f"{name}: unsupported data type {array.dtype} for a labelled image")
     if array.size and array.min() < 0:
-        raise ValueError(f"{name}: labels must not be negative")
+        raise ValueError(f"{name}: labels must not be negative (for a greyscale scan, give its "
+                         "grey-level classes: --class, or the Scan page)")
     return array
 
 
 def _check_not_greyscale(labels: np.ndarray, name: str) -> None:
-    """Reject a greyscale scan given by mistake: in a label image, neighbouring
-    foreground voxels nearly always have the same value; in a scan they rarely do."""
+    """Reject a greyscale scan given by mistake (``labels``: an integer image, z first).
+
+    In a label image, neighbouring foreground voxels nearly always have the same
+    value, each value forms one region of a slice (or a few), and no value is
+    negative. In a scan, neighbouring voxels mostly differ; an 8-bit scan has so
+    few grey values that, if smooth or little noisy, its neighbours are often
+    equal, but each grey value is still scattered over many specks.
+    """
     step = max(1, labels.shape[0] // 16)
-    a = labels[::step, :, :-1]
-    b = labels[::step, :, 1:]
+    slices = labels[::step]
+
+    def greyscale(reason):
+        return ValueError(
+            f"{name}: this looks like a greyscale scan, not a labelled image ({reason}). Give "
+            "its grey-level classes (--class, or the Scan page) to segment it, or segment it "
+            "elsewhere so that each grain has one integer label and the background is 0 (see "
+            "'From CT to pySHAPE' in the README).")
+
+    if slices.size and slices.min() < 0:
+        raise greyscale("it has negative values")
+    a = slices[:, :, :-1]
+    b = slices[:, :, 1:]
     foreground = (a != 0) & (b != 0)
     count = int(foreground.sum())
     if count < 1000:
         return
     differ = int(((a != b) & foreground).sum())
     if differ > 0.5 * count:
-        raise ValueError(
-            f"{name}: this looks like a greyscale scan, not a labelled image ({differ / count:.0%} "
-            "of neighbouring voxels differ). Give its grey-level classes (--class, or the Scan "
-            "page) to segment it, or segment it elsewhere so that each grain has one integer "
-            "label and the background is 0 (see 'From CT to pySHAPE' in the README).")
+        raise greyscale(f"{differ / count:.0%} of neighbouring voxels differ")
+    # Regions of equal value per distinct value, slice by slice: about 1 for labels, above
+    # 10 for scans. With few values per slice, as in a binary mask or an image of a few
+    # grains, many regions are a scan only if they are specks (a very flat 8-bit scan).
+    measure = _require("skimage.measure")
+    values = regions = area = 0
+    for image in slices:
+        present = np.unique(image)
+        values += int(np.count_nonzero(present))
+        regions += int(measure.label(image, background=0, connectivity=1).max())
+        area += int(np.count_nonzero(image))
+    if regions > 4 * values and (values >= 8 * len(slices) or area < 20 * regions):
+        raise greyscale(f"each value is scattered over {regions / values:.0f} separate regions "
+                        "of a slice on average")
 
 
 Crop = Sequence[Optional[slice]]
