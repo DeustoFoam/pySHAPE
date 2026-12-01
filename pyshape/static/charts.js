@@ -1,8 +1,11 @@
 "use strict";
 
 // Charts of the results, shared by the Batch and Scan pages: the distribution of one result
-// over the analysed particles (a histogram, split by grain class) and the Zingg diagram
-// (I/L across, S/I up). Plain <canvas>, no libraries, so the pages also work offline.
+// over the analysed particles (a histogram, split by grain class, and its cumulative curve
+// with D10, D50 and D90) and the Zingg diagram (I/L across, S/I up) with the form classes of
+// Angelidakis et al. (2022) or Zingg (1935). Plain <canvas>, no libraries, so the pages also
+// work offline; every chart can be saved as a PNG image. resultCharts.particleZingg draws the
+// diagram of one particle (Single particle page).
 // The tabs and panels are in the page (ids result-…); the page calls resultCharts(options)
 // once, then update(particles) after an analysis and update([]) to clear the charts.
 // A particle is { name, group, metrics }: metrics as the API gives them ({ key, label,
@@ -18,14 +21,58 @@ const resultCharts = (() => {
   const SHAPES = ["circle", "square", "triangle", "diamond", "down"];  // one per class
   const EQUIVALENT = "equivalent_diameter";
   const ZINGG = 2 / 3;
-  // Zingg (1935): x = I/L, y = S/I, both divided at 2/3; `high` says on which side.
-  const FIELDS = [
-    { name: "Spheres", one: "sphere", alias: "equant", highX: true, highY: true },
-    { name: "Discs", one: "disc", alias: "oblate", highX: true, highY: false },
-    { name: "Rods", one: "rod", alias: "prolate", highX: false, highY: true },
-    { name: "Blades", one: "blade", alias: "bladed", highX: false, highY: false },
+  let exportScale = null;  // pixels per CSS pixel while a chart is drawn for a PNG file
+
+  // --- form classes on the Zingg diagram (x = I/L across, y = S/I up) ------------------
+
+  // Zingg's (1935) four classes, in his order, with light tints for their regions.
+  const CLASSES = [
+    { key: "flat", name: "Flat", tint: "#e4f3e4" },
+    { key: "compact", name: "Compact", tint: "#f8e2e2" },
+    { key: "bladed", name: "Bladed", tint: "#faf3cf" },
+    { key: "elongated", name: "Elongated", tint: "#e5e6f8" },
   ];
-  const fieldOf = (x, y) => FIELDS.find((f) => f.highX === (x >= ZINGG) && f.highY === (y >= ZINGG));
+  const SCHEMES = { angelidakis: "Angelidakis et al. (2022)", zingg: "Zingg (1935)" };
+  const LIMIT = 0.2;  // Angelidakis et al. (2022): flatness or elongation above it
+
+  // Their flatness and elongation (Eq. 5) at x = I/L, y = S/I (with L = 1: I = x, S = xy).
+  function indices(x, y) {
+    if (x + y <= 0) return { flatness: 1, elongation: 1 };
+    const xy = x * y;
+    return { flatness: x / (x + y) - xy / (1 + xy), elongation: y / (x + y) - xy / (1 + xy) };
+  }
+
+  // As pyshape.form.form_class: a value on a boundary counts as compact.
+  function classify(x, y, scheme) {
+    let flat, elongated;
+    if (scheme === "zingg") { flat = y < ZINGG; elongated = x < ZINGG; } else {
+      const i = indices(x, y);
+      flat = i.flatness > LIMIT; elongated = i.elongation > LIMIT;
+    }
+    return flat && elongated ? "bladed" : flat ? "flat" : elongated ? "elongated" : "compact";
+  }
+
+  // Where the flatness of Angelidakis et al. is 0.2: for each I/L, the S/I at which it falls to
+  // 0.2 (it decreases as S/I grows). The elongation line is its mirror image in the diagonal.
+  const FLAT_LINE = (() => {
+    const line = [[0, 0]];
+    for (let k = 1; k <= 200; k++) {
+      const x = k / 200;
+      let lo = 0, hi = 1;
+      for (let n = 0; n < 40; n++) {
+        const mid = (lo + hi) / 2;
+        if (indices(x, mid).flatness > LIMIT) lo = mid; else hi = mid;
+      }
+      line.push([x, (lo + hi) / 2]);
+    }
+    return line;
+  })();
+
+  // Where each class is named: Angelidakis' bladed region is the lens along the diagonal.
+  const labelSpot = (key, scheme) => ({
+    flat: [1, 0], compact: [1, 1], elongated: [0, 1],
+    bladed: scheme === "zingg" ? [0, 0] : [0.33, 0.33],
+  }[key]);
 
   // --- numbers -------------------------------------------------------------------------
 
@@ -112,7 +159,7 @@ const resultCharts = (() => {
   function prepare(canvas) {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return null;
-    const ratio = window.devicePixelRatio || 1;
+    const ratio = exportScale || window.devicePixelRatio || 1;
     if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
       canvas.width = Math.round(w * ratio);
       canvas.height = Math.round(h * ratio);
@@ -218,14 +265,179 @@ const resultCharts = (() => {
     return tr;
   }
 
-  return function resultCharts({ noun = "particles", one = "particle",
-    color = () => SERIES, order = (names) => names } = {}) {
+  // The Zingg diagram on a prepared canvas: the regions of `scheme` (tinted), its class
+  // boundaries, with `both` also the other scheme's (dashed), and `points` ({ x, y, color,
+  // shape }). `counts` (class -> number) adds the counts to the region names. Returns the
+  // geometry, for the pointer.
+  function zinggDiagram(ctx, w, h, { scheme, both = false, points = [], counts = null,
+    countText = (n) => String(n), hover = null, radius = 4 }) {
+    const left = 58, bottom = 48, top = 14, right = 16;
+    const size = Math.min(w - left - right, h - top - bottom);
+    const plot = { x0: left, x1: left + size, y0: top, y1: top + size };
+    const X = (v) => plot.x0 + v * size, Y = (v) => plot.y1 - v * size;
+    const tint = Object.fromEntries(CLASSES.map((c) => [c.key, c.tint]));
+    const cells = 100, cell = size / cells;
+    for (let i = 0; i < cells; i++) {
+      for (let j = 0; j < cells; j++) {
+        ctx.fillStyle = tint[classify((i + 0.5) / cells, (j + 0.5) / cells, scheme)];
+        ctx.fillRect(plot.x0 + i * cell, plot.y1 - (j + 1) * cell, cell + 0.6, cell + 0.6);
+      }
+    }
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = "rgba(32, 51, 74, 0.08)";
+    for (const v of [0.2, 0.4, 0.6, 0.8]) {
+      ctx.beginPath();
+      ctx.moveTo(Math.round(X(v)) + 0.5, plot.y0); ctx.lineTo(Math.round(X(v)) + 0.5, plot.y1);
+      ctx.moveTo(plot.x0, Math.round(Y(v)) + 0.5); ctx.lineTo(plot.x1, Math.round(Y(v)) + 0.5);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = AXIS;
+    ctx.strokeRect(plot.x0 + 0.5, plot.y0 + 0.5, size - 1, size - 1);
+    const lines = (which) => {
+      ctx.beginPath();
+      if (which === "zingg") {
+        ctx.moveTo(X(ZINGG), plot.y0); ctx.lineTo(X(ZINGG), plot.y1);
+        ctx.moveTo(plot.x0, Y(ZINGG)); ctx.lineTo(plot.x1, Y(ZINGG));
+      } else {
+        FLAT_LINE.forEach(([x, y], k) => (k ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y))));
+        FLAT_LINE.forEach(([x, y], k) => (k ? ctx.lineTo(X(y), Y(x)) : ctx.moveTo(X(y), Y(x))));
+      }
+      ctx.stroke();
+    };
+    ctx.lineWidth = 1.75;
+    ctx.strokeStyle = INK;
+    lines(scheme);
+    if (both) {
+      ctx.lineWidth = 1.25;
+      ctx.strokeStyle = MUTED;
+      ctx.setLineDash([5, 4]);
+      lines(scheme === "zingg" ? "angelidakis" : "zingg");
+      ctx.setLineDash([]);
+    }
+    // ticks
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = AXIS;
+    ctx.fillStyle = MUTED;
+    const tickValues = [0, 0.2, 0.4, 0.6, 0.8, 1];
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    for (const v of tickValues) {
+      ctx.beginPath(); ctx.moveTo(X(v), plot.y1); ctx.lineTo(X(v), plot.y1 + 4); ctx.stroke();
+      ctx.fillText(String(v), X(v), plot.y1 + 17);
+    }
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    for (const v of tickValues) {
+      ctx.beginPath(); ctx.moveTo(plot.x0 - 4, Y(v)); ctx.lineTo(plot.x0, Y(v)); ctx.stroke();
+      ctx.fillText(String(v), plot.x0 - 7, Y(v));
+    }
+    if (scheme === "zingg" || both) {
+      ctx.font = BOLD;
+      ctx.fillStyle = INK;
+      ctx.fillText("⅔", plot.x0 - 7, Y(ZINGG));
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillText("⅔", X(ZINGG), plot.y1 + 17);
+      ctx.font = FONT;
+    }
+    ctx.fillStyle = INK;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillText("I/L (intermediate / long)", (plot.x0 + plot.x1) / 2, h - 8);
+    ctx.save();
+    ctx.translate(14, (plot.y0 + plot.y1) / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText("S/I (short / intermediate)", 0, 0);
+    ctx.restore();
+    // the classes, named in their regions, with their counts
+    for (const c of CLASSES) {
+      const [sx, sy] = labelSpot(c.key, scheme);
+      const x = sx === 1 ? plot.x1 - 6 : sx === 0 ? plot.x0 + 6 : X(sx);
+      const y = sy === 1 ? plot.y0 + 16 : sy === 0 ? plot.y1 - (counts ? 22 : 8) : Y(sy);
+      ctx.textAlign = sx === 1 ? "right" : sx === 0 ? "left" : "center";
+      ctx.textBaseline = "alphabetic";
+      ctx.font = BOLD;
+      ctx.fillStyle = INK;
+      haloText(ctx, c.name, x, y);
+      if (counts) {
+        ctx.font = FONT;
+        ctx.fillStyle = MUTED;
+        haloText(ctx, countText(counts[c.key] || 0), x, y + 14);
+      }
+    }
+    ctx.font = FONT;
+    for (const q of points) point(ctx, q.shape || "circle", X(q.x), Y(q.y), radius, q.color || SERIES);
+    if (hover !== null && points[hover]) {
+      const q = points[hover];
+      markPath(ctx, q.shape || "circle", X(q.x), Y(q.y), radius + 3.5);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = INK;
+      ctx.stroke();
+    }
+    return { X, Y, plot };
+  }
+
+  // A chart drawn again at 3 pixels per CSS pixel on white, saved as a PNG file.
+  function savePng(canvas, drawChart, name) {
+    exportScale = 3;
+    drawChart();
+    const out = document.createElement("canvas");
+    out.width = canvas.width; out.height = canvas.height;
+    const c = out.getContext("2d");
+    c.fillStyle = SURFACE;
+    c.fillRect(0, 0, out.width, out.height);
+    c.drawImage(canvas, 0, 0);
+    exportScale = null;
+    drawChart();
+    out.toBlob((blob) => {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `${name}.png`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }, "image/png");
+  }
+
+  // The Zingg diagram of one particle (Single particle page): both classifications.
+  function particleZingg(canvas, readout, metrics) {
+    const values = Object.fromEntries((metrics || []).map((m) => [m.key, m.value]));
+    const drawIt = () => {
+      const view = prepare(canvas);
+      if (!view) return;
+      const { ctx, w, h } = view;
+      const x = Number(values.zingg_IL), y = Number(values.zingg_SI);
+      if (!Number.isFinite(x) || !Number.isFinite(y)) {
+        message(ctx, w, h, "No principal dimensions S, I, L.");
+        return;
+      }
+      zinggDiagram(ctx, w, h, { scheme: "angelidakis", both: true, radius: 6,
+        points: [{ x: Math.max(0, Math.min(1, x)), y: Math.max(0, Math.min(1, y)) }] });
+    };
+    drawIt();
+    const x = Number(values.zingg_IL), y = Number(values.zingg_SI);
+    const name = (scheme) => CLASSES.find((c) => c.key === classify(x, y, scheme)).name.toLowerCase();
+    const text = Number.isFinite(x) && Number.isFinite(y)
+      ? `I/L ${fmt(x, 3)}, S/I ${fmt(y, 3)}: ${name("angelidakis")} by ${SCHEMES.angelidakis} `
+        + `(solid lines, tinted regions), ${name("zingg")} by ${SCHEMES.zingg} (dashed lines).`
+      : "";
+    readout.textContent = text;
+    canvas.setAttribute("aria-label", `Zingg diagram of the particle. ${text}`);
+    return { draw: drawIt, save: () => savePng(canvas, drawIt, "pyshape_zingg_particle") };
+  }
+
+  function make({ noun = "particles", one = "particle", color = () => SERIES,
+    order = (names) => names, classification = () => "angelidakis" } = {}) {
     const $ = (id) => document.getElementById(id);
     const tabs = [...$("result-tabs").querySelectorAll("[role=tab]")];
     const metricSelect = $("result-metric");
     const binsSelect = $("result-bins");
     const histogramCanvas = $("result-histogram");
+    const cumulativeCanvas = $("result-cumulative");
+    const weightSelect = $("result-weight");
     const zinggCanvas = $("result-zingg");
+    const schemeSelect = $("result-classification");
     let particles = [];   // { name, group, values: { key: number } }
     let metrics = [];     // { key, label, unit, group } offered for the histogram, in order
     let groups = [];      // class names in legend order ([""]: one series)
@@ -291,6 +503,7 @@ const resultCharts = (() => {
         if (particles.some((p) => p.values[m.key] !== undefined)) metrics.push(m);
       }
       groups = order([...new Set(particles.map((p) => p.group))]);
+      if (schemeSelect) schemeSelect.value = classification();
       colors = groups.map((g, i) => (groups.length > 1 || g ? color(g, i) : SERIES));
       hoverBin = hoverPoint = null;
       fillMetrics();
@@ -366,20 +579,24 @@ const resultCharts = (() => {
       const { meta, rows, bins, totals } = data;
       const caption = document.createElement("caption");
       caption.textContent = `${meta.label}${meta.unit ? ` (${meta.unit})` : ""}`;
-      const head = ["", "n", "Mean", "SD", "Median", "Min", "Max"];
-      const line = (name, values) => {
-        const s = summary(values);
-        return cellRow([name, String(s.n), fmt(s.mean), fmt(s.sd), fmt(s.median), fmt(s.min), fmt(s.max)]);
+      const byVolume = weightSelect && weightSelect.value === "volume";
+      caption.textContent += `; D10, D50, D90 by ${byVolume ? "volume" : "number"}`;
+      const head = ["", "n", "Mean", "SD", "Min", "D10", "D50", "D90", "Max"];
+      const line = (name, list) => {
+        const s = summary(list.map((p) => p.values[meta.key]));
+        const curve = cumulative(list, meta.key, byVolume);
+        return cellRow([name, String(s.n), fmt(s.mean), fmt(s.sd), fmt(s.min),
+          ...[0.1, 0.5, 0.9].map((q) => fmt(percentile(curve, q))), fmt(s.max)]);
       };
       const body = groups.length > 1
-        ? [...groups.map((g) => line(g || "no class", rows.filter((p) => p.group === g).map((p) => p.values[meta.key]))),
-          line("All", rows.map((p) => p.values[meta.key]))]
-        : [line(`All ${noun}`, rows.map((p) => p.values[meta.key]))];
+        ? [...groups.map((g) => line(g || "no class", rows.filter((p) => p.group === g))), line("All", rows)]
+        : [line(`All ${noun}`, rows)];
       const thead = document.createElement("thead");
       thead.append(cellRow(head, true));
       const tbody = document.createElement("tbody");
       tbody.append(...body.filter((row) => row.cells[1].textContent !== "0"));
       table.replaceChildren(caption, thead, tbody);
+      renderCumulativeText(data);
       const top = totals.indexOf(Math.max(...totals));
       const missing = particles.length - rows.length;
       histogramCanvas.setAttribute("aria-label", `Histogram of ${caption.textContent}: ${rows.length} `
@@ -388,6 +605,133 @@ const resultCharts = (() => {
       $("result-histogram-readout").textContent = `${bins.count} bins of ${fmt(bins.step)}${unitText(meta.unit)}`
         + (missing ? `; ${missing} ${plural(missing)} without this result left out` : "")
         + ". Hover over a bar, or focus the chart and use the arrow keys, for its range and count.";
+    }
+
+    // --- cumulative curve --------------------------------------------------------------------
+
+    // (value, cumulative share) of `rows` sorted by the result, weighted by number or volume.
+    function cumulative(rows, key, byVolume) {
+      const pairs = rows.map((p) => [p.values[key], byVolume ? p.values.volume : 1])
+        .filter(([v, w]) => Number.isFinite(v) && Number.isFinite(w) && w > 0)
+        .sort((a, b) => a[0] - b[0]);
+      const total = pairs.reduce((sum, [, w]) => sum + w, 0);
+      let running = 0;
+      return pairs.map(([v, w]) => [v, (running += w) / total]);
+    }
+
+    // The value below which a share `q` lies, interpolated along the curve (D10: q = 0.1).
+    function percentile(curve, q) {
+      if (!curve.length) return NaN;
+      if (q <= curve[0][1]) return curve[0][0];
+      for (let i = 1; i < curve.length; i++) {
+        if (curve[i][1] >= q) {
+          const [v0, f0] = curve[i - 1], [v1, f1] = curve[i];
+          return f1 === f0 ? v1 : v0 + ((q - f0) / (f1 - f0)) * (v1 - v0);
+        }
+      }
+      return curve[curve.length - 1][0];
+    }
+
+    function cumulativeData() {
+      const data = histogramData();
+      if (!data) return null;
+      const byVolume = weightSelect && weightSelect.value === "volume";
+      const all = cumulative(data.rows, data.meta.key, byVolume);
+      const series = groups.length > 1
+        ? groups.map((g) => cumulative(data.rows.filter((p) => p.group === g), data.meta.key, byVolume)) : [];
+      const d = [0.1, 0.5, 0.9].map((q) => percentile(all, q));
+      return { ...data, all, series, byVolume, d };
+    }
+
+    function renderCumulativeText(data) {
+      if (!cumulativeCanvas) return;
+      const c = cumulativeData();
+      if (!c || !c.all.length) {
+        cumulativeCanvas.setAttribute("aria-label", "Cumulative curve: no results.");
+        $("result-cumulative-readout").textContent = c ? "No particle has a volume to weight by." : "";
+        return;
+      }
+      const u = unitText(data.meta.unit);
+      const text = `D10 ${fmt(c.d[0])}${u}, D50 ${fmt(c.d[1])}${u}, D90 ${fmt(c.d[2])}${u} `
+        + `(by ${c.byVolume ? "volume" : "number"}, ${c.all.length} ${plural(c.all.length)})`;
+      cumulativeCanvas.setAttribute("aria-label", `Cumulative curve of ${data.meta.label}: ${text}.`);
+      $("result-cumulative-readout").textContent = `Share of the ${noun} below each value, by `
+        + `${c.byVolume ? "volume (mass for one density, as in a sieve analysis)" : "number"}: ${text}.`;
+    }
+
+    function drawCumulative() {
+      if (!cumulativeCanvas) return;
+      const view = prepare(cumulativeCanvas);
+      if (!view) return;
+      const { ctx, w, h } = view;
+      const c = cumulativeData();
+      if (!c || !c.all.length) { message(ctx, w, h, c ? "No volume to weight by." : `No ${one} has this result.`); return; }
+      const { meta, bins } = c;
+      const left = 52;
+      const plot = { x0: left, x1: w - 16, y0: 14, y1: h - 48 };
+      const X = (v) => plot.x0 + ((v - bins.start) / (bins.end - bins.start)) * (plot.x1 - plot.x0);
+      const Y = (f) => plot.y1 - f * (plot.y1 - plot.y0);
+      ctx.lineWidth = 1;
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      for (let k = 0; k <= 5; k++) {
+        const py = Math.round(Y(k / 5)) + 0.5;
+        ctx.strokeStyle = k ? GRID : AXIS;
+        ctx.beginPath(); ctx.moveTo(plot.x0, py); ctx.lineTo(plot.x1, py); ctx.stroke();
+        ctx.fillStyle = MUTED;
+        ctx.fillText(`${k * 20} %`, plot.x0 - 6, py);
+      }
+      const curveLine = (curve, colorOf, width) => {
+        ctx.beginPath();
+        curve.forEach(([v, f], i) => {
+          if (!i) { ctx.moveTo(X(v), Y(0)); }
+          ctx.lineTo(X(v), Y(i ? curve[i - 1][1] : 0));
+          ctx.lineTo(X(v), Y(f));
+        });
+        ctx.lineWidth = width;
+        ctx.strokeStyle = colorOf;
+        ctx.stroke();
+      };
+      c.series.forEach((curve, i) => curveLine(curve, colors[i], 1.5));
+      curveLine(c.all, c.series.length ? INK : SERIES, 2);
+      // D10, D50, D90 of all the particles
+      ctx.setLineDash([4, 3]);
+      ctx.lineWidth = 1;
+      ctx.font = FONT;
+      ["D10", "D50", "D90"].forEach((name, i) => {
+        const v = c.d[i], f = [0.1, 0.5, 0.9][i];
+        if (!Number.isFinite(v)) return;
+        ctx.strokeStyle = MUTED;
+        ctx.beginPath();
+        ctx.moveTo(plot.x0, Y(f)); ctx.lineTo(X(v), Y(f)); ctx.lineTo(X(v), plot.y1);
+        ctx.stroke();
+        ctx.fillStyle = INK;
+        ctx.textAlign = X(v) > (plot.x0 + plot.x1) / 2 ? "right" : "left";
+        ctx.textBaseline = "bottom";
+        haloText(ctx, `${name} ${fmt(v, 3)}`, X(v) + (ctx.textAlign === "left" ? 4 : -4), Y(f) - 2);
+      });
+      ctx.setLineDash([]);
+      // value axis, as the histogram's
+      const x = ticks(bins.start, bins.end, Math.max(2, Math.floor((plot.x1 - plot.x0) / 80)), bins.step);
+      const label = tickFormat(x.step, Math.max(Math.abs(bins.start), Math.abs(bins.end)));
+      ctx.strokeStyle = AXIS;
+      ctx.fillStyle = MUTED;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
+      for (const v of x.values) {
+        const px = Math.round(X(v)) + 0.5;
+        ctx.beginPath(); ctx.moveTo(px, plot.y1); ctx.lineTo(px, plot.y1 + 4); ctx.stroke();
+        const text = label(v);
+        const half = ctx.measureText(text).width / 2;
+        ctx.fillText(text, Math.max(half, Math.min(w - half, px)), plot.y1 + 17);
+      }
+      ctx.fillStyle = INK;
+      ctx.fillText(`${meta.label}${meta.unit ? ` (${meta.unit})` : ""}`, (plot.x0 + plot.x1) / 2, h - 8);
+      ctx.save();
+      ctx.translate(13, (plot.y0 + plot.y1) / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText(`Cumulative share by ${c.byVolume ? "volume" : "number"}`, 0, 0);
+      ctx.restore();
     }
 
     // --- histogram -------------------------------------------------------------------------
@@ -500,28 +844,32 @@ const resultCharts = (() => {
       event.preventDefault();
       showBin(Math.max(0, Math.min(n - 1, k)));
     });
-    for (const control of [metricSelect, binsSelect]) {
-      control.addEventListener("change", () => { hoverBin = null; renderHistogramText(); drawHistogram(); });
+    for (const control of [metricSelect, binsSelect, weightSelect].filter(Boolean)) {
+      control.addEventListener("change", () => {
+        hoverBin = null; renderHistogramText(); drawHistogram(); drawCumulative();
+      });
     }
 
     // --- Zingg diagram -------------------------------------------------------------------
+
+    const scheme = () => (schemeSelect && schemeSelect.value) || classification();
+    const className = (key) => CLASSES.find((c) => c.key === key).name;
 
     function zinggPoints() {
       return particles.filter((p) => p.values.zingg_IL !== undefined && p.values.zingg_SI !== undefined)
         .map((p) => {
           const x = Math.max(0, Math.min(1, p.values.zingg_IL)), y = Math.max(0, Math.min(1, p.values.zingg_SI));
-          return { p, x, y, field: fieldOf(x, y) };
+          return { p, x, y, cls: classify(p.values.zingg_IL, p.values.zingg_SI, scheme()) };
         });
     }
 
-    function pointText({ p, x, y, field }) {
+    function pointText({ p, x, y, cls }) {
       return `${p.name}${p.group ? ` (${p.group})` : ""}: I/L ${fmt(x, 3)}, S/I ${fmt(y, 3)}, `
-        + `${field.one} (${field.alias}).`;
+        + `${className(cls).toLowerCase()} (${SCHEMES[scheme()]}).`;
     }
 
     function renderZinggText() {
-      const marks = (i) => shapeOf(i);
-      legend($("result-zingg-legend"), marks);
+      legend($("result-zingg-legend"), (i) => shapeOf(i));
       const table = $("result-zingg-stats");
       const points = zinggPoints();
       if (!points.length) {
@@ -532,28 +880,25 @@ const resultCharts = (() => {
         return;
       }
       const caption = document.createElement("caption");
-      caption.textContent = `${noun[0].toUpperCase()}${noun.slice(1)} per Zingg class`;
+      caption.textContent = `${noun[0].toUpperCase()}${noun.slice(1)} per form class, ${SCHEMES[scheme()]}`;
       const several = groups.length > 1;
       const thead = document.createElement("thead");
-      thead.append(cellRow(["Zingg class", "Number", "Share", ...(several ? groups.map((g) => g || "no class") : [])], true));
+      thead.append(cellRow(["Form class", "Number", "Share", ...(several ? groups.map((g) => g || "no class") : [])], true));
       const tbody = document.createElement("tbody");
-      for (const f of FIELDS) {
-        const inField = points.filter((q) => q.field === f);
-        tbody.append(cellRow([`${f.name} (${f.alias})`, String(inField.length),
-          `${Math.round((100 * inField.length) / points.length)} %`,
-          ...(several ? groups.map((g) => String(inField.filter((q) => q.p.group === g).length)) : [])]));
+      for (const c of CLASSES) {
+        const inClass = points.filter((q) => q.cls === c.key);
+        tbody.append(cellRow([c.name, String(inClass.length),
+          `${Math.round((100 * inClass.length) / points.length)} %`,
+          ...(several ? groups.map((g) => String(inClass.filter((q) => q.p.group === g).length)) : [])]));
       }
       table.replaceChildren(caption, thead, tbody);
-      const counts = FIELDS.map((f) => {
-        const n = points.filter((q) => q.field === f).length;
-        return `${n} ${n === 1 ? f.one : f.name.toLowerCase()}`;
-      });
+      const counts = CLASSES.map((c) => `${points.filter((q) => q.cls === c.key).length} ${c.name.toLowerCase()}`);
       zinggCanvas.setAttribute("aria-label", `Zingg diagram of ${points.length} ${plural(points.length)}, `
-        + `I/L across and S/I up, divided at 2/3: ${counts.join(", ")}.`);
+        + `I/L across and S/I up, form classes of ${SCHEMES[scheme()]}: ${counts.join(", ")}.`);
       const missing = particles.length - points.length;
       $("result-zingg-readout").textContent = (missing ? `${missing} ${plural(missing)} without principal `
         + "dimensions left out. " : "") + "Hover over a point, or focus the chart and use the arrow keys, "
-        + `for the ${one} and its ratios.`;
+        + `for the ${one}, its ratios and its class.`;
     }
 
     function drawZingg() {
@@ -562,87 +907,11 @@ const resultCharts = (() => {
       const { ctx, w, h } = view;
       const points = zinggPoints();
       if (!points.length) { message(ctx, w, h, `No ${one} has the principal dimensions S, I, L.`); return; }
-      const left = 58, bottom = 48, top = 14, right = 16;
-      const size = Math.min(w - left - right, h - top - bottom);
-      const plot = { x0: left, x1: left + size, y0: top, y1: top + size };
-      const X = (v) => plot.x0 + v * size, Y = (v) => plot.y1 - v * size;
-      // grid, frame and the class boundaries at 2/3
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = GRID;
-      for (const v of [0.2, 0.4, 0.6, 0.8]) {
-        ctx.beginPath();
-        ctx.moveTo(Math.round(X(v)) + 0.5, plot.y0); ctx.lineTo(Math.round(X(v)) + 0.5, plot.y1);
-        ctx.moveTo(plot.x0, Math.round(Y(v)) + 0.5); ctx.lineTo(plot.x1, Math.round(Y(v)) + 0.5);
-        ctx.stroke();
-      }
-      ctx.strokeStyle = AXIS;
-      ctx.strokeRect(plot.x0 + 0.5, plot.y0 + 0.5, size - 1, size - 1);
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = MUTED;
-      ctx.beginPath();
-      ctx.moveTo(X(ZINGG), plot.y0); ctx.lineTo(X(ZINGG), plot.y1);
-      ctx.moveTo(plot.x0, Y(ZINGG)); ctx.lineTo(plot.x1, Y(ZINGG));
-      ctx.stroke();
-      // ticks
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = AXIS;
-      ctx.fillStyle = MUTED;
-      const tickValues = [0, 0.2, 0.4, 0.6, 0.8, 1];
-      ctx.textAlign = "center";
-      ctx.textBaseline = "alphabetic";
-      for (const v of tickValues) {
-        ctx.beginPath(); ctx.moveTo(X(v), plot.y1); ctx.lineTo(X(v), plot.y1 + 4); ctx.stroke();
-        ctx.fillText(String(v), X(v), plot.y1 + 17);
-      }
-      ctx.textAlign = "right";
-      ctx.textBaseline = "middle";
-      for (const v of tickValues) {
-        ctx.beginPath(); ctx.moveTo(plot.x0 - 4, Y(v)); ctx.lineTo(plot.x0, Y(v)); ctx.stroke();
-        ctx.fillText(String(v), plot.x0 - 7, Y(v));
-      }
-      ctx.font = BOLD;
-      ctx.fillStyle = INK;
-      ctx.fillText("⅔", plot.x0 - 7, Y(ZINGG));
-      ctx.textAlign = "center";
-      ctx.textBaseline = "alphabetic";
-      ctx.fillText("⅔", X(ZINGG), plot.y1 + 17);
-      ctx.font = FONT;
-      ctx.fillText("I/L (intermediate / long)", (plot.x0 + plot.x1) / 2, h - 8);
-      ctx.save();
-      ctx.translate(14, (plot.y0 + plot.y1) / 2);
-      ctx.rotate(-Math.PI / 2);
-      ctx.fillText("S/I (short / intermediate)", 0, 0);
-      ctx.restore();
-      // points, class by class
-      const r = points.length > 500 ? 3 : 4;
-      groups.forEach((g, i) => {
-        for (const q of points) if (q.p.group === g) point(ctx, shapeOf(i), X(q.x), Y(q.y), r, colors[i]);
-      });
-      if (hoverPoint !== null && points[hoverPoint]) {
-        const q = points[hoverPoint];
-        markPath(ctx, shapeOf(groupIndex(q.p)), X(q.x), Y(q.y), r + 3.5);
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = INK;
-        ctx.stroke();
-      }
-      // the four fields, named in their outer corners, with their counts
-      ctx.textBaseline = "alphabetic";
-      for (const f of FIELDS) {
-        const n = points.filter((q) => q.field === f).length;
-        const width = (f.highX ? 1 - ZINGG : ZINGG) * size - 12;
-        const full = `${f.name} (${f.alias})`;
-        ctx.font = BOLD;
-        const name = ctx.measureText(full).width <= width ? full : f.name;
-        const x = f.highX ? plot.x1 - 6 : plot.x0 + 6;
-        const y = f.highY ? plot.y0 + 16 : plot.y1 - 22;
-        ctx.textAlign = f.highX ? "right" : "left";
-        ctx.fillStyle = INK;
-        haloText(ctx, name, x, y);
-        ctx.font = FONT;
-        ctx.fillStyle = MUTED;
-        haloText(ctx, `${n} ${plural(n)}`, x, y + 14);
-      }
-      zinggGeometry = { X, Y, points };
+      const counts = Object.fromEntries(CLASSES.map((c) => [c.key, points.filter((q) => q.cls === c.key).length]));
+      const marks = points.map((q) => ({ x: q.x, y: q.y, color: colors[groupIndex(q.p)], shape: shapeOf(groupIndex(q.p)) }));
+      const geometry = zinggDiagram(ctx, w, h, { scheme: scheme(), points: marks, counts,
+        countText: (n) => `${n} ${plural(n)}`, hover: hoverPoint, radius: points.length > 500 ? 3 : 4 });
+      zinggGeometry = { ...geometry, points };
     }
 
     function pointAt(event) {
@@ -689,17 +958,46 @@ const resultCharts = (() => {
     // --- redraw ----------------------------------------------------------------------------
 
     function draw() {
-      if (!$("result-panel-histogram").hidden) drawHistogram();
+      if (!$("result-panel-histogram").hidden) { drawHistogram(); drawCumulative(); }
       if (!$("result-panel-zingg").hidden) drawZingg();
+    }
+
+    if (schemeSelect) {
+      schemeSelect.addEventListener("change", () => { hoverPoint = null; renderZinggText(); drawZingg(); });
+    }
+    // PNG buttons: <button data-save="result-histogram"> etc.
+    const savers = {
+      "result-histogram": [drawHistogram, () => `pyshape_histogram_${metricSelect.value}`],
+      "result-cumulative": [drawCumulative, () => `pyshape_cumulative_${metricSelect.value}`],
+      "result-zingg": [drawZingg, () => `pyshape_zingg_${scheme()}`],
+    };
+    for (const button of document.querySelectorAll("[data-save]")) {
+      const [drawChart, name] = savers[button.dataset.save] || [];
+      if (drawChart) button.addEventListener("click", () => savePng($(button.dataset.save), drawChart, name()));
     }
 
     if (window.ResizeObserver) {  // also when a tab shows its panel
       const observer = new ResizeObserver(draw);
-      observer.observe(histogramCanvas);
-      observer.observe(zinggCanvas);
+      for (const canvas of [histogramCanvas, cumulativeCanvas, zinggCanvas]) if (canvas) observer.observe(canvas);
     } else window.addEventListener("resize", draw);
 
     update([]);
     return { update };
+  }
+
+  make.particleZingg = particleZingg;
+  make.classify = classify;  // for tests
+  make.percentileOf = (values, q) => {  // for tests: number-weighted D values of a list
+    const sorted = [...values].sort((a, b) => a - b);
+    const curve = sorted.map((v, i) => [v, (i + 1) / sorted.length]);
+    if (q <= curve[0][1]) return curve[0][0];
+    for (let i = 1; i < curve.length; i++) {
+      if (curve[i][1] >= q) {
+        const [v0, f0] = curve[i - 1], [v1, f1] = curve[i];
+        return v0 + ((q - f0) / (f1 - f0)) * (v1 - v0);
+      }
+    }
+    return curve[curve.length - 1][0];
   };
+  return make;
 })();
