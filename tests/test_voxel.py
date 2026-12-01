@@ -425,9 +425,12 @@ def test_workers_option():
 
 
 def test_small_specks_and_holes_at_the_limit():
-    import warnings
+    """Specks and holes of exactly ``min_region`` voxels are kept, with every scikit-image.
 
-    from skimage import morphology
+    From scikit-image 0.26 on, even the deprecated ``min_size``/``area_threshold`` remove
+    parts of exactly that size (as ``max_size`` does), so the boundary is checked here
+    directly; before the change in pySHAPE, 0.26 silently dropped them."""
+    import warnings
 
     from pyshape.segment import _without_small_parts
 
@@ -442,16 +445,6 @@ def test_small_specks_and_holes_at_the_limit():
         cleaned = _without_small_parts(mask, 9)
     assert not cleaned[1:3, 1:3, 1:3].any() and cleaned[1:4, 1:4, 6].all()
     assert cleaned[6:8, 2:4, 12:14].all() and not cleaned[6:9, 3:6, 16].any()
-    # The same as the arguments of earlier scikit-image versions, while they exist.
-    noisy = np.random.default_rng(3).random((20, 30, 40)) > 0.6
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        try:
-            old = morphology.remove_small_holes(
-                morphology.remove_small_objects(noisy, min_size=27), area_threshold=27)
-        except TypeError:  # removed in this version
-            return
-    np.testing.assert_array_equal(_without_small_parts(noisy, 27), old)
 
 
 def test_block_plan():
