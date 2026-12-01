@@ -408,6 +408,34 @@ def _release_labels(job: ScanJob) -> None:
             Path(name).unlink(missing_ok=True)
 
 
+LABEL_SLAB_VOXELS = 32 * 1024 ** 2   # voxels of a labelled image read at a time
+
+
+def _labels_to_disk(source, crop, allocate, report, stop):
+    """Copy the labels of a region to a uint32 file, a slab of slices at a time, so that a
+    labelled image of any size needs little memory. Returns the labels and the counts."""
+    from .segment import SegmentationCancelled
+    from .voxel import _as_labels
+
+    zs, ys, xs = crop
+    shape = (zs.stop - zs.start, ys.stop - ys.start, xs.stop - xs.start)
+    labels = allocate("labels", shape, np.dtype(np.uint32))
+    step = max(1, LABEL_SLAB_VOXELS // (shape[1] * shape[2]))
+    present: set[int] = set()
+    for z0 in range(0, shape[0], step):
+        if stop():
+            raise SegmentationCancelled("stopped")
+        z1 = min(shape[0], z0 + step)
+        part = _as_labels(source.read((slice(zs.start + z0, zs.start + z1), ys, xs)), "labels")
+        if part.size and int(part.max()) >= 2 ** 32:
+            raise ValueError("labels: values of 2^32 and above are not supported")
+        labels[z0:z1] = part
+        present.update(np.unique(part).tolist())
+        report("reading the labels", z1, shape[0])
+    present.discard(0)
+    return labels, {"labels": len(present)}
+
+
 def _step(shape2d, max_size: int) -> int:
     return max(1, math.ceil(max(shape2d) / max_size))
 
@@ -648,7 +676,7 @@ def make_router(jobs: ScanJobs) -> APIRouter:
         """Reads the chosen region and labels its grains: by the grey-level classes for a
         scan, or as they are for a labelled image (no classes)."""
         from .segment import BYTES_PER_VOXEL_KEPT, SegmentationCancelled, segment_source
-        from .voxel import _as_labels, _voxel_size
+        from .voxel import _voxel_size
 
         job = opened(job_id)
         start = time.monotonic()
@@ -688,12 +716,10 @@ def make_router(jobs: ScanJobs) -> APIRouter:
                     job.labels, job.label_classes, job.ignored = (
                         result.labels, result.label_classes, result.ignored)
                     counts, settings = result.counts, result.settings
-                else:
-                    volume = job.source.read(crop)
-                    job.labels = _as_labels(volume, "labels")
+                else:  # a labelled image: copied to disk slab by slab, nothing to compute
+                    job.labels, counts = _labels_to_disk(job.source, crop, allocate, report,
+                                                         job.stop.is_set)
                     job.label_classes, job.ignored = None, None
-                    present = np.unique(job.labels)
-                    counts = {"labels": int((present > 0).sum())}
                     settings = {"labelled_image": True}
             except SegmentationCancelled as exc:
                 _release_labels(job)

@@ -159,7 +159,7 @@ def _as_labels(array: np.ndarray, name: str) -> np.ndarray:
         array = array.astype(np.uint32 if top < 2 ** 32 else np.int64)
     elif not np.issubdtype(array.dtype, np.integer):
         raise ValueError(f"{name}: unsupported data type {array.dtype} for a labelled image")
-    if array.size and array.min() < 0:
+    if array.size and np.issubdtype(array.dtype, np.signedinteger) and array.min() < 0:
         raise ValueError(f"{name}: labels must not be negative (for a greyscale scan, give its "
                          "grey-level classes: --class, or the Scan page)")
     return array

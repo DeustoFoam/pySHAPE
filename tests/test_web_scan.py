@@ -303,3 +303,22 @@ def test_segmentation_in_blocks_with_labels_on_disk(client):
     state.stop.clear = original
     assert stopped.status_code == 409 and state.labels is None
     assert client.post(f"/api/scan/jobs/{job}/stop").json() == {"stopping": True}
+
+
+def test_labelled_image_copied_to_disk_in_slabs(client, monkeypatch):
+    from pyshape import web_scan
+
+    monkeypatch.setattr(web_scan, "LABEL_SLAB_VOXELS", 30 * 30 * 3)  # 3 slices at a time
+    labels = np.zeros((20, 30, 30), dtype=np.uint16)
+    labels[2:9, 5:15, 5:15] = 3
+    labels[8:18, 18:28, 10:20] = 9
+    job = client.post("/api/scan/jobs").json()["job_id"]
+    for z in range(labels.shape[0]):
+        client.post(f"/api/scan/jobs/{job}/files", data={"index": str(z)},
+                    files={"file": (f"l{z}.tif", tiff_bytes(labels[z]))})
+    assert client.post(f"/api/scan/jobs/{job}/open").json()["kind"] == "labels"
+    assert client.post(f"/api/scan/jobs/{job}/segment",
+                       json={"voxel_size": [1, 1, 1]}).json()["grains"] == 2
+    state = client.app.state.scan_jobs.jobs[job]
+    assert isinstance(state.labels, np.memmap)
+    np.testing.assert_array_equal(state.labels, labels)
