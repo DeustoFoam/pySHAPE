@@ -1,5 +1,6 @@
 """Labelled and greyscale 3D images (#1): loading, meshing, segmentation, analysis."""
 import json
+import math
 
 import numpy as np
 import pytest
@@ -231,6 +232,89 @@ def test_noise_rule_and_ignored_voxels():
     assert seg.ignored is not None and seg.ignored[:, :, 105].mean() > 0.9  # the wall
     grains = {g.result.source_details["class"]: g for g in analyze_labels(seg, 1.0) if g.ok}
     assert "light" in grains
+
+
+def test_distance_map_matches_scipy():
+    from scipy import ndimage
+
+    from pyshape.segment import distance_map
+
+    mask = ndimage.gaussian_filter(np.random.default_rng(1).random((30, 40, 50)), 3) > 0.5
+    for sampling in (None, (2.0, 1.0, 1.0), (1.0, 1.5, 1.0)):
+        expected = ndimage.distance_transform_edt(mask, sampling=sampling).astype(np.float32)
+        np.testing.assert_array_equal(distance_map(mask, sampling, chunk=7), expected)
+
+
+def _same_grains(a, b, min_iou=1.0):
+    """Every grain of ``a`` matches one grain of ``b`` (most overlapping) with that IoU."""
+    assert len(np.unique(a)) == len(np.unique(b))
+    for label in np.unique(a[a > 0]):
+        mine = a == label
+        theirs = b == np.bincount(b[mine]).argmax()
+        assert (mine & theirs).sum() / (mine | theirs).sum() >= min_iou
+
+
+@pytest.mark.parametrize("core", [(40, 45, 55), (30, 30, 30), (80, 90, 40)])
+def test_blocks_give_the_grains_of_one_pass(core):
+    kwargs = dict(smooth_sigma=1.0, min_region=27, split="watershed", h=2, min_voxels=50)
+    one = segment_volume(scan(), CLASSES, **kwargs)
+    blocks = segment_volume(scan(), CLASSES, block_shape=core, **kwargs)
+    assert blocks.settings["blocks"]["count"] > 1 and "blocks" not in one.settings
+    _same_grains(one.labels, blocks.labels)
+    assert sorted(one.label_classes.values()) == sorted(blocks.label_classes.values())
+    np.testing.assert_array_equal(one.ignored, blocks.ignored)
+    assert blocks.settings["background"] == one.settings["background"]
+    assert blocks.counts["duplicates_at_block_seams"] == blocks.counts["cut_by_blocks"] == 0
+    assert {k: v for k, v in blocks.counts.items() if k in one.counts} == one.counts
+
+
+def test_blocks_on_disk_progress_and_cancel(tmp_path):
+    from pyshape.segment import SegmentationCancelled, segment_source
+
+    class Slices:  # reads like a VolumeSource and counts what it reads
+        def __init__(self, volume):
+            self.volume, self.shape, self.read_voxels = volume, volume.shape, 0
+
+        def read(self, crop):
+            part = self.volume[crop]
+            self.read_voxels += part.size
+            return part
+
+    source = Slices(scan())
+    files = {}
+
+    def allocate(name, shape, dtype):
+        files[name] = np.lib.format.open_memmap(tmp_path / f"{name}.npy", mode="w+",
+                                                dtype=dtype, shape=shape)
+        return files[name]
+
+    stages = []
+    seg = segment_source(source, CLASSES, crop=(slice(5, 75), None, slice(0, 105)),
+                         smooth_sigma=1.0, min_region=27, split="watershed", h=2, min_voxels=50,
+                         block_shape=(35, 45, 105), allocate=allocate,
+                         progress=lambda stage, done, total: stages.append((stage, done, total)))
+    assert isinstance(seg.labels, np.memmap) and seg.labels.shape == (70, 90, 105)
+    assert sorted(seg.label_classes.values()) == ["heavy", "light", "light"]
+    assert ("segmenting", 4, 4) in stages and any(s[0] == "background level" for s in stages)
+    assert source.read_voxels > np.prod(seg.labels.shape)  # margins and the background pass
+    with pytest.raises(SegmentationCancelled):
+        segment_source(source, CLASSES, smooth_sigma=1.0, split="watershed", h=2,
+                       block_shape=(40, 45, 55), cancel=lambda: True)
+
+
+def test_block_plan():
+    from pyshape.segment import BYTES_PER_VOXEL, plan_blocks
+
+    small = plan_blocks((100, 200, 200), memory=8 * 1024 ** 3)
+    assert small["blocks"] == 1 and small["margin"] == 0
+    scan_shape = (1095, 1316, 1316)
+    plans = [plan_blocks(scan_shape, memory=gb * 1024 ** 3, margin=70) for gb in (4, 8, 16)]
+    assert [p["blocks"] for p in plans] == sorted((p["blocks"] for p in plans), reverse=True)
+    for gb, plan in zip((4, 8, 16), plans):
+        assert math.prod(plan["largest"]) * BYTES_PER_VOXEL["watershed"] <= gb * 1024 ** 3
+        assert math.prod(scan_shape) < plan["processed"] < 3 * math.prod(scan_shape)
+    with pytest.raises(ValueError, match="memory budget"):
+        plan_blocks(scan_shape, memory=10 * 1024 ** 2, margin=70)
 
 
 def test_class_validation():
