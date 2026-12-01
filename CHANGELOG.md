@@ -71,6 +71,12 @@ https://doi.org/10.5281/zenodo.24004678).
 - `AnalysisResult.source_details`: where a particle comes from (for grains:
   label, class, voxel size, meshing, voxel count, `voxels_across`, border and
   ignored-voxel flags), as CSV rows after `source_file` and as summary columns.
+- Examples (#39): eight short, commented scripts in `examples/`, to read in
+  order (`examples/README.md`): one particle, units and the principal-dimension
+  methods, a folder and its summary, cavities and the convex hull, a labelled
+  image, segmenting a scan, a whole scan in blocks, and the results in code
+  (D10/D50/D90). They run on the committed data, and `tests/test_examples.py`
+  runs them all.
 
 ### Development
 - `zip.js` shared by the Batch and Scan pages.
