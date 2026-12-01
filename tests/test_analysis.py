@@ -256,6 +256,26 @@ def test_unit_label(units, expected):
     assert analysis.unit_label("convexity", units) == ""
 
 
+@pytest.mark.parametrize("output_units", ["m", "mm", "um", "cm", "inch", "same"])
+@pytest.mark.parametrize("units", ["as-is", "um", "mm"])
+def test_unit_ascii(tetra_mesh, units, output_units):
+    """Issue #42: Unicode units for display, their ASCII form for CSV files and any console."""
+    result = analyze_mesh(*tetra_mesh, units=units, output_units=output_units)
+    for metric in result.metrics:
+        assert metric.unit_ascii == analysis.unit_label(
+            metric.key, units, ascii=True, output_units=result.output_units)
+        # printable where Python's output is cp1252 (Windows, redirected), which has no ⁵
+        f"{metric.label} {metric.text} {metric.unit_ascii}".encode("cp1252")
+        assert metric.unit_ascii.isascii()
+    units_of = {m.key: (m.unit, m.unit_ascii) for m in result.metrics}
+    assert units_of["convexity"] == ("", "")
+    if units == "um" and output_units == "same":
+        assert units_of["inertia_I1"] == ("µm⁵", "um^5")
+        assert units_of["volume"] == ("µm³", "um^3")
+        assert units_of["axis_L"] == ("µm", "um")
+    assert analysis.ascii_unit("mm²") == "mm^2"
+
+
 def _scaled_cube(mesh, factor):
     nodes, faces = mesh
     return np.asarray(nodes, dtype=float) * factor, faces

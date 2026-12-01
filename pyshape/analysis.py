@@ -67,7 +67,17 @@ _SUPERSCRIPTS = {1: "", 2: "²", 3: "³", 5: "⁵"}
 # Length units for results: metres per unit. "same" means "same as the input units".
 OUTPUT_UNITS = {"m": 1.0, "mm": 1e-3, "um": 1e-6, "cm": 1e-2, "inch": 0.0254}
 _UNIT_SYMBOLS = {"m": "m", "mm": "mm", "um": "µm", "cm": "cm", "inch": "in"}
-_ASCII_SYMBOLS = {"m": "m", "mm": "mm", "um": "um", "cm": "cm", "inch": "in"}
+# ASCII spelling of the characters of the Unicode units (issue #42).
+_ASCII_UNIT = str.maketrans({"µ": "u", "²": "^2", "³": "^3", "⁵": "^5"})
+
+
+def ascii_unit(unit: str) -> str:
+    """ASCII form of a unit: ``mm³`` → ``mm^3``, ``µm²`` → ``um^2``.
+
+    The form of the CSV files, and safe to print on any console (a Windows
+    console redirected to a file encodes in cp1252, which has no ``⁵``).
+    """
+    return unit.translate(_ASCII_UNIT)
 
 
 def resolve_output_units(input_units: str, output_units: str) -> str:
@@ -93,7 +103,8 @@ def unit_label(key: str, units: str, *, ascii: bool = False, output_units: str =
     m, m², m³, m⁵); ``as-is`` keeps the coordinates of the input file, so
     results are in ``input_units`` (no space, safe in CSV files) whatever
     ``output_units`` is.
-    ``ascii=True`` writes powers as ``^2`` and µm as ``um`` (used for CSV files).
+    ``ascii=True`` gives the :func:`ascii_unit` form (``^2``, ``um``), used
+    for CSV files.
     """
     power = LENGTH_POWERS.get(key, 0)
     if power == 0:
@@ -101,10 +112,9 @@ def unit_label(key: str, units: str, *, ascii: bool = False, output_units: str =
     if units == "as-is" or output_units == "as-is":
         base = "input_units"
     else:
-        base = (_ASCII_SYMBOLS if ascii else _UNIT_SYMBOLS)[output_units]
-    if power == 1:
-        return base
-    return f"{base}^{power}" if ascii else f"{base}{_SUPERSCRIPTS[power]}"
+        base = _UNIT_SYMBOLS[output_units]
+    unit = base + _SUPERSCRIPTS[power]
+    return ascii_unit(unit) if ascii else unit
 
 
 def apply_output_units(
@@ -138,6 +148,16 @@ class Metric:
     default_selected: bool = True
     error: Optional[str] = None
     unit: str = ""
+
+    @property
+    def unit_ascii(self) -> str:
+        """The unit in ASCII (``mm^3``, ``um``), as in the CSV files.
+
+        ``unit`` (``mm³``, ``µm``) is for display; print ``unit_ascii`` where
+        the output may not accept every character, e.g. Python's output
+        redirected to a file on Windows (cp1252 has no ``⁵``).
+        """
+        return ascii_unit(self.unit)
 
     @property
     def text(self) -> str:

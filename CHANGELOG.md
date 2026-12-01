@@ -126,6 +126,11 @@ https://doi.org/10.5281/zenodo.24004678).
   Zingg on the Single particle page, which showed them one after the other;
   Table, Histograms and Zingg on the Batch and Scan pages). The main buttons
   read "Analyse the particle", "Analyse all particles", "Analyse all grains".
+- `Metric.unit_ascii` (#42): the unit in ASCII (`mm^3`, `mm^5`, `um`), as in
+  the CSV files, for printing on any console. `Metric.unit` stays Unicode
+  (`mm³`, `mm⁵`, `µm`); the CSV files keep ASCII units. README: printing
+  `metric.unit` on Windows with the output redirected (cp1252, no `⁵`) needs
+  UTF-8 mode (`python -X utf8`, `PYTHONUTF8=1`).
 
 ### Development
 - `zip.js` shared by the Batch and Scan pages; the tab bar of the results

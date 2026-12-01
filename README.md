@@ -168,6 +168,22 @@ server is started. Both take `axes=` (how S, I, L are measured),
 `convex_hull=True` (analyse the convex hull instead of the particle). `load_geometry(path)` is also public when you need the
 mesh arrays and source metadata.
 
+**Units.** Each metric's `unit` is written for reading: `mm`, `mm²`, `mm³`,
+`mm⁵` (principal moments of inertia, per unit density), `µm`; empty for
+dimensionless results. The CSV files use the ASCII form, `mm^2`, `mm^3`,
+`mm^5`, `um`, also available as `metric.unit_ascii`, so that they open the same
+in every spreadsheet program and their column names are plain text. Printing
+`metric.unit` can fail on Windows with `UnicodeEncodeError` when Python's
+output goes to a file or a pipe instead of a terminal: it is then encoded in
+cp1252, which has no `⁵`. Run Python in UTF-8 mode (`python -X utf8 ...`, or
+`set PYTHONUTF8=1` beforehand; the default from Python 3.15), or print
+`metric.unit_ascii`, which any console accepts:
+
+```python
+for metric in result.metrics:
+    print(metric.label, metric.text, metric.unit_ascii)  # e.g. "... 0.0123 mm^5"
+```
+
 Examples: [01_single_particle.py](examples/01_single_particle.py),
 [02_units_and_boxes.py](examples/02_units_and_boxes.py),
 [04_cavities_and_convex_hull.py](examples/04_cavities_and_convex_hull.py) and,
