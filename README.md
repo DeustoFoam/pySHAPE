@@ -475,8 +475,9 @@ region that does not fit in the memory budget (by default half of the free
 memory; `--memory GB`, or *Memory limit* on the Scan page) is segmented in
 **blocks**. Each block is processed with an overlapping margin sized from the
 grains (measured first on a sample block), and each grain is written whole by
-the block that holds its centroid; a block in which a grain reaches the edge of
-its margin is redone with a wider one. The labels are kept in a file on disk
+the block that holds its centroid; a grain that still reaches the edge of the
+margin is segmented again on its own, in a box around it, rather than the whole
+block. The labels are kept in a file on disk
 (5 bytes per voxel), not in memory, and a labelled image is copied there a few
 slices at a time. The whole 1095 × 1316 × 1316 sand scan of the dataset below
 (1.9 billion voxels) was segmented in 32 blocks with a budget of 6.6 GB: 42
@@ -491,9 +492,12 @@ budget, the margin and the speed measured on the sample block
 636 × 746 × 615 voxels, about 9 min (1 process: about 16 min)`) and recorded in
 the settings. A small region stays in one process. The labels are the same as
 in one process with the same blocks. On a 512³ region of the sand scan below,
-27 blocks took 231 s in one process and 68 s in eight; for the whole scan with a
-26 GB budget, 3 to 7 processes are estimated at about 9 minutes against 16 in
-one, and more processes are slower again, as their blocks become mostly margin.
+27 blocks took 231 s in one process and 68 s in eight. The whole scan, with a
+42 GB budget, took 5.1 minutes in 4 processes (8 blocks, chosen automatically)
+against 10.9 minutes in one (2 blocks), with the same 10 929 grains. More
+processes are not always faster: their blocks are smaller, so more of the work
+goes into the margins (about 50 % more voxels with 8 blocks here), and they
+share the memory bandwidth.
 The grains are then meshed and analysed in parallel processes (all the cores
 but one; `--workers`, `workers=`), with the same results as in one process.
 The Scan page keeps its temporary files (uploaded slices, labels) in

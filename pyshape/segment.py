@@ -32,9 +32,9 @@ than the memory budget is therefore processed in **blocks**: each block is
 segmented with an overlapping margin around it, and a grain belongs to the
 block whose core contains its centroid, which writes it whole. The margin is
 set from the size of the grains, measured first on a sample block, and a
-block in which a grain reaches the edge of the margin is processed again with
-a wider one, so that grains are cut by no block boundary; the counts report
-any grain that still could be (``cut_by_blocks``). Each block starts from the
+grain that still reaches the edge of the margin is segmented again on its own,
+in a box around it, so that grains are cut by no block boundary; the counts
+report any grain that still could be (``cut_by_blocks``). Each block starts from the
 planned margin, and blocks can be segmented in several processes at once
 (``workers``), sharing the memory budget; the grains are written in block
 order, so the labels are the same as in one process. The background level for
@@ -558,7 +558,8 @@ class _BlockContext:
     smooth: int
     smooth_sigma: float
     every: int
-    max_margin: int = 0
+    memory: float = math.inf       # bytes one process may use (bounds a grain's box)
+    per_voxel: float = BYTES_PER_VOXEL["watershed"]
 
     def read(self, ext):
         return self.source.read(tuple(slice(r.start + s.start, r.start + s.stop)
@@ -571,8 +572,8 @@ class _BlockOutcome:
     in the region ((start, stop) per axis), its voxels in the box, its class and whether
     the block's edge cut it; ``ignored`` the ignored voxels of the block's core."""
 
-    margin: int
-    redone: int
+    repaired: int
+    widest: int
     counts: dict
     grains: list
     ignored: Optional[np.ndarray]
@@ -597,60 +598,87 @@ def _owned_grains(context: _BlockContext, core_ranges, margin: int,
                   background: Optional[float]) -> _BlockOutcome:
     """Segment one block and keep the grains whose centroid lies in its core.
 
-    A block in which an owned grain reaches the edge of the margin is segmented again
-    with a wider one (up to ``context.max_margin``). Each block starts from the
-    planned margin, so that the result does not depend on the order of the blocks."""
+    A grain that reaches the edge of the block's margin is segmented again on its own,
+    in a box around it (:func:`_repaired_grain`), instead of the whole block. The
+    result depends on the block alone, not on the order of the blocks."""
     shape = context.shape
-    redone = 0
-    while True:
-        ext = tuple(slice(max(0, a - margin), min(n, b + margin))
-                    for (a, b), n in zip(core_ranges, shape))
-        block = context.run_block(context.read, ext, inner_faces=_inner_faces(ext, shape))
-        core = tuple(slice(a - e.start, b - e.start) for (a, b), e in zip(core_ranges, ext))
-        owned = []
-        touching = False
-        for region_id, (box, centroid) in enumerate(zip(block.boxes, block.centroids), 1):
-            if box is None:
-                continue
-            if not all(c.start <= int(math.floor(p)) < c.stop for c, p in zip(core, centroid)):
-                continue
-            owned.append(region_id)
-            if _at_edge(box, ext, shape):
-                touching = True
-        if touching and margin < context.max_margin:
-            margin = min(context.max_margin, int(margin * 1.5) + 8)
-            redone += 1
-            del block
-            continue  # the same block with a wider margin
-        break
+    ext = tuple(slice(max(0, a - margin), min(n, b + margin))
+                for (a, b), n in zip(core_ranges, shape))
+    block = context.run_block(context.read, ext, inner_faces=_inner_faces(ext, shape))
+    core = tuple(slice(a - e.start, b - e.start) for (a, b), e in zip(core_ranges, ext))
     counts = dict.fromkeys(("regions", "dropped_small", "dropped_ignored",
                             "dropped_unclassified"), 0)
     grains = []
-    grey_dtype = np.result_type(block.grey.dtype, np.float32)
-    for region_id in owned:
+    repaired, widest = 0, margin
+    for region_id, (box, centroid) in enumerate(zip(block.boxes, block.centroids), 1):
+        if box is None:
+            continue
+        if not all(c.start <= int(math.floor(p)) < c.stop for c, p in zip(core, centroid)):
+            continue
+        # The grain as this block sees it, or, cut by the margin, from a box of its own.
+        found, found_ext, grain = block, ext, region_id
+        if _at_edge(box, ext, shape):
+            repair = _repaired_grain(context, block, ext, region_id, margin)
+            if repair is not None:
+                found, found_ext, grain, used = repair
+                repaired += 1
+                widest = max(widest, used)
         counts["regions"] += 1
-        if int(block.sizes[region_id - 1]) < context.min_voxels:
+        if int(found.sizes[grain - 1]) < context.min_voxels:
             counts["dropped_small"] += 1
             continue
-        c = class_of(block.medians[region_id - 1], context.classes)
+        c = class_of(found.medians[grain - 1], context.classes)
         if c is None:
             counts["dropped_unclassified"] += 1
             continue
         if c.role == "ignore":
             counts["dropped_ignored"] += 1
             continue
-        box = block.boxes[region_id - 1]
-        mask = block.regions[box] == region_id
-        level = _level(context.threshold, background, block.medians[region_id - 1],
+        own_box = found.boxes[grain - 1]
+        mask = found.regions[own_box] == grain
+        level = _level(context.threshold, background, found.medians[grain - 1],
                        context.refine_levels)
         if level is not None:
-            mask &= ~(block.grey[box] < np.asarray(level, dtype=grey_dtype))
-        grains.append((tuple((b.start + e.start, b.stop + e.start) for b, e in zip(box, ext)),
-                       mask, c.name, _at_edge(box, ext, shape)))
+            grey_dtype = np.result_type(found.grey.dtype, np.float32)
+            mask &= ~(found.grey[own_box] < np.asarray(level, dtype=grey_dtype))
+        grains.append((tuple((b.start + e.start, b.stop + e.start)
+                             for b, e in zip(own_box, found_ext)),
+                       mask, c.name, _at_edge(own_box, found_ext, shape)))
     ignored = None
     if context.has_ignore:
         ignored = _ignored_core(block, core, context)
-    return _BlockOutcome(margin, redone, counts, grains, ignored)
+    return _BlockOutcome(repaired, widest, counts, grains, ignored)
+
+
+def _repaired_grain(context: _BlockContext, block, ext, region_id: int, margin: int):
+    """A grain cut by the edge of its block's margin, segmented again in a box of its own.
+
+    The box is the grain's box in the block widened by ``margin`` on every side (then
+    by half as much again while the grain still reaches the box's edge, within the
+    memory of one process). The grain is the region of the new box that covers most
+    of the voxels the block gave it. Returns (the box's segmentation, its extent, the
+    grain's region, the margin used), or None when not even the first box fits."""
+    shape = context.shape
+    box = block.boxes[region_id - 1]
+    seen = block.regions[box] == region_id
+    span = [(b.start + e.start, b.stop + e.start) for b, e in zip(box, ext)]
+    found = None
+    while True:
+        gext = tuple(slice(max(0, a - margin), min(n, b + margin))
+                     for (a, b), n in zip(span, shape))
+        if math.prod(s.stop - s.start for s in gext) * context.per_voxel > context.memory:
+            return found  # the widest box that fits, cut or not
+        local = context.run_block(context.read, gext, inner_faces=_inner_faces(gext, shape))
+        within = tuple(slice(a - g.start, b - g.start) for (a, b), g in zip(span[:3], gext))
+        cover = np.bincount(local.regions[within][seen], minlength=len(local.boxes) + 1)
+        cover[0] = 0
+        grain = int(cover.argmax())
+        if not cover[grain]:
+            return found
+        found = (local, gext, grain, margin)
+        if not _at_edge(local.boxes[grain - 1], gext, shape):
+            return found
+        margin = int(margin * 1.5) + 8
 
 
 def _at_edge(box, ext, shape) -> bool:
@@ -949,7 +977,7 @@ def segment_source(
                             below=below, has_ignore=has_ignore, refine_levels=refine_levels,
                             smooth=smooth, smooth_sigma=smooth_sigma, every=every)
     next_label = 1
-    duplicates = cut = redone = 0
+    duplicates = cut = repaired = 0
     widest = plan["margin"]
     used_workers, note = 1, None
 
@@ -997,14 +1025,9 @@ def segment_source(
     else:
         ranges = [_block_ranges(n, k) for n, k in zip(shape, plan["tiles"])]
         blocks = [(zr, yr, xr) for zr in ranges[0] for yr in ranges[1] for xr in ranges[2]]
-        max_margin = plan["margin"]
-        while True:  # the widest margin the memory allows, for blocks that need more
-            ext = [min(n, c + 2 * (max_margin + 8)) for n, c in zip(shape, plan["core"])]
-            if math.prod(ext) * BYTES_PER_VOXEL[split] > 1.5 * plan["memory"] or \
-                    all(e == n for e, n in zip(ext, shape)):
-                break
-            max_margin += 8
-        context.max_margin = max_margin
+        # A grain cut by its block's margin is segmented again in a box of its own, within
+        # the memory of one process.
+        context.memory, context.per_voxel = plan["memory"], BYTES_PER_VOXEL[split]
         pool = _BlockPool(context, min(workers, len(blocks)))
         try:
             # The background level, from every block (a pass of reading and smoothing only).
@@ -1021,8 +1044,8 @@ def segment_source(
             report("segmenting", 0, len(blocks))
             tasks = [(b, plan["margin"], background) for b in blocks]
             for index, outcome in enumerate(pool.map(_owned_grains, tasks, check_cancel), 1):
-                widest = max(widest, outcome.margin)
-                redone += outcome.redone
+                widest = max(widest, outcome.widest)
+                repaired += outcome.repaired
                 for key, value in outcome.counts.items():
                     counts[key] += value
                 for box, mask, name, at_edge in outcome.grains:
@@ -1062,7 +1085,7 @@ def segment_source(
     if plan["blocks"] > 1:
         settings["blocks"] = {"count": plan["blocks"], "tiles": plan["tiles"],
                               "core": plan["core"], "margin": plan["margin"],
-                              "widest_margin": widest, "blocks_redone": redone,
+                              "grains_repaired": repaired, "widest_repair_margin": widest,
                               "processes": used_workers,
                               "memory_budget_gb": round(budget / 1024 ** 3, 2),
                               "memory_per_process_gb": round(plan["memory"] / 1024 ** 3, 2)}

@@ -318,6 +318,24 @@ def test_blocks_in_processes_give_the_labels_of_one_process(core):
     assert one.settings["background"] == several.settings["background"]
 
 
+def test_grains_cut_by_the_margin_are_repaired_in_their_own_box():
+    # A 6-voxel margin is far thinner than the spheres (radius 9 to 15): every grain near a
+    # block face reaches its edge and is segmented again in a box of its own.
+    one = segment_volume(scan(), CLASSES, **BLOCK_KWARGS)
+    thin = segment_volume(scan(), CLASSES, block_shape=(40, 45, 55), margin=6, **BLOCK_KWARGS)
+    blocks = thin.settings["blocks"]
+    assert blocks["margin"] == 6 and blocks["grains_repaired"] > 0
+    assert blocks["widest_repair_margin"] >= 6
+    # A grain on a face can be claimed by both blocks: each repairs it, the second copy is
+    # recognised and skipped (counted as a duplicate); none is left cut.
+    assert thin.counts["cut_by_blocks"] == 0
+    assert sorted(thin.label_classes.values()) == sorted(one.label_classes.values())
+    _same_grains(one.labels, thin.labels, min_iou=0.98)
+    several = segment_volume(scan(), CLASSES, block_shape=(40, 45, 55), margin=6, workers=3,
+                             **BLOCK_KWARGS)
+    np.testing.assert_array_equal(thin.labels, several.labels)
+
+
 def test_processes_that_cannot_start(monkeypatch):
     import concurrent.futures
 
