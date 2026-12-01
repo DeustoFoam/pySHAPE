@@ -865,6 +865,13 @@ async function poll(stop) {
       if ((p.stage === "analysing" || p.stage === "meshing") && p.total) {
         $("progress").hidden = false; $("progress").max = p.total; $("progress").value = p.done;
         status(`${p.stage === "meshing" ? "Meshing" : "Analysing"} grain ${p.done} of ${p.total}...`);
+      } else if (p.stage && p.total > 1) {  // a segmentation in blocks
+        $("progress").hidden = false; $("progress").max = p.total; $("progress").value = p.done;
+        const seconds = (Date.now() - stop.start) / 1000;
+        const left = p.stage === "segmenting" && p.done
+          ? `, about ${Math.ceil(seconds / p.done * (p.total - p.done) / 60)} min left` : "";
+        status(`${p.stage[0].toUpperCase()}${p.stage.slice(1)}: block ${Math.min(p.done + 1, p.total)} `
+          + `of ${p.total} (${Math.round(seconds)} s${left})...`);
       } else if (p.stage) {
         status(`${p.stage[0].toUpperCase()}${p.stage.slice(1)}... (${Math.round((Date.now() - stop.start) / 1000)} s)`);
       }
@@ -887,8 +894,10 @@ $("segment").addEventListener("click", async () => {
     smooth_sigma: Number($("smooth").value), min_region: Number($("min-region").value),
     split: $("split").value, h: Number($("h").value),
     min_voxels: Number($("seg-min-voxels").value),
+    memory_gb: Number($("memory").value) > 0 ? Number($("memory").value) : null,
   };
   setBusy(true);
+  $("stop-segment").hidden = false; $("stop-segment").disabled = false;
   const stop = { done: false, start: Date.now() };
   poll(stop);
   try {
@@ -903,6 +912,8 @@ $("segment").addEventListener("click", async () => {
   } catch (error) {
     status(`Segmentation failed: ${error.message}`, true);
   }
+  $("stop-segment").hidden = true;
+  $("progress").hidden = true;
   stop.done = true;
   setBusy(false);
   loadSection();
@@ -1127,4 +1138,11 @@ $("export-meshes").addEventListener("click", async () => {
   stop.done = true;
   $("progress").hidden = true;
   setBusy(false);
+});
+
+// Stops a long segmentation after the block in progress.
+$("stop-segment").addEventListener("click", async () => {
+  $("stop-segment").disabled = true;
+  status("Stopping after the current block...");
+  try { await api(`/api/scan/jobs/${job}/stop`, { method: "POST" }); } catch { /* finished */ }
 });

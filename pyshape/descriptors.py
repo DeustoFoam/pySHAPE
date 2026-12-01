@@ -488,6 +488,17 @@ CONTROLS: dict[str, dict[str, object]] = {
         "A grain is started at each maximum of the distance map that rises at least h voxels "
         "above its surroundings. Too small a value splits elongated or angular grains, too "
         "large a value merges touching ones; check the result on the preview."),
+    "memory_limit": _entry(
+        "Memory the segmentation may use; a larger region is segmented in blocks.",
+        "The segmentation needs about 40 bytes per voxel with the watershed (27 without), "
+        "far more than the scan. A region that does not fit is cut into blocks with an "
+        "overlapping margin sized from the grains, so that each grain is segmented whole by "
+        "one block; the whole scan can then be segmented on any computer, at the cost of "
+        "some extra time. Empty: half of the memory free when the segmentation starts. The "
+        "labels are kept in a file on disk (5 bytes per voxel), not in memory. Blocks agree "
+        "with a single pass for all but a few grains, which a watershed can split slightly "
+        "differently where it meets equal distances; the blocks used are recorded in the "
+        "settings file."),
     "min_voxels": _entry(
         "Grains with fewer voxels are dropped.",
         "Removes fragments and grains too small to describe; a grain should be at least about "
