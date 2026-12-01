@@ -158,6 +158,15 @@ https://doi.org/10.5281/zenodo.24004678).
   a message. The start-up message gives the address, how to stop the server and
   the command that starts it again (`python -m pyshape.web` when `pyshape-web`
   is not on PATH).
+  When a package of the `web` extra (fastapi, uvicorn, python-multipart) is
+  missing, `pyshape-web` names it and the command that installs it into the
+  Python that ran it, instead of a traceback.
+- Portable Windows zip (#12): the official embeddable Python for Windows with
+  pySHAPE and its `web`, `analysis`, `mesh` and `voxel` extras, and a
+  `start.bat` that starts the browser interface; no installation, pip or
+  internet needed. Built (`tools/portable/build.py`), smoke-tested (start,
+  pages, one analysis, the Scan page's packages) and attached to each published
+  release by `.github/workflows/portable.yml`.
 
 ### Development
 - `zip.js` shared by the Batch and Scan pages; the tab bar of the results

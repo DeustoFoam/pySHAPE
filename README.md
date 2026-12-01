@@ -136,7 +136,20 @@ This command works from any folder. Do not run the file directly
 The install also creates the shortcuts `pyshape-web` and
 `pyshape-batch` (see [Batch analysis](#batch-analysis-of-a-folder)). If pip
 warns that its `Scripts` folder "is not on PATH", either add that folder to
-PATH or keep using the `python -m` commands above.
+PATH or keep using the `python -m` commands above. If a package of the `web`
+extra is missing, the command names it and gives the line that installs it
+into the Python that ran it.
+
+**Without installing Python (Windows).** Each [release](https://github.com/DeustoFoam/pySHAPE/releases)
+has a portable zip, `pySHAPE-<version>-windows-python<version>.zip` (about
+90 MB; 240 MB unpacked): the official embeddable Python for Windows with
+pySHAPE and its `web`, `analysis`, `mesh` and `voxel` extras. Unzip it anywhere
+(Desktop, USB stick) and double-click `start.bat`: no installation,
+administrator rights, pip or internet are needed. It still runs `python.exe`,
+so computers whose software policy blocks it block the zip too. The zip is
+built, and tested by starting it and analysing a particle, by the workflow
+`.github/workflows/portable.yml` (`python tools/portable/build.py` builds it on
+any Windows computer).
 
 ## Quick start
 

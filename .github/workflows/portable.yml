@@ -1,0 +1,50 @@
+name: Portable Windows zip
+
+# The browser interface with its own Python, for Windows computers where Python
+# cannot be installed (issue #12): built, smoke-tested and attached to each
+# published release; also on demand (Actions > Portable Windows zip > Run
+# workflow), as a workflow artifact.
+on:
+  release:
+    types: [published]
+  # Changes to the zip itself are tested on any branch (the Run workflow button
+  # needs the workflow on the default branch).
+  push:
+    paths: ["tools/portable/**", ".github/workflows/portable.yml"]
+  workflow_dispatch:
+    inputs:
+      python:
+        description: "Python of the zip: 3.14 (newest 3.14.x) or an exact version"
+        default: "3.14"
+
+permissions:
+  contents: write  # to attach the zip to the release
+
+jobs:
+  portable:
+    runs-on: windows-latest
+    env:
+      PYTHON: ${{ inputs.python || '3.14' }}
+    steps:
+      - uses: actions/checkout@v6
+      # pip resolves the dependencies for this Python and system, so both match
+      # the zip's (Windows, same minor version).
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON }}
+      - name: Build the zip
+        run: python tools/portable/build.py --python ${{ env.PYTHON }} --out portable
+      - name: Smoke test (start.bat, health, pages, one analysis)
+        shell: bash
+        run: python tools/portable/smoke_test.py portable/*.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pyshape-portable-windows
+          path: portable/*.zip
+          if-no-files-found: error
+      - name: Attach to the release
+        if: github.event_name == 'release'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" portable/*.zip --clobber

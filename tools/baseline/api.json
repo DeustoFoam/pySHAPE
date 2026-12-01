@@ -4310,6 +4310,31 @@
    ],
    "returns": "None"
   },
+  "web.missing_web_message": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": true,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "list[str]",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "missing"
+    }
+   ],
+   "returns": "str"
+  },
+  "web.missing_web_packages": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": true,
+   "kind": "function",
+   "params": [],
+   "returns": "list[str]"
+  },
   "web.start_message": {
    "bases": [],
    "deprecated": null,

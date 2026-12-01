@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import os
 import shutil
@@ -14,6 +15,39 @@ import webbrowser
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Optional
+
+#: Modules the server needs (the ``web`` extra) and the packages that install them.
+WEB_PACKAGES = {"fastapi": "fastapi", "uvicorn": "uvicorn",
+                "python_multipart": "python-multipart"}
+
+
+def missing_web_packages() -> list[str]:
+    """The packages of ``WEB_PACKAGES`` that are not installed, by package name."""
+    return [package for module, package in WEB_PACKAGES.items()
+            if importlib.util.find_spec(module) is None]
+
+
+def missing_web_message(missing: list[str]) -> str:
+    """What to install, and with which Python, when the server's packages are missing."""
+    names = ", ".join(missing)
+    return (
+        f"pySHAPE's browser interface needs {', '.join(WEB_PACKAGES.values())}, and the "
+        f"Python that runs it ({sys.executable}) does not have {names}. Install "
+        f"{'it' if len(missing) == 1 else 'them'} with:\n"
+        f"  \"{sys.executable}\" -m pip install {' '.join(missing)}\n"
+        "(or install pySHAPE with its web extra, pyshape[web]), then start it again.")
+
+
+def _started_as_command() -> bool:
+    """True when run as ``pyshape-web`` or ``python -m pyshape.web``."""
+    return __name__ == "__main__" or Path(sys.argv[0]).stem.lower() == "pyshape-web"
+
+
+# Started as a command without the server's packages: a message instead of a
+# traceback. Imported as a module, the imports below fail as before (an ASGI
+# server other than uvicorn can serve ``app``).
+if _started_as_command() and (_missing := missing_web_packages()):
+    raise SystemExit(missing_web_message(_missing))
 
 import numpy as np
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -644,8 +678,10 @@ def can_open_browser() -> bool:
 
 def start_message(url: str, *, port_note: str = "", browser: str = "") -> str:
     """Lines printed once the server is ready: where it is, how to stop and restart it."""
-    command = ("pyshape-web" if shutil.which("pyshape-web")
-               else "python -m pyshape.web (the pyshape-web command is not on PATH)")
+    # PYSHAPE_START_COMMAND: set by launchers, e.g. start.bat of the portable zip.
+    command = (os.environ.get("PYSHAPE_START_COMMAND")
+               or ("pyshape-web" if shutil.which("pyshape-web")
+                   else "python -m pyshape.web (the pyshape-web command is not on PATH)"))
     lines = [f"pySHAPE {__version__}: the browser interface is running at {url}"]
     if port_note:
         lines.append(f"  {port_note}")

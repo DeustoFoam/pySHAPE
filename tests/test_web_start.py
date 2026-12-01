@@ -80,6 +80,7 @@ def test_can_open_browser(monkeypatch, platform, env, expected):
 
 
 def test_start_message_names_the_command_to_start_again(monkeypatch):
+    monkeypatch.delenv("PYSHAPE_START_COMMAND", raising=False)
     monkeypatch.setattr(web.shutil, "which", lambda name: None)
     text = web.start_message("http://127.0.0.1:8001/", port_note="(port 8000 is in use)",
                              browser="Opened in your browser.")
@@ -89,6 +90,8 @@ def test_start_message_names_the_command_to_start_again(monkeypatch):
     assert "python -m pyshape.web (the pyshape-web command is not on PATH)" in text
     monkeypatch.setattr(web.shutil, "which", lambda name: "/usr/bin/pyshape-web")
     assert web.start_message("http://127.0.0.1:8000/").endswith("To start it again: pyshape-web")
+    monkeypatch.setenv("PYSHAPE_START_COMMAND", "start.bat")  # the portable zip's launcher
+    assert web.start_message("http://127.0.0.1:8000/").endswith("To start it again: start.bat")
 
 
 class FakeServer:
@@ -141,3 +144,36 @@ def test_main_without_a_graphical_session_does_not_open_a_browser(monkeypatch, c
     monkeypatch.setattr(web, "can_open_browser", lambda: False)
     web.main(["--port", "0"])
     assert "No graphical session" in capsys.readouterr().out
+
+
+def _start_without(package_module, argv0):
+    """Start pyshape.web as a command in a fresh Python where one module is missing."""
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    code = (f"import sys, runpy; sys.modules[{package_module!r}] = None; "
+            f"sys.argv = [{argv0!r}]; runpy.run_module('pyshape.web', run_name='__main__')")
+    root = Path(__file__).resolve().parents[1]
+    return subprocess.run([sys.executable, "-c", code], cwd=root, capture_output=True,
+                          text=True, timeout=60)
+
+
+@pytest.mark.parametrize("module, package", [
+    ("fastapi", "fastapi"), ("uvicorn", "uvicorn"), ("python_multipart", "python-multipart"),
+])
+def test_missing_packages_give_a_message_not_a_traceback(module, package):
+    run = _start_without(module, "pyshape-web")
+    assert run.returncode == 1
+    assert "Traceback" not in run.stderr
+    assert f"does not have {package}." in run.stderr
+    assert f"-m pip install {package}\n" in run.stderr
+
+
+def test_missing_web_packages(monkeypatch):
+    monkeypatch.setattr(web.importlib.util, "find_spec",
+                        lambda name: None if name == "uvicorn" else object())
+    assert web.missing_web_packages() == ["uvicorn"]
+    text = web.missing_web_message(["uvicorn", "python-multipart"])
+    assert "does not have uvicorn, python-multipart" in text
+    assert "pip install uvicorn python-multipart" in text and "them" in text
