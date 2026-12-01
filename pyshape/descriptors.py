@@ -432,6 +432,20 @@ CONTROLS: dict[str, dict[str, object]] = {
         "Lengths, areas, volumes and inertia scale with it. It is never taken from the files: "
         "scanners and reconstruction programs can disagree (the values found in the files are "
         "shown below for information). Leave Z empty when the voxels are cubic."),
+    "keep_stl": _entry(
+        "Keep the surface mesh of each analysed grain as an STL file.",
+        "The mesh analysed for the grain (marching cubes on its voxels), as a binary STL named "
+        "after the grain (grain_0001.stl). Coordinates are in the unit of the voxel size, in "
+        "the frame of the segmented region, so the grains keep their places when opened together. "
+        "The files are written to the working folder, or added to the zip, and can be "
+        "analysed again on the Single particle and Batch pages."),
+    "work_folder": _entry(
+        "Folder where the results are written after the analysis.",
+        "By default a pySHAPE folder inside the scan folder, created when needed; Change… "
+        "picks another one. It receives the CSV of each grain, pyshape_summary.csv and, if "
+        "kept, the STL files; files of the same name are replaced. The browser asks once for "
+        "permission to write there. Writing to a folder needs Edge or Chrome; other browsers "
+        "download the results as a zip."),
     "grey_classes": _entry(
         "Grey-level ranges that define the particles, and those to ignore.",
         "Voxels at or above the lowest bound of the particle classes are solid; connected "

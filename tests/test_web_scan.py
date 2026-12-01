@@ -96,6 +96,23 @@ def test_labelled_image_in_one_file(client):
     result = client.post(f"/api/scan/jobs/{job}/analyze", json={"voxel_size": [2, 2, 2]}).json()
     assert [g["label"] for g in result["grains"]] == [3, 9]
     assert result["grains"][0]["result"]["metrics"]
+    assert result["grains"][0]["stl"] is None
+    assert client.get(f"/api/scan/jobs/{job}/stl/grain_0003.stl").status_code == 404
+
+    result = client.post(f"/api/scan/jobs/{job}/analyze",
+                         json={"voxel_size": [2, 2, 2], "stl": True}).json()
+    assert [g["stl"] for g in result["grains"]] == ["grain_0003.stl", "grain_0009.stl"]
+    mesh = client.get(f"/api/scan/jobs/{job}/stl/grain_0003.stl")
+    assert mesh.status_code == 200 and mesh.headers["content-type"] == "model/stl"
+    from pyshape.io import load_stl
+    path = client.app.state.scan_jobs.jobs[job].folder / "check.stl"
+    path.write_bytes(mesh.content)
+    nodes, _ = load_stl(path)
+    assert np.allclose(nodes.max(axis=0) - nodes.min(axis=0), 20, atol=2)  # 10 voxels of 2
+    for bad in ("..%2Fserver.lock", "grain_3.csv", "check.stl"):
+        assert client.get(f"/api/scan/jobs/{job}/stl/{bad}").status_code == 404
+    client.post(f"/api/scan/jobs/{job}/analyze", json={"voxel_size": [2, 2, 2]})
+    assert client.get(f"/api/scan/jobs/{job}/stl/grain_0003.stl").status_code == 404
 
 
 def test_scan_job_errors(client):

@@ -1,6 +1,7 @@
 "use strict";
 
 // Minimal uncompressed (stored) zip writer; CSVs are small, so no compression.
+// Entries are { path, text } or { path, data } (a Uint8Array, e.g. an STL file).
 const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
   let c = n;
   for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
@@ -20,9 +21,9 @@ function zip(entries) {
   const date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
   const parts = [], central = [];
   let offset = 0;
-  for (const { path, text } of entries) {
-    const name = encoder.encode(path);
-    const data = encoder.encode(text);
+  for (const item of entries) {
+    const name = encoder.encode(item.path);
+    const data = item.data || encoder.encode(item.text);
     const crc = crc32(data);
     const header = (signature, size) => {
       const view = new DataView(new ArrayBuffer(size));

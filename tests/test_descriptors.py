@@ -86,7 +86,8 @@ def _web_control_names(page):
                                        "region", "smoothing", "min_region", "split", "h_maxima",
                                        "min_voxels", "segment", "output_units", "axes",
                                        "cavities", "exclude_border", "convex_hull",
-                                       "analyse_grains", "section_view", "preview_pick"}),
+                                       "analyse_grains", "section_view", "preview_pick",
+                                       "keep_stl", "work_folder"}),
 ], ids=["desktop", "web-single", "web-batch", "web-scan"])
 def test_every_control_has_help(names, expected):
     assert names == expected

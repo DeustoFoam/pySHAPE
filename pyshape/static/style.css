@@ -25,6 +25,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 form > button, #export, #download-all { margin-top: .8rem; width: 100%; }
 label.check { display: flex; align-items: center; gap: .5rem; }
 .secondary { background: white; color: #17629b; border: 1px solid #17629b; }
+.folder-row { display: flex; align-items: center; gap: .5rem; margin: .3rem 0 0 1.6rem; }
+.folder-row .path { flex: 1; font-family: ui-monospace, Consolas, monospace; font-size: .85rem; overflow-wrap: anywhere; }
+.folder-row .path.missing { color: #9c2525; }
+.folder-row button { padding: .3rem .6rem; }
+#choose-folder { display: block; }
+#choose-folder[hidden] { display: none; }
 progress { width: 100%; height: .8rem; margin: .6rem 0 1rem; }
 td.ok { color: #237538; }
 td.failed { color: #9c2525; overflow-wrap: anywhere; }

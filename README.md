@@ -401,7 +401,10 @@ In the browser, the **Scan (µCT)** page of `pyshape-web` does the same
 interactively: choose the folder of slices (sent one by one to the local server
 and deleted when the page is closed), browse Z, Y and X sections, read the grey
 value under the pointer, set the classes on the histogram, choose the region,
-segment, check the grain outlines on the sections, and analyse.
+segment, check the grain outlines on the sections, and analyse. The CSV of
+each grain, the summary and, if asked, each grain's mesh (STL) are written to a
+working folder, by default `pySHAPE` inside the scan folder (Edge and Chrome can
+write to a folder; other browsers download them as a zip).
 
 Each grain's result records its `label`, `class`, voxel size, meshing, voxel
 count, `voxels_across` (diameter of the sphere of equal voxel volume),

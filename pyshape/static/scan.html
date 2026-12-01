@@ -26,6 +26,7 @@
         <h2>1. Choose the scan</h2>
         <label for="folder" data-help="scan_files">Folder of TIFF slices</label>
         <input id="folder" type="file" webkitdirectory multiple>
+        <button id="choose-folder" type="button" class="secondary" hidden>Choose a folder…</button>
         <label for="single" data-help="scan_files">…or one TIFF or .npy file</label>
         <input id="single" type="file" accept=".tif,.tiff,.npy">
         <p id="selection" class="hint">A greyscale scan, or a labelled image (one integer per
@@ -120,6 +121,15 @@
         </select>
         <label class="check" data-help="exclude_border"><input id="exclude-border" type="checkbox" checked> Leave out grains cut by the region border</label>
         <label class="check" data-help="convex_hull"><input id="convex-hull" type="checkbox"> Analyse each grain's own convex hull (not the grain itself)</label>
+        <label class="check" data-help="keep_stl"><input id="keep-stl" type="checkbox"> Keep each grain's mesh (STL)</label>
+        <div id="work-step">
+          <label class="check" data-help="work_folder"><input id="save-folder" type="checkbox" checked> Save the results in a working folder</label>
+          <div class="folder-row">
+            <span id="work-folder" class="path">—</span>
+            <button id="choose-work" type="button" class="secondary">Change…</button>
+          </div>
+        </div>
+        <p id="work-hint" class="hint"></p>
         <button id="analyse" type="button" data-help="analyse_grains" disabled>Analyse the grains</button>
       </form>
       <p id="status" role="status" aria-live="polite">Choose a scan to begin.</p>
@@ -181,11 +191,11 @@
         <div class="table-scroll">
           <table>
             <thead><tr><th>Grain</th><th>Class</th><th>Voxels across</th><th>Volume</th>
-              <th>Wadell sphericity</th><th>Convexity</th><th>Notes</th><th>CSV</th></tr></thead>
+              <th>Wadell sphericity</th><th>Convexity</th><th>Notes</th><th>Files</th></tr></thead>
             <tbody id="results"></tbody>
           </table>
         </div>
-        <button id="download-all" type="button" disabled>Download all CSVs and the summary (zip)</button>
+        <button id="download-all" type="button" disabled>Download all results (zip)</button>
       </section>
     </div>
   </main>

@@ -49,6 +49,8 @@ PREVIEW_MAX_BYTES = 512 * 1024 ** 2
 ROOT_PREFIX = "pyshape-scan-"
 LOCK_NAME = "server.lock"
 _JOB_ID = re.compile(r"^[0-9a-f]{32}$")
+STL_FOLDER = "stl"
+_STL_NAME = re.compile(r"^grain_[0-9]+\.stl$")
 
 
 @dataclass
@@ -271,6 +273,8 @@ class AnalyzeRequest(BaseModel):
     exclude_border: bool = False
     min_voxels: int = Field(1, ge=1)
     keys: Optional[list[str]] = None
+    stl: bool = Field(False, description="Keep each analysed grain's mesh as an STL file "
+                                         "(in the voxel-size units), fetched with `/stl/{name}`.")
 
 
 class Progress(BaseModel):
@@ -578,7 +582,9 @@ def make_router(jobs: ScanJobs) -> APIRouter:
         def report(done, total, grain):
             job.progress = {"stage": "analysing", "done": done, "total": total}
 
+        stl_dir = job.folder / STL_FOLDER
         with job.lock:
+            shutil.rmtree(stl_dir, ignore_errors=True)  # meshes of an earlier analysis
             try:
                 grains = analyze_labels(
                     job.labels, request.voxel_size, units=request.units,
@@ -586,7 +592,8 @@ def make_router(jobs: ScanJobs) -> APIRouter:
                     cavities=request.cavities, convex_hull=request.convex_hull,
                     min_voxels=request.min_voxels, exclude_border=request.exclude_border,
                     label_classes=job.label_classes, ignored=job.ignored,
-                    source_name=source_name, progress=report)
+                    source_name=source_name, progress=report,
+                    stl_dir=stl_dir if request.stl else None)
             except (ValueError, ImportError) as exc:
                 raise HTTPException(422, str(exc)) from exc
             finally:
@@ -599,7 +606,8 @@ def make_router(jobs: ScanJobs) -> APIRouter:
                     "class": (job.label_classes or {}).get(g.label, ""),
                     "n_voxels": g.n_voxels, "voxels_across": round(g.voxels_across, 2),
                     "touches_border": g.touches_border, "skipped": g.skipped, "error": g.error,
-                    "result": None, "csv": None}
+                    "result": None, "csv": None,
+                    "stl": g.stl_path.name if g.stl_path else None}
             if g.ok:
                 item["result"] = g.result.to_dict()
                 try:
@@ -611,6 +619,18 @@ def make_router(jobs: ScanJobs) -> APIRouter:
                                     [f"grain_{g.label:0{width}d}" for g in analysed])
                    if analysed else "")
         return {"grains": out, "summary_csv": summary, "segmentation": job.segmentation}
+
+    @router.get("/jobs/{job_id}/stl/{name}", summary="One grain's mesh (STL)",
+                response_class=Response)
+    def stl(job_id: str, name: str) -> Response:
+        """The binary STL of a grain of the last analysis run with `stl: true`, by the name
+        given in its `stl` field."""
+        job = jobs.get(job_id)
+        path = job.folder / STL_FOLDER / name
+        if not _STL_NAME.match(name) or not path.is_file():
+            raise HTTPException(404, "No such mesh; analyse with stl: true first.")
+        return Response(path.read_bytes(), media_type="model/stl",
+                        headers={"Cache-Control": "no-store"})
 
     @router.delete("/jobs/{job_id}", summary="Delete a scan job and its files")
     def delete_job(job_id: str) -> dict:

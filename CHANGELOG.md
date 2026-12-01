@@ -24,6 +24,9 @@ https://doi.org/10.5281/zenodo.24004678).
     temporary job on the local server; Z/Y/X sections, grey value under the
     pointer, histogram, classes, region, segmentation preview with grain
     outlines, analysis and downloads (HTTP API under `/api/scan`).
+    Optionally keeps each grain's mesh as STL; results are written to a working
+    folder (default: `pySHAPE` inside the scan folder; Edge and Chrome) or
+    downloaded as a zip.
 - `AnalysisResult.source_details`: where a particle comes from (for grains:
   label, class, voxel size, meshing, voxel count, `voxels_across`, border and
   ignored-voxel flags), as CSV rows after `source_file` and as summary columns.
