@@ -34,7 +34,10 @@ block whose core contains its centroid, which writes it whole. The margin is
 set from the size of the grains, measured first on a sample block, and a
 block in which a grain reaches the edge of the margin is processed again with
 a wider one, so that grains are cut by no block boundary; the counts report
-any grain that still could be (``cut_by_blocks``). The background level for
+any grain that still could be (``cut_by_blocks``). Each block starts from the
+planned margin, and blocks can be segmented in several processes at once
+(``workers``), sharing the memory budget; the grains are written in block
+order, so the labels are the same as in one process. The background level for
 ``refine_levels`` comes from a first pass over the whole region, so that it
 does not depend on the blocks. The labels can be written to a file on disk
 (a memory map) instead of memory. A region processed in one block gives the
@@ -446,6 +449,224 @@ def _block_ranges(n: int, k: int) -> list[tuple[int, int]]:
     return [(i * core, min(n, (i + 1) * core)) for i in range(k) if i * core < n]
 
 
+# --- blocks, here or in worker processes -----------------------------------------------
+
+
+@dataclass
+class _BlockContext:
+    """What every block needs: given once to each worker process."""
+
+    source: object
+    region: tuple
+    shape: tuple
+    run_block: Callable
+    classes: list
+    min_voxels: int
+    threshold: float
+    below: list
+    has_ignore: bool
+    refine_levels: bool
+    smooth: int
+    smooth_sigma: float
+    every: int
+    max_margin: int = 0
+
+    def read(self, ext):
+        return self.source.read(tuple(slice(r.start + s.start, r.start + s.stop)
+                                      for r, s in zip(self.region, ext)))
+
+
+@dataclass
+class _BlockOutcome:
+    """The grains a block owns, ready to be written: ``grains`` holds, for each, its box
+    in the region ((start, stop) per axis), its voxels in the box, its class and whether
+    the block's edge cut it; ``ignored`` the ignored voxels of the block's core."""
+
+    margin: int
+    redone: int
+    counts: dict
+    grains: list
+    ignored: Optional[np.ndarray]
+
+
+def _background_part(context: _BlockContext, ranges) -> np.ndarray:
+    """The background sample of one block's core (the first pass over the region)."""
+    ndimage = _require("scipy.ndimage")
+    ext = tuple(slice(max(0, a - context.smooth), min(n, b + context.smooth))
+                for (a, b), n in zip(ranges, context.shape))
+    raw = context.read(ext)
+    grey = (ndimage.gaussian_filter(raw.astype(np.float32), context.smooth_sigma,
+                                    truncate=GAUSSIAN_TRUNCATE)
+            if context.smooth_sigma > 0 else raw)
+    del raw
+    core = tuple(slice(a - e.start, b - e.start) for (a, b), e in zip(ranges, ext))
+    return _background_sample(grey[core], [r[0] for r in ranges], context.below,
+                              context.threshold, context.every)
+
+
+def _owned_grains(context: _BlockContext, core_ranges, margin: int,
+                  background: Optional[float]) -> _BlockOutcome:
+    """Segment one block and keep the grains whose centroid lies in its core.
+
+    A block in which an owned grain reaches the edge of the margin is segmented again
+    with a wider one (up to ``context.max_margin``). Each block starts from the
+    planned margin, so that the result does not depend on the order of the blocks."""
+    shape = context.shape
+    redone = 0
+    while True:
+        ext = tuple(slice(max(0, a - margin), min(n, b + margin))
+                    for (a, b), n in zip(core_ranges, shape))
+        block = context.run_block(context.read, ext, inner_faces=_inner_faces(ext, shape))
+        core = tuple(slice(a - e.start, b - e.start) for (a, b), e in zip(core_ranges, ext))
+        owned = []
+        touching = False
+        for region_id, (box, centroid) in enumerate(zip(block.boxes, block.centroids), 1):
+            if box is None:
+                continue
+            if not all(c.start <= int(math.floor(p)) < c.stop for c, p in zip(core, centroid)):
+                continue
+            owned.append(region_id)
+            if _at_edge(box, ext, shape):
+                touching = True
+        if touching and margin < context.max_margin:
+            margin = min(context.max_margin, int(margin * 1.5) + 8)
+            redone += 1
+            del block
+            continue  # the same block with a wider margin
+        break
+    counts = dict.fromkeys(("regions", "dropped_small", "dropped_ignored",
+                            "dropped_unclassified"), 0)
+    grains = []
+    grey_dtype = np.result_type(block.grey.dtype, np.float32)
+    for region_id in owned:
+        counts["regions"] += 1
+        if int(block.sizes[region_id - 1]) < context.min_voxels:
+            counts["dropped_small"] += 1
+            continue
+        c = class_of(block.medians[region_id - 1], context.classes)
+        if c is None:
+            counts["dropped_unclassified"] += 1
+            continue
+        if c.role == "ignore":
+            counts["dropped_ignored"] += 1
+            continue
+        box = block.boxes[region_id - 1]
+        mask = block.regions[box] == region_id
+        level = _level(context.threshold, background, block.medians[region_id - 1],
+                       context.refine_levels)
+        if level is not None:
+            mask &= ~(block.grey[box] < np.asarray(level, dtype=grey_dtype))
+        grains.append((tuple((b.start + e.start, b.stop + e.start) for b, e in zip(box, ext)),
+                       mask, c.name, _at_edge(box, ext, shape)))
+    ignored = None
+    if context.has_ignore:
+        ignored = _ignored_core(block, core, context)
+    return _BlockOutcome(margin, redone, counts, grains, ignored)
+
+
+def _at_edge(box, ext, shape) -> bool:
+    """Whether a grain's box reaches a face of its block that lies inside the region."""
+    return any(b.start == 0 and e.start > 0 or b.stop == e.stop - e.start and e.stop < n
+               for b, e, n in zip(box, ext, shape))
+
+
+def _ignored_core(block, core, context: _BlockContext) -> np.ndarray:
+    """The ignored voxels of a block's core: every grain of the block in an ignore class
+    (also those another block writes) and the ignore ranges below the threshold."""
+    drop = np.zeros(len(block.boxes) + 1, dtype=bool)
+    for region_id, box in enumerate(block.boxes, 1):
+        if box is not None and block.sizes[region_id - 1] >= context.min_voxels:
+            c = class_of(block.medians[region_id - 1], context.classes)
+            drop[region_id] = c is not None and c.role == "ignore"
+    part = drop[block.regions[core]]
+    if context.below:
+        part |= _marked_ignored(block.grey, context.below, context.threshold)[core]
+    return part
+
+
+_CONTEXT: Optional[_BlockContext] = None   # in a worker process: set by _start_worker
+
+
+def _start_worker(context: _BlockContext) -> None:
+    global _CONTEXT
+    _CONTEXT = context
+
+
+def _in_worker(function: Callable, *args):
+    return function(_CONTEXT, *args)
+
+
+class _BlockPool:
+    """Runs ``function(context, *task)`` for each task and yields the results in task order:
+    in ``workers`` processes, or here with one worker. When the processes cannot start, or
+    stop (a worker killed, e.g. for lack of memory), the remaining tasks run here and
+    ``note`` says so."""
+
+    def __init__(self, context: _BlockContext, workers: int):
+        self.context = context
+        self.workers = max(1, int(workers))
+        self.executor = None
+        self.note: Optional[str] = None
+        if self.workers > 1:
+            from concurrent.futures import ProcessPoolExecutor
+
+            try:
+                self.executor = ProcessPoolExecutor(max_workers=self.workers,
+                                                    initializer=_start_worker,
+                                                    initargs=(context,))
+            except (OSError, ImportError, NotImplementedError) as exc:
+                self.workers, self.note = 1, f"one process: the workers could not start ({exc})"
+
+    def map(self, function: Callable, tasks: Sequence[tuple], check_cancel: Callable[[], None]):
+        from collections import deque
+        from concurrent.futures import TimeoutError as Pending
+        from concurrent.futures.process import BrokenProcessPool
+
+        tasks = list(tasks)
+        position = 0
+        queue: deque = deque()
+        while self.executor is not None and (position < len(tasks) or queue):
+            # Twice as many tasks as workers are queued, so that none waits for the merge.
+            while position < len(tasks) and len(queue) < 2 * self.workers:
+                task = tasks[position]
+                queue.append((self.executor.submit(_in_worker, function, *task), task))
+                position += 1
+            future, task = queue.popleft()
+            try:
+                while True:
+                    check_cancel()
+                    try:
+                        result = future.result(timeout=0.5)
+                        break
+                    except Pending:
+                        continue
+            except BrokenProcessPool:
+                self.close(terminate=True)
+                self.note = ("the worker processes stopped (out of memory?): the remaining "
+                             "blocks ran in one process")
+                tasks = [task, *(t for _, t in queue), *tasks[position:]]
+                position = 0
+                break
+            yield result
+        for task in tasks[position:]:
+            check_cancel()
+            yield function(self.context, *task)
+
+    def close(self, terminate: bool = False) -> None:
+        """Stop the processes: at once with ``terminate`` (Stop, or an error), else when idle."""
+        executor, self.executor = self.executor, None
+        if executor is None:
+            return
+        if terminate:
+            stop = getattr(executor, "terminate_workers", None)   # Python 3.14
+            if stop is not None:
+                stop()
+            else:
+                for process in list((getattr(executor, "_processes", None) or {}).values()):
+                    process.terminate()
+        executor.shutdown(wait=not terminate, cancel_futures=True)
+
+
 # --- segmentation ------------------------------------------------------------------------
 
 
@@ -466,7 +687,7 @@ def segment_volume(
     smooth_sigma: float = 0.0, min_region: int = 0, split: str = "none", h: float = 2.0,
     marker_step: int = 2, min_voxels: int = 1, refine_levels: bool = True,
     memory: Optional[int] = None, block_shape: Optional[Sequence[int]] = None,
-    margin: Optional[int] = None,
+    margin: Optional[int] = None, workers: int = 1,
 ) -> Segmentation:
     """Label the grains of a greyscale volume (indexed z, y, x); see the module notes.
 
@@ -492,7 +713,7 @@ def segment_volume(
         classes, voxel_size=voxel_size, smooth_sigma=smooth_sigma, min_region=min_region,
         split=split, h=h, marker_step=marker_step, min_voxels=min_voxels,
         refine_levels=refine_levels, memory=float("inf") if memory is None and block_shape is None
-        else memory, block_shape=block_shape, margin=margin)
+        else memory, block_shape=block_shape, margin=margin, workers=workers)
 
 
 def segment_source(
@@ -504,8 +725,13 @@ def segment_source(
     allocate: Optional[Callable[[str, tuple, np.dtype], np.ndarray]] = None,
     progress: Optional[Callable[[str, int, int], None]] = None,
     cancel: Optional[Callable[[], bool]] = None,
+    workers: int = 1,
 ) -> Segmentation:
     """Segment a region of a scan read block by block (see the module notes on memory).
+
+    ``workers`` > 1 segments that many blocks at once in separate processes; the
+    memory budget is shared between them, so the blocks are smaller. The labels
+    are those of one process with the same blocks.
 
     ``source`` has a ``shape`` and ``read(crop)`` returning the voxels of a
     ``(z, y, x)`` tuple of slices, as :class:`pyshape.voxel.VolumeSource`;
@@ -518,7 +744,7 @@ def segment_source(
     as the work advances, and ``cancel()`` is asked between blocks: when it
     returns true, :class:`SegmentationCancelled` is raised.
     """
-    ndimage = _require("scipy.ndimage")
+    _require("scipy.ndimage")  # a clear message before any work, if SciPy is missing
     classes = check_classes(classes)
     if split not in SPLIT_METHODS:
         raise ValueError(f"split must be one of {', '.join(SPLIT_METHODS)}")
@@ -556,8 +782,10 @@ def segment_source(
     run_block = functools.partial(_segment_block, threshold=threshold, spacing=spacing,
                                   smooth_sigma=smooth_sigma, min_region=min_region, split=split,
                                   h=h, marker_step=marker_step)
+    workers = max(1, int(workers or 1))
     budget = default_memory_budget() if memory is None else memory
-    one_block = block_shape is None and math.prod(shape) * BYTES_PER_VOXEL[split] <= budget
+    per_worker = budget / workers   # each process holds one block at a time
+    one_block = block_shape is None and math.prod(shape) * BYTES_PER_VOXEL[split] <= per_worker
 
     # The margin: the largest reach of a grain from its centroid, on a sample block.
     if not one_block and margin is None:
@@ -579,7 +807,8 @@ def segment_source(
         margin = int(math.ceil(reach)) + smooth + 8 if reach else side // 2
         check_cancel()
     margin = max(int(margin or 0), smooth + 2)
-    plan = plan_blocks(shape, split=split, memory=int(budget) if np.isfinite(budget) else 2 ** 62,
+    plan = plan_blocks(shape, split=split,
+                       memory=int(per_worker) if np.isfinite(per_worker) else 2 ** 62,
                        margin=margin, block_shape=block_shape)
     if one_block:
         plan.update(tiles=[1, 1, 1], blocks=1, core=list(shape), margin=0, largest=list(shape))
@@ -589,150 +818,107 @@ def segment_source(
     label_classes: dict[int, str] = {}
     counts = {"regions": 0, "dropped_small": 0, "dropped_ignored": 0, "dropped_unclassified": 0}
     background = None
+    context = _BlockContext(source=source, region=region, shape=shape, run_block=run_block,
+                            classes=classes, min_voxels=min_voxels, threshold=threshold,
+                            below=below, has_ignore=has_ignore, refine_levels=refine_levels,
+                            smooth=smooth, smooth_sigma=smooth_sigma, every=every)
+    next_label = 1
+    duplicates = cut = redone = 0
+    widest = plan["margin"]
+    used_workers, note = 1, None
 
-    # The background level, from every block (a pass of reading and smoothing only).
-    if refine_levels and plan["blocks"] > 1:
-        samples = []
+    if plan["blocks"] == 1:
+        # The whole region in one block: relabel at once (labels in region order).
+        report("segmenting", 0, 1)
+        whole = tuple(slice(0, n) for n in shape)
+        block = run_block(read, whole, inner_faces=_inner_faces(whole, shape))
+        if refine_levels:
+            sample_values = _background_sample(block.grey, [0, 0, 0], below, threshold, every)
+            background = float(np.median(sample_values)) if sample_values.size else None
+        new_ids = np.zeros(len(block.boxes) + 1, dtype=np.uint32)
+        levels = np.full(len(block.boxes) + 1, -np.inf,
+                         dtype=np.result_type(block.grey.dtype, np.float32))
+        for region_id, box in enumerate(block.boxes, 1):
+            if box is None:
+                continue
+            counts["regions"] += 1
+            if int(block.sizes[region_id - 1]) < min_voxels:
+                counts["dropped_small"] += 1
+                continue
+            c = class_of(block.medians[region_id - 1], classes)
+            if c is None:
+                counts["dropped_unclassified"] += 1
+                continue
+            if c.role == "ignore":
+                counts["dropped_ignored"] += 1
+                continue
+            new_ids[region_id] = next_label
+            label_classes[next_label] = c.name
+            counts[c.name] = counts.get(c.name, 0) + 1
+            level = _level(threshold, background, block.medians[region_id - 1], refine_levels)
+            if level is not None:
+                levels[region_id] = level
+            next_label += 1
+        for z0 in range(0, shape[0], 16):
+            part = block.regions[z0:z0 + 16]
+            out = new_ids[part]
+            out[block.grey[z0:z0 + 16] < levels[part]] = 0
+            labels[z0:z0 + 16] = out
+        if ignored is not None:
+            ignored[...] = _ignored_core(block, whole, context)
+        del block
+        report("segmenting", 1, 1)
+    else:
         ranges = [_block_ranges(n, k) for n, k in zip(shape, plan["tiles"])]
-        total = plan["blocks"]
-        done = 0
-        for zr in ranges[0]:
-            for yr in ranges[1]:
-                for xr in ranges[2]:
-                    check_cancel()
-                    ext = tuple(slice(max(0, a - smooth), min(n, b + smooth))
-                                for (a, b), n in zip((zr, yr, xr), shape))
-                    raw = read(ext)
-                    grey = (ndimage.gaussian_filter(raw.astype(np.float32), smooth_sigma,
-                                                    truncate=GAUSSIAN_TRUNCATE)
-                            if smooth_sigma > 0 else raw)
-                    del raw
-                    core = tuple(slice(a - e.start, b - e.start)
-                                 for (a, b), e in zip((zr, yr, xr), ext))
-                    samples.append(_background_sample(grey[core], [zr[0], yr[0], xr[0]], below,
-                                                      threshold, every))
-                    del grey
-                    done += 1
-                    report("background level", done, total)
-        sample_values = np.concatenate(samples)
-        background = float(np.median(sample_values)) if sample_values.size else None
-        del samples, sample_values
-
-    # Segment block by block; each block writes the grains whose centroid is in its core.
-    ranges = [_block_ranges(n, k) for n, k in zip(shape, plan["tiles"])]
-    blocks = [(zr, yr, xr) for zr in ranges[0] for yr in ranges[1] for xr in ranges[2]]
-    margin_now = plan["margin"]
-    max_margin = margin_now
-    if plan["blocks"] > 1:
+        blocks = [(zr, yr, xr) for zr in ranges[0] for yr in ranges[1] for xr in ranges[2]]
+        max_margin = plan["margin"]
         while True:  # the widest margin the memory allows, for blocks that need more
             ext = [min(n, c + 2 * (max_margin + 8)) for n, c in zip(shape, plan["core"])]
             if math.prod(ext) * BYTES_PER_VOXEL[split] > 1.5 * plan["memory"] or \
                     all(e == n for e, n in zip(ext, shape)):
                 break
             max_margin += 8
-    next_label = 1
-    duplicates = cut = 0
-    for index, core_ranges in enumerate(blocks):
-        check_cancel()
-        report("segmenting", index, len(blocks))
-        while True:
-            ext = tuple(slice(max(0, a - margin_now), min(n, b + margin_now))
-                        for (a, b), n in zip(core_ranges, shape))
-            block = run_block(read, ext, inner_faces=_inner_faces(ext, shape))
-            core = tuple(slice(a - e.start, b - e.start) for (a, b), e in zip(core_ranges, ext))
-            owned = []
-            touching = False
-            for region_id, (box, centroid) in enumerate(zip(block.boxes, block.centroids), 1):
-                if box is None:
-                    continue
-                if not all(c.start <= int(math.floor(p)) < c.stop
-                           for c, p in zip(core, centroid)):
-                    continue
-                owned.append(region_id)
-                if any(b.start == 0 and e.start > 0 or b.stop == e.stop - e.start and e.stop < n
-                       for b, e, n in zip(box, ext, shape)):
-                    touching = True
-            if touching and margin_now < max_margin:
-                margin_now = min(max_margin, int(margin_now * 1.5) + 8)
-                del block
-                check_cancel()
-                continue  # the same block with a wider margin
-            break
-        if plan["blocks"] == 1:
+        context.max_margin = max_margin
+        pool = _BlockPool(context, min(workers, len(blocks)))
+        try:
+            # The background level, from every block (a pass of reading and smoothing only).
             if refine_levels:
-                sample_values = _background_sample(block.grey, [0, 0, 0], below, threshold, every)
+                samples = []
+                for done, values in enumerate(
+                        pool.map(_background_part, [(b,) for b in blocks], check_cancel), 1):
+                    samples.append(values)
+                    report("background level", done, len(blocks))
+                sample_values = np.concatenate(samples)
                 background = float(np.median(sample_values)) if sample_values.size else None
-        decisions = {}
-        for region_id in owned:
-            size = int(block.sizes[region_id - 1])
-            counts["regions"] += 1
-            if size < min_voxels:
-                counts["dropped_small"] += 1
-                continue
-            c = class_of(block.medians[region_id - 1], classes)
-            if c is None:
-                counts["dropped_unclassified"] += 1
-            elif c.role == "ignore":
-                counts["dropped_ignored"] += 1
-                decisions[region_id] = None
-            else:
-                decisions[region_id] = c
-        grey_dtype = np.result_type(block.grey.dtype, np.float32)
-        if plan["blocks"] == 1:
-            # The whole region: relabel at once (labels in region order, as without blocks).
-            new_ids = np.zeros(len(block.boxes) + 1, dtype=np.uint32)
-            levels = np.full(len(block.boxes) + 1, -np.inf, dtype=grey_dtype)
-            for region_id, c in decisions.items():
-                if c is None:
-                    continue
-                new_ids[region_id] = next_label
-                label_classes[next_label] = c.name
-                counts[c.name] = counts.get(c.name, 0) + 1
-                level = _level(threshold, background, block.medians[region_id - 1], refine_levels)
-                if level is not None:
-                    levels[region_id] = level
-                next_label += 1
-            for z0 in range(0, shape[0], 16):
-                part = block.regions[z0:z0 + 16]
-                out = new_ids[part]
-                out[block.grey[z0:z0 + 16] < levels[part]] = 0
-                labels[z0:z0 + 16] = out
-        else:
-            for region_id, c in decisions.items():
-                if c is None:
-                    continue
-                box = block.boxes[region_id - 1]
-                mask = block.regions[box] == region_id
-                level = _level(threshold, background, block.medians[region_id - 1], refine_levels)
-                if level is not None:
-                    mask &= ~(block.grey[box] < np.asarray(level, dtype=grey_dtype))
-                if any(b.start == 0 and e.start > 0 or b.stop == e.stop - e.start and e.stop < n
-                       for b, e, n in zip(box, ext, shape)):
-                    cut += 1
-                target = labels[tuple(slice(b.start + e.start, b.stop + e.start)
-                                      for b, e in zip(box, ext))]
-                taken = target != 0
-                if np.count_nonzero(mask & taken) > 0.5 * max(1, np.count_nonzero(mask)):
-                    duplicates += 1  # the same grain, written by a neighbouring block
-                    continue
-                target[mask & ~taken] = next_label
-                label_classes[next_label] = c.name
-                counts[c.name] = counts.get(c.name, 0) + 1
-                next_label += 1
-        if ignored is not None:
-            # Every grain of the block in an ignore class, also those another block writes.
-            drop = np.zeros(len(block.boxes) + 1, dtype=bool)
-            for region_id, box in enumerate(block.boxes, 1):
-                if box is not None and block.sizes[region_id - 1] >= min_voxels:
-                    c = class_of(block.medians[region_id - 1], classes)
-                    drop[region_id] = c is not None and c.role == "ignore"
-            target = tuple(slice(a, b) for a, b in core_ranges)
-            part = drop[block.regions[core]]
-            if below:
-                part |= _marked_ignored(block.grey, below, threshold)[core]
-            ignored[target] = part
-        del block
-    report("segmenting", len(blocks), len(blocks))
+                del samples, sample_values
+            # Each block writes the grains whose centroid is in its core, in block order.
+            report("segmenting", 0, len(blocks))
+            tasks = [(b, plan["margin"], background) for b in blocks]
+            for index, outcome in enumerate(pool.map(_owned_grains, tasks, check_cancel), 1):
+                widest = max(widest, outcome.margin)
+                redone += outcome.redone
+                for key, value in outcome.counts.items():
+                    counts[key] += value
+                for box, mask, name, at_edge in outcome.grains:
+                    cut += at_edge
+                    target = labels[tuple(slice(a, b) for a, b in box)]
+                    taken = target != 0
+                    if np.count_nonzero(mask & taken) > 0.5 * max(1, np.count_nonzero(mask)):
+                        duplicates += 1  # the same grain, written by a neighbouring block
+                        continue
+                    target[mask & ~taken] = next_label
+                    label_classes[next_label] = name
+                    counts[name] = counts.get(name, 0) + 1
+                    next_label += 1
+                if ignored is not None:
+                    ignored[tuple(slice(a, b) for a, b in blocks[index - 1])] = outcome.ignored
+                del outcome
+                report("segmenting", index, len(blocks))
+        except BaseException:
+            pool.close(terminate=True)
+            raise
+        used_workers, note = pool.workers, pool.note
+        pool.close()
     if plan["blocks"] > 1:
         counts["duplicates_at_block_seams"] = duplicates
         counts["cut_by_blocks"] = cut
@@ -749,8 +935,13 @@ def segment_source(
     }
     if plan["blocks"] > 1:
         settings["blocks"] = {"count": plan["blocks"], "tiles": plan["tiles"],
-                              "core": plan["core"], "margin": margin_now,
-                              "memory_budget_gb": round(plan["memory"] / 1024 ** 3, 2)}
+                              "core": plan["core"], "margin": plan["margin"],
+                              "widest_margin": widest, "blocks_redone": redone,
+                              "processes": used_workers,
+                              "memory_budget_gb": round(budget / 1024 ** 3, 2),
+                              "memory_per_process_gb": round(plan["memory"] / 1024 ** 3, 2)}
+        if note:
+            settings["blocks"]["note"] = note
     settings["seconds"] = round(time.monotonic() - started, 1)
     return Segmentation(labels, label_classes, ignored, counts, settings)
 

@@ -1,6 +1,8 @@
 """Labelled and greyscale 3D images (#1): loading, meshing, segmentation, analysis."""
 import json
 import math
+import os
+import sys
 
 import numpy as np
 import pytest
@@ -300,6 +302,74 @@ def test_blocks_on_disk_progress_and_cancel(tmp_path):
     with pytest.raises(SegmentationCancelled):
         segment_source(source, CLASSES, smooth_sigma=1.0, split="watershed", h=2,
                        block_shape=(40, 45, 55), cancel=lambda: True)
+
+
+BLOCK_KWARGS = dict(smooth_sigma=1.0, min_region=27, split="watershed", h=2, min_voxels=50)
+
+
+@pytest.mark.parametrize("core", [(40, 45, 55), (30, 30, 30)])
+def test_blocks_in_processes_give_the_labels_of_one_process(core):
+    one = segment_volume(scan(), CLASSES, block_shape=core, **BLOCK_KWARGS)
+    several = segment_volume(scan(), CLASSES, block_shape=core, workers=3, **BLOCK_KWARGS)
+    assert one.settings["blocks"]["processes"] == 1
+    assert several.settings["blocks"]["processes"] == 3 and "note" not in several.settings["blocks"]
+    np.testing.assert_array_equal(one.labels, several.labels)
+    np.testing.assert_array_equal(one.ignored, several.ignored)
+    assert one.label_classes == several.label_classes and one.counts == several.counts
+    assert one.settings["background"] == several.settings["background"]
+
+
+def test_processes_that_cannot_start(monkeypatch):
+    import concurrent.futures
+
+    def refuse(*args, **kwargs):
+        raise OSError("no processes here")
+
+    monkeypatch.setattr(concurrent.futures, "ProcessPoolExecutor", refuse)
+    seg = segment_volume(scan(), CLASSES, block_shape=(40, 45, 55), workers=3, **BLOCK_KWARGS)
+    assert seg.settings["blocks"]["processes"] == 1
+    assert "could not start" in seg.settings["blocks"]["note"]
+    assert sorted(seg.label_classes.values()) == ["heavy", "light", "light"]
+
+
+_MAIN_PROCESS = os.getpid()
+
+
+def _dies_in_a_worker(context, *args):
+    """Stands for a worker killed for lack of memory: it exits in any process but this one."""
+    from pyshape import segment
+
+    if os.getpid() != _MAIN_PROCESS:
+        os._exit(1)
+    return segment._real_owned_grains(context, *args)
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="the workers must start by fork")
+def test_blocks_finish_here_when_a_worker_dies(monkeypatch):
+    from pyshape import segment
+
+    one = segment_volume(scan(), CLASSES, block_shape=(40, 45, 55), **BLOCK_KWARGS)
+    monkeypatch.setattr(segment, "_real_owned_grains", segment._owned_grains, raising=False)
+    monkeypatch.setattr(segment, "_owned_grains", _dies_in_a_worker)
+    seg = segment_volume(scan(), CLASSES, block_shape=(40, 45, 55), workers=3, **BLOCK_KWARGS)
+    assert "stopped" in seg.settings["blocks"]["note"]
+    np.testing.assert_array_equal(one.labels, seg.labels)
+
+
+def test_stop_ends_the_worker_processes():
+    import multiprocessing
+    import time
+
+    from pyshape.segment import SegmentationCancelled, _ArraySource, segment_source
+
+    asked = iter(range(10_000))
+    started = time.monotonic()
+    with pytest.raises(SegmentationCancelled):
+        segment_source(_ArraySource(scan()), CLASSES, block_shape=(30, 30, 30), workers=3,
+                       cancel=lambda: next(asked) > 6, **BLOCK_KWARGS)
+    while multiprocessing.active_children() and time.monotonic() - started < 20:
+        time.sleep(0.1)
+    assert not multiprocessing.active_children()
 
 
 def test_block_plan():
