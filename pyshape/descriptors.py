@@ -613,9 +613,11 @@ CONTROLS: dict[str, dict[str, object]] = {
     "stop": _entry("Stop after the file being analysed.",
                    "The files analysed so far stay available for download."),
     "download_all": _entry(
-        "Download every CSV in one zip file.",
-        "The zip holds one CSV per particle, named after its mesh file and in the same "
-        "subfolder."),
+        "Download every result file in one zip file.",
+        "The zip holds the CSV files chosen under CSV files (the summary, one CSV per particle "
+        "or grain, or both) and pyshape_settings.txt, which records how the results were "
+        "computed; on the Batch page each particle's CSV is named after its mesh file, in the "
+        "same subfolder, and on the Scan page the kept grain meshes (STL) are included."),
     "result_histogram": _entry(
         "Distribution of one result over the analysed particles.",
         "Number of particles in each bin of the chosen result. The bins have a round width; "

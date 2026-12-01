@@ -16,6 +16,8 @@ let analysisClassification = "angelidakis";
 // Same names as pyshape.form.FORM_CLASSIFICATIONS (checked by the tests).
 const CLASSIFICATION_NAMES = { angelidakis: "Angelidakis et al. 2022", zingg: "Zingg 1935" };
 let zingg = null;  // the Zingg diagram of the particle (charts.js), after an analysis
+// Table and Zingg tabs, as on the Batch and Scan pages; the diagram is drawn when shown.
+const resultTabs = resultCharts.tabs($("result-tabs"), () => zingg?.draw());
 let busy = false;
 let triangles = [];
 let cavityTriangles = [];
@@ -42,7 +44,7 @@ function readerText(result) {
 function setBusy(value) {
   busy = value;
   $("analyze").disabled = value;
-  $("export").disabled = value || !analysisFile;
+  $("download").disabled = value || !analysisFile;
 }
 
 async function post(path, data) {
@@ -111,7 +113,7 @@ $("analyze-form").addEventListener("submit", async (event) => {
   cavityTriangles = [];
   $("results").replaceChildren();
   $("metadata").textContent = "";
-  $("zingg-panel").hidden = true;
+  resultTabs.enable(false);
   zingg = null;
   $("preview-info").textContent = "Drag to turn the particle. Scroll to zoom.";
   draw();
@@ -160,8 +162,8 @@ $("analyze-form").addEventListener("submit", async (event) => {
       $("metadata").textContent += ` Form class: ${result.form_class} `
         + `(${CLASSIFICATION_NAMES[result.form_classification] || result.form_classification}).`;
     }
-    $("zingg-panel").hidden = false;
-    zingg = resultCharts.particleZingg($("zingg"), $("zingg-readout"), result.metrics);
+    zingg = resultCharts.particleZingg($("result-zingg"), $("result-zingg-readout"), result.metrics);
+    resultTabs.enable(true);
     const failed = result.metrics.filter((metric) => metric.error).length;
     status((failed ? `Analysis complete. ${failed} parameters unavailable; see results.` : "Analysis complete.")
       + result.warnings.map((text) => ` Warning: ${text}`).join(""), result.warnings.length > 0);
@@ -181,7 +183,7 @@ for (const [id, selected] of [["select-all", true], ["select-none", false]]) {
   });
 }
 
-$("export").addEventListener("click", async () => {
+$("download").addEventListener("click", async () => {
   if (busy || !analysisFile) return;
   const keys = [...$("results").querySelectorAll("input:checked")].map((check) => check.value);
   if (!keys.length) {
@@ -340,10 +342,10 @@ function animate(time) {
 draw();
 requestAnimationFrame(animate);
 
-// The Zingg diagram is drawn again when its panel is shown or resized.
-if (window.ResizeObserver) new ResizeObserver(() => zingg?.draw()).observe($("zingg"));
+// The Zingg diagram is drawn again when its tab is shown or the page is resized.
+if (window.ResizeObserver) new ResizeObserver(() => zingg?.draw()).observe($("result-zingg"));
 else window.addEventListener("resize", () => zingg?.draw());
-$("zingg-save").addEventListener("click", () => zingg?.save());
+document.querySelector("[data-save=result-zingg]").addEventListener("click", () => zingg?.save());
 
 function syncOutputUnits() {
   $("output-units").disabled = $("units").value === "as-is";

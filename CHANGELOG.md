@@ -105,9 +105,15 @@ https://doi.org/10.5281/zenodo.24004678).
   image, segmenting a scan, a whole scan in blocks, and the results in code
   (D10/D50/D90). They run on the committed data, and `tests/test_examples.py`
   runs them all.
+- The same results layout on the three pages of the browser interface: a
+  Results section with the download button in its heading, then tabs (Table and
+  Zingg on the Single particle page, which showed them one after the other;
+  Table, Histograms and Zingg on the Batch and Scan pages). The main buttons
+  read "Analyse the particle", "Analyse all particles", "Analyse all grains".
 
 ### Development
-- `zip.js` shared by the Batch and Scan pages.
+- `zip.js` shared by the Batch and Scan pages; the tab bar of the results
+  (`resultCharts.tabs` in `charts.js`) shared by all three pages.
 
 ## 0.2.2 (2026-11-30)
 

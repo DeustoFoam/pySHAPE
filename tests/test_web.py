@@ -23,7 +23,7 @@ def client():
 
 def test_static_app_and_health(client):
     assert client.get("/api/health").json() == {"status": "ok"}
-    assert "Calculate results" in client.get("/").text
+    assert "Analyse the particle" in client.get("/").text
     for name in ["app.js", "style.css", "pyshape-icon.svg", "pyshape-logo.svg"]:
         response = client.get(f"/static/{name}")
         assert response.status_code == 200
@@ -212,6 +212,21 @@ def test_batch_page_and_navigation(client):
         assert 'href="/batch"' in html and 'href="/"' in html
 
 
+def test_pages_share_the_results_layout(client):
+    # Every page: a Results heading with the download button, then Table and Zingg tabs.
+    for path, download in (("/", 'id="download"'), ("/batch", 'id="download-all"'),
+                           ("/scan", 'id="download-all"')):
+        html = client.get(path).text
+        assert 'class="results-heading"' in html and ">Results</h2>" in html
+        heading = html.index('class="results-heading"')
+        assert heading < html.index(download) < html.index('id="result-tabs"')
+        for element in ('id="result-tab-table"', 'id="result-panel-table"',
+                        'id="result-tab-zingg"', 'id="result-panel-zingg"', 'id="result-zingg"'):
+            assert element in html, (path, element)
+    for path in ("/batch", "/scan"):
+        assert 'id="result-tab-histogram"' in client.get(path).text
+
+
 def test_analyze_can_include_csv(client, stl_path):
     files = lambda: {"file": (stl_path.name, stl_path.read_bytes())}
     payload = client.post("/api/analyze", files=files(), data={"units": "mm", "include_csv": "true"}).json()
@@ -310,7 +325,7 @@ def test_pages_offer_the_form_classes_and_chart_controls():
     for name in ("app.js", "batch.js", "scan.js"):
         assert re.search(r'classification[:"]', page[name]), name
     assert 'data.append("classification"' in page["app.js"] and "particleZingg(" in page["app.js"]
-    assert "/static/charts.js" in page["index.html"] and 'id="zingg"' in page["index.html"]
+    assert "/static/charts.js" in page["index.html"] and 'id="result-zingg"' in page["index.html"]
     for name in ("batch.html", "scan.html"):
         for element in ('id="result-cumulative"', 'id="result-cumulative-readout"',
                         'id="result-weight"', 'id="result-classification"'):

@@ -81,24 +81,23 @@
           <option value="particles">One CSV per particle</option>
           <option value="both">Both</option>
         </select>
-        <button id="run" type="submit" data-help="run" disabled>Analyse all</button>
+        <p class="hint">The zip (button next to Results) holds these CSV files (the summary, one
+          CSV per particle with the same name as its mesh file and in the same subfolder, or
+          both) and <code>pyshape_settings.txt</code>, which records how the results were
+          computed. Single CSVs can be downloaded from the table. With the Python package,
+          <code>pyshape-batch FOLDER</code> writes the same files into the folder.</p>
+        <button id="run" type="submit" data-help="run" disabled>Analyse all particles</button>
         <button id="stop" type="button" class="secondary" data-help="stop" hidden>Stop after current file</button>
       </form>
       <p id="status" role="status" aria-live="polite">Choose a folder or files to begin.</p>
-      <progress id="progress" max="1" value="0" hidden></progress>
-      <section aria-labelledby="download-heading">
-        <h2 id="download-heading">Download results</h2>
-        <button id="download-all" type="button" data-help="download_all" disabled>Download the results (.zip)</button>
-        <p class="hint">The zip holds the CSV files chosen above (the summary, one CSV per
-          particle with the same name as its mesh file and in the same subfolder, or both) and
-          <code>pyshape_settings.txt</code>, which records how the results were computed.
-          Single CSVs can be downloaded from the table. With the Python package,
-          <code>pyshape-batch FOLDER</code> writes the same files into the folder.</p>
-      </section>
     </section>
     <section class="workspace" aria-label="Batch results">
       <section aria-labelledby="results-heading">
-        <h2 id="results-heading">Files</h2>
+        <div class="results-heading">
+          <h2 id="results-heading">Results</h2>
+          <button id="download-all" type="button" data-help="download_all" disabled>Download all results (.zip)</button>
+        </div>
+        <progress id="progress" max="1" value="0" hidden></progress>
         <p id="metadata" class="hint"></p>
         <div id="result-tabs" class="result-tabs" role="tablist" aria-label="Views of the results">
           <button id="result-tab-table" type="button" role="tab" aria-selected="true" aria-controls="result-panel-table">Table</button>

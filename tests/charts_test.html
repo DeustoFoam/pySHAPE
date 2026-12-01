@@ -8,6 +8,12 @@
 <!-- Run by tests/test_charts_js.py in a headless browser; can also be opened by hand. -->
 <canvas id="zingg" style="width: 480px; height: 480px"></canvas>
 <p id="readout"></p>
+<div id="tabs" role="tablist">
+  <button id="t1" role="tab" aria-selected="true" aria-controls="p1">Table</button>
+  <button id="t2" role="tab" aria-selected="false" aria-controls="p2" disabled>Histograms</button>
+  <button id="t3" role="tab" aria-selected="false" aria-controls="p3" disabled>Zingg</button>
+</div>
+<div id="p1" role="tabpanel"></div><div id="p2" role="tabpanel" hidden></div><div id="p3" role="tabpanel" hidden></div>
 <pre id="out">not run</pre>
 <script src="../pyshape/static/charts.js"></script>
 <script>
@@ -55,6 +61,29 @@ try {
     [{ key: "zingg_IL", value: 0.9 }, { key: "zingg_SI", value: 0.3 }]);
   check("particle readout", /flat by Angelidakis.*flat by Zingg/.test(document.getElementById("readout").textContent), true);
   check("particle save", typeof z.save, "function");
+
+  // The tab bar shared by the three pages.
+  const el = (id) => document.getElementById(id);
+  const key = (id, k) => el(id).dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true }));
+  const shown = [];
+  const bar = resultCharts.tabs(el("tabs"), (tab) => shown.push(tab.id));
+  key("t1", "ArrowRight");  // the other tabs are disabled: stays on the first
+  check("disabled tabs skipped", el("t1").getAttribute("aria-selected"), "true");
+  bar.enable(true);
+  key("t1", "ArrowRight");
+  check("arrow selects the next tab", el("t2").getAttribute("aria-selected"), "true");
+  check("its panel shown", el("p2").hidden, false);
+  check("other panel hidden", el("p1").hidden, true);
+  key("t2", "End");
+  check("End selects the last tab", el("p3").hidden, false);
+  el("t1").click();
+  check("click selects", el("p1").hidden, false);
+  key("t1", "ArrowLeft");
+  check("arrow wraps around", el("t3").getAttribute("aria-selected"), "true");
+  bar.enable(false);
+  check("disable returns to the first tab", el("p1").hidden, false);
+  check("disable disables the others", el("t3").disabled, true);
+  check("onSelect called", shown.join(","), "t1,t2,t3,t1,t3,t1");
 } catch (error) {
   failures.push(`error: ${error && error.stack ? error.stack : error}`);
 }

@@ -146,11 +146,11 @@
           </div>
         </div>
         <p id="work-hint" class="hint"></p>
-        <button id="analyse" type="button" data-help="analyse_grains" disabled>Analyse the grains</button>
+        <button id="analyse" type="button" data-help="analyse_grains" disabled>Analyse all grains</button>
       </form>
       <p id="status" role="status" aria-live="polite">Choose a scan to begin.</p>
     </section>
-    <div class="workspace">
+    <section class="workspace" aria-label="Scan and results">
       <section aria-labelledby="preview-heading">
         <div class="preview-heading">
           <h2 id="preview-heading">Preview</h2>
@@ -201,9 +201,12 @@
           nearest edge of the selected class there (shift-click: its upper edge).</p>
       </section>
       <section aria-labelledby="results-heading">
-        <h2 id="results-heading">Grains</h2>
-        <p id="metadata" class="hint"></p>
+        <div class="results-heading">
+          <h2 id="results-heading">Results</h2>
+          <button id="download-all" type="button" data-help="download_all" disabled>Download all results (.zip)</button>
+        </div>
         <progress id="progress" value="0" max="1" hidden></progress>
+        <p id="metadata" class="hint"></p>
         <div id="result-tabs" class="result-tabs" role="tablist" aria-label="Views of the results">
           <button id="result-tab-table" type="button" role="tab" aria-selected="true" aria-controls="result-panel-table">Table</button>
           <button id="result-tab-histogram" type="button" role="tab" aria-selected="false" aria-controls="result-panel-histogram" tabindex="-1" disabled>Histograms</button>
@@ -268,9 +271,8 @@
           <p id="result-zingg-readout" class="hint" aria-live="polite"></p>
           <div class="table-scroll"><table id="result-zingg-stats" class="chart-stats"></table></div>
         </div>
-        <button id="download-all" type="button" disabled>Download all results (zip)</button>
       </section>
-    </div>
+    </section>
   </main>
 </body>
 </html>

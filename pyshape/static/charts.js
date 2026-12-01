@@ -5,7 +5,8 @@
 // with D10, D50 and D90) and the Zingg diagram (I/L across, S/I up) with the form classes of
 // Angelidakis et al. (2022) or Zingg (1935). Plain <canvas>, no libraries, so the pages also
 // work offline; every chart can be saved as a PNG image. resultCharts.particleZingg draws the
-// diagram of one particle (Single particle page).
+// diagram of one particle (Single particle page). resultCharts.tabs runs the tab bar of the
+// results, the same on all three pages.
 // The tabs and panels are in the page (ids result-…); the page calls resultCharts(options)
 // once, then update(particles) after an analysis and update([]) to clear the charts.
 // A particle is { name, group, metrics }: metrics as the API gives them ({ key, label,
@@ -461,10 +462,50 @@ const resultCharts = (() => {
     return { draw: drawIt, save: () => savePng(canvas, drawIt, "pyshape_zingg_particle") };
   }
 
+  // The tab bar of the results (role=tablist), the same on every page: each tab's
+  // aria-controls names its panel. The first tab (the table) is always usable; enable(false)
+  // disables the others and goes back to the first. onSelect(tab) runs after a tab is shown.
+  function tabs(container, onSelect = () => {}) {
+    const all = [...container.querySelectorAll("[role=tab]")];
+    const panel = (tab) => document.getElementById(tab.getAttribute("aria-controls"));
+
+    function select(tab, focus = false) {
+      for (const t of all) {
+        const on = t === tab;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        panel(t).hidden = !on;
+      }
+      if (focus) tab.focus();
+      onSelect(tab);
+    }
+
+    function enable(has) {
+      for (const tab of all.slice(1)) tab.disabled = !has;
+      if (!has && all[0].getAttribute("aria-selected") !== "true") select(all[0]);
+    }
+
+    for (const tab of all) {
+      tab.addEventListener("click", () => select(tab));
+      tab.addEventListener("keydown", (event) => {
+        const usable = all.filter((t) => !t.disabled);
+        let i = usable.indexOf(tab);
+        if (event.key === "ArrowRight") i = (i + 1) % usable.length;
+        else if (event.key === "ArrowLeft") i = (i - 1 + usable.length) % usable.length;
+        else if (event.key === "Home") i = 0;
+        else if (event.key === "End") i = usable.length - 1;
+        else return;
+        event.preventDefault();
+        select(usable[i], true);
+      });
+    }
+    return { select, enable };
+  }
+
   function make({ noun = "particles", one = "particle", color = () => SERIES,
     order = (names) => names, classification = () => "angelidakis" } = {}) {
     const $ = (id) => document.getElementById(id);
-    const tabs = [...$("result-tabs").querySelectorAll("[role=tab]")];
+    const resultTabs = tabs($("result-tabs"), () => draw());
     const metricSelect = $("result-metric");
     const binsSelect = $("result-bins");
     const histogramCanvas = $("result-histogram");
@@ -483,34 +524,6 @@ const resultCharts = (() => {
     const plural = (n) => (n === 1 ? one : noun);
     const groupIndex = (p) => groups.indexOf(p.group);
     const shapeOf = (i) => (groups.length > 1 ? SHAPES[i % SHAPES.length] : "circle");
-
-    // --- tabs ----------------------------------------------------------------------------
-
-    function select(tab, focus = false) {
-      for (const t of tabs) {
-        const on = t === tab;
-        t.setAttribute("aria-selected", String(on));
-        t.tabIndex = on ? 0 : -1;
-        $(t.getAttribute("aria-controls")).hidden = !on;
-      }
-      if (focus) tab.focus();
-      draw();
-    }
-
-    for (const tab of tabs) {
-      tab.addEventListener("click", () => select(tab));
-      tab.addEventListener("keydown", (event) => {
-        const usable = tabs.filter((t) => !t.disabled);
-        let i = usable.indexOf(tab);
-        if (event.key === "ArrowRight") i = (i + 1) % usable.length;
-        else if (event.key === "ArrowLeft") i = (i - 1 + usable.length) % usable.length;
-        else if (event.key === "Home") i = 0;
-        else if (event.key === "End") i = usable.length - 1;
-        else return;
-        event.preventDefault();
-        select(usable[i], true);
-      });
-    }
 
     // --- data ----------------------------------------------------------------------------
 
@@ -543,9 +556,7 @@ const resultCharts = (() => {
       colors = groups.map((g, i) => (groups.length > 1 || g ? color(g, i) : SERIES));
       hoverBin = hoverPoint = null;
       fillMetrics();
-      const has = particles.length > 0;
-      for (const tab of tabs.slice(1)) tab.disabled = !has;
-      if (!has && tabs[0].getAttribute("aria-selected") !== "true") select(tabs[0]);
+      resultTabs.enable(particles.length > 0);
       renderHistogramText();
       renderZinggText();
       draw();
@@ -999,6 +1010,7 @@ const resultCharts = (() => {
   }
 
   make.particleZingg = particleZingg;
+  make.tabs = tabs;
   // For tests (tests/charts_test.html): the functions the charts use.
   make.classify = classify;
   make.cumulative = cumulative;

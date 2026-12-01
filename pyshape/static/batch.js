@@ -91,7 +91,7 @@ function showSelection() {
     : "No files chosen. Each file may be up to 32 MiB.";
   $("run").disabled = busy || !files.length;
   charts.update([]);
-  status(files.length ? "Ready. Press Analyse all." : "Choose a folder or files to begin.");
+  status(files.length ? "Ready. Press Analyse all particles." : "Choose a folder or files to begin.");
 }
 
 $("folder").addEventListener("change", () => {

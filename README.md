@@ -610,7 +610,7 @@ on disk, parallel analysis), all on the synthetic scan.
   raises an explicit dependency error, never a sum-of-volumes fallback.
   Single-shell winding correction remains NumPy-only.
 - Boolean unions operate on the supplied triangle surfaces, not fitted ideal
-  spheres. Coordinates are normalized during the union to preserve precision
+  spheres. Coordinates are normalised during the union to preserve precision
   for micron-scale inputs. Returned mesh counts, PCA estimates, and previews
   describe the union mesh. Self-intersections within a shell are unsupported;
   this is not a general mesh-repair tool.
@@ -671,12 +671,16 @@ pyshape-web
 python -m pyshape.web --host 127.0.0.1 --port 8000
 ```
 
-Open <http://127.0.0.1:8000>. The interface has two pages:
+Open <http://127.0.0.1:8000>. The pages share one layout: the settings on the
+left, then (beside them) the preview, if any, and a **Results** section with
+the download button in its heading and the results in tabs (Table first). The
+**Scan (µCT)** page is described [above](#from-ct-to-pyshape-scans-and-labelled-images). The other two
+pages:
 
 - **Single particle** (`/`): upload a mesh file, choose input and output
   units, the principal-dimensions method, the treatment of nested shells and
   the form classes, view grouped results with the particle's form class,
-  select descriptors, and download CSV. A **Zingg** panel places the particle
+  select descriptors, and download CSV. The **Zingg** tab places the particle
   on the Zingg diagram with the classes of both schemes (Angelidakis et al.
   2022 tinted, Zingg 1935 dashed) and can be saved as a PNG image. The interactive
   mesh preview supports grab-and-turn dragging (the surface under the pointer
@@ -715,7 +719,7 @@ desktop viewer shows the same texts.
 
 ![pySHAPE browser interface showing a generated multi-sphere particle, its solid-union preview, and grouped analysis results](docs/images/web-viewer.png)
 
-*Browser viewer analyzing a generated three-sphere demonstration mesh as one
+*Browser viewer analysing a generated three-sphere demonstration mesh as one
 solid particle. The logo, mesh, and screenshot shown here were created for pySHAPE.*
 
 Both pages and the HTTP API accept the formats of the library except the text
@@ -732,8 +736,8 @@ references to materials and textures are not available. Formats other than STL
 need trimesh (`pyshape[mesh]`, included in `pyshape[web]`); without it the
 server answers 503. DAE files also need `pycollada` (`pip install pycollada`),
 which no pySHAPE extra installs. Uploads use temporary files that are removed after each request; no server-side
-analysis sessions are retained. CSV export resubmits and analyzes the file.
-Browser downloads follow the browser's save/duplicate-filename behavior rather
+analysis sessions are retained. CSV export resubmits and analyses the file.
+Browser downloads follow the browser's save/duplicate-filename behaviour rather
 than writing alongside a file on the server.
 
 Call it from another application:
@@ -880,7 +884,7 @@ assets, the audit baseline and the numbered examples (each run as a script).
 distributions, form classes) in headless Chrome, Chromium or Edge. Tests that
 need an optional extra (SciPy, manifold3d, FastAPI, scikit-image) or a browser
 are skipped without it. CI runs the suite and builds the distribution, then
-checks that the installed wheel imports and analyzes without UI dependencies.
+checks that the installed wheel imports and analyses without UI dependencies.
 
 ### Checking that existing behaviour is preserved
 
