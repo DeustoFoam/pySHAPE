@@ -212,6 +212,10 @@
     "--save-labels": {
      "action": "'store_true'"
     },
+    "--segment-workers": {
+     "default": "1",
+     "type": "int"
+    },
     "--smooth": {
      "default": "1.0",
      "type": "float"
@@ -232,8 +236,8 @@
      "type": "float"
     },
     "--workers": {
-     "default": "'auto'",
-     "type": "_workers_arg"
+     "default": "None",
+     "type": "int"
     },
     "path": {
      "type": "Path"
@@ -3275,34 +3279,6 @@
    ],
    "returns": "np.ndarray"
   },
-  "segment.estimate_seconds": {
-   "bases": [],
-   "deprecated": null,
-   "exported": false,
-   "interface": false,
-   "kind": "function",
-   "params": [
-    {
-     "annotation": "dict",
-     "default": null,
-     "kind": "positional_or_keyword",
-     "name": "plan"
-    },
-    {
-     "annotation": "int",
-     "default": null,
-     "kind": "positional_or_keyword",
-     "name": "workers"
-    },
-    {
-     "annotation": "float",
-     "default": null,
-     "kind": "positional_or_keyword",
-     "name": "seconds_per_voxel"
-    }
-   ],
-   "returns": "float"
-  },
   "segment.particle_threshold": {
    "bases": [],
    "deprecated": null,
@@ -3379,19 +3355,13 @@
      "name": "plan"
     },
     {
-     "annotation": "float",
+     "annotation": "Sequence[int]",
      "default": null,
      "kind": "positional_or_keyword",
-     "name": "seconds"
-    },
-    {
-     "annotation": "Optional[float]",
-     "default": "None",
-     "kind": "positional_or_keyword",
-     "name": "seconds_one"
+     "name": "shape"
     }
    ],
-   "returns": "str"
+   "returns": "tuple[str, Optional[str]]"
   },
   "segment.segment_source": {
    "bases": [],
@@ -3503,7 +3473,7 @@
      "name": "cancel"
     },
     {
-     "annotation": "int | str",
+     "annotation": "int",
      "default": "1",
      "kind": "keyword_only",
      "name": "workers"
@@ -3603,65 +3573,13 @@
      "name": "margin"
     },
     {
-     "annotation": "int | str",
+     "annotation": "int",
      "default": "1",
      "kind": "keyword_only",
      "name": "workers"
     }
    ],
    "returns": "Segmentation"
-  },
-  "segment.suggest_workers": {
-   "bases": [],
-   "deprecated": null,
-   "exported": false,
-   "interface": false,
-   "kind": "function",
-   "params": [
-    {
-     "annotation": "Sequence[int]",
-     "default": null,
-     "kind": "positional_or_keyword",
-     "name": "shape"
-    },
-    {
-     "annotation": "str",
-     "default": "'watershed'",
-     "kind": "keyword_only",
-     "name": "split"
-    },
-    {
-     "annotation": "Optional[float]",
-     "default": "None",
-     "kind": "keyword_only",
-     "name": "memory"
-    },
-    {
-     "annotation": "int",
-     "default": "48",
-     "kind": "keyword_only",
-     "name": "margin"
-    },
-    {
-     "annotation": "Optional[float]",
-     "default": "None",
-     "kind": "keyword_only",
-     "name": "seconds_per_voxel"
-    },
-    {
-     "annotation": "Optional[int]",
-     "default": "None",
-     "kind": "keyword_only",
-     "name": "max_workers"
-    },
-    {
-     "annotation": "Optional[Sequence[int]]",
-     "default": "None",
-     "kind": "keyword_only",
-     "name": "block_shape"
-    }
-   ],
-   "returns": "dict"
   },
   "voxel.GrainResult": {
    "bases": [],

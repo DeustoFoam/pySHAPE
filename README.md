@@ -483,21 +483,22 @@ slices at a time. The whole 1095 × 1316 × 1316 sand scan of the dataset below
 (1.9 billion voxels) was segmented in 32 blocks with a budget of 6.6 GB: 42
 minutes on one core, a peak of 7.2 GB of private memory instead of about 74 GB
 in one pass, 2 675 grains, none written twice or cut by a block boundary.
-Blocks can also be segmented in several processes at once (`--workers`,
-`workers=`, *Processes* on the Scan page). Each process holds its own block, so more processes share the
-memory budget in smaller blocks with more margin to compute, and they share the
-memory bandwidth: by default (`auto`) the number is chosen from the memory
-budget, the margin and the speed measured on the sample block
-(`suggest_workers`), and the plan is printed (`plan: 3 processes, 12 blocks of
-636 × 746 × 615 voxels, about 9 min (1 process: about 16 min)`) and recorded in
-the settings. A small region stays in one process. The labels are the same as
-in one process with the same blocks. On a 512³ region of the sand scan below,
-27 blocks took 231 s in one process and 68 s in eight. The whole scan, with a
-42 GB budget, took 5.1 minutes in 4 processes (8 blocks, chosen automatically)
-against 10.9 minutes in one (2 blocks), with the same 10 929 grains. More
-processes are not always faster: their blocks are smaller, so more of the work
-goes into the margins (about 50 % more voxels with 8 blocks here), and they
-share the memory bandwidth.
+**Several processes.** Blocks can be segmented in several processes at once
+(`--segment-workers N`, `workers=N`, *Processes* on the Scan page; default 1).
+The split into blocks stays automatic; what you choose is the number of
+processes and the memory. Each process holds its own block, so the memory
+budget is shared between them and the blocks are smaller: more of the work goes
+into their margins, and the processes also share the memory bandwidth. More
+processes pay off when each still gets a large block, so raise the memory with
+them. On the whole sand scan below (1.9 billion voxels, grains 60–100 voxels
+across), a 42 GB budget took 10.9 minutes in one process (2 blocks) and 5.1
+minutes in 4 (8 blocks, 49 % extra work in the margins), with the same 10 929
+grains; on a 512³ region, 27 blocks took 231 s in one process and 68 s in
+eight. With the same 42 GB, 8 processes would cut the whole scan into 30 blocks
+with 126 % extra work in the margins. The plan (processes, blocks, extra work in the
+margins) is printed and shown with the progress of the Scan page, with a warning
+when the blocks are mostly margin, and is recorded in the settings. The labels
+are the same as in one process with the same blocks.
 The grains are then meshed and analysed in parallel processes (all the cores
 but one; `--workers`, `workers=`), with the same results as in one process.
 The Scan page keeps its temporary files (uploaded slices, labels) in

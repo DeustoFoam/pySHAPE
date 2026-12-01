@@ -502,16 +502,23 @@ CONTROLS: dict[str, dict[str, object]] = {
         "labels are kept in a file on disk (5 bytes per voxel), not in memory. Blocks agree "
         "with a single pass for all but a few grains, which a watershed can split slightly "
         "differently where it meets equal distances; the blocks used are recorded in the "
-        "settings file."),
+        "settings file. With several processes, the limit is shared between them."),
     "segment_workers": _entry(
-        "Processes that segment blocks at the same time; empty: estimated for the scan.",
-        "Each process segments its own block, so the memory limit is shared between them: more "
-        "processes mean smaller blocks, more of the work spent on their margins, and processes "
-        "slowing each other down as they share the memory bandwidth. Empty: the number is "
-        "estimated from the memory limit, the grain size and the speed measured on a sample "
-        "block, and the plan (processes, blocks, time) is shown with the progress; a small "
-        "region uses one process. The labels are the same as in one process with the same "
-        "blocks; the processes used are recorded in the settings file."),
+        "Processes that segment blocks at the same time (default 1).",
+        "A region larger than the memory limit is cut into blocks automatically. With several "
+        "processes, blocks are segmented at the same time; each process holds its own block, "
+        "so the memory limit is shared between them and the blocks are smaller. Each block is "
+        "processed with a margin of overlap around it, sized from the grains, so smaller "
+        "blocks spend more of the work in their margins, and the processes also slow each "
+        "other down as they share the memory bandwidth. More processes pay off when each "
+        "still gets a large block: raise the memory limit with them. On a scan of 1.9 billion "
+        "voxels with grains 60 to 100 voxels across, a memory limit of 42 GB took 10.9 "
+        "minutes in one process and 5.1 minutes in 4; with the same memory, 8 processes "
+        "would cut it into 30 blocks with 126 % extra work in the margins. The plan "
+        "(processes, blocks, "
+        "extra work in the margins) is shown with the progress, with a warning when the "
+        "blocks are mostly margin. The labels are the same as in one process with the same "
+        "blocks; the processes are recorded in the settings file."),
     "min_voxels": _entry(
         "Grains with fewer voxels are dropped.",
         "Removes fragments and grains too small to describe; a grain should be at least about "

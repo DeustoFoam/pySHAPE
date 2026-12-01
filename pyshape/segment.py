@@ -464,78 +464,27 @@ def _block_ranges(n: int, k: int) -> list[tuple[int, int]]:
     return [(i * core, min(n, (i + 1) * core)) for i in range(k) if i * core < n]
 
 
-#: Seconds per voxel of a block on one core (watershed, measured on a dry sand scan),
-#: used when no sample block was timed.
-SECONDS_PER_VOXEL = {"watershed": 4.1e-7, "none": 1.5e-7}
-#: How much slower a block runs for each other process running at the same time, as they
-#: share the memory bandwidth: on the sand scan, 8 processes ran each block at about half
-#: the speed of one (27 blocks: 3.4 times faster instead of 6.75).
-CONTENTION = 1 / 7
-#: Regions faster than this in one process (estimated) are segmented in one process.
-AUTO_MIN_SECONDS = 30.0
+#: Above this much extra work in the margins (1.0: as many voxels again as the region), the
+#: plan warns that the blocks are mostly margin.
+MARGIN_WARNING = 1.0
 
 
-def estimate_seconds(plan: dict, workers: int, seconds_per_voxel: float) -> float:
-    """Estimated time of a block ``plan`` (:func:`plan_blocks`) run by ``workers`` processes:
-    rounds of blocks, each slowed by the processes running beside it (:data:`CONTENTION`)."""
-    blocks = plan["blocks"]
-    busy = min(workers, blocks)
-    return (plan["processed"] / blocks * math.ceil(blocks / busy) * seconds_per_voxel
-            * (1 + CONTENTION * (busy - 1)))
-
-
-def suggest_workers(shape: Sequence[int], *, split: str = "watershed",
-                    memory: Optional[float] = None, margin: int = 48,
-                    seconds_per_voxel: Optional[float] = None, max_workers: Optional[int] = None,
-                    block_shape: Optional[Sequence[int]] = None) -> dict:
-    """How many processes segment a region of ``shape`` fastest within ``memory`` (bytes).
-
-    The memory budget is shared by the processes, so more processes mean smaller blocks,
-    and more of the work is spent on their margins; the processes also slow each other
-    down (:data:`CONTENTION`). Each count from 1 to ``max_workers`` (default: all cores
-    but one) is planned with :func:`plan_blocks` and timed by :func:`estimate_seconds`.
-    Returns the smallest count within 10 % of the fastest, with its plan, its
-    estimated ``seconds``, those of one process (``seconds_one``) and every count tried
-    (``options``: workers, blocks, block size with margins, extra work, seconds).
-    """
-    from .voxel import default_workers
-
-    shape = tuple(int(n) for n in shape)
-    budget = default_memory_budget() if memory is None else memory
-    per_voxel = seconds_per_voxel or SECONDS_PER_VOXEL[split]
-    total = math.prod(shape)
-    options = []
-    for workers in range(1, max(1, max_workers or default_workers()) + 1):
-        share = budget / workers
-        try:
-            plan = plan_blocks(shape, split=split, block_shape=block_shape, margin=margin,
-                               memory=int(share) if math.isfinite(share) else 2 ** 62)
-        except ValueError:
-            break  # the blocks no longer fit: fewer processes only
-        options.append({"workers": workers, "blocks": plan["blocks"], "block": plan["largest"],
-                        "extra_work": plan["processed"] / total - 1,
-                        "seconds": estimate_seconds(plan, workers, per_voxel), "plan": plan})
-    if not options:
-        raise ValueError(f"the memory budget ({budget / 1024 ** 3:.1f} GB) is too small for "
-                         f"blocks with a margin of {margin} voxels around the grains")
-    fastest = min(o["seconds"] for o in options)
-    chosen = next(o for o in options if o["seconds"] <= 1.1 * fastest)
-    return {**chosen, "seconds_one": options[0]["seconds"], "seconds_per_voxel": per_voxel,
-            "options": [{k: v for k, v in o.items() if k != "plan"} for o in options]}
-
-
-def plan_text(workers: int, plan: dict, seconds: float, seconds_one: Optional[float] = None) -> str:
-    """The plan in words, e.g. "8 processes, 60 blocks of 636 × 440 × 396 voxels, about 5 min
-    (1 process: about 16 min)"."""
-    def duration(s):
-        return f"about {max(1, round(s / 60))} min" if s >= 90 else f"about {max(1, round(s))} s"
-
-    blocks = (f"{plan['blocks']} blocks of {' × '.join(map(str, plan['largest']))} voxels"
-              if plan["blocks"] > 1 else "one block")
-    text = f"{workers} process{'es' if workers > 1 else ''}, {blocks}, {duration(seconds)}"
-    if seconds_one is not None and workers > 1:
-        text += f" (1 process: {duration(seconds_one)})"
-    return text
+def plan_text(workers: int, plan: dict, shape: Sequence[int]) -> tuple[str, Optional[str]]:
+    """The plan in words, e.g. "4 processes, 8 blocks of 636 × 746 × 746 voxels (49 % extra
+    work in the margins)", and a warning when the blocks are mostly margin."""
+    extra = plan["processed"] / math.prod(shape) - 1
+    if plan["blocks"] == 1:
+        text = f"{workers} process{'es' if workers > 1 else ''}, one block"
+    else:
+        text = (f"{workers} process{'es' if workers > 1 else ''}, {plan['blocks']} blocks of "
+                f"{' × '.join(map(str, plan['largest']))} voxels ({extra:.0%} extra work in "
+                "the margins)")
+    warning = None
+    if extra > MARGIN_WARNING:
+        warning = (f"the blocks are mostly margin ({extra:.0%} extra work): with fewer "
+                   "processes or more memory, each block is larger and the segmentation "
+                   "faster")
+    return text, warning
 
 
 # --- blocks, here or in worker processes -----------------------------------------------
@@ -804,7 +753,7 @@ def segment_volume(
     smooth_sigma: float = 0.0, min_region: int = 0, split: str = "none", h: float = 2.0,
     marker_step: int = 2, min_voxels: int = 1, refine_levels: bool = True,
     memory: Optional[int] = None, block_shape: Optional[Sequence[int]] = None,
-    margin: Optional[int] = None, workers: int | str = 1,
+    margin: Optional[int] = None, workers: int = 1,
 ) -> Segmentation:
     """Label the grains of a greyscale volume (indexed z, y, x); see the module notes.
 
@@ -842,19 +791,18 @@ def segment_source(
     allocate: Optional[Callable[[str, tuple, np.dtype], np.ndarray]] = None,
     progress: Optional[Callable[[str, int, int], None]] = None,
     cancel: Optional[Callable[[], bool]] = None,
-    workers: int | str = 1,
+    workers: int = 1,
     on_plan: Optional[Callable[[dict], None]] = None,
 ) -> Segmentation:
     """Segment a region of a scan read block by block (see the module notes on memory).
 
-    ``workers`` > 1 segments that many blocks at once in separate processes; the
-    memory budget is shared between them, so the blocks are smaller. The labels
-    are those of one process with the same blocks. ``workers="auto"`` chooses the
-    number with :func:`suggest_workers`, from the margin and the speed measured on
-    the sample block; a region that one process segments in under
-    :data:`AUTO_MIN_SECONDS` (estimated) stays in one process. ``on_plan(info)`` is
-    called once the blocks are planned, with the processes, blocks, estimated
-    seconds and the plan in words (``text``); ``settings["parallel"]`` keeps it.
+    ``workers`` > 1 (default 1) segments that many blocks at once in separate
+    processes. Each process holds one block, so the memory budget is shared between
+    them and the blocks are smaller, with more of the work in their margins; the
+    labels are those of one process with the same blocks. ``on_plan(info)`` is
+    called once the blocks are planned, with the processes, the blocks, the extra
+    work in the margins, the plan in words (``text``) and a ``warning`` when the
+    blocks are mostly margin; ``settings["parallel"]`` keeps it.
 
     ``source`` has a ``shape`` and ``read(crop)`` returning the voxels of a
     ``(z, y, x)`` tuple of slices, as :class:`pyshape.voxel.VolumeSource`;
@@ -910,27 +858,15 @@ def segment_source(
     def fits(share):
         return block_shape is None and math.prod(shape) * BYTES_PER_VOXEL[split] <= share
 
-    auto = workers == "auto"
-    if auto:  # the most processes worth considering, until the plan
-        from .voxel import default_workers
+    workers = max(1, int(workers or 1))
 
-        slow = math.prod(shape) * SECONDS_PER_VOXEL[split] > AUTO_MIN_SECONDS
-        workers = default_workers() if slow else 1
-    else:
-        workers = max(1, int(workers or 1))
-    seconds_per_voxel = None
-
-    # The margin: the largest reach of a grain from its centroid, on a sample block, which
-    # also times the segmentation of this scan.
+    # The margin: the largest reach of a grain from its centroid, on a sample block.
     if not fits(budget / workers) and margin is None:
         report("measuring the grains", 0, 1)
         side = int(min(max(64, (budget / 2 / BYTES_PER_VOXEL[split]) ** (1 / 3)), 320))
         sample = tuple(slice(max(0, n // 2 - side // 2), min(n, n // 2 - side // 2 + side))
                        for n in shape)
-        timed = time.perf_counter()
         sample_block = run_block(read, sample, inner_faces=_inner_faces(sample, shape))
-        seconds_per_voxel = ((time.perf_counter() - timed)
-                             / math.prod(s.stop - s.start for s in sample))
         reach = 0.0
         for box, size, centroid in zip(sample_block.boxes, sample_block.sizes,
                                        sample_block.centroids):
@@ -944,12 +880,6 @@ def segment_source(
         margin = int(math.ceil(reach)) + smooth + 8 if reach else side // 2
         check_cancel()
     margin = max(int(margin or 0), smooth + 2)
-    seconds_one = None
-    if auto and workers > 1:
-        suggestion = suggest_workers(shape, split=split, memory=budget, margin=margin,
-                                     seconds_per_voxel=seconds_per_voxel, max_workers=workers,
-                                     block_shape=block_shape)
-        workers, seconds_one = suggestion["workers"], suggestion["seconds_one"]
     per_worker = budget / workers   # each process holds one block at a time
     one_block = fits(per_worker)
     plan = plan_blocks(shape, split=split,
@@ -959,11 +889,10 @@ def segment_source(
         plan.update(tiles=[1, 1, 1], blocks=1, core=list(shape), margin=0, largest=list(shape),
                     processed=math.prod(shape))
     workers = min(workers, plan["blocks"])
-    estimate = estimate_seconds(plan, workers, seconds_per_voxel or SECONDS_PER_VOXEL[split])
-    parallel = {"processes": workers, "chosen": "auto" if auto else "given",
-                "blocks": plan["blocks"], "estimated_seconds": round(estimate, 1),
-                "seconds_per_voxel": seconds_per_voxel,
-                "text": plan_text(workers, plan, estimate, seconds_one)}
+    text, warning = plan_text(workers, plan, shape)
+    parallel = {"processes": workers, "blocks": plan["blocks"],
+                "extra_work": round(plan["processed"] / math.prod(shape) - 1, 3),
+                "text": text, "warning": warning}
     if on_plan is not None:
         on_plan(dict(parallel))
 

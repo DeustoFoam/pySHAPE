@@ -389,57 +389,23 @@ def test_stop_ends_the_worker_processes():
     assert not multiprocessing.active_children()
 
 
-def test_suggested_workers_balance_memory_margins_and_cores():
-    from pyshape.segment import estimate_seconds, plan_blocks, suggest_workers
-
-    # The dry sand scan: 26 GB, a margin of 88 voxels, 406 ns per voxel on one core.
-    sand = suggest_workers((1095, 1316, 1316), memory=26 * 1024 ** 3, margin=88,
-                           seconds_per_voxel=4.06e-7, max_workers=23)
-    assert [o["workers"] for o in sand["options"]] == list(range(1, 24))
-    assert sand["seconds_one"] == pytest.approx(16.3 * 60, rel=0.02)
-    # The margins of smaller blocks eat most of the gain: 3 to 7 processes take about 9 min,
-    # more take longer; the smallest count within 10 % of the fastest is chosen.
-    assert 2 <= sand["workers"] <= 7 and sand["seconds"] < sand["seconds_one"] / 1.6
-    fastest = min(o["seconds"] for o in sand["options"])
-    assert sand["seconds"] <= 1.1 * fastest
-    assert all(o["seconds"] > 1.1 * fastest for o in sand["options"] if o["workers"] < sand["workers"])
-    assert sand["options"][-1]["seconds"] > 1.5 * fastest  # 23 processes: mostly margins
-    extra = [o["extra_work"] for o in sand["options"]]
-    assert extra == sorted(extra)  # more processes: smaller blocks, more margins
-    # A region that fits many times over stays in one process.
-    assert suggest_workers((100, 100, 100), memory=26 * 1024 ** 3, max_workers=23)["workers"] == 1
-    # The measured case: 27 blocks of 171³ voxels, 3.4 times faster on 8 processes.
-    plan = plan_blocks((512, 512, 512), block_shape=(171, 171, 171), margin=88)
-    assert estimate_seconds(plan, 1, 1.0) / estimate_seconds(plan, 8, 1.0) == pytest.approx(3.4, abs=0.1)
-
-
-def test_automatic_workers(monkeypatch):
+def test_the_plan_and_its_warning():
     from pyshape import segment
 
-    small = segment_volume(scan(), CLASSES, workers="auto", **BLOCK_KWARGS)
-    assert small.settings["parallel"]["processes"] == 1
-    assert small.settings["parallel"]["chosen"] == "auto"
-    # Pretend the scan is slow and the machine has 3 spare cores: the plan is worked out.
-    monkeypatch.setattr(segment, "AUTO_MIN_SECONDS", 0.0)
-    monkeypatch.setattr("pyshape.voxel.default_workers", lambda: 3)
+    one = segment_volume(scan(), CLASSES, **BLOCK_KWARGS)
+    assert one.settings["parallel"]["text"] == "1 process, one block"
+    assert one.settings["parallel"]["warning"] is None
+    # A tiny memory budget shared by 2 processes: small blocks, mostly margin.
     plans = []
-    seg = segment.segment_source(segment._ArraySource(scan()), CLASSES, workers="auto",
-                                 memory=20e6, on_plan=plans.append, **BLOCK_KWARGS)
-    assert len(plans) == 1 and "process" in plans[0]["text"] and plans[0]["blocks"] > 1
-    assert plans[0]["seconds_per_voxel"] > 0  # timed on the sample block
-    assert seg.settings["parallel"]["processes"] == plans[0]["processes"] <= 3
+    seg = segment.segment_source(segment._ArraySource(scan()), CLASSES, memory=20e6, workers=2,
+                                 on_plan=plans.append, **BLOCK_KWARGS)
+    info = plans[0]
+    assert info["processes"] == 2 and info["blocks"] > 2
+    assert info["text"].startswith(f"2 processes, {info['blocks']} blocks of ")
+    assert "extra work in the margins" in info["text"]
+    assert info["extra_work"] > segment.MARGIN_WARNING and "mostly margin" in info["warning"]
+    assert seg.settings["parallel"]["text"] == info["text"]
     assert sorted(seg.label_classes.values()) == ["heavy", "light", "light"]
-
-
-def test_workers_option():
-    import argparse
-
-    from pyshape.voxel import _workers_arg
-
-    assert _workers_arg("auto") == "auto" and _workers_arg("3") == 3
-    for bad in ("0", "-2", "many"):
-        with pytest.raises(argparse.ArgumentTypeError):
-            _workers_arg(bad)
 
 
 def test_small_specks_and_holes_at_the_limit():

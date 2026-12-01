@@ -895,8 +895,7 @@ $("segment").addEventListener("click", async () => {
     split: $("split").value, h: Number($("h").value),
     min_voxels: Number($("seg-min-voxels").value),
     memory_gb: Number($("memory").value) > 0 ? Number($("memory").value) : null,
-    // the Workers field (empty: automatic); absent until the page has it
-    workers: $("workers") && Number($("workers").value) >= 1 ? Math.round(Number($("workers").value)) : null,
+    workers: Number($("workers").value) >= 1 ? Math.round(Number($("workers").value)) : 1,
   };
   setBusy(true);
   $("stop-segment").hidden = false; $("stop-segment").disabled = false;

@@ -105,17 +105,16 @@ https://doi.org/10.5281/zenodo.24004678).
   `blocks_redone` and `widest_margin`). The whole sand scan (42 GB, 4 processes)
   took 306 s instead of 406 s, where one block had been redone.
 - Segmentation in parallel processes: blocks are segmented at once
-  (`segment_source(..., workers=)`, `segment_volume`, `pyshape-voxel --workers`,
-  `workers` in the scan API), sharing the memory budget, with the same labels as
-  one process with the same blocks. `workers="auto"` (the default of
-  `pyshape-voxel` and the Scan page) chooses the number with the new
-  `suggest_workers` from the memory, the margin and the speed measured on the
-  sample block; the plan (`on_plan`) is printed by `pyshape-voxel`, shown with
-  the progress of the Scan page and recorded in the settings (`parallel`). Each
-  block now starts from the planned margin: a margin widened for one block no
-  longer carries over to the next ones. `pyshape-voxel --workers` accepts `auto`,
-  its new default (a number works as before; the audit records this as a
-  changed option).
+  (`segment_source(..., workers=N)`, `segment_volume`, `pyshape-voxel
+  --segment-workers N`, *Processes* on the Scan page; default 1). The split into
+  blocks stays automatic: each process holds its own block, so the memory budget
+  is shared and the blocks are smaller. The labels are the same as in one
+  process with the same blocks. The plan (processes, blocks, extra work in the
+  margins; `on_plan`) is printed by `pyshape-voxel`, shown with the progress of
+  the Scan page and recorded in the settings (`parallel`), with a warning when
+  the blocks are mostly margin. The README and the help of the Scan page say how
+  to choose the processes and the memory. `pyshape-voxel --workers` still sets
+  the processes of the grain analysis only.
 - Scan page: when scikit-image, tifffile or SciPy is missing, the error names
   each missing package, the server's Python and the command that installs them.
 - Grains analysed in parallel processes: `analyze_labels(..., workers=)`,
