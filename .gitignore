@@ -51,3 +51,6 @@ validation/_work_performance/
 
 # temporary files of the Scan page (pyshape-web)
 .pyshape-temp/
+
+# output of the example scripts (examples/output/<example>/)
+examples/output/
