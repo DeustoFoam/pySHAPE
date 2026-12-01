@@ -79,6 +79,8 @@ class ScanJob:
     preview_step: int = 1
     preview_state: dict = field(default_factory=lambda: {"done": 0, "total": 0, "error": None})
     closed: bool = False
+    stop: threading.Event = field(default_factory=threading.Event)
+    runs: int = 0                  # segmentations so far: names the label files on disk
 
 
 def _try_lock(handle) -> bool:
@@ -155,7 +157,9 @@ class ScanJobs:
         job = self.jobs.pop(job_id, None)
         if job is not None:
             job.closed = True
+            job.stop.set()
             job.preview = None
+            _release_labels(job)
             shutil.rmtree(job.folder, ignore_errors=True)
 
     def create(self) -> ScanJob:
@@ -261,6 +265,9 @@ class SegmentRequest(BaseModel):
     h: float = Field(4.0, gt=0)
     min_voxels: int = Field(1, ge=1)
     refine_levels: bool = True
+    memory_gb: Optional[float] = Field(None, gt=0, description="Memory budget of the "
+                                       "segmentation; a larger region is processed in blocks. "
+                                       "Default: half of the memory available.")
 
 
 class SegmentResponse(BaseModel):
@@ -387,6 +394,18 @@ def _settings_text(job: ScanJob, voxel_size, units: str, source: str,
         lines.extend(f"  {key}: {value(v)}" for key, v in entries.items())
         lines.append("")
     return "\n".join(lines)
+
+
+def _release_labels(job: ScanJob) -> None:
+    """Close the label files of the last segmentation (memory maps) and delete them."""
+    import gc
+
+    old = [getattr(a, "filename", None) for a in (job.labels, job.ignored)]
+    job.labels = job.ignored = None
+    gc.collect()  # a memory-mapped file cannot be deleted on Windows while it is open
+    for name in old:
+        if name:
+            Path(name).unlink(missing_ok=True)
 
 
 def _step(shape2d, max_size: int) -> int:
@@ -628,7 +647,7 @@ def make_router(jobs: ScanJobs) -> APIRouter:
     def segment(job_id: str, request: SegmentRequest) -> dict:
         """Reads the chosen region and labels its grains: by the grey-level classes for a
         scan, or as they are for a labelled image (no classes)."""
-        from .segment import segment_volume
+        from .segment import BYTES_PER_VOXEL_KEPT, SegmentationCancelled, segment_source
         from .voxel import _as_labels, _voxel_size
 
         job = opened(job_id)
@@ -638,27 +657,49 @@ def make_router(jobs: ScanJobs) -> APIRouter:
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
         crop = _crop(request.crop, job.source.shape)
+        voxels = math.prod(s.stop - s.start for s in crop)
+        free = shutil.disk_usage(job.folder).free
+        if request.classes and voxels * BYTES_PER_VOXEL_KEPT > free - 1024 ** 3:
+            raise HTTPException(507, f"Not enough disk space for the labels: "
+                                     f"{voxels * BYTES_PER_VOXEL_KEPT / 1e9:.1f} GB needed, "
+                                     f"{free / 1e9:.1f} GB free in the temporary folder.")
         with job.lock:
             job.progress = {"stage": "reading", "done": 0, "total": 1}
+            job.stop.clear()
+            _release_labels(job)
+            job.runs += 1
+
+            def allocate(name, shape, dtype):  # labels on disk: no memory held between steps
+                return np.lib.format.open_memmap(job.folder / f"{name}_{job.runs}.npy",
+                                                 mode="w+", dtype=dtype, shape=shape)
+
+            def report(stage, done, total):
+                job.progress = {"stage": stage, "done": done, "total": total}
+
             try:
-                volume = job.source.read(crop)
                 if request.classes:
-                    job.progress = {"stage": "segmenting", "done": 0, "total": 1}
-                    result = segment_volume(
-                        volume, [c.model_dump() for c in request.classes], voxel_size=size,
-                        smooth_sigma=request.smooth_sigma, min_region=request.min_region,
-                        split=request.split, h=request.h, min_voxels=request.min_voxels,
-                        refine_levels=request.refine_levels)
+                    result = segment_source(
+                        job.source, [c.model_dump() for c in request.classes], crop=crop,
+                        voxel_size=size, smooth_sigma=request.smooth_sigma,
+                        min_region=request.min_region, split=request.split, h=request.h,
+                        min_voxels=request.min_voxels, refine_levels=request.refine_levels,
+                        memory=None if request.memory_gb is None else request.memory_gb * 1024 ** 3,
+                        allocate=allocate, progress=report, cancel=job.stop.is_set)
                     job.labels, job.label_classes, job.ignored = (
                         result.labels, result.label_classes, result.ignored)
                     counts, settings = result.counts, result.settings
                 else:
+                    volume = job.source.read(crop)
                     job.labels = _as_labels(volume, "labels")
                     job.label_classes, job.ignored = None, None
                     present = np.unique(job.labels)
                     counts = {"labels": int((present > 0).sum())}
                     settings = {"labelled_image": True}
+            except SegmentationCancelled as exc:
+                _release_labels(job)
+                raise HTTPException(409, "Segmentation stopped.") from exc
             except ValueError as exc:
+                _release_labels(job)
                 raise HTTPException(422, str(exc)) from exc
             finally:
                 job.progress = {"stage": "", "done": 0, "total": 0}
@@ -669,6 +710,12 @@ def make_router(jobs: ScanJobs) -> APIRouter:
         return {"grains": grains, "counts": counts,
                 "crop": [[s.start, s.stop] for s in crop], "settings": settings,
                 "seconds": round(time.monotonic() - start, 2)}
+
+    @router.post("/jobs/{job_id}/stop", summary="Stop the running segmentation")
+    def stop(job_id: str) -> dict:
+        """Asks the segmentation to stop after the block it is working on."""
+        jobs.get(job_id).stop.set()
+        return {"stopping": True}
 
     @router.get("/jobs/{job_id}/progress", summary="Progress of the running step",
                 response_model=Progress)

@@ -2,6 +2,7 @@
 import io
 import os
 import time
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -274,3 +275,31 @@ def test_stale_job_folders_are_removed(tmp_path):
     finally:
         jobs.close()
     assert not held.exists()
+
+
+def test_segmentation_in_blocks_with_labels_on_disk(client):
+    volume = scan().astype(np.uint16)
+    job = upload_slices(client, volume)
+    client.post(f"/api/scan/jobs/{job}/open")
+    request = {"classes": [{"name": c.name, "low": c.low, "high": min(c.high, 1e300),
+                            "role": c.role} for c in CLASSES],
+               "voxel_size": [1, 1, 1], "h": 2, "min_voxels": 50, "memory_gb": 0.02}
+    segmented = client.post(f"/api/scan/jobs/{job}/segment", json=request).json()
+    assert segmented["grains"] == 3 and segmented["settings"]["blocks"]["count"] > 1
+    state = client.app.state.scan_jobs.jobs[job]
+    first = Path(state.labels.filename)
+    assert isinstance(state.labels, np.memmap) and first.exists()
+    analysed = client.post(f"/api/scan/jobs/{job}/analyze", json={"voxel_size": [1, 1, 1]}).json()
+    assert sum(1 for g in analysed["grains"] if g["result"]) == 3
+    # A new segmentation replaces the label file; a stopped one leaves no labels.
+    request["memory_gb"] = None
+    assert client.post(f"/api/scan/jobs/{job}/segment", json=request).json()["grains"] == 3
+    assert not first.exists()
+    state.stop.set()
+    original = state.stop.clear
+    state.stop.clear = lambda: None  # keep the stop request set when the run starts
+    request["memory_gb"] = 0.02
+    stopped = client.post(f"/api/scan/jobs/{job}/segment", json=request)
+    state.stop.clear = original
+    assert stopped.status_code == 409 and state.labels is None
+    assert client.post(f"/api/scan/jobs/{job}/stop").json() == {"stopping": True}
