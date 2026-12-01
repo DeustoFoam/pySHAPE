@@ -28,8 +28,10 @@ from .io import LoadedGeometry, load_geometry, load_stl, write_stl
 from .preprocess import CAVITY_MODES, PreparedSolid, prepare_mesh, prepare_solid
 from .repair import MeshDiagnosis, RepairReport, diagnose_mesh, repair_mesh
 from .roughness import sa, sq, sdq, sku, ssk, roughness_functions
-from .segment import GreyClass, Segmentation, segment_volume
-from .voxel import GrainResult, LabelImage, VolumeSource, analyze_labels, load_labels, mesh_label
+from .segment import GreyClass, Segmentation, SegmentationCancelled, segment_source, segment_volume
+from .voxel import (
+	GrainResult, LabelImage, VolumeSource, analyze_labels, load_labels, load_scan, mesh_label,
+)
 
 __all__ = [
 	"AnalysisResult",
@@ -97,4 +99,7 @@ __all__ = [
 	"GreyClass",
 	"Segmentation",
 	"segment_volume",
+	"segment_source",
+	"SegmentationCancelled",
+	"load_scan",
 ]

@@ -16,7 +16,6 @@ from pathlib import Path
 import numpy as np
 
 import pyshape
-from pyshape.segment import SegmentationCancelled, segment_source
 
 HERE = Path(__file__).resolve().parent
 SCAN = HERE / "assets" / "synthetic_scan" / "scan_slices"
@@ -54,9 +53,10 @@ def main():
 
     # 3. Segment in blocks within the memory budget.
     try:
-        segmentation = segment_source(source, CLASSES, memory=MEMORY, allocate=on_disk,
-                                      progress=progress, cancel=cancel, **SETTINGS)
-    except SegmentationCancelled:
+        segmentation = pyshape.segment_source(source, CLASSES, memory=MEMORY,
+                                              allocate=on_disk, progress=progress,
+                                              cancel=cancel, **SETTINGS)
+    except pyshape.SegmentationCancelled:
         print("Stopped: the segmentation took longer than the time limit.")
         return
     print("counts:", segmentation.counts)

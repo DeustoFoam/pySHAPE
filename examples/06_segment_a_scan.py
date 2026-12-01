@@ -14,7 +14,6 @@ from pathlib import Path
 import numpy as np
 
 import pyshape
-from pyshape.voxel import load_scan
 
 HERE = Path(__file__).resolve().parent
 SCAN = HERE / "assets" / "synthetic_scan" / "scan_slices"
@@ -23,7 +22,7 @@ VOXEL_SIZE = 6.2  # µm
 
 # 1. Read the scan: a folder of slices (or one TIFF or .npy file), as a
 #    (z, y, x) array of grey values.
-volume = load_scan(SCAN)
+volume = pyshape.load_scan(SCAN)
 print(f"scan: {volume.shape} voxels, {volume.dtype}, grey {volume.min()}-{volume.max()}")
 
 # 2. Grey-level classes, read off a histogram of the scan. Particle classes

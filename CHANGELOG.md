@@ -81,6 +81,8 @@ https://doi.org/10.5281/zenodo.24004678).
   Single particle page has a **Zingg** panel with the particle on the diagram and
   its class in both schemes. Help texts name the classes Flat, Compact, Bladed
   and Elongated.
+- `load_scan`, `segment_source` and `SegmentationCancelled` are exported from
+  `pyshape` (#1), next to `segment_volume`; examples 06 and 07 use them from there.
 - Segmentation in parallel processes: blocks are segmented at once
   (`segment_source(..., workers=)`, `segment_volume`, `pyshape-voxel --workers`,
   `workers` in the scan API), sharing the memory budget, with the same labels as
