@@ -30,6 +30,19 @@ https://doi.org/10.5281/zenodo.24004678).
     segmentation, before any analysis (`export_meshes`, `POST /api/scan/jobs/{id}/meshes`);
     `pyshape_settings.txt` goes with them and with the results: scan, region,
     voxel size, classes, segmentation and meshing settings, counts.
+- Result charts on the Batch and Scan pages: next to the results table, a
+  **Histograms** tab (distribution of any result, equivalent diameter by
+  default, with n, mean, SD, median, minimum and maximum; stacked by grain class
+  on the Scan page) and a **Zingg** tab (I/L against S/I with Zingg's four
+  classes and their counts). Plain canvas in the new `charts.js`, no libraries.
+- Scan page: the histogram of grey values covers the whole range of the
+  sample, in bins of whole grey values for integer scans (one per value for
+  8-bit scans); values that are not numbers are skipped. 8- and 16-bit,
+  signed 16-bit and float scans are supported; an 8-bit scan that is smooth or
+  little noisy, or a signed one, is no longer taken for a labelled image (Scan
+  page, `load_labels`, `pyshape-voxel`): the check also counts the regions of
+  equal value (one per grain in a labelled image, many specks per grey value in
+  a scan) and rejects negative values.
 - `AnalysisResult.source_details`: where a particle comes from (for grains:
   label, class, voxel size, meshing, voxel count, `voxels_across`, border and
   ignored-voxel flags), as CSV rows after `source_file` and as summary columns.
