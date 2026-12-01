@@ -910,6 +910,9 @@ $("segment").addEventListener("click", async () => {
     status(`${result.grains} grains in ${result.seconds} s (${counts}). Check them on the preview, `
       + "then analyse.");
   } catch (error) {
+    // The server keeps no labels after a failed or stopped segmentation.
+    segmented = false;
+    grains = null;
     status(`Segmentation failed: ${error.message}`, true);
   }
   $("stop-segment").hidden = true;
