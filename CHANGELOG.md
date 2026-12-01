@@ -43,6 +43,21 @@ https://doi.org/10.5281/zenodo.24004678).
   page, `load_labels`, `pyshape-voxel`): the check also counts the regions of
   equal value (one per grain in a labelled image, many specks per grey value in
   a scan) and rejects negative values.
+- Whole scans within a memory budget: a region that does not fit is segmented
+  in blocks (`segment_source`, `plan_blocks`; `memory`/`--memory`/*Memory
+  limit*), with a margin sized from the grains, each grain written by the block
+  holding its centroid, blocks redone with a wider margin when a grain reaches
+  the margin, and the background level of `refine_levels` from a pass over the
+  whole region. Labels and the ignored mask can be memory maps on disk; the
+  Scan page and `pyshape-voxel` keep them there. Labelled images are copied to
+  disk a few slices at a time. The Scan page shows the progress per block with
+  the time left and has a Stop button (`POST /api/scan/jobs/{id}/stop`); the
+  free disk space is checked before segmenting.
+- Distance map of the watershed (`segment.distance_map`) with the values of
+  SciPy's and about a third of its temporary memory; the segmentation peak
+  drops from about 56 to 39 bytes per voxel (watershed) and 22 (without).
+- `examples/assets/synthetic_scan/`: a synthetic 16-bit scan of known grains
+  with its exact labels (`examples/make_synthetic_scan.py`).
 - `AnalysisResult.source_details`: where a particle comes from (for grains:
   label, class, voxel size, meshing, voxel count, `voxels_across`, border and
   ignored-voxel flags), as CSV rows after `source_file` and as summary columns.

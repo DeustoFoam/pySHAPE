@@ -413,6 +413,31 @@ meshes (STL)** writes the meshes right after the segmentation, without analysing
 them. Both write `pyshape_settings.txt`, which records the scan, region, voxel
 size, classes and segmentation settings.
 
+**Whole scans and memory.** The segmentation needs about 40 bytes per voxel at
+its peak with the watershed (27 without), far more than the scan itself, so a
+region that does not fit in the memory budget (by default half of the free
+memory; `--memory GB`, or *Memory limit* on the Scan page) is segmented in
+**blocks**. Each block is processed with an overlapping margin sized from the
+grains (measured first on a sample block), and each grain is written whole by
+the block that holds its centroid; a block in which a grain reaches the edge of
+its margin is redone with a wider one. The labels are kept in a file on disk
+(5 bytes per voxel), not in memory, and a labelled image is copied there a few
+slices at a time. A whole 1095 × 1316 × 1316 scan thus needs about 16 blocks
+with 8 GB. On a 300 × 600 × 600 region of a sand scan, blocks and a single pass
+gave the same 505 grains; 498 were identical voxel for voxel, and the others
+differed where two watershed markers of equal height met inside a grain, a
+tie that a single pass also settles arbitrarily. The blocks used are recorded
+in the settings. The Scan page shows the progress block by block, with the
+time left, and can stop after the current block.
+
+A small synthetic scan with known grains and its exact labels are in
+`examples/assets/synthetic_scan/` (see its README). The workflow was tested on
+the dry natural sand scan of the open dataset of Nadimi et al. (2024),
+*Micro computed tomography images of capillary actions in rough and irregular
+granular materials*, Scientific Data 11, 78,
+<https://doi.org/10.1038/s41597-024-02925-w> (48 tomograms of glass beads
+and sands at 6.2 µm voxels).
+
 Each grain's result records its `label`, `class`, voxel size, meshing, voxel
 count, `voxels_across` (diameter of the sphere of equal voxel volume),
 `touches_border`, `n_parts` and, with ignore classes, `touches_ignored`
