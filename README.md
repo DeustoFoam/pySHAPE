@@ -139,6 +139,9 @@ PATH or keep using the `python -m` commands above.
 
 ## Quick start
 
+Runnable, commented versions of what follows are in [`examples/`](examples/README.md):
+eight short scripts, from one particle to a segmented µCT scan, to read in order.
+
 ### Analyze a file
 
 ```python
@@ -164,6 +167,11 @@ server is started. Both take `axes=` (how S, I, L are measured),
 `cavities=` (`"fill"` or `"keep"`, see the contract below) and
 `convex_hull=True` (analyse the convex hull instead of the particle). `load_geometry(path)` is also public when you need the
 mesh arrays and source metadata.
+
+Examples: [01_single_particle.py](examples/01_single_particle.py),
+[02_units_and_boxes.py](examples/02_units_and_boxes.py),
+[04_cavities_and_convex_hull.py](examples/04_cavities_and_convex_hull.py) and,
+for working with `AnalysisResult`, [08_results_in_code.py](examples/08_results_in_code.py).
 
 ### Batch analysis of a folder
 
@@ -226,6 +234,7 @@ and `strict_stl` (`--strict-stl`, see
 `item.result.warnings` and printed by the command.
 Every format `analyze_file` reads is included. Inputs with the same name
 (`a.stl` and `a.obj`) never overwrite each other's CSV.
+Example: [03_batch_folder.py](examples/03_batch_folder.py).
 
 ### Analyze arrays or call individual functions
 
@@ -487,6 +496,11 @@ by a few per cent (about 8 % for a sphere) whatever the resolution, which
 lowers the Wadell sphericity and distorts the surface orientation tensor.
 Volume, inertia and the principal dimensions converge. Results describe the
 segmented grain exactly; no smoothing of the surface is applied.
+
+Examples: [05_labelled_image.py](examples/05_labelled_image.py) (labelled image),
+[06_segment_a_scan.py](examples/06_segment_a_scan.py) (greyscale scan) and
+[07_whole_scan_in_blocks.py](examples/07_whole_scan_in_blocks.py) (blocks, labels
+on disk, parallel analysis), all on the synthetic scan.
 
 ### Input and result contract
 
@@ -765,7 +779,23 @@ the 32 MiB limit is unchanged.
 
 ## Examples
 
-Run from the repository root:
+[`examples/README.md`](examples/README.md) lists eight short scripts that each
+show one complete task with the library, to read in order, with the extras
+each needs. They run on the data in `examples/assets/` and are run by the
+tests (`tests/test_examples.py`):
+
+```bash
+python examples/01_single_particle.py           # one particle, results, CSV
+python examples/02_units_and_boxes.py           # units; S, I, L by every method
+python examples/03_batch_folder.py              # a folder and its summary table
+python examples/04_cavities_and_convex_hull.py  # cavities, porosity, convex hull
+python examples/05_labelled_image.py            # grains of a labelled image
+python examples/06_segment_a_scan.py            # segment a greyscale µCT scan
+python examples/07_whole_scan_in_blocks.py      # scans larger than the memory
+python examples/08_results_in_code.py           # results in code; D10/D50/D90
+```
+
+Single low-level functions:
 
 ```bash
 python examples/stl_area_and_orientation.py
@@ -845,10 +875,11 @@ mesh preparation and solid unions, cavities (on the synthetic particles in
 `examples/assets/synthetic/`), the principal-dimension methods, unit
 conversion, explicit unavailable metrics, the form classes, the help texts,
 the preview colours, HTTP responses, CSV output, batch analysis, bundled web
-assets and the audit baseline. `tests/test_charts_js.py` runs the chart code
-(D10/D50/D90 on known distributions, form classes) in headless Chrome,
-Chromium or Edge. Tests that need an optional extra (SciPy, manifold3d,
-FastAPI, scikit-image) or a browser are skipped without it. CI runs the suite and builds the distribution, then
+assets, the audit baseline and the numbered examples (each run as a script).
+`tests/test_charts_js.py` runs the chart code (D10/D50/D90 on known
+distributions, form classes) in headless Chrome, Chromium or Edge. Tests that
+need an optional extra (SciPy, manifold3d, FastAPI, scikit-image) or a browser
+are skipped without it. CI runs the suite and builds the distribution, then
 checks that the installed wheel imports and analyzes without UI dependencies.
 
 ### Checking that existing behaviour is preserved
