@@ -128,6 +128,10 @@ https://doi.org/10.5281/zenodo.24004678).
 ### Development
 - `zip.js` shared by the Batch and Scan pages; the tab bar of the results
   (`resultCharts.tabs` in `charts.js`) shared by all three pages.
+- The noise rule (`min_region`) calls scikit-image with `max_size` from version
+  0.26 on (`min_size`/`area_threshold` before), with the same results: specks and
+  holes of exactly `min_region` voxels are kept, as before. No deprecation
+  warnings with scikit-image 0.26.
 
 ## 0.2.2 (2026-11-30)
 

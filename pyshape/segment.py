@@ -204,6 +204,23 @@ class _Block:
     centroids: np.ndarray   # in block coordinates
 
 
+def _without_small_parts(foreground: np.ndarray, min_region: int) -> np.ndarray:
+    """``foreground`` without connected specks smaller than ``min_region`` voxels, and
+    with enclosed holes smaller than that filled.
+
+    scikit-image 0.26 replaced ``min_size`` and ``area_threshold`` by ``max_size``,
+    which also removes parts of exactly that size: ``max_size = min_region - 1`` keeps
+    the parts of ``min_region`` voxels, as before, with every version."""
+    import inspect
+
+    morphology = _require("skimage.morphology")
+    if "max_size" in inspect.signature(morphology.remove_small_objects).parameters:
+        foreground = morphology.remove_small_objects(foreground, max_size=min_region - 1)
+        return morphology.remove_small_holes(foreground, max_size=min_region - 1)
+    foreground = morphology.remove_small_objects(foreground, min_size=min_region)
+    return morphology.remove_small_holes(foreground, area_threshold=min_region)
+
+
 def _segment_block(read: Callable, ext, threshold: float, spacing, *, smooth_sigma: float,
                    min_region: int, split: str, h: float, marker_step: int,
                    inner_faces=((False, False),) * 3) -> _Block:
@@ -224,9 +241,7 @@ def _segment_block(read: Callable, ext, threshold: float, spacing, *, smooth_sig
     del raw
     foreground = grey >= threshold
     if min_region > 1:
-        morphology = _require("skimage.morphology")
-        foreground = morphology.remove_small_objects(foreground, min_region)
-        foreground = morphology.remove_small_holes(foreground, min_region)
+        foreground = _without_small_parts(foreground, min_region)
     if split == "watershed" and foreground.any():
         morphology = _require("skimage.morphology")
         segmentation = _require("skimage.segmentation")

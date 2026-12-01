@@ -425,6 +425,36 @@ def test_workers_option():
             _workers_arg(bad)
 
 
+def test_small_specks_and_holes_at_the_limit():
+    import warnings
+
+    from skimage import morphology
+
+    from pyshape.segment import _without_small_parts
+
+    mask = np.zeros((12, 12, 30), dtype=bool)
+    mask[1:3, 1:3, 1:3] = True          # 8 voxels: removed with min_region 9
+    mask[1:4, 1:4, 6] = True            # 9 voxels: kept
+    mask[5:11, 1:7, 10:20] = True       # a block with two holes
+    mask[6:8, 2:4, 12:14] = False       # 8 voxels: filled
+    mask[6:9, 3:6, 16] = False          # 9 voxels: kept
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")  # no deprecation warning from scikit-image
+        cleaned = _without_small_parts(mask, 9)
+    assert not cleaned[1:3, 1:3, 1:3].any() and cleaned[1:4, 1:4, 6].all()
+    assert cleaned[6:8, 2:4, 12:14].all() and not cleaned[6:9, 3:6, 16].any()
+    # The same as the arguments of earlier scikit-image versions, while they exist.
+    noisy = np.random.default_rng(3).random((20, 30, 40)) > 0.6
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        try:
+            old = morphology.remove_small_holes(
+                morphology.remove_small_objects(noisy, min_size=27), area_threshold=27)
+        except TypeError:  # removed in this version
+            return
+    np.testing.assert_array_equal(_without_small_parts(noisy, 27), old)
+
+
 def test_block_plan():
     from pyshape.segment import BYTES_PER_VOXEL, plan_blocks
 
