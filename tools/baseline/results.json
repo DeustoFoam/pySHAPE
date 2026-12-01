@@ -1,5 +1,5 @@
 {
- "batch_summary_header": "source_file,surface_area [input_units^2],volume [input_units^3],sphericity_wadell,convexity,orientation_C,orientation_F,orientation_E,axis_S [input_units],axis_I [input_units],axis_L [input_units],sphericity_krumbein,potticary_flatness,potticary_elongation,kongfonseca_flatness,kongfonseca_elongation,angelidakis_flatness,angelidakis_elongation,zingg_SI,zingg_IL,reader,warnings",
+ "batch_summary_header": "source_file,surface_area [input_units^2],volume [input_units^3],sphericity_wadell,convexity,orientation_C,orientation_F,orientation_E,axis_S [input_units],axis_I [input_units],axis_L [input_units],sphericity_krumbein,potticary_flatness,potticary_elongation,kongfonseca_flatness,kongfonseca_elongation,angelidakis_flatness,angelidakis_elongation,zingg_SI,zingg_IL,form_class [angelidakis],reader,warnings",
  "cases": {
   "cube|axes=fitted_ellipsoid": {
    "excluded": [],
@@ -4817,6 +4817,14 @@
      ""
     ],
     [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -5174,6 +5182,14 @@
     ],
     [
      "pyshape_version",
+     ""
+    ],
+    [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
      ""
     ],
     [
@@ -5585,6 +5601,14 @@
      ""
     ],
     [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -5990,6 +6014,14 @@
     ],
     [
      "pyshape_version",
+     ""
+    ],
+    [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
      ""
     ],
     [
@@ -6414,6 +6446,14 @@
      ""
     ],
     [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -6819,6 +6859,14 @@
     ],
     [
      "pyshape_version",
+     ""
+    ],
+    [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
      ""
     ],
     [
@@ -7230,6 +7278,14 @@
      ""
     ],
     [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -7638,6 +7694,14 @@
      ""
     ],
     [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -8043,6 +8107,14 @@
     ],
     [
      "pyshape_version",
+     ""
+    ],
+    [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
      ""
     ],
     [
@@ -8455,6 +8527,14 @@
      ""
     ],
     [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -8861,6 +8941,14 @@
     ],
     [
      "pyshape_version",
+     ""
+    ],
+    [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
      ""
     ],
     [
@@ -9273,6 +9361,14 @@
      ""
     ],
     [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -9679,6 +9775,14 @@
     ],
     [
      "pyshape_version",
+     ""
+    ],
+    [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
      ""
     ],
     [
@@ -10091,6 +10195,14 @@
      ""
     ],
     [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -10497,6 +10609,14 @@
     ],
     [
      "pyshape_version",
+     ""
+    ],
+    [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
      ""
     ],
     [
@@ -10909,6 +11029,14 @@
      ""
     ],
     [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -11315,6 +11443,14 @@
     ],
     [
      "pyshape_version",
+     ""
+    ],
+    [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
      ""
     ],
     [
@@ -11740,6 +11876,14 @@
      ""
     ],
     [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -12162,6 +12306,14 @@
      ""
     ],
     [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -12568,6 +12720,14 @@
     ],
     [
      "pyshape_version",
+     ""
+    ],
+    [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
      ""
     ],
     [
@@ -12980,6 +13140,14 @@
      ""
     ],
     [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -13389,6 +13557,14 @@
      ""
     ],
     [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -13795,6 +13971,14 @@
     ],
     [
      "pyshape_version",
+     ""
+    ],
+    [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
      ""
     ],
     [
@@ -14220,6 +14404,14 @@
      ""
     ],
     [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -14642,6 +14834,14 @@
      ""
     ],
     [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -15048,6 +15248,14 @@
     ],
     [
      "pyshape_version",
+     ""
+    ],
+    [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
      ""
     ],
     [
@@ -15460,6 +15668,14 @@
      ""
     ],
     [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -15869,6 +16085,14 @@
      ""
     ],
     [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -16275,6 +16499,14 @@
     ],
     [
      "pyshape_version",
+     ""
+    ],
+    [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
      ""
     ],
     [
@@ -16697,6 +16929,14 @@
     ],
     [
      "pyshape_version",
+     ""
+    ],
+    [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
      ""
     ],
     [
@@ -17126,6 +17366,14 @@
      ""
     ],
     [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -17528,6 +17776,14 @@
      ""
     ],
     [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -17879,6 +18135,14 @@
     ],
     [
      "pyshape_version",
+     ""
+    ],
+    [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
      ""
     ],
     [
@@ -18281,6 +18545,14 @@
     ],
     [
      "pyshape_version",
+     ""
+    ],
+    [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
      ""
     ],
     [
@@ -18696,6 +18968,14 @@
      ""
     ],
     [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -19095,6 +19375,14 @@
     ],
     [
      "pyshape_version",
+     ""
+    ],
+    [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
      ""
     ],
     [
@@ -19501,6 +19789,14 @@
      ""
     ],
     [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -19853,6 +20149,14 @@
     ],
     [
      "pyshape_version",
+     ""
+    ],
+    [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
      ""
     ],
     [
@@ -20259,6 +20563,14 @@
      ""
     ],
     [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -20655,6 +20967,14 @@
     ],
     [
      "pyshape_version",
+     ""
+    ],
+    [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
      ""
     ],
     [
@@ -21067,6 +21387,14 @@
      ""
     ],
     [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -21473,6 +21801,14 @@
     ],
     [
      "pyshape_version",
+     ""
+    ],
+    [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
      ""
     ],
     [
@@ -21885,6 +22221,14 @@
      ""
     ],
     [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
+     ""
+    ],
+    [
      "surface_area",
      "input_units^2"
     ],
@@ -22291,6 +22635,14 @@
     ],
     [
      "pyshape_version",
+     ""
+    ],
+    [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
      ""
     ],
     [
@@ -22713,6 +23065,14 @@
     ],
     [
      "pyshape_version",
+     ""
+    ],
+    [
+     "form_classification",
+     ""
+    ],
+    [
+     "form_class",
      ""
     ],
     [

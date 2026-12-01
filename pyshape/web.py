@@ -81,6 +81,11 @@ class AnalysisResponse(BaseModel):
                           "cavity, inside two a solid island).")
     convex_hull: bool = Field(False, description="True when the convex hull of the particle "
                               "was analysed instead of the particle.")
+    form_classification: str = Field("angelidakis", description="How the Zingg diagram is "
+                                     "divided into form classes: `angelidakis` (Angelidakis et "
+                                     "al. 2022) or `zingg` (Zingg 1935).")
+    form_class: Optional[str] = Field(None, description="flat, compact, bladed or elongated "
+                                      "(None without S, I, L).")
     source_details: dict[str, object] = Field(
         default_factory=dict, description="Where the particle comes from: for a grain of a "
         "labelled image or scan, its label, class, voxel size, meshing, voxel count, size in "
@@ -188,6 +193,7 @@ FILE_DOC = (f"Mesh file, up to {MAX_UPLOAD_BYTES // 2**20} MiB: STL (ASCII or bi
             "pySHAPE's built-in parser, no extra package needed), or OBJ, PLY, OFF, GLB, 3MF or "
             f"DAE (read by trimesh). The reader is chosen by the extension ({ACCEPTED}, any "
             "case) and returned as `reader`.")
+CLASSIFICATION_DOC = ("Form classes of the Zingg diagram: `angelidakis` (Angelidakis et al. 2022; default) or `zingg` (Zingg 1935, limits at 2/3).")
 
 API_DESCRIPTION = f"""
 Three-dimensional particle shape analysis: the same results as the pySHAPE Python
@@ -265,7 +271,7 @@ def _glb_external_references(path: Path) -> list[str]:
 
 def _analyze_upload(
     file: UploadFile, units: str, axes: str = "pca", output_units: str = "m",
-    cavities: str = "fill", convex_hull: bool = False,
+    cavities: str = "fill", convex_hull: bool = False, classification: str = "angelidakis",
 ) -> tuple[AnalysisResult, np.ndarray, np.ndarray]:
     name = (file.filename or "").replace("\\", "/").rsplit("/", 1)[-1]
     # The reader is chosen by the extension (io.load_geometry); every mesh is
@@ -320,7 +326,7 @@ def _analyze_upload(
         try:
             result = analyze_mesh(
                 geometry.nodes, geometry.faces, units=units, axes=axes, output_units=output_units,
-                cavities=cavities, convex_hull=convex_hull,
+                cavities=cavities, convex_hull=convex_hull, classification=classification,
             )
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
@@ -489,12 +495,14 @@ def create_app() -> FastAPI:
         keys: Optional[str] = Form(None, description="With `include_csv`: " + KEYS_DOC),
         cavities: str = Form("fill", description=CAVITIES_DOC, **_choices(CAVITY_MODES)),
         convex_hull: bool = Form(False, description=HULL_DOC),
+        classification: str = Form("angelidakis", description=CLASSIFICATION_DOC,
+                                   **_choices(["angelidakis", "zingg"])),
     ) -> dict[str, object]:
         """Returns every result of the particle as a record with key, label, group,
         value, unit and, when unavailable, the reason, together with the units and
         method used. The records match `pyshape.analyze_file(...).to_dict()`."""
         result, nodes, faces = _analyze_upload(file, units, axes, output_units, cavities,
-                                               convex_hull)
+                                               convex_hull, classification)
         payload = result.to_dict()
         if include_preview:
             payload["preview"] = _preview(nodes, faces, cavities)
@@ -528,10 +536,13 @@ def create_app() -> FastAPI:
                                  **_choices(["same", *OUTPUT_UNITS])),
         cavities: str = Form("fill", description=CAVITIES_DOC, **_choices(CAVITY_MODES)),
         convex_hull: bool = Form(False, description=HULL_DOC),
+        classification: str = Form("angelidakis", description=CLASSIFICATION_DOC,
+                                   **_choices(["angelidakis", "zingg"])),
     ) -> Response:
         """Returns the selected results as a CSV file (`results.csv`), as written by
         `AnalysisResult.to_csv`. Units use plain ASCII (`mm^2`, `um`)."""
-        result, _, _ = _analyze_upload(file, units, axes, output_units, cavities, convex_hull)
+        result, _, _ = _analyze_upload(file, units, axes, output_units, cavities, convex_hull,
+                                       classification)
         try:
             text = result.to_csv(None if keys is None else keys.split(","))
         except ValueError as exc:

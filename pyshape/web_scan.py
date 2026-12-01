@@ -294,6 +294,9 @@ class AnalyzeRequest(BaseModel):
     axes: str = Field("pca", json_schema_extra={"enum": list(AXES_METHODS)})
     cavities: str = Field("fill", json_schema_extra={"enum": list(CAVITY_MODES)})
     convex_hull: bool = False
+    classification: Literal["angelidakis", "zingg"] = Field(
+        "angelidakis", description="Form classes of the Zingg diagram: Angelidakis et al. "
+        "(2022) or Zingg (1935).")
     exclude_border: bool = False
     min_voxels: int = Field(1, ge=1)
     keys: Optional[list[str]] = None
@@ -789,6 +792,7 @@ def make_router(jobs: ScanJobs) -> APIRouter:
                     job.labels, request.voxel_size, units=request.units,
                     output_units=request.output_units, axes=request.axes,
                     cavities=request.cavities, convex_hull=request.convex_hull,
+                    classification=request.classification,
                     min_voxels=request.min_voxels, exclude_border=request.exclude_border,
                     label_classes=job.label_classes, ignored=job.ignored,
                     source_name=source_name, progress=report,
@@ -823,6 +827,7 @@ def make_router(jobs: ScanJobs) -> APIRouter:
                         "STL files kept": request.stl},
             "Analysis": {"principal dimensions": request.axes, "pores (cavities)": request.cavities,
                          "convex hull analysed instead": request.convex_hull,
+                         "form classes (Zingg diagram)": request.classification,
                          "output units": request.output_units},
             "Result": {"grains analysed": len(analysed),
                        "grains skipped": sum(1 for g in grains if g.skipped),

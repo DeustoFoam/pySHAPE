@@ -47,11 +47,16 @@ def settings_text(title: str, sections: dict[str, dict[str, object]]) -> str:
 
 
 def analysis_settings(*, units: str, output_units: str, axes: str, cavities: str,
-                      convex_hull: bool, keys=None) -> dict[str, object]:
+                      convex_hull: bool, keys=None,
+                      classification: str = "angelidakis") -> dict[str, object]:
     """The ``Analysis`` section of a settings file."""
+    from .form import FORM_CLASSIFICATIONS
+
     return {"input units": units, "output units": output_units,
             "principal dimensions (S, I, L)": axes, "pores (cavities)": cavities,
             "convex hull analysed instead": convex_hull,
+            "form classes (Zingg diagram)": f"{classification}: "
+                                            f"{FORM_CLASSIFICATIONS[classification]}",
             "results in the CSV files": "standard selection" if keys is None else ", ".join(keys)}
 
 
@@ -137,7 +142,7 @@ def summary_csv_text(
     for key in keys:
         unit = unit_label(key, first.input_units, ascii=True, output_units=first.output_units)
         header.append(f"{key} [{unit}]" if unit else key)
-    header += ["reader", "warnings"]
+    header += [f"form_class [{first.form_classification}]", "reader", "warnings"]
     stream = StringIO(newline="")
     writer = csv.writer(stream)
     writer.writerow(header)
@@ -147,7 +152,7 @@ def summary_csv_text(
             [name]
             + [_detail_text(result.source_details.get(k)) for k in details]
             + ["" if values.get(key) is None else values[key] for key in keys]
-            + [result.reader or "", " | ".join(result.warnings)]
+            + [result.form_class or "", result.reader or "", " | ".join(result.warnings)]
         )
     return stream.getvalue()
 
@@ -168,6 +173,7 @@ def analyze_folder(
     strict_stl: bool = False,
     cavities: str = "fill",
     convex_hull: bool = False,
+    classification: str = "angelidakis",
 ) -> BatchResult:
     """Analyse every supported particle file in ``folder``.
 
@@ -203,7 +209,7 @@ def analyze_folder(
         try:
             item.result = analyze_file(
                 path, units=units, axes=axes, output_units=output_units, strict_stl=strict_stl,
-                cavities=cavities, convex_hull=convex_hull,
+                cavities=cavities, convex_hull=convex_hull, classification=classification,
             )
             if write_csv:
                 text = item.result.to_csv(keys)
@@ -227,7 +233,8 @@ def analyze_folder(
                       "analysed": len(batch.succeeded), "failed": len(batch.failed),
                       "one CSV per particle": write_csv, "summary": bool(summary)},
             "Analysis": analysis_settings(units=units, output_units=output_units, axes=axes,
-                                          cavities=cavities, convex_hull=convex_hull, keys=keys),
+                                          cavities=cavities, convex_hull=convex_hull, keys=keys,
+                                          classification=classification),
         }), encoding="utf-8")
     if summary and batch.succeeded:
         batch.summary_path = folder / SUMMARY_NAME
@@ -269,6 +276,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--convex-hull", action="store_true",
                         help="analyse the convex hull of each particle instead of the "
                              "particle (needs scipy)")
+    parser.add_argument("--classification", default="angelidakis",
+                        choices=["angelidakis", "zingg"], help="form classes of the Zingg diagram in the CSV files: angelidakis (Angelidakis et al. 2022; default) or zingg (Zingg 1935, 2/3 limits)")
     parser.add_argument("--strict-stl", action="store_true",
                         help="read STL files only with the built-in parser: a file it "
                              "rejects fails instead of being retried with trimesh")
@@ -291,6 +300,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             write_csv=choice != "summary", summary=choice != "particles", progress=report,
             strict_stl=args.strict_stl,
             cavities=args.cavities, convex_hull=args.convex_hull,
+            classification=args.classification,
         )
     except (ValueError, NotADirectoryError) as exc:
         parser.error(str(exc))

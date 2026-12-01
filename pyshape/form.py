@@ -154,6 +154,46 @@ def form_parameters_angelidakis_et_al(S: float, I: float, L: float) -> Tuple[flo
     return float(flatness), float(elongation)
 
 
+#: The four form classes of the Zingg diagram, in Zingg's (1935) order.
+FORM_CLASSES = ("flat", "compact", "bladed", "elongated")
+#: Ways to divide the Zingg diagram (I/L against S/I) into the four classes.
+FORM_CLASSIFICATIONS = {
+    "angelidakis": "Angelidakis et al. (2022): flatness and elongation (Eq. 5) above 0.2",
+    "zingg": "Zingg (1935): S/I and I/L below 2/3",
+}
+ANGELIDAKIS_LIMIT = 0.2   # at S/I = I/L = 2/3 both indices are 0.19 (0.2 in the paper's text)
+ZINGG_LIMIT = 2.0 / 3.0
+
+
+def form_class(S: float, I: float, L: float, classification: str = "angelidakis") -> str:
+    """Form class of a particle: ``"flat"``, ``"compact"``, ``"bladed"`` or ``"elongated"``.
+
+    Both classifications use the Zingg diagram. ``"zingg"`` (Zingg, 1935)
+    divides it at S/I = 2/3 and I/L = 2/3. ``"angelidakis"`` (Angelidakis et
+    al., 2022, Fig. 6a; the default) divides it where their flatness or
+    elongation (:func:`form_parameters_angelidakis_et_al`) is 0.2: the compact
+    region is nearly the same (at S/I = I/L = 2/3 both indices are 0.192,
+    which the paper rounds to 0.2, so its corner lies slightly inside
+    Zingg's), but very flat or very elongated particles that the Zingg
+    boundaries call bladed become flat or elongated. A particle above
+    the flatness limit only is flat, above the elongation limit only
+    elongated, above both bladed, and compact otherwise (a value on a
+    boundary counts as compact).
+    """
+    if classification not in FORM_CLASSIFICATIONS:
+        raise ValueError(f"classification must be one of {', '.join(FORM_CLASSIFICATIONS)}")
+    if not (L > 0 and I > 0 and S >= 0):
+        raise ValueError("dimensions must be positive")
+    if classification == "zingg":
+        flat, elongated = S / I < ZINGG_LIMIT, I / L < ZINGG_LIMIT
+    else:
+        flatness, elongation = form_parameters_angelidakis_et_al(S, I, L)
+        flat, elongated = flatness > ANGELIDAKIS_LIMIT, elongation > ANGELIDAKIS_LIMIT
+    if flat and elongated:
+        return "bladed"
+    return "flat" if flat else "elongated" if elongated else "compact"
+
+
 def form_parameters_zingg(S: float, I: float, L: float) -> Tuple[float, float]:
     c_over_b = S / I if I != 0 else 0.0
     b_over_a = I / L if L != 0 else 0.0

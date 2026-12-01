@@ -107,6 +107,10 @@
      "choices": "list(CAVITY_MODES)",
      "default": "'fill'"
     },
+    "--classification": {
+     "choices": "['angelidakis', 'zingg']",
+     "default": "'angelidakis'"
+    },
     "--convex-hull": {
      "action": "'store_true'"
     },
@@ -192,6 +196,10 @@
     "--class": {
      "action": "'append'",
      "default": "[]"
+    },
+    "--classification": {
+     "choices": "['angelidakis', 'zingg']",
+     "default": "'angelidakis'"
     },
     "--convex-hull": {
      "action": "'store_true'"
@@ -439,9 +447,24 @@
      "default": "field(default_factory=dict)",
      "kind": "positional_or_keyword",
      "name": "source_details"
+    },
+    {
+     "annotation": "str",
+     "default": "'angelidakis'",
+     "kind": "positional_or_keyword",
+     "name": "form_classification"
     }
    ],
    "returns": null
+  },
+  "analysis.AnalysisResult.form_class": {
+   "bases": [],
+   "deprecated": null,
+   "exported": true,
+   "interface": false,
+   "kind": "property",
+   "params": [],
+   "returns": "Optional[str]"
   },
   "analysis.AnalysisResult.metadata_rows": {
    "bases": [],
@@ -617,6 +640,12 @@
      "default": "False",
      "kind": "keyword_only",
      "name": "convex_hull"
+    },
+    {
+     "annotation": "str",
+     "default": "'angelidakis'",
+     "kind": "keyword_only",
+     "name": "classification"
     }
    ],
    "returns": "AnalysisResult"
@@ -669,6 +698,12 @@
      "default": "False",
      "kind": "keyword_only",
      "name": "convex_hull"
+    },
+    {
+     "annotation": "str",
+     "default": "'angelidakis'",
+     "kind": "keyword_only",
+     "name": "classification"
     }
    ],
    "returns": "AnalysisResult"
@@ -1064,6 +1099,12 @@
      "default": "None",
      "kind": "keyword_only",
      "name": "keys"
+    },
+    {
+     "annotation": "str",
+     "default": "'angelidakis'",
+     "kind": "keyword_only",
+     "name": "classification"
     }
    ],
    "returns": "dict[str, object]"
@@ -1158,6 +1199,12 @@
      "default": "False",
      "kind": "keyword_only",
      "name": "convex_hull"
+    },
+    {
+     "annotation": "str",
+     "default": "'angelidakis'",
+     "kind": "keyword_only",
+     "name": "classification"
     }
    ],
    "returns": "BatchResult"
@@ -1863,6 +1910,40 @@
     }
    ],
    "returns": "float"
+  },
+  "form.form_class": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "float",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "S"
+    },
+    {
+     "annotation": "float",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "I"
+    },
+    {
+     "annotation": "float",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "L"
+    },
+    {
+     "annotation": "str",
+     "default": "'angelidakis'",
+     "kind": "positional_or_keyword",
+     "name": "classification"
+    }
+   ],
+   "returns": "str"
   },
   "form.form_functions_1": {
    "bases": [],
@@ -3973,6 +4054,12 @@
      "default": "False",
      "kind": "keyword_only",
      "name": "convex_hull"
+    },
+    {
+     "annotation": "str",
+     "default": "'angelidakis'",
+     "kind": "keyword_only",
+     "name": "classification"
     },
     {
      "annotation": "Optional[Iterable[int]]",

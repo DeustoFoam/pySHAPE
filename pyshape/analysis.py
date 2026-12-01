@@ -175,6 +175,19 @@ class AnalysisResult:
     cavities: str = "fill"
     convex_hull: bool = False
     source_details: dict[str, object] = field(default_factory=dict)
+    form_classification: str = "angelidakis"
+
+    @property
+    def form_class(self) -> Optional[str]:
+        """Form class from S, I, L by ``form_classification`` (None without S, I, L)."""
+        from .form import form_class
+
+        values = self.values
+        try:
+            return form_class(values.get("axis_S"), values.get("axis_I"), values.get("axis_L"),
+                              self.form_classification)
+        except (TypeError, ValueError):
+            return None
 
     def metadata_rows(self) -> list[tuple[str, str, str]]:
         """CSV rows after ``source_file``: the ``source_details`` (one row each),
@@ -194,7 +207,9 @@ class AnalysisResult:
         rows.extend(("warning", text, "") for text in self.warnings)
         rows += [("input_units", self.input_units, ""), ("output_units", self.output_units, ""),
                  ("axes_method", self.axes_method, ""), ("cavities", self.cavities, ""),
-                 ("pyshape_version", __version__, "")]
+                 ("pyshape_version", __version__, ""),
+                 ("form_classification", self.form_classification, ""),
+                 ("form_class", self.form_class or "", "")]
         return rows
 
     @property
@@ -203,8 +218,8 @@ class AnalysisResult:
         return {metric.key: metric.value for metric in self.metrics}
 
     def to_dict(self) -> dict[str, object]:
-        """Return JSON-compatible metadata and full metric records."""
-        return asdict(self)
+        """Return JSON-compatible metadata and full metric records (and ``form_class``)."""
+        return {**asdict(self), "form_class": self.form_class}
 
     def to_csv(self, keys: Optional[Iterable[str]] = None) -> str:
         """Export available results using stable metric keys.
@@ -535,6 +550,7 @@ def compute_metrics(
 def analyze_mesh(
     nodes: ArrayLike, faces: ArrayLike, *, units: str = "as-is", axes: str = "pca",
     output_units: str = "m", cavities: str = "fill", convex_hull: bool = False,
+    classification: str = "angelidakis",
 ) -> AnalysisResult:
     """Analyze arrays; explicit physical units convert lengths to metres.
 
@@ -551,6 +567,10 @@ def analyze_mesh(
     openings look like small gaps, which ``pyshape-repair`` can close, or like
     holes. The mesh itself is analysed as given.
     """
+    from .form import FORM_CLASSIFICATIONS
+
+    if classification not in FORM_CLASSIFICATIONS:
+        raise ValueError(f"classification must be one of {', '.join(FORM_CLASSIFICATIONS)}")
     resolve_output_units(units if units == "as-is" else "m", output_units)  # validate early
     raw_vertices, indices = validate_mesh(nodes, faces)
     vertices, scale = scale_nodes(raw_vertices, units)
@@ -560,7 +580,7 @@ def analyze_mesh(
     result = AnalysisResult(
         metrics, input_units=units, scale_factor=scale, axes_method=axes,
         output_units=effective, output_scale=factor, cavities=cavities,
-        convex_hull=convex_hull,
+        convex_hull=convex_hull, form_classification=classification,
     )
     if not convex_hull and any(m.key == "volume" and m.error == _NOT_CLOSED for m in metrics):
         note = open_mesh_warning(raw_vertices, indices)
@@ -572,6 +592,7 @@ def analyze_mesh(
 def analyze_file(
     path: str | Path, *, units: str = "as-is", axes: str = "pca", output_units: str = "m",
     strict_stl: bool = False, cavities: str = "fill", convex_hull: bool = False,
+    classification: str = "angelidakis",
 ) -> AnalysisResult:
     """Load and analyze a supported mesh file; no GUI or server is needed.
 
@@ -584,7 +605,7 @@ def analyze_file(
     geometry = load_geometry(path, strict_stl=strict_stl)
     result = analyze_mesh(
         geometry.nodes, geometry.faces, units=units, axes=axes, output_units=output_units,
-        cavities=cavities, convex_hull=convex_hull,
+        cavities=cavities, convex_hull=convex_hull, classification=classification,
     )
     return attach_source(result, geometry)
 

@@ -471,7 +471,8 @@ def _mesh_and_analyse(mask, size, origin, options, stl_path, label, keep_meshes)
 def analyze_labels(
     labels: LabelImage | np.ndarray, voxel_size: Optional[VoxelSize] = None, *,
     units: str = "as-is", output_units: str = "m", axes: str = "pca", cavities: str = "fill",
-    convex_hull: bool = False, label_ids: Optional[Iterable[int]] = None, min_voxels: int = 1,
+    convex_hull: bool = False, classification: str = "angelidakis",
+    label_ids: Optional[Iterable[int]] = None, min_voxels: int = 1,
     exclude_border: bool = False, stl_dir: Optional[str | Path] = None, prefix: str = "grain_",
     keep_meshes: bool = False, source_name: Optional[str] = None,
     label_classes: Optional[dict[int, str]] = None, ignored: Optional[np.ndarray] = None,
@@ -535,7 +536,7 @@ def analyze_labels(
         "meshing": MESHING_DESCRIPTION,
     }
     options = dict(units=units, axes=axes, output_units=output_units, cavities=cavities,
-                   convex_hull=convex_hull)
+                   convex_hull=convex_hull, classification=classification)
 
     def prepared():
         """Each grain with its measurements, and the meshing task unless it is skipped."""
@@ -737,6 +738,7 @@ def _write_settings(path, args, source, image, segmentation, grains, choice, sec
     sections["Analysis"] = {
         **analysis_settings(units=args.units, output_units=args.output_units, axes=args.axes,
                             cavities=args.cavities, convex_hull=args.convex_hull,
+                            classification=args.classification,
                             keys=None if args.keys is None else args.keys.split(",")),
         "meshing": MESHING_DESCRIPTION, "min. grain voxels": args.min_voxels,
         "grains touching the border left out": args.exclude_border,
@@ -801,6 +803,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--labels", help="comma-separated label IDs to analyse (default: all)")
     parser.add_argument("--min-voxels", type=int, default=1,
                         help="skip grains with fewer voxels (default: 1)")
+    parser.add_argument("--classification", default="angelidakis",
+                        choices=["angelidakis", "zingg"], help="form classes of the Zingg diagram in the CSV files: angelidakis (Angelidakis et al. 2022; default) or zingg (Zingg 1935, 2/3 limits)")
     parser.add_argument("--workers", type=int, default=None,
                         help="processes that analyse the grains (default: all cores but one)")
     parser.add_argument("--exclude-border", action="store_true",
@@ -881,6 +885,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         grains = analyze_labels(
             image, args.voxel_size, units=args.units, output_units=args.output_units,
             axes=args.axes, cavities=args.cavities, convex_hull=args.convex_hull,
+            classification=args.classification,
             label_ids=None if args.labels is None else [int(v) for v in args.labels.split(",")],
             min_voxels=args.min_voxels, exclude_border=args.exclude_border,
             stl_dir=out if args.export_stl else None, prefix=args.prefix,

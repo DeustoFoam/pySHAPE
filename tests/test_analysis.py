@@ -52,7 +52,7 @@ def test_public_api_and_result_shape(tetra_mesh):
     assert set(payload) == {
         "source_name", "input_units", "scale_factor", "axes_method", "metrics",
         "output_units", "output_scale", "reader", "reader_version", "warnings", "cavities",
-        "convex_hull", "source_details",
+        "convex_hull", "source_details", "form_classification", "form_class",
     }
     assert payload["axes_method"] == "pca"
     assert set(payload["metrics"][0]) == {
@@ -189,10 +189,11 @@ def test_csv_selection_and_default_export(tetra_mesh, tmp_path):
     assert rows[1] == ["source_file", result.source_name, ""]
     from pyshape import __version__
 
-    assert rows[2:7] == [["input_units", "as-is", ""], ["output_units", "as-is", ""],
+    assert rows[2:9] == [["input_units", "as-is", ""], ["output_units", "as-is", ""],
                          ["axes_method", "pca", ""], ["cavities", "fill", ""],
-                         ["pyshape_version", __version__, ""]]
-    assert [row[0] for row in rows[7:]] == ["surface_area", "volume"]
+                         ["pyshape_version", __version__, ""],
+                         ["form_classification", "angelidakis", ""], ["form_class", "flat", ""]]
+    assert [row[0] for row in rows[9:]] == ["surface_area", "volume"]
     assert "n_vertices" not in result.to_csv()
     path = tmp_path / "results.csv"
     result.write_csv(path, ["volume"])

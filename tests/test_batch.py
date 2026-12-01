@@ -82,13 +82,14 @@ def test_summary_and_keys(folder):
     batch = analyze_folder(folder, units="mm", output_units="mm", keys=["volume", "n_faces"],
                            summary=True, recursive=True)
     table = rows(batch.summary_path)
-    assert table[0] == ["source_file", "volume [mm^3]", "n_faces", "reader", "warnings"]
+    assert table[0] == ["source_file", "volume [mm^3]", "n_faces", "form_class [angelidakis]",
+                        "reader", "warnings"]
     assert [row[0] for row in table[1:]] == ["a_particle.STL", "b_particle.stl", "sub/c_particle.stl"]
     assert float(table[1][1]) == pytest.approx(batch.succeeded[0].result.values["volume"])
-    assert all(row[3:] == ["builtin-stl", ""] for row in table[1:])
+    assert all(row[4:] == ["builtin-stl", ""] for row in table[1:])
     assert [row[0] for row in rows(batch.succeeded[0].csv_path)[1:]] == [
         "source_file", "reader", "input_units", "output_units", "axes_method", "cavities",
-        "pyshape_version", "volume", "n_faces"]
+        "pyshape_version", "form_classification", "form_class", "volume", "n_faces"]
 
 
 def test_unknown_key_fails_each_file(folder):
@@ -129,3 +130,10 @@ def test_command_line_output_choice_and_settings_file(folder, option, particles,
     settings = (folder / SETTINGS_NAME).read_text(encoding="utf-8")
     assert settings.startswith("pySHAPE ") and "principal dimensions (S, I, L): min_volume" in settings
     assert f"summary: {'yes' if summary else 'no'}" in settings
+
+
+def test_command_line_classification(folder):
+    main([str(folder), "--classification", "zingg"])  # one file of the folder is broken
+    header = next(csv.reader(open(folder / SUMMARY_NAME, encoding="utf-8")))
+    assert "form_class [zingg]" in header
+    assert "form classes (Zingg diagram): zingg" in (folder / "pyshape_settings.txt").read_text(encoding="utf-8")
