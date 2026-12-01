@@ -2,7 +2,6 @@
 import json
 import math
 import os
-import sys
 
 import numpy as np
 import pytest
@@ -332,19 +331,19 @@ def test_processes_that_cannot_start(monkeypatch):
     assert sorted(seg.label_classes.values()) == ["heavy", "light", "light"]
 
 
-_MAIN_PROCESS = os.getpid()
-
-
 def _dies_in_a_worker(context, *args):
-    """Stands for a worker killed for lack of memory: it exits in any process but this one."""
+    """Stands for a worker killed for lack of memory: it exits in a worker process, and
+    segments the block in the main process (whatever the start method of the workers:
+    fork, forkserver or spawn, where a worker imports this module afresh)."""
+    import multiprocessing
+
     from pyshape import segment
 
-    if os.getpid() != _MAIN_PROCESS:
+    if multiprocessing.parent_process() is not None:
         os._exit(1)
     return segment._real_owned_grains(context, *args)
 
 
-@pytest.mark.skipif(sys.platform != "linux", reason="the workers must start by fork")
 def test_blocks_finish_here_when_a_worker_dies(monkeypatch):
     from pyshape import segment
 
