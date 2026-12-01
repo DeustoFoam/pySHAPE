@@ -39,6 +39,7 @@ from pydantic import BaseModel, Field
 from .analysis import OUTPUT_UNITS, UNIT_SCALES
 from .voxel import MESHING_DESCRIPTION
 from .bounding import AXES_METHODS
+from .form import FORM_CLASSIFICATIONS
 from .preprocess import CAVITY_MODES
 
 MAX_FILE_BYTES = 32 * 1024 * 1024
@@ -294,7 +295,7 @@ class AnalyzeRequest(BaseModel):
     axes: str = Field("pca", json_schema_extra={"enum": list(AXES_METHODS)})
     cavities: str = Field("fill", json_schema_extra={"enum": list(CAVITY_MODES)})
     convex_hull: bool = False
-    classification: Literal["angelidakis", "zingg"] = Field(
+    classification: Literal[tuple(FORM_CLASSIFICATIONS)] = Field(  # type: ignore[valid-type]
         "angelidakis", description="Form classes of the Zingg diagram: Angelidakis et al. "
         "(2022) or Zingg (1935).")
     exclude_border: bool = False
@@ -827,7 +828,8 @@ def make_router(jobs: ScanJobs) -> APIRouter:
                         "STL files kept": request.stl},
             "Analysis": {"principal dimensions": request.axes, "pores (cavities)": request.cavities,
                          "convex hull analysed instead": request.convex_hull,
-                         "form classes (Zingg diagram)": request.classification,
+                         "form classes (Zingg diagram)": f"{request.classification}: "
+                         f"{FORM_CLASSIFICATIONS[request.classification]}",
                          "output units": request.output_units},
             "Result": {"grains analysed": len(analysed),
                        "grains skipped": sum(1 for g in grains if g.skipped),

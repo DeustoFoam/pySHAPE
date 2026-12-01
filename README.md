@@ -198,13 +198,29 @@ preamble: they are plain tables that spreadsheets and `pandas.read_csv` read as
 they are, and the settings are in the separate text file. The principal
 dimensions S, I and L are among the default results.
 
+**Form classes.** Each particle's form class on the Zingg diagram (I/L against
+S/I) — `flat`, `compact`, `bladed` or `elongated` — is written to both CSVs:
+the `form_class` row of the per-particle CSV, after a `form_classification` row
+naming the scheme, and the `form_class [<scheme>]` column of the summary. By
+default the classes are those of Angelidakis et al. (2022): a particle is flat
+when their flatness (Eq. 5) is above 0.2, elongated when their elongation is,
+bladed when both are, and compact otherwise. `classification="zingg"`
+(`--classification zingg`) uses Zingg's (1935) boundaries at S/I = 2/3 and
+I/L = 2/3 instead. The two schemes nearly agree on compact particles (the
+Angelidakis compact region contains Zingg's, with a thin extra strip near its
+corner), but very flat or very elongated particles that Zingg calls bladed are
+flat or elongated for Angelidakis et al. `pyshape.form.form_class(S, I, L,
+classification)` gives the class of any S, I, L, and `result.form_class` that
+of an analysis.
+
 Options: `suffix` (added to each CSV name), `avoid_overwrite` (number new
 CSVs instead of overwriting, `--no-overwrite`), `recursive` (include
 subfolders), `summary` (write `pyshape_summary.csv` with one row per
 particle, with `reader` and `warnings` columns), `write_csv` (one CSV per
 particle; `write_csv=False, summary=False`: results only), `keys` (choose the
 metrics), `axes` (`--axes`), `cavities`
-(`--cavities keep`, see the contract below), `convex_hull` (`--convex-hull`)
+(`--cavities keep`, see the contract below), `convex_hull` (`--convex-hull`),
+`classification` (`--classification angelidakis|zingg`, the form classes above)
 and `strict_stl` (`--strict-stl`, see
 [Reading STL files](#reading-stl-files)). Warnings are in
 `item.result.warnings` and printed by the command.
@@ -644,8 +660,11 @@ python -m pyshape.web --host 127.0.0.1 --port 8000
 Open <http://127.0.0.1:8000>. The interface has two pages:
 
 - **Single particle** (`/`): upload a mesh file, choose input and output
-  units, the principal-dimensions method and the treatment of nested shells,
-  view grouped results, select descriptors, and download CSV. The interactive
+  units, the principal-dimensions method, the treatment of nested shells and
+  the form classes, view grouped results with the particle's form class,
+  select descriptors, and download CSV. A **Zingg** panel places the particle
+  on the Zingg diagram with the classes of both schemes (Angelidakis et al.
+  2022 tinted, Zingg 1935 dashed) and can be saved as a PNG image. The interactive
   mesh preview supports grab-and-turn dragging (the surface under the pointer
   follows it), zoom, an XYZ triad, auto-rotation and an opacity control
   (5–100 %, default 20 %). Each triangle is coloured by the side facing the
@@ -664,9 +683,14 @@ Open <http://127.0.0.1:8000>. The interface has two pages:
   `pyshape-batch` instead. Once the files are analysed, the **Histograms** tab
   shows the distribution of any result (equivalent diameter by default; also
   volume, Wadell and Krumbein sphericity, convexity, S, I, L, flatness,
-  elongation, ...) with its mean, median and range, and the **Zingg** tab the
-  Zingg diagram (I/L against S/I, with the spheres, discs, rods and blades of
-  Zingg, 1935); the Table tab keeps the list of files.
+  elongation, ...) with its mean, SD and range, and its cumulative curve with
+  D10, D50 and D90, by number or by volume (for the equivalent diameter, a
+  particle size distribution as from a sieve analysis). Each particle counts at
+  the middle of its own step of the curve, so D50 by number is the median. The
+  **Zingg** tab shows the Zingg diagram (I/L against S/I) with the form classes
+  Flat, Compact, Bladed and Elongated of the chosen scheme and their counts.
+  Every chart can be saved as a PNG image; the Table tab keeps the list of
+  files.
 
 **In-app help.** On both pages, hovering over a control or a result shows a
 one-line description. The **?** next to a control, or a click on a result's
@@ -819,10 +843,12 @@ python -m pytest -q tests
 Tests cover the public Python API, existing helpers, STL reading and its fallback,
 mesh preparation and solid unions, cavities (on the synthetic particles in
 `examples/assets/synthetic/`), the principal-dimension methods, unit
-conversion, explicit unavailable metrics, the help texts, the preview colours,
-HTTP responses, CSV output, batch analysis, bundled web assets and the audit
-baseline. Tests that need an optional extra (SciPy, manifold3d, FastAPI) are
-skipped without it. CI runs the suite and builds the distribution, then
+conversion, explicit unavailable metrics, the form classes, the help texts,
+the preview colours, HTTP responses, CSV output, batch analysis, bundled web
+assets and the audit baseline. `tests/test_charts_js.py` runs the chart code
+(D10/D50/D90 on known distributions, form classes) in headless Chrome,
+Chromium or Edge. Tests that need an optional extra (SciPy, manifold3d,
+FastAPI, scikit-image) or a browser are skipped without it. CI runs the suite and builds the distribution, then
 checks that the installed wheel imports and analyzes without UI dependencies.
 
 ### Checking that existing behaviour is preserved

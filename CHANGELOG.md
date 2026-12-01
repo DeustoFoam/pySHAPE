@@ -33,7 +33,7 @@ https://doi.org/10.5281/zenodo.24004678).
 - Result charts on the Batch and Scan pages: next to the results table, a
   **Histograms** tab (distribution of any result, equivalent diameter by
   default, with n, mean, SD, median, minimum and maximum; stacked by grain class
-  on the Scan page) and a **Zingg** tab (I/L against S/I with Zingg's four
+  on the Scan page) and a **Zingg** tab (I/L against S/I with the four form
   classes and their counts). Plain canvas in the new `charts.js`, no libraries.
 - Scan page: the histogram of grey values covers the whole range of the
   sample, in bins of whole grey values for integer scans (one per value for
@@ -64,6 +64,23 @@ https://doi.org/10.5281/zenodo.24004678).
   `axis_S`, `axis_I`, `axis_L` are now default results (summary columns
   included). `pyshape-voxel` passes `--min-voxels` to the segmentation too, as
   the Scan page does.
+- Form classes on the Zingg diagram (#38): each particle is flat, compact,
+  bladed or elongated after Angelidakis et al. (2022; flatness or elongation
+  above 0.2) by default, or Zingg (1935; S/I and I/L below 2/3) with
+  `classification="zingg"` (`--classification` for `pyshape-batch` and
+  `pyshape-voxel`, *Form classes* on the three pages, `classification` in the
+  HTTP API). New `pyshape.form.form_class` and `FORM_CLASSIFICATIONS`,
+  `AnalysisResult.form_class`. The per-particle CSV gains `form_classification`
+  and `form_class` rows, the summary a `form_class [<scheme>]` column, and the
+  scheme is recorded in `pyshape_settings.txt`. An unknown scheme is refused
+  before any file is analysed.
+- Charts (#38): the **Zingg** tab tints the regions of the chosen scheme, with a
+  choice between the two schemes; the **Histograms** tab adds the cumulative
+  curve of the selected result with D10, D50 and D90, by number or by volume,
+  also in its table (in place of the median); each chart has a PNG button. The
+  Single particle page has a **Zingg** panel with the particle on the diagram and
+  its class in both schemes. Help texts name the classes Flat, Compact, Bladed
+  and Elongated.
 - Grains analysed in parallel processes: `analyze_labels(..., workers=)`,
   `pyshape-voxel --workers` (default: all cores but one), and the Scan page;
   identical results, and the analysis falls back to one process if the workers

@@ -21,6 +21,7 @@ from .analysis import (
 )
 from . import descriptors
 from . import io as io_module
+from .form import FORM_CLASSIFICATIONS
 from .io import NATIVE_EXTENSIONS, SUPPORTED_EXTENSIONS, load_geometry
 from .preprocess import CAVITY_MODES, prepare_solid
 
@@ -193,7 +194,10 @@ FILE_DOC = (f"Mesh file, up to {MAX_UPLOAD_BYTES // 2**20} MiB: STL (ASCII or bi
             "pySHAPE's built-in parser, no extra package needed), or OBJ, PLY, OFF, GLB, 3MF or "
             f"DAE (read by trimesh). The reader is chosen by the extension ({ACCEPTED}, any "
             "case) and returned as `reader`.")
-CLASSIFICATION_DOC = ("Form classes of the Zingg diagram: `angelidakis` (Angelidakis et al. 2022; default) or `zingg` (Zingg 1935, limits at 2/3).")
+CLASSIFICATION_DOC = ("Form classes of the Zingg diagram (I/L against S/I), returned as "
+                      "`form_class`: `angelidakis` (Angelidakis et al. 2022, flatness or "
+                      "elongation above 0.2; default) or `zingg` (Zingg 1935, S/I and I/L "
+                      "divided at 2/3).")
 
 API_DESCRIPTION = f"""
 Three-dimensional particle shape analysis: the same results as the pySHAPE Python
@@ -496,7 +500,7 @@ def create_app() -> FastAPI:
         cavities: str = Form("fill", description=CAVITIES_DOC, **_choices(CAVITY_MODES)),
         convex_hull: bool = Form(False, description=HULL_DOC),
         classification: str = Form("angelidakis", description=CLASSIFICATION_DOC,
-                                   **_choices(["angelidakis", "zingg"])),
+                                   **_choices(FORM_CLASSIFICATIONS)),
     ) -> dict[str, object]:
         """Returns every result of the particle as a record with key, label, group,
         value, unit and, when unavailable, the reason, together with the units and
@@ -537,7 +541,7 @@ def create_app() -> FastAPI:
         cavities: str = Form("fill", description=CAVITIES_DOC, **_choices(CAVITY_MODES)),
         convex_hull: bool = Form(False, description=HULL_DOC),
         classification: str = Form("angelidakis", description=CLASSIFICATION_DOC,
-                                   **_choices(["angelidakis", "zingg"])),
+                                   **_choices(FORM_CLASSIFICATIONS)),
     ) -> Response:
         """Returns the selected results as a CSV file (`results.csv`), as written by
         `AnalysisResult.to_csv`. Units use plain ASCII (`mm^2`, `um`)."""

@@ -58,3 +58,19 @@ def test_synthetic_particles(name, angelidakis, zingg):
     if zingg is not None:
         assert analyze_file(SYNTHETIC / name, axes="min_volume", classification="zingg").form_class == zingg
     assert f"form_class,{angelidakis}," in result.to_csv()
+
+
+def test_zingg_compact_square_lies_inside_the_angelidakis_compact_region():
+    # The 0.2 boundaries meet on the diagonal at sqrt(3/7) < 2/3 and reach 2/3 only at I/L = 1.
+    corner = (3 / 7) ** 0.5
+    assert form_parameters_angelidakis_et_al(*dims(corner, corner))[0] == pytest.approx(0.2)
+    assert form_parameters_angelidakis_et_al(*dims(2 / 3, 1.0))[0] == pytest.approx(0.2)
+    grid = [(k + 0.5) / 200 for k in range(200)]
+    only_zingg = only_angelidakis = 0
+    for x in grid:
+        for y in grid:
+            a = form_class(*dims(y, x), "angelidakis") == "compact"
+            z = form_class(*dims(y, x), "zingg") == "compact"
+            only_zingg += z and not a
+            only_angelidakis += a and not z
+    assert only_zingg == 0 and 0 < only_angelidakis < 0.01 * len(grid) ** 2

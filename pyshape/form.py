@@ -165,23 +165,36 @@ ANGELIDAKIS_LIMIT = 0.2   # at S/I = I/L = 2/3 both indices are 0.19 (0.2 in the
 ZINGG_LIMIT = 2.0 / 3.0
 
 
+def check_classification(classification: str) -> None:
+    """Raise ``ValueError`` unless ``classification`` is a key of ``FORM_CLASSIFICATIONS``."""
+    if classification not in FORM_CLASSIFICATIONS:
+        raise ValueError(f"Unknown classification '{classification}'. "
+                         f"Choose one of: {', '.join(FORM_CLASSIFICATIONS)}")
+
+
 def form_class(S: float, I: float, L: float, classification: str = "angelidakis") -> str:
     """Form class of a particle: ``"flat"``, ``"compact"``, ``"bladed"`` or ``"elongated"``.
 
     Both classifications use the Zingg diagram. ``"zingg"`` (Zingg, 1935)
     divides it at S/I = 2/3 and I/L = 2/3. ``"angelidakis"`` (Angelidakis et
     al., 2022, Fig. 6a; the default) divides it where their flatness or
-    elongation (:func:`form_parameters_angelidakis_et_al`) is 0.2: the compact
-    region is nearly the same (at S/I = I/L = 2/3 both indices are 0.192,
-    which the paper rounds to 0.2, so its corner lies slightly inside
-    Zingg's), but very flat or very elongated particles that the Zingg
-    boundaries call bladed become flat or elongated. A particle above
-    the flatness limit only is flat, above the elongation limit only
-    elongated, above both bladed, and compact otherwise (a value on a
-    boundary counts as compact).
+    elongation (:func:`form_parameters_angelidakis_et_al`) is 0.2.
+
+    The compact regions nearly coincide, and the Angelidakis one is the
+    larger: at S/I = I/L = 2/3 both indices are 0.192 (the paper's text
+    rounds this to 0.2), below the limit, so Zingg's compact square lies
+    wholly inside the Angelidakis compact region. The Angelidakis boundaries
+    meet on the diagonal at S/I = I/L = sqrt(3/7) = 0.655 and reach 2/3 only
+    at I/L = 1 or S/I = 1, so they add a thin strip along the two inner edges
+    of Zingg's square, widest at its corner. Elsewhere the schemes differ
+    more: very flat or very elongated particles that the Zingg boundaries
+    call bladed become flat or elongated.
+
+    A particle above the flatness limit only is flat, above the elongation
+    limit only elongated, above both bladed, and compact otherwise (a value
+    on a boundary counts as compact).
     """
-    if classification not in FORM_CLASSIFICATIONS:
-        raise ValueError(f"classification must be one of {', '.join(FORM_CLASSIFICATIONS)}")
+    check_classification(classification)
     if not (L > 0 and I > 0 and S >= 0):
         raise ValueError("dimensions must be positive")
     if classification == "zingg":

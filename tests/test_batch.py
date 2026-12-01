@@ -137,3 +137,9 @@ def test_command_line_classification(folder):
     header = next(csv.reader(open(folder / SUMMARY_NAME, encoding="utf-8")))
     assert "form_class [zingg]" in header
     assert "form classes (Zingg diagram): zingg" in (folder / "pyshape_settings.txt").read_text(encoding="utf-8")
+
+
+def test_unknown_classification_is_refused_before_any_file(folder):
+    with pytest.raises(ValueError, match="classification 'sneed'"):
+        analyze_folder(folder, classification="sneed", summary=True)
+    assert not (folder / SUMMARY_NAME).exists() and not (folder / "pyshape_settings.txt").exists()

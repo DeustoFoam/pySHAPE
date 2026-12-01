@@ -15,6 +15,7 @@ from typing import Callable, Iterable, Optional
 
 from .analysis import AXES_LABELS, CAVITY_MODES, OUTPUT_UNITS, UNIT_SCALES, AnalysisResult, analyze_file, unit_label
 from .export import make_export_path
+from .form import check_classification
 from .io import SUPPORTED_EXTENSIONS
 
 SUMMARY_NAME = "pyshape_summary.csv"
@@ -177,8 +178,8 @@ def analyze_folder(
 ) -> BatchResult:
     """Analyse every supported particle file in ``folder``.
 
-    ``units``, ``axes``, ``output_units``, ``strict_stl``, ``cavities`` and
-    ``convex_hull`` are as in
+    ``units``, ``axes``, ``output_units``, ``strict_stl``, ``cavities``,
+    ``convex_hull`` and ``classification`` are as in
     :func:`pyshape.analyze_file` and apply to every file; warnings (e.g. an STL
     file read by the trimesh fallback) are in each item's ``result.warnings``. With ``write_csv`` (default) each result is
     written next to its input as ``<stem><suffix>.csv`` (``keys`` selects the
@@ -199,6 +200,7 @@ def analyze_folder(
         raise ValueError(
             f"Unknown output units '{output_units}'. Choose same or {', '.join(OUTPUT_UNITS)}"
         )
+    check_classification(classification)
     keys = None if keys is None else list(keys)
     folder = Path(folder)
     files = find_particle_files(folder, recursive=recursive)

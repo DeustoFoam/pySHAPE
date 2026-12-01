@@ -271,3 +271,51 @@ def test_descriptors_endpoint(client):
     for page in ["/", "/batch"]:
         assert "/static/help.js" in client.get(page).text
     assert "dataset.metric = metric.key" in client.get("/static/app.js").text
+
+
+def test_classification_reaches_results_and_csv(client, stl_path):
+    from pyshape.form import FORM_CLASSIFICATIONS
+
+    files = {"file": (stl_path.name, stl_path.read_bytes())}
+    for classification in FORM_CLASSIFICATIONS:
+        result = client.post("/api/analyze", files=files,
+                             data={"classification": classification}).json()
+        expected = analyze_file(stl_path, classification=classification)
+        assert result["form_classification"] == classification
+        assert result["form_class"] == expected.form_class
+        text = client.post("/api/export", files=files,
+                           data={"classification": classification}).text
+        assert f"form_classification,{classification}," in text
+    assert client.post("/api/analyze", files=files,
+                       data={"classification": "sneed"}).status_code == 422
+    schema = client.get("/openapi.json").json()
+    assert "angelidakis" in str(schema)
+
+
+def test_pages_offer_the_form_classes_and_chart_controls():
+    """The pages wire charts.js (#38): Form classes setting sent to the server, cumulative
+    curve, scheme choice, PNG buttons, and the Zingg panel of the Single particle page."""
+    import re
+    from pathlib import Path
+
+    from pyshape.form import FORM_CLASSIFICATIONS
+
+    static = Path(web.__file__).with_name("static")
+    page = {name: (static / name).read_text(encoding="utf-8")
+            for name in ("index.html", "batch.html", "scan.html", "app.js", "batch.js", "scan.js")}
+    for name in ("index.html", "batch.html", "scan.html"):
+        options = re.search(r'<select id="classification">(.*?)</select>', page[name], re.S).group(1)
+        assert re.findall(r'value="([a-z]+)"', options) == list(FORM_CLASSIFICATIONS), name
+    for name in ("app.js", "batch.js", "scan.js"):
+        assert re.search(r'classification[:"]', page[name]), name
+    assert 'data.append("classification"' in page["app.js"] and "particleZingg(" in page["app.js"]
+    assert "/static/charts.js" in page["index.html"] and 'id="zingg"' in page["index.html"]
+    for name in ("batch.html", "scan.html"):
+        for element in ('id="result-cumulative"', 'id="result-cumulative-readout"',
+                        'id="result-weight"', 'id="result-classification"'):
+            assert element in page[name], (name, element)
+        assert sorted(re.findall(r'data-save="([a-z-]+)"', page[name])) == [
+            "result-cumulative", "result-histogram", "result-zingg"], name
+    # batch.js writes the settings file in the browser, as pyshape.batch does
+    listed = dict(re.findall(r'^  (\w+): "([^"]+)",$', page["batch.js"], re.M))
+    assert {k: listed[k] for k in FORM_CLASSIFICATIONS} == FORM_CLASSIFICATIONS

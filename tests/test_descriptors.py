@@ -78,18 +78,20 @@ def _web_control_names(page):
     (_web_control_names("index.html"), {"file", "input_units", "output_units", "axes",
                                         "calculate", "results", "select_all", "select_none",
                                         "suffix", "export", "auto_rotate", "opacity",
-                                        "surface_sides", "cavities", "convex_hull"}),
+                                        "surface_sides", "cavities", "convex_hull",
+                                        "classification", "zingg_diagram"}),
     (_web_control_names("batch.html"), {"folder", "files", "recursive", "input_units",
                                         "output_units", "axes", "cavities", "convex_hull", "suffix", "csv_output", "run",
                                         "stop", "download_all", "result_histogram",
-                                        "zingg_diagram"}),
+                                        "result_cumulative", "zingg_diagram", "classification"}),
     (_web_control_names("scan.html"), {"scan_files", "voxel_size", "input_units", "grey_classes",
                                        "region", "smoothing", "min_region", "split", "h_maxima",
                                        "min_voxels", "segment", "output_units", "axes",
                                        "cavities", "exclude_border", "convex_hull",
                                        "analyse_grains", "section_view", "preview_pick",
                                        "keep_stl", "csv_output", "work_folder", "memory_limit", "export_meshes",
-                                       "result_histogram", "zingg_diagram"}),
+                                       "result_histogram", "result_cumulative", "zingg_diagram",
+                                       "classification"}),
 ], ids=["desktop", "web-single", "web-batch", "web-scan"])
 def test_every_control_has_help(names, expected):
     assert names == expected

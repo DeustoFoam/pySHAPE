@@ -567,10 +567,9 @@ def analyze_mesh(
     openings look like small gaps, which ``pyshape-repair`` can close, or like
     holes. The mesh itself is analysed as given.
     """
-    from .form import FORM_CLASSIFICATIONS
+    from .form import check_classification
 
-    if classification not in FORM_CLASSIFICATIONS:
-        raise ValueError(f"classification must be one of {', '.join(FORM_CLASSIFICATIONS)}")
+    check_classification(classification)
     resolve_output_units(units if units == "as-is" else "m", output_units)  # validate early
     raw_vertices, indices = validate_mesh(nodes, faces)
     vertices, scale = scale_nodes(raw_vertices, units)

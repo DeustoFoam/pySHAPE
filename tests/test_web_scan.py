@@ -125,6 +125,15 @@ def test_scan_workflow(client):
     assert analysed[0]["csv"].splitlines()[1] == "source_file,scan region z0:80 y0:90 x0:100,"
     assert result["summary_csv"].splitlines()[0].startswith("source_file,label,class,")
     assert "  principal dimensions: pca" in result["settings_text"].splitlines()
+    assert ("  form classes (Zingg diagram): angelidakis: Angelidakis et al. (2022)"
+            in result["settings_text"])
+    assert result["summary_csv"].splitlines()[0].count("form_class [angelidakis]") == 1
+    zingg = client.post(f"/api/scan/jobs/{job}/analyze",
+                        json={"voxel_size": [10, 10, 10], "classification": "zingg"}).json()
+    assert "form classes (Zingg diagram): zingg: Zingg (1935)" in zingg["settings_text"]
+    assert all(g["result"]["form_classification"] == "zingg" for g in zingg["grains"] if g["result"])
+    assert client.post(f"/api/scan/jobs/{job}/analyze",
+                       json={"voxel_size": [10, 10, 10], "classification": "x"}).status_code == 422
     assert client.get(f"/api/scan/jobs/{job}/progress").json()["stage"] == ""
 
     folder = client.app.state.scan_jobs.jobs[job].folder

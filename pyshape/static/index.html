@@ -7,6 +7,7 @@
   <link rel="icon" href="/static/pyshape-icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/style.css">
   <script src="/static/help.js" defer></script>
+  <script src="/static/charts.js" defer></script>
   <script src="/static/app.js" defer></script>
 </head>
 <body>
@@ -70,6 +71,11 @@
         <p class="hint">Keep: a shell inside another is a cavity (even-odd rule); mass
           properties then refer to the material, form to the outer surface.</p>
         <label class="check" data-help="convex_hull"><input id="convex-hull" type="checkbox"> Analyse the particle's convex hull (not the particle itself)</label>
+        <label for="classification" data-help="classification">Form classes (Zingg diagram)</label>
+        <select id="classification">
+          <option value="angelidakis">Angelidakis et al. (2022)</option>
+          <option value="zingg">Zingg (1935), limits at 2/3</option>
+        </select>
         <button id="analyze" type="submit" data-help="calculate">Calculate results</button>
       </form>
       <p id="status" role="status" aria-live="polite">Choose a mesh file to begin.</p>
@@ -114,6 +120,16 @@
             <tbody id="results"></tbody>
           </table>
         </div>
+      </section>
+      <section id="zingg-panel" aria-labelledby="zingg-heading" hidden>
+        <div class="preview-heading">
+          <h2 id="zingg-heading" data-help="zingg_diagram">Zingg diagram</h2>
+          <button id="zingg-save" type="button" class="small secondary" title="Save the diagram as a PNG image">PNG</button>
+        </div>
+        <p class="hint">The particle at I/L (across) and S/I (up). Solid lines and tinted regions:
+          the form classes of Angelidakis et al. (2022); dashed lines: those of Zingg (1935).</p>
+        <canvas id="zingg" class="chart square" role="img" aria-describedby="zingg-readout"></canvas>
+        <p id="zingg-readout" class="hint" aria-live="polite"></p>
       </section>
     </section>
   </main>

@@ -66,6 +66,11 @@
           <option value="keep">Inner shells are cavities (keep)</option>
         </select>
         <label class="check" data-help="convex_hull"><input id="convex-hull" type="checkbox"> Analyse each particle's convex hull (not the particle itself)</label>
+        <label for="classification" data-help="classification">Form classes (Zingg diagram)</label>
+        <select id="classification">
+          <option value="angelidakis">Angelidakis et al. (2022)</option>
+          <option value="zingg">Zingg (1935), limits at 2/3</option>
+        </select>
         <p class="hint">The same settings apply to every file. They work as on the
           single-particle page.</p>
         <label for="suffix" data-help="suffix">CSV filename suffix</label>
@@ -117,16 +122,42 @@
               <option value="auto">automatic</option>
               <option>5</option><option>10</option><option>20</option><option>40</option>
             </select>
+            <label for="result-weight" data-help="result_cumulative">Cumulative curve</label>
+            <select id="result-weight" class="inline">
+              <option value="number">by number</option>
+              <option value="volume">by volume (as a sieve analysis)</option>
+            </select>
           </div>
           <div id="result-histogram-legend" class="chart-legend"></div>
+          <div class="chart-heading">
+            <h3>Histogram</h3>
+            <button type="button" class="small secondary" data-save="result-histogram" title="Save the histogram as a PNG image">PNG</button>
+          </div>
           <canvas id="result-histogram" class="chart" tabindex="0" role="img" aria-describedby="result-histogram-readout"></canvas>
           <p id="result-histogram-readout" class="hint" aria-live="polite"></p>
+          <div class="chart-heading">
+            <h3>Cumulative curve</h3>
+            <button type="button" class="small secondary" data-save="result-cumulative" title="Save the cumulative curve as a PNG image">PNG</button>
+          </div>
+          <canvas id="result-cumulative" class="chart" role="img" aria-describedby="result-cumulative-readout"></canvas>
+          <p id="result-cumulative-readout" class="hint" aria-live="polite"></p>
           <div class="table-scroll"><table id="result-histogram-stats" class="chart-stats"></table></div>
         </div>
         <div id="result-panel-zingg" role="tabpanel" aria-labelledby="result-tab-zingg" hidden>
-          <h3 data-help="zingg_diagram">Zingg diagram</h3>
+          <div class="chart-heading">
+            <h3 data-help="zingg_diagram">Zingg diagram</h3>
+            <button type="button" class="small secondary" data-save="result-zingg" title="Save the diagram as a PNG image">PNG</button>
+          </div>
           <p class="hint">Form of each particle from its principal dimensions S ≤ I ≤ L: I/L across,
-            S/I up, divided at 2/3 into the four classes of Zingg (1935).</p>
+            S/I up. The tinted regions are the form classes Flat, Compact, Bladed and Elongated.
+            The CSV files use the classification chosen before the analysis.</p>
+          <div class="chart-controls">
+            <label for="result-classification">Form classes</label>
+            <select id="result-classification" class="inline">
+              <option value="angelidakis">Angelidakis et al. (2022)</option>
+              <option value="zingg">Zingg (1935)</option>
+            </select>
+          </div>
           <div id="result-zingg-legend" class="chart-legend"></div>
           <canvas id="result-zingg" class="chart square" tabindex="0" role="img" aria-describedby="result-zingg-readout"></canvas>
           <p id="result-zingg-readout" class="hint" aria-live="polite"></p>

@@ -282,18 +282,20 @@ METRICS: dict[str, dict[str, object]] = {
         _BOX, ("angelidakis2022",)),
     "zingg_SI": _entry(
         "Zingg ratio S/I (small for flat particles).",
-        "Ratio of the short to the intermediate dimension. With I/L it places the particle in "
-        "one of Zingg's four classes (discs, spheres, blades, rods), with the boundaries "
-        "at 2/3.",
+        "Ratio of the short to the intermediate dimension. With I/L it places the particle on "
+        "the Zingg diagram, in one of the form classes Flat, Compact, Bladed and Elongated: "
+        "those of Angelidakis et al. (2022) by default, or those of Zingg (1935), divided at "
+        "2/3.",
         "S / I",
-        _BOX, ("zingg1935", "shape2021")),
+        _BOX, ("zingg1935", "angelidakis2022", "shape2021")),
     "zingg_IL": _entry(
         "Zingg ratio I/L (small for elongated particles).",
-        "Ratio of the intermediate to the long dimension. With S/I it places the particle in "
-        "one of Zingg's four classes (discs, spheres, blades, rods), with the boundaries "
-        "at 2/3.",
+        "Ratio of the intermediate to the long dimension. With S/I it places the particle on "
+        "the Zingg diagram, in one of the form classes Flat, Compact, Bladed and Elongated: "
+        "those of Angelidakis et al. (2022) by default, or those of Zingg (1935), divided at "
+        "2/3.",
         "I / L",
-        _BOX, ("zingg1935", "shape2021")),
+        _BOX, ("zingg1935", "angelidakis2022", "shape2021")),
 }
 
 AXES_METHODS: dict[str, dict[str, object]] = {
@@ -600,10 +602,11 @@ CONTROLS: dict[str, dict[str, object]] = {
     "csv_output": _entry(
         "Which CSV files to make: a summary, one per particle, or both.",
         "Summary only (default): pyshape_summary.csv, one row per particle and one column per "
-        "result exported by default, with the unit in the header. One CSV per particle: a "
-        "parameter,value,unit table per particle, which also records the units, the method of "
-        "the principal dimensions, the treatment of pores and the pySHAPE version, so that a "
-        "file read alone says how it was made. The two hold the same results. Every run also "
+        "result exported by default, with the unit in the header, and the form class (the "
+        "classification in its header). One CSV per particle: a parameter,value,unit table "
+        "per particle, which also records the units, the method of the principal dimensions, "
+        "the treatment of pores, the pySHAPE version, the classification and the form class, "
+        "so that a file read alone says how it was made. The two hold the same results. Every run also "
         "writes pyshape_settings.txt, which records the settings of the whole run."),
     "run": _entry("Analyse every chosen file.",
                   "Analyses the files one after the other and makes the chosen CSV files."),
@@ -620,21 +623,49 @@ CONTROLS: dict[str, dict[str, object]] = {
         "values (the larger of Sturges' and Freedman-Diaconis' rules, 5 to 40 bins). On the "
         "Scan page the bars are split by grain class. The equivalent diameter is that of the "
         "sphere with the particle's volume. The table gives the number of particles, mean, "
-        "standard deviation, median, minimum and maximum, per class when there are several. "
+        "standard deviation, minimum, D10, D50, D90 and maximum, per class when there are "
+        "several (D values as on the cumulative curve). "
         "Hover over a bar, or focus the chart and use the arrow keys, to read its range and "
         "count.",
         "Equivalent diameter d = (6 V / π)^(1/3)"),
+    "result_cumulative": _entry(
+        "Cumulative curve of the chosen result, by number or by volume.",
+        "Share of the particles below each value of the result chosen for the histogram, on "
+        "the same particles. By number, each particle counts once; by volume, each counts "
+        "with its volume, which for one density is its mass, as in a sieve analysis (with "
+        "the equivalent diameter it is a particle size distribution). Each particle sits at "
+        "the middle of its own share, and the curve joins these points, so D50 by number is "
+        "the median. D10, D50 and D90 are the values below which 10, 50 and 90 % lie; "
+        "particles without a volume are left out of the curve by volume.",
+        "share of particle k = (w_1 + … + w_(k−1) + w_k / 2) / (w_1 + … + w_n), w = 1 or V"),
+    "classification": _entry(
+        "Form classes of the Zingg diagram: Angelidakis et al. (2022) or Zingg (1935).",
+        "Each particle gets one of the form classes Flat, Compact, Bladed and Elongated "
+        "(Zingg's order), written as form_class in the CSV files with the classification "
+        "used. Angelidakis et al. (2022), the default: flat when their flatness is above 0.2, "
+        "elongated when their elongation is above 0.2, bladed when both are, compact "
+        "otherwise. Zingg (1935): flat when S/I is below 2/3, elongated when I/L is below "
+        "2/3, bladed when both are. The two agree for most particles; very flat or very "
+        "elongated particles that Zingg's limits call bladed are flat or elongated after "
+        "Angelidakis et al. A value on a boundary counts as compact.",
+        "flatness = I² / (L S + I²) − S / (L + S); elongation = L S / (L S + I²) − S / (L + S)",
+        _BOX, ("angelidakis2022", "zingg1935")),
     "zingg_diagram": _entry(
-        "Zingg diagram: I/L against S/I, divided into Zingg's four form classes.",
+        "Zingg diagram: I/L against S/I, divided into the form classes Flat, Compact, Bladed "
+        "and Elongated.",
         "Each particle is a point at I/L (across) and S/I (up), from its principal dimensions "
-        "S ≤ I ≤ L. The lines at 2/3 divide Zingg's four classes: spheres (equant: both "
-        "ratios above 2/3), discs (oblate: flat, S/I below 2/3), rods (prolate: elongated, "
-        "I/L below 2/3) and blades (both below). On the Scan page the points have the colour "
-        "and shape of their grain class. Hover over a point, or focus the chart and use the "
-        "arrow keys, to read its name and ratios; the table counts the particles of each "
-        "class. Particles without principal dimensions are left out.",
-        "across: I / L; up: S / I; class boundaries at 2/3",
-        _BOX, ("zingg1935", "shape2021")),
+        "S ≤ I ≤ L. The tinted regions are the four form classes of the chosen "
+        "classification: Angelidakis et al. (2022), where the lines are flatness or "
+        "elongation 0.2, or Zingg (1935), where the lines are S/I and I/L at 2/3. The class "
+        "of each particle in the CSV files follows the Form classes setting of the analysis; "
+        "the choice above the diagram only changes the chart. On the Single particle page "
+        "both are drawn: Angelidakis et al. tinted with solid lines, Zingg dashed. On the "
+        "Scan page the points have the colour and shape of their grain class. Hover over a "
+        "point, or focus the chart and use the arrow keys, to read its name, ratios and "
+        "class; the table counts the particles of each class. Particles without principal "
+        "dimensions are left out.",
+        "across: I / L; up: S / I",
+        _BOX, ("angelidakis2022", "zingg1935", "shape2021")),
 }
 
 # Optional one-line help for result groups. Group names may carry the axes

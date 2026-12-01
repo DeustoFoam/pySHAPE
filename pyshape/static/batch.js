@@ -15,8 +15,15 @@ let outputs = [];     // { path, text } CSVs ready to download
 let summaryRows = []; // analysis results, in table order, for the summary CSV
 let busy = false;
 let stopRequested = false;
+let classificationUsed = "angelidakis";  // form classes of the last run
+// Same as pyshape.form.FORM_CLASSIFICATIONS (checked by the tests), for the settings file.
+const FORM_CLASSIFICATIONS = {
+  angelidakis: "Angelidakis et al. (2022): flatness and elongation (Eq. 5) above 0.2",
+  zingg: "Zingg (1935): S/I and I/L below 2/3",
+};
 // Histograms and Zingg diagram of the results (charts.js), next to the table.
-const charts = resultCharts({ noun: "particles", one: "particle" });
+const charts = resultCharts({ noun: "particles", one: "particle",
+  classification: () => classificationUsed });
 
 function status(message, error = false) {
   $("status").textContent = message;
@@ -29,7 +36,7 @@ function syncOutputUnits() {
 
 function setBusy(value) {
   busy = value;
-  for (const id of ["run", "folder", "files", "recursive", "units", "output-units", "axes", "cavities", "convex-hull", "suffix", "csv-output"]) {
+  for (const id of ["run", "folder", "files", "recursive", "units", "output-units", "axes", "cavities", "convex-hull", "classification", "suffix", "csv-output"]) {
     $(id).disabled = value;
   }
   if (!value) {
@@ -111,6 +118,7 @@ async function analyse(file) {
   data.append("axes", $("axes").value);
   data.append("cavities", $("cavities").value);
   data.append("convex_hull", String($("convex-hull").checked));
+  data.append("classification", classificationUsed);
   data.append("output_units", $("output-units").value);
   data.append("include_csv", "true");
   const response = await fetch("/api/analyze", { method: "POST", body: data });
@@ -139,6 +147,7 @@ $("batch-form").addEventListener("submit", async (event) => {
   outputs = [];
   summaryRows = [];
   stopRequested = false;
+  classificationUsed = $("classification").value;
   setBusy(true);
   $("progress").hidden = false;
   $("progress").max = files.length;
@@ -166,7 +175,8 @@ $("batch-form").addEventListener("submit", async (event) => {
       link.replaceChildren(downloadLink(result.csv, name));
       if (!$("metadata").textContent) {
         $("metadata").textContent = `Input: ${result.input_units} | Output: ${result.output_units}`
-          + ` | Axes: ${(AXES_NAMES[result.axes_method] || result.axes_method)}${result.convex_hull ? " | Convex hull analysed" : ""}.`;
+          + ` | Axes: ${(AXES_NAMES[result.axes_method] || result.axes_method)}${result.convex_hull ? " | Convex hull analysed" : ""}`
+          + ` | Form classes: ${(FORM_CLASSIFICATIONS[result.form_classification] || "").split(":")[0] || result.form_classification}.`;
       }
     } catch (error) {
       failed++;
@@ -206,6 +216,8 @@ function settingsText(rows, failed) {
     `  input units: ${first.input_units}`, `  output units: ${first.output_units}`,
     `  principal dimensions (S, I, L): ${first.axes_method}`, `  pores (cavities): ${first.cavities}`,
     `  convex hull analysed instead: ${yes(first.convex_hull)}`,
+    `  form classes (Zingg diagram): ${first.form_classification}: `
+      + `${FORM_CLASSIFICATIONS[first.form_classification] || ""}`,
     "  results in the CSV files: standard selection", ""].join("\n");
 }
 
@@ -215,11 +227,11 @@ function summaryCsv(rows) {
   const quote = (value) => /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
   const columns = rows[0].result.metrics.filter((metric) => metric.default_selected);
   const lines = [["source_file", ...columns.map((m) => m.unit ? `${m.key} [${ascii(m.unit)}]` : m.key),
-    "reader", "warnings"]];
+    `form_class [${rows[0].result.form_classification}]`, "reader", "warnings"]];
   for (const { path, result } of rows) {
     const values = Object.fromEntries(result.metrics.map((m) => [m.key, m.value]));
     lines.push([path, ...columns.map((m) => values[m.key] === null || values[m.key] === undefined ? "" : String(values[m.key])),
-      result.reader || "", result.warnings.join(" | ")]);
+      result.form_class || "", result.reader || "", result.warnings.join(" | ")]);
   }
   return lines.map((line) => line.map(quote).join(",")).join("\r\n") + "\r\n";
 }

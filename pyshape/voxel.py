@@ -47,6 +47,7 @@ from typing import Callable, Iterable, Optional, Sequence, Union
 import numpy as np
 
 from .analysis import AnalysisResult, analyze_mesh
+from .form import check_classification
 
 #: Provisional threshold (equivalent diameter, in voxels) below which a grain
 #: gets a resolution warning; to be set by the validation study of issue #1.
@@ -519,6 +520,7 @@ def analyze_labels(
         raise ValueError("voxel_size is required: one number or (dx, dy, dz), in the input units")
     if min_voxels < 1:
         raise ValueError("min_voxels must be at least 1")
+    check_classification(classification)
     objects = ndimage.find_objects(array)
     present = [index + 1 for index, box in enumerate(objects) if box is not None]
     if label_ids is not None:

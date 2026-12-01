@@ -153,6 +153,40 @@ const resultCharts = (() => {
     };
   }
 
+  // --- cumulative curve ----------------------------------------------------------------
+
+  // (value, cumulative share) of `rows` sorted by the result, weighted by number or volume.
+  // Each particle sits at the middle of its own step (Hazen's plotting position): the share
+  // below it plus half its own weight. By number, D50 is then the median (the middle value,
+  // or the mean of the two middle values), and the curve through these points passes through
+  // every D value it marks.
+  function cumulative(rows, key, byVolume) {
+    const pairs = rows.map((p) => [p.values[key], byVolume ? p.values.volume : 1])
+      .filter(([v, w]) => Number.isFinite(v) && Number.isFinite(w) && w > 0)
+      .sort((a, b) => a[0] - b[0]);
+    const total = pairs.reduce((sum, [, w]) => sum + w, 0);
+    let below = 0;
+    return pairs.map(([v, w]) => {
+      const share = (below + w / 2) / total;
+      below += w;
+      return [v, share];
+    });
+  }
+
+  // The value below which a share `q` lies, interpolated along the curve (D10: q = 0.1);
+  // the smallest or largest value outside the first and last points.
+  function percentile(curve, q) {
+    if (!curve.length) return NaN;
+    if (q <= curve[0][1]) return curve[0][0];
+    for (let i = 1; i < curve.length; i++) {
+      if (curve[i][1] >= q) {
+        const [v0, f0] = curve[i - 1], [v1, f1] = curve[i];
+        return v0 + ((q - f0) / (f1 - f0)) * (v1 - v0);
+      }
+    }
+    return curve[curve.length - 1][0];
+  }
+
   // --- drawing helpers -----------------------------------------------------------------
 
   // The canvas sized for its CSS box and the screen; null while it is hidden.
@@ -486,7 +520,9 @@ const resultCharts = (() => {
         const values = {};
         for (const m of particle.metrics || []) {
           if (SKIP.has(m.key)) continue;
-          if (!known.has(m.key)) known.set(m.key, { key: m.key, label: m.label, unit: m.unit || "", group: m.group || "" });
+          // "input_units" (as-is units, CSV-safe in the API) reads as "input units" in the charts
+          const unit = (m.unit || "").replace(/input_units/g, "input units");
+          if (!known.has(m.key)) known.set(m.key, { key: m.key, label: m.label, unit, group: m.group || "" });
           if (m.value !== null && m.value !== undefined && Number.isFinite(Number(m.value))) values[m.key] = Number(m.value);
         }
         if (values.volume !== undefined && values[EQUIVALENT] === undefined) {
@@ -609,29 +645,6 @@ const resultCharts = (() => {
 
     // --- cumulative curve --------------------------------------------------------------------
 
-    // (value, cumulative share) of `rows` sorted by the result, weighted by number or volume.
-    function cumulative(rows, key, byVolume) {
-      const pairs = rows.map((p) => [p.values[key], byVolume ? p.values.volume : 1])
-        .filter(([v, w]) => Number.isFinite(v) && Number.isFinite(w) && w > 0)
-        .sort((a, b) => a[0] - b[0]);
-      const total = pairs.reduce((sum, [, w]) => sum + w, 0);
-      let running = 0;
-      return pairs.map(([v, w]) => [v, (running += w) / total]);
-    }
-
-    // The value below which a share `q` lies, interpolated along the curve (D10: q = 0.1).
-    function percentile(curve, q) {
-      if (!curve.length) return NaN;
-      if (q <= curve[0][1]) return curve[0][0];
-      for (let i = 1; i < curve.length; i++) {
-        if (curve[i][1] >= q) {
-          const [v0, f0] = curve[i - 1], [v1, f1] = curve[i];
-          return f1 === f0 ? v1 : v0 + ((q - f0) / (f1 - f0)) * (v1 - v0);
-        }
-      }
-      return curve[curve.length - 1][0];
-    }
-
     function cumulativeData() {
       const data = histogramData();
       if (!data) return null;
@@ -681,13 +694,13 @@ const resultCharts = (() => {
         ctx.fillStyle = MUTED;
         ctx.fillText(`${k * 20} %`, plot.x0 - 6, py);
       }
+      // Straight lines through the points, from 0 % at the smallest value to 100 % at the
+      // largest: the line that percentile() reads the D values from.
       const curveLine = (curve, colorOf, width) => {
         ctx.beginPath();
-        curve.forEach(([v, f], i) => {
-          if (!i) { ctx.moveTo(X(v), Y(0)); }
-          ctx.lineTo(X(v), Y(i ? curve[i - 1][1] : 0));
-          ctx.lineTo(X(v), Y(f));
-        });
+        ctx.moveTo(X(curve[0][0]), Y(0));
+        for (const [v, f] of curve) ctx.lineTo(X(v), Y(f));
+        ctx.lineTo(X(curve[curve.length - 1][0]), Y(1));
         ctx.lineWidth = width;
         ctx.strokeStyle = colorOf;
         ctx.stroke();
@@ -986,18 +999,9 @@ const resultCharts = (() => {
   }
 
   make.particleZingg = particleZingg;
-  make.classify = classify;  // for tests
-  make.percentileOf = (values, q) => {  // for tests: number-weighted D values of a list
-    const sorted = [...values].sort((a, b) => a - b);
-    const curve = sorted.map((v, i) => [v, (i + 1) / sorted.length]);
-    if (q <= curve[0][1]) return curve[0][0];
-    for (let i = 1; i < curve.length; i++) {
-      if (curve[i][1] >= q) {
-        const [v0, f0] = curve[i - 1], [v1, f1] = curve[i];
-        return v0 + ((q - f0) / (f1 - f0)) * (v1 - v0);
-      }
-    }
-    return curve[curve.length - 1][0];
-  };
+  // For tests (tests/charts_test.html): the functions the charts use.
+  make.classify = classify;
+  make.cumulative = cumulative;
+  make.percentile = percentile;
   return make;
 })();

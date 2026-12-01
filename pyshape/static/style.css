@@ -101,6 +101,9 @@ select.inline { width: auto; padding: .35rem; }
 .chart-controls label { margin: 0; }
 .chart-controls select { max-width: 100%; }
 [role=tabpanel] h3 { font-size: 1rem; margin: 0 0 .3rem; }
+.chart-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: .8rem 0 .3rem; }
+.chart-heading h3 { margin: 0; }
+#zingg-panel canvas.chart { margin: 0 auto; }
 canvas.chart { height: 340px; background: #fff; border: 1px solid #e2e8ef; }
 canvas.chart.square { height: auto; aspect-ratio: 1 / 1; max-width: 36rem; }
 canvas.chart:focus-visible { outline: 3px solid #e7a52b; outline-offset: 3px; }

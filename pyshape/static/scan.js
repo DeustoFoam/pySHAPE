@@ -941,8 +941,8 @@ $("analyse").addEventListener("click", async () => {
   const body = {
     voxel_size: size, units: $("units").value, output_units: $("output-units").value,
     axes: $("axes").value, cavities: $("cavities").value,
-    convex_hull: $("convex-hull").checked, exclude_border: $("exclude-border").checked,
-    min_voxels: Number($("seg-min-voxels").value) || 1, stl: $("keep-stl").checked,
+    convex_hull: $("convex-hull").checked, classification: $("classification").value,
+    exclude_border: $("exclude-border").checked, min_voxels: Number($("seg-min-voxels").value) || 1, stl: $("keep-stl").checked,
     source: sourceLabel,
   };
   setBusy(true);
@@ -987,6 +987,8 @@ async function saveTo(folder, finished, texts = outputs, names = meshes) {
   }
 }
 
+// Form classes of the grains on the chart: those of the analysis shown.
+let classificationUsed = "angelidakis";
 // Histograms and Zingg diagram of the grains (charts.js), in the colours of their classes;
 // cleared whenever the table is.
 const charts = resultCharts({
@@ -1002,11 +1004,14 @@ const charts = resultCharts({
     };
     return names.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
   },
+  classification: () => classificationUsed,
 });
 new MutationObserver(() => { if (!$("results").rows.length) charts.update([]); })
   .observe($("results"), { childList: true });
 
 function chartGrains(result) {
+  const first = result.grains.find((grain) => grain.result);
+  if (first) classificationUsed = first.result.form_classification || "angelidakis";
   return result.grains.filter((grain) => grain.result).map((grain) => ({
     name: grain.name, group: grain.class,
     metrics: [...grain.result.metrics, { key: "voxels_across", value: grain.voxels_across,
