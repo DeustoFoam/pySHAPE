@@ -63,6 +63,9 @@ for label, name in segmentation.label_classes.items():
 #    ignored voxels, as they may be cut by what was ignored.
 grains = pyshape.analyze_labels(segmentation, VOXEL_SIZE, units="um", output_units="um")
 for grain in grains:
+    if not grain.ok:
+        print(f"  grain {grain.label} skipped: {grain.skipped or grain.error}")
+        continue
     v = grain.result.values
     print(f"  grain {grain.label}: {grain.result.source_details['class']:5s} "
           f"volume {v['volume']:.3g} µm³, Wadell sphericity {v['sphericity_wadell']:.2f}")
