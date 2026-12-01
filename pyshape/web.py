@@ -555,7 +555,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="pySHAPE local API and browser viewer")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--work-dir", default=None,
+                        help="folder for the temporary files of the Scan page (uploaded slices, "
+                             "labels); default: .pyshape-temp in the current folder")
     args = parser.parse_args()
+    if args.work_dir:
+        import os
+
+        os.environ["PYSHAPE_WORK_DIR"] = str(Path(args.work_dir).resolve())
     uvicorn.run("pyshape.web:app", host=args.host, port=args.port)
 
 

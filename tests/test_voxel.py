@@ -425,3 +425,22 @@ def test_command_line_8bit_scan(tmp_path, capsys):
     with pytest.raises(SystemExit):  # without classes it would be read as labels
         main([str(folder), "--voxel-size", "6", "--out", str(tmp_path / "labels_out")])
     assert "looks like a greyscale scan" in capsys.readouterr().err
+
+
+seen = []
+
+
+def test_parallel_analysis_gives_the_same_results():
+    labels = np.zeros((20, 40, 60), dtype=np.uint16)  # 12 grains: enough for a pool of 2
+    for i in range(12):
+        z, y, x = 3 + (i % 2) * 9, 3 + (i // 2 % 3) * 12, 3 + (i // 6) * 25
+        labels[z:z + 6 + i % 3, y:y + 8, x:x + 10 + i] = i + 1
+    one = analyze_labels(labels, (1.0, 1.0, 2.0), axes="min_volume")
+    many = analyze_labels(labels, (1.0, 1.0, 2.0), axes="min_volume", workers=2,
+                          progress=lambda done, total, grain: seen.append(done))
+    assert [g.label for g in one] == [g.label for g in many]
+    for a, b in zip(one, many):
+        assert (a.result is None) == (b.result is None) and a.skipped == b.skipped
+        if a.result is not None:
+            assert a.result.values == b.result.values and a.result.warnings == b.result.warnings
+    assert seen == list(range(1, 13)) and all(g.ok for g in many)

@@ -50,6 +50,9 @@ PREVIEW_SIZE = 512             # voxels per side of the reduced copy for vertica
 PREVIEW_MAX_BYTES = 512 * 1024 ** 2
 HISTOGRAM_BINS = 512           # at most, over the whole grey range of the sample
 ROOT_PREFIX = "pyshape-scan-"
+WORK_DIR_VARIABLE = "PYSHAPE_WORK_DIR"
+DEFAULT_WORK_DIR = ".pyshape-temp"
+ANALYSIS_WORKERS = None        # processes for the analysis of grains (None: all cores but one)
 LOCK_NAME = "server.lock"
 _JOB_ID = re.compile(r"^[0-9a-f]{32}$")
 STL_FOLDER = "stl"
@@ -130,7 +133,12 @@ def remove_stale_roots(base: Optional[Path] = None, *, keep: Optional[Path] = No
 class ScanJobs:
     """The jobs of one server, in a private temporary folder created with the first job."""
 
-    def __init__(self):
+    def __init__(self, base: Optional[str | Path] = None):
+        # Where the job folders go: the folder given (``pyshape-web --work-dir``, or the
+        # PYSHAPE_WORK_DIR variable), else .pyshape-temp in the folder the server was started
+        # from, not the system's temporary folder (often a small or synced profile drive).
+        base = base or os.environ.get(WORK_DIR_VARIABLE) or Path.cwd() / DEFAULT_WORK_DIR
+        self.base = Path(base)
         self.root: Optional[Path] = None
         self._lock_handle = None
         self.jobs: dict[str, ScanJob] = {}
@@ -138,8 +146,9 @@ class ScanJobs:
 
     def _ensure_root(self) -> Path:
         if self.root is None:
-            remove_stale_roots()
-            self.root = Path(tempfile.mkdtemp(prefix=ROOT_PREFIX))
+            self.base.mkdir(parents=True, exist_ok=True)
+            remove_stale_roots(self.base)
+            self.root = Path(tempfile.mkdtemp(prefix=ROOT_PREFIX, dir=self.base))
             self._lock_handle = (self.root / LOCK_NAME).open("w+b")
             self._lock_handle.write(b"\0")
             self._lock_handle.flush()
@@ -754,7 +763,7 @@ def make_router(jobs: ScanJobs) -> APIRouter:
         label, class, size in voxels, flags, the result record and its CSV text, and the
         summary CSV. Poll `/progress` meanwhile."""
         from .batch import summary_csv_text
-        from .voxel import analyze_labels
+        from .voxel import analyze_labels, default_workers
 
         job = opened(job_id)
         if job.labels is None:
@@ -783,7 +792,8 @@ def make_router(jobs: ScanJobs) -> APIRouter:
                     min_voxels=request.min_voxels, exclude_border=request.exclude_border,
                     label_classes=job.label_classes, ignored=job.ignored,
                     source_name=source_name, progress=report,
-                    stl_dir=stl_dir if request.stl else None)
+                    stl_dir=stl_dir if request.stl else None,
+                    workers=ANALYSIS_WORKERS or default_workers())
             except (ValueError, ImportError) as exc:
                 raise HTTPException(422, str(exc)) from exc
             finally:

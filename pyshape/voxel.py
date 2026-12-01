@@ -449,6 +449,24 @@ def export_meshes(labels, voxel_size: VoxelSize, stl_dir: str | Path, *, prefix:
     return out
 
 
+def default_workers() -> int:
+    """Processes for the analysis of many grains: all the cores but one."""
+    import os
+
+    return max(1, (os.cpu_count() or 2) - 1)
+
+
+def _mesh_and_analyse(mask, size, origin, options, stl_path, label, keep_meshes):
+    """Mesh one grain and analyse it (run in a worker process when there are several)."""
+    nodes, faces = mesh_label(mask, size, origin)
+    result = analyze_mesh(nodes, faces, **options)
+    if stl_path is not None:
+        from .io import write_stl
+
+        write_stl(stl_path, nodes, faces, name=f"label {label}")
+    return result, (nodes if keep_meshes else None), (faces if keep_meshes else None), stl_path
+
+
 def analyze_labels(
     labels: LabelImage | np.ndarray, voxel_size: Optional[VoxelSize] = None, *,
     units: str = "as-is", output_units: str = "m", axes: str = "pca", cavities: str = "fill",
@@ -456,7 +474,7 @@ def analyze_labels(
     exclude_border: bool = False, stl_dir: Optional[str | Path] = None, prefix: str = "grain_",
     keep_meshes: bool = False, source_name: Optional[str] = None,
     label_classes: Optional[dict[int, str]] = None, ignored: Optional[np.ndarray] = None,
-    progress: Optional[Callable[[int, int, GrainResult], None]] = None,
+    progress: Optional[Callable[[int, int, GrainResult], None]] = None, workers: int = 1,
 ) -> list[GrainResult]:
     """Mesh and analyse every grain (nonzero label) of a labelled image.
 
@@ -470,6 +488,8 @@ def analyze_labels(
     grain gets a warning. ``stl_dir`` writes each grain's mesh as
     ``<prefix><label>.stl`` there. Errors of one grain are recorded, not
     raised. ``progress(done, total, grain)`` is called after each grain.
+    ``workers`` > 1 meshes and analyses the grains in that many processes
+    (the results and their order are the same); see :func:`default_workers`.
 
     ``labels`` may also be a :class:`pyshape.segment.Segmentation`; its
     ``label_classes`` (label -> class name) and ``ignored`` (voxels of ignore
@@ -513,73 +533,129 @@ def analyze_labels(
         "voxel_size": " ".join(f"{v:.9g}" for v in size),
         "meshing": MESHING_DESCRIPTION,
     }
-    grains: list[GrainResult] = []
-    for done, label in enumerate(present, 1):
-        box = objects[label - 1]
-        mask = array[box] == label
-        n_voxels = int(mask.sum())
-        across = float((6.0 * n_voxels / np.pi) ** (1.0 / 3.0))
-        touches = any(s.start == 0 or s.stop == n for s, n in zip(box, array.shape))
-        _, n_parts = ndimage.label(mask)
-        grain = GrainResult(label, n_voxels, across, touches, int(n_parts))
-        near_ignored = False
-        if ignored is not None:
-            grown = tuple(slice(max(s.start - 1, 0), min(s.stop + 1, n))
-                          for s, n in zip(box, array.shape))
-            inner = tuple(slice(s.start - g.start, s.stop - g.start) for s, g in zip(box, grown))
-            around = np.zeros([g.stop - g.start for g in grown], dtype=bool)
-            around[inner] = mask
-            around = ndimage.binary_dilation(around)
-            near_ignored = bool(np.any(around & ignored[grown]))
-        if n_voxels < min_voxels:
-            grain.skipped = f"fewer than {min_voxels} voxels"
-        elif exclude_border and touches:
-            grain.skipped = "touches the image border (may be truncated)"
-        else:
-            try:
-                nodes, faces = mesh_label(mask, size, [s.start for s in box])
-                result = analyze_mesh(nodes, faces, units=units, axes=axes,
-                                      output_units=output_units, cavities=cavities,
-                                      convex_hull=convex_hull)
-                result.source_name = source_name
-                result.reader = READER_LABELS
-                result.reader_version = f"scikit-image {skimage.__version__}"
-                result.source_details = {
-                    "label": label,
-                    **({"class": label_classes.get(label, "")} if label_classes else {}),
-                    **details_common, "n_voxels": n_voxels,
-                    "voxels_across": round(across, 2), "touches_border": touches,
-                    "n_parts": int(n_parts),
-                    **({"touches_ignored": near_ignored} if ignored is not None else {}),
-                }
-                if touches:
-                    result.warnings.append("the grain touches the image border and may be "
-                                           "truncated")
-                if across < MIN_VOXELS_ACROSS:
-                    result.warnings.append(
-                        f"only {across:.1f} voxels across (equivalent diameter): the voxel "
-                        "surface makes area-based results (surface area, Wadell sphericity, "
-                        "orientation tensor) unreliable")
-                if near_ignored:
-                    result.warnings.append("the grain touches voxels of an ignored class and "
-                                           "may be cut by them")
-                if n_parts > 1:
-                    result.warnings.append(
-                        f"the label has {n_parts} separate parts, analysed together; check the "
-                        "segmentation")
-                grain.result = result
-                if stl_dir is not None:
-                    from .io import write_stl
+    options = dict(units=units, axes=axes, output_units=output_units, cavities=cavities,
+                   convex_hull=convex_hull)
 
-                    grain.stl_path = stl_dir / f"{prefix}{label:0{width}d}.stl"
-                    write_stl(grain.stl_path, nodes, faces, name=f"label {label}")
-                if keep_meshes:
-                    grain.nodes, grain.faces = nodes, faces
-            except Exception as exc:  # one bad grain must not stop the others
-                grain.error = f"{type(exc).__name__}: {exc}"
+    def prepared():
+        """Each grain with its measurements, and the meshing task unless it is skipped."""
+        for label in present:
+            box = objects[label - 1]
+            mask = array[box] == label
+            n_voxels = int(mask.sum())
+            across = float((6.0 * n_voxels / np.pi) ** (1.0 / 3.0))
+            touches = any(s.start == 0 or s.stop == n for s, n in zip(box, array.shape))
+            _, n_parts = ndimage.label(mask)
+            grain = GrainResult(label, n_voxels, across, touches, int(n_parts))
+            near_ignored = False
+            if ignored is not None:
+                grown = tuple(slice(max(s.start - 1, 0), min(s.stop + 1, n))
+                              for s, n in zip(box, array.shape))
+                inner = tuple(slice(s.start - g.start, s.stop - g.start)
+                              for s, g in zip(box, grown))
+                around = np.zeros([g.stop - g.start for g in grown], dtype=bool)
+                around[inner] = mask
+                around = ndimage.binary_dilation(around)
+                near_ignored = bool(np.any(around & ignored[grown]))
+            task = None
+            if n_voxels < min_voxels:
+                grain.skipped = f"fewer than {min_voxels} voxels"
+            elif exclude_border and touches:
+                grain.skipped = "touches the image border (may be truncated)"
+            else:
+                stl_path = None if stl_dir is None else stl_dir / f"{prefix}{label:0{width}d}.stl"
+                task = (mask, size, [s.start for s in box], options, stl_path, label, keep_meshes)
+            yield grain, near_ignored, task
+
+    def finish(grain, near_ignored, outcome):
+        """Warnings and details of an analysed grain (in this process)."""
+        if isinstance(outcome, BaseException):
+            grain.error = f"{type(outcome).__name__}: {outcome}"
+            return
+        result, nodes, faces, stl_path = outcome
+        result.source_name = source_name
+        result.reader = READER_LABELS
+        result.reader_version = f"scikit-image {skimage.__version__}"
+        result.source_details = {
+            "label": grain.label,
+            **({"class": label_classes.get(grain.label, "")} if label_classes else {}),
+            **details_common, "n_voxels": grain.n_voxels,
+            "voxels_across": round(grain.voxels_across, 2), "touches_border": grain.touches_border,
+            "n_parts": grain.n_parts,
+            **({"touches_ignored": near_ignored} if ignored is not None else {}),
+        }
+        if grain.touches_border:
+            result.warnings.append("the grain touches the image border and may be truncated")
+        if grain.voxels_across < MIN_VOXELS_ACROSS:
+            result.warnings.append(
+                f"only {grain.voxels_across:.1f} voxels across (equivalent diameter): the voxel "
+                "surface makes area-based results (surface area, Wadell sphericity, "
+                "orientation tensor) unreliable")
+        if near_ignored:
+            result.warnings.append("the grain touches voxels of an ignored class and may be cut "
+                                   "by them")
+        if grain.n_parts > 1:
+            result.warnings.append(
+                f"the label has {grain.n_parts} separate parts, analysed together; check the "
+                "segmentation")
+        grain.result = result
+        grain.stl_path = stl_path
+        if keep_meshes:
+            grain.nodes, grain.faces = nodes, faces
+
+    grains: list[GrainResult] = []
+
+    def done_one(grain, near_ignored, outcome):
+        if outcome is not None:
+            finish(grain, near_ignored, outcome)
         grains.append(grain)
         if progress is not None:
-            progress(done, len(present), grain)
+            progress(len(grains), len(present), grain)
+
+    workers = min(max(1, int(workers or 1)), max(1, len(present) // 4))  # a pool pays off for many grains
+    if workers == 1:
+        for grain, near_ignored, task in prepared():
+            outcome = None
+            if task is not None:
+                try:
+                    outcome = _mesh_and_analyse(*task)
+                except Exception as exc:  # one bad grain must not stop the others
+                    outcome = exc
+            done_one(grain, near_ignored, outcome)
+        return grains
+
+    # Several processes: the grains are read here, meshed and analysed by the workers, and
+    # finished here in their order; a bounded queue keeps few masks in memory.
+    from collections import deque
+    from concurrent.futures import ProcessPoolExecutor
+
+    from concurrent.futures.process import BrokenProcessPool
+
+    executor = ProcessPoolExecutor(max_workers=workers)
+    queue: deque = deque()
+
+    def drain(limit):
+        while len(queue) > limit:
+            grain, near_ignored, future, task = queue.popleft()
+            outcome = None
+            if future is not None:
+                exc = future.exception()
+                if isinstance(exc, BrokenProcessPool):  # workers could not start: do it here
+                    try:
+                        exc, outcome = None, _mesh_and_analyse(*task)
+                    except Exception as error:
+                        exc = error
+                outcome = exc if exc is not None else (outcome or future.result())
+            done_one(grain, near_ignored, outcome)
+
+    try:
+        for grain, near_ignored, task in prepared():
+            queue.append((grain, near_ignored,
+                          None if task is None else executor.submit(_mesh_and_analyse, *task),
+                          task))
+            drain(4 * workers)
+        drain(0)
+    finally:
+        executor.shutdown(wait=True, cancel_futures=True)
     return grains
 
 
@@ -686,6 +762,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--labels", help="comma-separated label IDs to analyse (default: all)")
     parser.add_argument("--min-voxels", type=int, default=1,
                         help="skip grains with fewer voxels (default: 1)")
+    parser.add_argument("--workers", type=int, default=None,
+                        help="processes that analyse the grains (default: all cores but one)")
     parser.add_argument("--exclude-border", action="store_true",
                         help="skip grains touching the image border")
     parser.add_argument("--out", type=Path,
@@ -763,7 +841,8 @@ def main(argv: Optional[list[str]] = None) -> int:
             label_ids=None if args.labels is None else [int(v) for v in args.labels.split(",")],
             min_voxels=args.min_voxels, exclude_border=args.exclude_border,
             stl_dir=out if args.export_stl else None, prefix=args.prefix,
-            source_name=args.path.name, progress=report)
+            source_name=args.path.name, progress=report,
+            workers=args.workers or default_workers())
     except (ValueError, ImportError) as exc:
         parser.error(str(exc))
     analysed = [g for g in grains if g.ok]

@@ -28,3 +28,14 @@ def cube_mesh():
         [2, 3, 7], [2, 7, 6], [3, 0, 4], [3, 4, 7],
     ])
     return nodes, faces
+
+
+@pytest.fixture(autouse=True)
+def _scan_work_dir(tmp_path_factory, monkeypatch):
+    """The Scan page's job folders go to a temporary folder, analysed in one process."""
+    monkeypatch.setenv("PYSHAPE_WORK_DIR", str(tmp_path_factory.getbasetemp() / "scan-work"))
+    try:
+        from pyshape import web_scan
+    except ImportError:  # the web extra is not installed
+        return
+    monkeypatch.setattr(web_scan, "ANALYSIS_WORKERS", 1)

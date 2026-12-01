@@ -422,8 +422,15 @@ grains (measured first on a sample block), and each grain is written whole by
 the block that holds its centroid; a block in which a grain reaches the edge of
 its margin is redone with a wider one. The labels are kept in a file on disk
 (5 bytes per voxel), not in memory, and a labelled image is copied there a few
-slices at a time. A whole 1095 × 1316 × 1316 scan thus needs about 16 blocks
-with 8 GB. On a 300 × 600 × 600 region of a sand scan, blocks and a single pass
+slices at a time. The whole 1095 × 1316 × 1316 sand scan of the dataset below
+(1.9 billion voxels) was segmented in 32 blocks with a budget of 6.6 GB: 42
+minutes on one core, a peak of 7.2 GB of private memory instead of about 74 GB
+in one pass, 2 675 grains, none written twice or cut by a block boundary.
+The grains are then meshed and analysed in parallel processes (all the cores
+but one; `--workers`, `workers=`), with the same results as in one process.
+The Scan page keeps its temporary files (uploaded slices, labels) in
+`.pyshape-temp` in the folder where `pyshape-web` was started, or in the folder
+given with `pyshape-web --work-dir`, not in the system's temporary folder. On a 300 × 600 × 600 region of a sand scan, blocks and a single pass
 gave the same 505 grains; 498 were identical voxel for voxel, and the others
 differed where two watershed markers of equal height met inside a grain, a
 tie that a single pass also settles arbitrarily. The blocks used are recorded

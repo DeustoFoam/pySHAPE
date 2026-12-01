@@ -53,6 +53,13 @@ https://doi.org/10.5281/zenodo.24004678).
   disk a few slices at a time. The Scan page shows the progress per block with
   the time left and has a Stop button (`POST /api/scan/jobs/{id}/stop`); the
   free disk space is checked before segmenting.
+- Grains analysed in parallel processes: `analyze_labels(..., workers=)`,
+  `pyshape-voxel --workers` (default: all cores but one), and the Scan page;
+  identical results, and the analysis falls back to one process if the workers
+  cannot start.
+- The Scan page's temporary files go to `.pyshape-temp` in the current folder,
+  or to `pyshape-web --work-dir` (`PYSHAPE_WORK_DIR`), instead of the system's
+  temporary folder.
 - Distance map of the watershed (`segment.distance_map`) with the values of
   SciPy's and about a third of its temporary memory; the segmentation peak
   drops from about 56 to 39 bytes per voxel (watershed) and 22 (without).
