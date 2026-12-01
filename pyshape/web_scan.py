@@ -18,11 +18,13 @@ under numbered names.
 """
 from __future__ import annotations
 
+import importlib
 import itertools
 import math
 import os
 import re
 import shutil
+import sys
 import tempfile
 import threading
 import time
@@ -520,16 +522,33 @@ def _grey_histogram(values: np.ndarray, integer: bool) -> dict:
     return {"edges": edges.tolist(), "counts": counts.tolist(), "integer": integer}
 
 
+#: Modules the Scan page needs (the ``voxel`` extra) and the packages that install them.
+SCAN_PACKAGES = {"skimage": "scikit-image", "tifffile": "tifffile", "scipy": "scipy"}
+
+
+def missing_scan_packages() -> list[str]:
+    """The packages of ``SCAN_PACKAGES`` that cannot be imported, by package name."""
+    missing = []
+    for module, package in SCAN_PACKAGES.items():
+        try:
+            importlib.import_module(module)
+        except ImportError:
+            missing.append(package)
+    return missing
+
+
 def make_router(jobs: ScanJobs) -> APIRouter:
     router = APIRouter(prefix="/api/scan", tags=["scan"])
 
     def require_extra():
-        try:
-            import skimage  # noqa: F401
-            import tifffile  # noqa: F401
-        except ImportError as exc:
-            raise HTTPException(503, "Scans need scikit-image and tifffile on the server: "
-                                     "pip install \"pyshape[voxel]\"") from exc
+        missing = missing_scan_packages()
+        if missing:
+            names = ", ".join(missing)
+            raise HTTPException(
+                503, f"Scans need {names} on the server, and the Python that runs it "
+                f"({sys.executable}) does not have {'it' if len(missing) == 1 else 'them'}. "
+                f"Install with: \"{sys.executable}\" -m pip install {' '.join(missing)} "
+                "(or pip install \"pyshape[voxel]\"), then restart pyshape-web.")
 
     @router.post("/jobs", summary="Start a scan job", response_model=JobCreated)
     def create_job() -> dict:

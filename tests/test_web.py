@@ -1,3 +1,4 @@
+import importlib.util
 import csv
 import numpy as np
 import io
@@ -319,3 +320,12 @@ def test_pages_offer_the_form_classes_and_chart_controls():
     # batch.js writes the settings file in the browser, as pyshape.batch does
     listed = dict(re.findall(r'^  (\w+): "([^"]+)",$', page["batch.js"], re.M))
     assert {k: listed[k] for k in FORM_CLASSIFICATIONS} == FORM_CLASSIFICATIONS
+
+
+def test_scan_page_names_the_missing_packages(client, monkeypatch):
+    monkeypatch.setitem(sys.modules, "tifffile", None)  # import tifffile now fails
+    response = client.post("/api/scan/jobs")
+    assert response.status_code == 503
+    detail = response.json()["detail"]
+    assert "tifffile" in detail and sys.executable in detail and "-m pip install" in detail
+    assert ("scikit-image" in detail) == (importlib.util.find_spec("skimage") is None)
