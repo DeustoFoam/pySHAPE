@@ -598,6 +598,28 @@ CONTROLS: dict[str, dict[str, object]] = {
         "Download every CSV in one zip file.",
         "The zip holds one CSV per particle, named after its mesh file and in the same "
         "subfolder."),
+    "result_histogram": _entry(
+        "Distribution of one result over the analysed particles.",
+        "Number of particles in each bin of the chosen result. The bins have a round width; "
+        "automatic chooses their number from the number of particles and the spread of the "
+        "values (the larger of Sturges' and Freedman-Diaconis' rules, 5 to 40 bins). On the "
+        "Scan page the bars are split by grain class. The equivalent diameter is that of the "
+        "sphere with the particle's volume. The table gives the number of particles, mean, "
+        "standard deviation, median, minimum and maximum, per class when there are several. "
+        "Hover over a bar, or focus the chart and use the arrow keys, to read its range and "
+        "count.",
+        "Equivalent diameter d = (6 V / π)^(1/3)"),
+    "zingg_diagram": _entry(
+        "Zingg diagram: I/L against S/I, divided into Zingg's four form classes.",
+        "Each particle is a point at I/L (across) and S/I (up), from its principal dimensions "
+        "S ≤ I ≤ L. The lines at 2/3 divide Zingg's four classes: spheres (equant: both "
+        "ratios above 2/3), discs (oblate: flat, S/I below 2/3), rods (prolate: elongated, "
+        "I/L below 2/3) and blades (both below). On the Scan page the points have the colour "
+        "and shape of their grain class. Hover over a point, or focus the chart and use the "
+        "arrow keys, to read its name and ratios; the table counts the particles of each "
+        "class. Particles without principal dimensions are left out.",
+        "across: I / L; up: S / I; class boundaries at 2/3",
+        _BOX, ("zingg1935", "shape2021")),
 }
 
 # Optional one-line help for result groups. Group names may carry the axes

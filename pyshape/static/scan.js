@@ -973,6 +973,33 @@ async function saveTo(folder, finished, texts = outputs, names = meshes) {
   }
 }
 
+// Histograms and Zingg diagram of the grains (charts.js), in the colours of their classes;
+// cleared whenever the table is.
+const charts = resultCharts({
+  noun: "grains", one: "grain",
+  color: (name, i) => {
+    const k = classes.findIndex((c) => c.name === name);
+    return k >= 0 ? classColor(k) : COLORS[i % COLORS.length];
+  },
+  order: (names) => {
+    const rank = (name) => {
+      const k = classes.findIndex((c) => c.name === name);
+      return k < 0 ? Infinity : k;
+    };
+    return names.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+  },
+});
+new MutationObserver(() => { if (!$("results").rows.length) charts.update([]); })
+  .observe($("results"), { childList: true });
+
+function chartGrains(result) {
+  return result.grains.filter((grain) => grain.result).map((grain) => ({
+    name: grain.name, group: grain.class,
+    metrics: [...grain.result.metrics, { key: "voxels_across", value: grain.voxels_across,
+      label: "Voxels across (equivalent diameter in voxels)", unit: "", group: "Grain" }],
+  }));
+}
+
 function cell(text, className = "") {
   const td = document.createElement("td");
   td.textContent = text;
@@ -1018,6 +1045,7 @@ function showResults(result) {
   if (result.summary_csv) outputs.push({ path: "pyshape_summary.csv", text: result.summary_csv });
   if (result.settings_text) outputs.push({ path: SETTINGS_FILE, text: result.settings_text });
   $("results").replaceChildren(...rows);
+  charts.update(chartGrains(result));
   $("metadata").textContent = unit ? `Volumes in ${unit}.` : "";
   const finished = `Finished: ${analysed} grains analysed, ${skipped} skipped, ${failed} failed.`;
   status(finished, failed > 0 && !analysed);
