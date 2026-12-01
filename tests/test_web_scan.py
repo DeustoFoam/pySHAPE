@@ -56,6 +56,7 @@ def test_scan_workflow(client):
     section = np.frombuffer(response.content, dtype="<f4").reshape(h, w)
     np.testing.assert_array_equal(section, volume[:, 30, :])
     assert client.get(f"/api/scan/jobs/{job}/labels-section").status_code == 409
+    assert client.post(f"/api/scan/jobs/{job}/meshes", json={"voxel_size": [1, 1, 1]}).status_code == 409
 
     request = {"classes": [{"name": c.name, "low": c.low, "high": min(c.high, 1e300),
                             "role": c.role} for c in CLASSES],
@@ -67,12 +68,26 @@ def test_scan_workflow(client):
     grains = np.frombuffer(labels.content, dtype="<u4").reshape(90, 110)
     assert len(np.unique(grains)) == 4 and not grains[:, 100:].any()
 
+    exported = client.post(f"/api/scan/jobs/{job}/meshes",
+                           json={"voxel_size": [10, 10, 10], "units": "um", "min_voxels": 50,
+                                 "source": "folder sand: 80 TIFF slices"}).json()
+    text = exported["settings_text"]
+    for line in ("  source: folder sand: 80 TIFF slices", "  region: z 0:80 y 0:90 x 0:100",
+                 "  voxel size (dx, dy, dz): 10 10 10 um", "  class light: 200 ... 450 (particle)",
+                 "  class oxide: 801 ... max (ignore)", "  watershed h (voxels): 2",
+                 "  dropped ignored: 1", "  meshes written: 3"):
+        assert line in text.splitlines(), line
+    names = [g["stl"] for g in exported["grains"] if g["stl"]]
+    assert len(names) == 3 and sorted(g["class"] for g in exported["grains"]) == ["heavy", "light", "light"]
+    assert int.from_bytes(client.get(f"/api/scan/jobs/{job}/stl/{names[0]}").content[80:84], "little") > 100
+
     result = client.post(f"/api/scan/jobs/{job}/analyze",
                          json={"voxel_size": [10, 10, 10], "units": "um", "output_units": "mm"}).json()
     analysed = [g for g in result["grains"] if g["result"]]
     assert sorted(g["class"] for g in analysed) == ["heavy", "light", "light"]
     assert analysed[0]["csv"].splitlines()[1] == "source_file,scan region z0:80 y0:90 x0:100,"
     assert result["summary_csv"].splitlines()[0].startswith("source_file,label,class,")
+    assert "  principal dimensions: pca" in result["settings_text"].splitlines()
     assert client.get(f"/api/scan/jobs/{job}/progress").json()["stage"] == ""
 
     folder = client.app.state.scan_jobs.jobs[job].folder

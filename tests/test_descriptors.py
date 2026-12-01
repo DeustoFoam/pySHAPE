@@ -87,7 +87,7 @@ def _web_control_names(page):
                                        "min_voxels", "segment", "output_units", "axes",
                                        "cavities", "exclude_border", "convex_hull",
                                        "analyse_grains", "section_view", "preview_pick",
-                                       "keep_stl", "work_folder"}),
+                                       "keep_stl", "work_folder", "export_meshes"}),
 ], ids=["desktop", "web-single", "web-batch", "web-scan"])
 def test_every_control_has_help(names, expected):
     assert names == expected

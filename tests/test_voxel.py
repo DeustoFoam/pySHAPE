@@ -98,6 +98,24 @@ def test_skipping_and_options(labels, tmp_path):
         analyze_labels(labels)
 
 
+def test_export_meshes_writes_the_meshes_the_analysis_uses(labels, tmp_path):
+    from pyshape.voxel import export_meshes
+
+    analyze_labels(labels, (1.0, 1.0, 2.0), min_voxels=100, stl_dir=tmp_path / "analysed")
+    seen = []
+    records = export_meshes(labels, (1.0, 1.0, 2.0), tmp_path / "exported", min_voxels=100,
+                            label_classes={4: "sand"}, progress=lambda d, t: seen.append(d))
+    assert seen == [1, 2, 3]
+    by = {r["label"]: r for r in records}
+    assert by[7]["skipped"] and by[7]["stl"] is None
+    assert by[4]["class"] == "sand" and by[4]["stl"] == "grain_0004.stl"
+    for name in (r["stl"] for r in records if r["stl"]):
+        assert ((tmp_path / "exported" / name).read_bytes()
+                == (tmp_path / "analysed" / name).read_bytes())
+    with pytest.raises(ValueError, match="voxel_size"):
+        export_meshes(labels, None, tmp_path)
+
+
 def test_label_in_two_parts_gets_a_warning():
     image = np.zeros((20, 20, 30), dtype=np.uint8)
     image[5:10, 5:10, 2:8] = 3

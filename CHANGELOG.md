@@ -26,7 +26,10 @@ https://doi.org/10.5281/zenodo.24004678).
     outlines, analysis and downloads (HTTP API under `/api/scan`).
     Optionally keeps each grain's mesh as STL; results are written to a working
     folder (default: `pySHAPE` inside the scan folder; Edge and Chrome) or
-    downloaded as a zip.
+    downloaded as a zip. The grain meshes can also be exported right after the
+    segmentation, before any analysis (`export_meshes`, `POST /api/scan/jobs/{id}/meshes`);
+    `pyshape_settings.txt` goes with them and with the results: scan, region,
+    voxel size, classes, segmentation and meshing settings, counts.
 - `AnalysisResult.source_details`: where a particle comes from (for grains:
   label, class, voxel size, meshing, voxel count, `voxels_across`, border and
   ignored-voxel flags), as CSV rows after `source_file` and as summary columns.

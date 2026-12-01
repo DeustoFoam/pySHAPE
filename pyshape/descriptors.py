@@ -439,11 +439,19 @@ CONTROLS: dict[str, dict[str, object]] = {
         "the frame of the segmented region, so the grains keep their places when opened together. "
         "The files are written to the working folder, or added to the zip, and can be "
         "analysed again on the Single particle and Batch pages."),
+    "export_meshes": _entry(
+        "Write the mesh of every segmented grain as an STL file, without analysing it.",
+        "The same meshes as the analysis would use (marching cubes on each grain's voxels), "
+        "named after the grain (grain_0001.stl), in the unit of the voxel size and the frame "
+        "of the segmented region. Grains with fewer voxels than the minimum, and with "
+        "“Leave out grains cut by the region border” those touching it, are left out. The "
+        "files go to the working folder, or are downloaded as a zip; check them in another "
+        "program, or analyse them on the Single particle and Batch pages."),
     "work_folder": _entry(
         "Folder where the results are written after the analysis.",
         "By default a pySHAPE folder inside the scan folder, created when needed; Change… "
         "picks another one. It receives the CSV of each grain, pyshape_summary.csv and, if "
-        "kept, the STL files; files of the same name are replaced. The browser asks once for "
+        "kept, the STL files, and the meshes exported after the segmentation; files of the same name are replaced. The browser asks once for "
         "permission to write there. Writing to a folder needs Edge or Chrome; other browsers "
         "download the results as a zip."),
     "grey_classes": _entry(

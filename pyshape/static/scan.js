@@ -18,6 +18,9 @@ let grains = null;       // Uint32Array on the grid of section, after segmentati
 let segmented = false;
 let outputs = [];        // { path, text } for the zip
 let meshes = [];         // STL names of the last analysis, fetched from the server
+let sourceLabel = "";    // the loaded scan as the user chose it, for pyshape_settings.txt
+let chosenLabel = "";    // the same for the scan chosen but not loaded yet
+const SETTINGS_FILE = "pyshape_settings.txt";
 let busy = false;
 // Writing to a folder needs the File System Access API (Edge, Chrome). The scan folder is
 // then opened through it too, so that its pySHAPE subfolder can be the default working folder.
@@ -51,6 +54,7 @@ function setBusy(value) {
     $("load").disabled = !chosen.length;
     $("segment").disabled = !info;
     $("analyse").disabled = !segmented;
+    $("export-meshes").disabled = !segmented;
   }
   $("download-all").disabled = value || !outputs.length;
 }
@@ -63,14 +67,26 @@ function folderChosen(files, dir = null) {
   chosen = files.filter((file) => /\.tiff?$/i.test(file.name)).sort(natural);
   scanDir = dir;
   $("single").value = "";
-  $("selection").textContent = chosen.length
-    ? `${chosen.length} TIFF slices, ${chosen[0].name} … ${chosen[chosen.length - 1].name}.`
-    : "No .tif or .tiff files in that folder.";
+  const range = chosen.length
+    ? `${chosen.length} TIFF slices, ${chosen[0].name} … ${chosen[chosen.length - 1].name}` : "";
+  $("selection").textContent = range ? `${range}.` : "No .tif or .tiff files in that folder.";
+  const name = dir ? dir.name : (chosen[0]?.webkitRelativePath || "").split("/")[0];
+  chosenLabel = name ? `folder ${name}: ${range}` : range;
   $("load").disabled = !chosen.length;
   showWorkFolder();
 }
 
 $("folder").addEventListener("change", () => folderChosen([...$("folder").files]));
+
+// Back to the plain folder input (no default working folder) if the picker cannot be used.
+function classicFolderInput(reason) {
+  $("folder").hidden = false;
+  $("choose-folder").hidden = true;
+  document.querySelector("label[for=choose-folder]").htmlFor = "folder";
+  status(`The folder picker failed (${reason}). Choose the folder with the field below `
+    + "instead; then pick the working folder with Change… in step 6.", true);
+  console.error("showDirectoryPicker:", reason);
+}
 
 if (CAN_WRITE) {  // a folder handle instead of a list of files
   $("folder").hidden = true;
@@ -80,14 +96,22 @@ if (CAN_WRITE) {  // a folder handle instead of a list of files
     let dir;
     try {
       dir = await window.showDirectoryPicker({ id: "pyshape-scan", mode: "read" });
-    } catch { return; }  // cancelled
-    status("Listing the folder...");
-    const files = [];
-    for await (const handle of dir.values()) {
-      if (handle.kind === "file" && /\.tiff?$/i.test(handle.name)) files.push(await handle.getFile());
+    } catch (error) {
+      if (error.name !== "AbortError") classicFolderInput(`${error.name}: ${error.message}`);
+      return;  // AbortError: the dialog was cancelled
     }
-    folderChosen(files, dir);
-    status(chosen.length ? `Folder ${dir.name} chosen; load the scan.` : "Choose a scan to begin.");
+    status(`Listing ${dir.name}...`);
+    try {
+      const files = [];
+      for await (const handle of dir.values()) {
+        if (handle.kind === "file" && /\.tiff?$/i.test(handle.name)) files.push(await handle.getFile());
+      }
+      folderChosen(files, dir);
+      status(chosen.length ? `Folder ${dir.name} chosen; load the scan.`
+        : `No .tif or .tiff files in ${dir.name}.`, !chosen.length);
+    } catch (error) {
+      classicFolderInput(`reading ${dir.name}: ${error.name}: ${error.message}`);
+    }
   });
 }
 
@@ -96,6 +120,7 @@ $("single").addEventListener("change", () => {
   scanDir = null;
   $("folder").value = "";
   $("selection").textContent = chosen.length ? `${chosen[0].name}.` : "";
+  chosenLabel = chosen.length ? `file ${chosen[0].name}` : "";
   $("load").disabled = !chosen.length;
   showWorkFolder();
 });
@@ -169,6 +194,7 @@ $("load").addEventListener("click", async () => {
   setBusy(true);
   await dropJob();
   info = null; segmented = false; grains = null; outputs = []; meshes = [];
+  sourceLabel = chosenLabel;
   $("results").replaceChildren();
   try {
     job = (await (await api("/api/scan/jobs", { method: "POST" })).json()).job_id;
@@ -807,9 +833,9 @@ async function poll(stop) {
     if (stop.done) break;
     try {
       const p = await (await api(`/api/scan/jobs/${job}/progress`)).json();
-      if (p.stage === "analysing" && p.total) {
+      if ((p.stage === "analysing" || p.stage === "meshing") && p.total) {
         $("progress").hidden = false; $("progress").max = p.total; $("progress").value = p.done;
-        status(`Analysing grain ${p.done} of ${p.total}...`);
+        status(`${p.stage === "meshing" ? "Meshing" : "Analysing"} grain ${p.done} of ${p.total}...`);
       } else if (p.stage) {
         status(`${p.stage[0].toUpperCase()}${p.stage.slice(1)}... (${Math.round((Date.now() - stop.start) / 1000)} s)`);
       }
@@ -874,6 +900,7 @@ $("analyse").addEventListener("click", async () => {
     axes: $("axes").value, cavities: $("cavities").value,
     convex_hull: $("convex-hull").checked, exclude_border: $("exclude-border").checked,
     min_voxels: Number($("seg-min-voxels").value) || 1, stl: $("keep-stl").checked,
+    source: sourceLabel,
   };
   setBusy(true);
   outputs = []; meshes = [];
@@ -895,17 +922,17 @@ $("analyse").addEventListener("click", async () => {
   setBusy(false);
 });
 
-async function saveTo(folder, finished) {
-  const total = outputs.length + meshes.length;
+async function saveTo(folder, finished, texts = outputs, names = meshes) {
+  const total = texts.length + names.length;
   const bar = $("progress");
   bar.hidden = false; bar.max = total; bar.value = 0;
   const where = workDir ? folder.name : `${scanDir.name}/${folder.name}`;
   try {
-    for (const { path, text } of outputs) {
+    for (const { path, text } of texts) {
       await writeFile(folder, path, text);
       bar.value += 1;
     }
-    for (const name of meshes) {
+    for (const name of names) {
       status(`Saving to ${where}: ${bar.value + 1} of ${total} files...`);
       await writeFile(folder, name, await fetchMesh(name));
       bar.value += 1;
@@ -960,6 +987,7 @@ function showResults(result) {
     rows.push(tr);
   }
   if (result.summary_csv) outputs.push({ path: "pyshape_summary.csv", text: result.summary_csv });
+  if (result.settings_text) outputs.push({ path: SETTINGS_FILE, text: result.settings_text });
   $("results").replaceChildren(...rows);
   $("metadata").textContent = unit ? `Volumes in ${unit}.` : "";
   const finished = `Finished: ${analysed} grains analysed, ${skipped} skipped, ${failed} failed.`;
@@ -967,30 +995,79 @@ function showResults(result) {
   return finished;
 }
 
-$("download-all").addEventListener("click", async () => {
-  if (!outputs.length || busy) return;
-  let entries = outputs;
-  if (meshes.length) {
-    setBusy(true);
-    try {
-      entries = [...outputs];
-      for (const [i, name] of meshes.entries()) {
-        status(`Collecting the STL files: ${i + 1} of ${meshes.length}...`);
-        entries.push({ path: name, data: await fetchMesh(name) });
-      }
-      status(`Zip of ${entries.length} files ready.`);
-    } catch (error) {
-      status(`Could not collect the STL files: ${error.message}`, true);
-      setBusy(false);
-      return;
-    }
-    setBusy(false);
+// The texts and the STL files (fetched from the server) as one zip download.
+async function downloadZip(texts, names, filename) {
+  const entries = [...texts];
+  for (const [i, name] of names.entries()) {
+    status(`Collecting the STL files: ${i + 1} of ${names.length}...`);
+    entries.push({ path: name, data: await fetchMesh(name) });
   }
   const link = document.createElement("a");
   link.href = URL.createObjectURL(zip(entries));
-  link.download = "pyshape_scan_results.zip";
+  link.download = filename;
   document.body.append(link);
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  return entries.length;
+}
+
+$("download-all").addEventListener("click", async () => {
+  if (!outputs.length || busy) return;
+  setBusy(true);
+  try {
+    const n = await downloadZip(outputs, meshes, "pyshape_scan_results.zip");
+    status(`Zip of ${n} files ready.`);
+  } catch (error) {
+    status(`Could not collect the STL files: ${error.message}`, true);
+  }
+  setBusy(false);
+});
+
+// Meshes of the segmented grains, before (or without) the analysis.
+$("export-meshes").addEventListener("click", async () => {
+  if (busy || !segmented) return;
+  const size = voxelSize();
+  if (!size) {
+    status("Give the voxel size (XY pixel size, and the Z spacing if it differs): it is the "
+      + "unit of the STL files.", true);
+    return;
+  }
+  let folder = null;
+  if (CAN_WRITE && $("save-folder").checked) {
+    try {
+      folder = await writableWorkFolder();  // first, while the click still allows a prompt
+    } catch (error) {
+      status(`Cannot save the meshes: ${error.message}.`, true);
+      return;
+    }
+  }
+  const body = { voxel_size: size, units: $("units").value, source: sourceLabel,
+    min_voxels: Number($("seg-min-voxels").value) || 1, exclude_border: $("exclude-border").checked };
+  setBusy(true);
+  meshes = [];  // the server replaces the meshes of an earlier analysis
+  for (const a of document.querySelectorAll("#results a[download$='.stl']")) a.remove();
+  const stop = { done: false, start: Date.now() };
+  poll(stop);
+  try {
+    const result = await (await api(`/api/scan/jobs/${job}/meshes`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    })).json();
+    stop.done = true;
+    const names = result.grains.filter((g) => g.stl).map((g) => g.stl);
+    const skipped = result.grains.filter((g) => g.skipped).length;
+    const failed = result.grains.filter((g) => g.error).length;
+    const made = `${names.length} grain meshes made in ${result.seconds} s`
+      + (skipped ? `, ${skipped} left out (border or size, as in step 6)` : "")
+      + (failed ? `, ${failed} failed` : "") + ".";
+    const settings = [{ path: SETTINGS_FILE, text: result.settings_text }];
+    if (!names.length) status(made, true);
+    else if (folder) await saveTo(folder, made, settings, names);
+    else status(`${made} Zip of ${await downloadZip(settings, names, "pyshape_scan_meshes.zip")} files ready.`);
+  } catch (error) {
+    status(`Export failed: ${error.message}`, true);
+  }
+  stop.done = true;
+  $("progress").hidden = true;
+  setBusy(false);
 });

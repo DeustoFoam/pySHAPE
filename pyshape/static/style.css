@@ -23,6 +23,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 select:disabled { opacity: .55; cursor: not-allowed; }
 button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid #e7a52b; outline-offset: 3px; }
 form > button, #export, #download-all { margin-top: .8rem; width: 100%; }
+form > #export-meshes { margin-top: .5rem; }
 label.check { display: flex; align-items: center; gap: .5rem; }
 .secondary { background: white; color: #17629b; border: 1px solid #17629b; }
 .folder-row { display: flex; align-items: center; gap: .5rem; margin: .3rem 0 0 1.6rem; }

@@ -36,6 +36,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from .analysis import OUTPUT_UNITS, UNIT_SCALES
+from .voxel import MESHING_DESCRIPTION
 from .bounding import AXES_METHODS
 from .preprocess import CAVITY_MODES
 
@@ -69,6 +70,7 @@ class ScanJob:
     ignored: Optional[np.ndarray] = None
     crop: Optional[tuple[slice, slice, slice]] = None
     segmentation: Optional[dict] = None
+    segment_counts: Optional[dict] = None
     progress: dict = field(default_factory=lambda: {"stage": "", "done": 0, "total": 0})
     lock: threading.Lock = field(default_factory=threading.Lock)
     preview: Optional[np.ndarray] = None   # reduced copy for vertical sections
@@ -273,8 +275,19 @@ class AnalyzeRequest(BaseModel):
     exclude_border: bool = False
     min_voxels: int = Field(1, ge=1)
     keys: Optional[list[str]] = None
+    source: str = Field("", max_length=500, description="How the page describes the scan "
+                        "(folder and file names), for the settings file.")
     stl: bool = Field(False, description="Keep each analysed grain's mesh as an STL file "
                                          "(in the voxel-size units), fetched with `/stl/{name}`.")
+
+
+class MeshRequest(BaseModel):
+    voxel_size: list[float] = Field(description="(dx, dy, dz), the unit of the STL files.")
+    units: str = Field("as-is", json_schema_extra={"enum": list(UNIT_SCALES)})
+    min_voxels: int = Field(1, ge=1)
+    exclude_border: bool = False
+    source: str = Field("", max_length=500, description="How the page describes the scan "
+                        "(folder and file names), for the settings file.")
 
 
 class Progress(BaseModel):
@@ -305,6 +318,69 @@ def _crop(request: CropModel, shape) -> tuple[slice, slice, slice]:
             raise HTTPException(422, f"Empty region along {name}.")
         out.append(slice(start, stop))
     return tuple(out)
+
+
+def _left_out(request) -> str:
+    parts = [f"fewer than {request.min_voxels} voxels"]
+    if request.exclude_border:
+        parts.append("touching the region border")
+    return ", ".join(parts)
+
+
+def _settings_text(job: ScanJob, voxel_size, units: str, source: str,
+                   sections: dict[str, dict]) -> str:
+    """Readable record of how the grains were made (pyshape_settings.txt)."""
+    from datetime import datetime
+
+    from . import __version__
+
+    def value(v):
+        if isinstance(v, float):
+            return f"{v:.6g}"
+        if isinstance(v, bool):
+            return "yes" if v else "no"
+        return "-" if v is None else str(v)
+
+    settings = dict(job.segmentation or {})
+    lines = [f"pySHAPE {__version__}, Scan page, {datetime.now().isoformat(timespec='seconds')}",
+             ""]
+    scan = {"source": source or "-",
+            "files": f"{len(job.source.files)} ({job.source.format})",
+            "shape (z, y, x)": " x ".join(map(str, job.source.shape)),
+            "data type": job.source.dtype,
+            "kind": "labelled image" if job.kind == "labels" else "greyscale scan",
+            "region": " ".join(f"{a} {s.start}:{s.stop}" for a, s in zip("zyx", job.crop)),
+            "voxel size (dx, dy, dz)": " ".join(value(float(v)) for v in voxel_size) + f" {units}"}
+    blocks = {"Scan": scan}
+    if settings.pop("labelled_image", False):
+        blocks["Segmentation"] = {"labels": "read from the labelled image"}
+    elif settings:
+        classes = settings.pop("classes", [])
+        segmentation = {}
+        for c in classes:
+            high = "max" if c["high"] == float("inf") or c["high"] >= 1e300 else value(c["high"])
+            segmentation[f"class {c['name']}"] = f"{value(c['low'])} ... {high} ({c['role']})"
+        for key, label in (("threshold", "particle threshold (lowest particle bound)"),
+                           ("smooth_sigma", "smoothing sigma (voxels)"),
+                           ("min_region", "noise: min. region (voxels)"),
+                           ("split", "touching grains"), ("h", "watershed h (voxels)"),
+                           ("marker_step", "watershed marker step"),
+                           ("min_voxels", "min. grain voxels"), ("class_from", "class from"),
+                           ("refine_levels", "surface level per grain"),
+                           ("background", "background grey value")):
+            if key in settings:
+                segmentation[label] = settings.pop(key)
+        segmentation.update(settings)
+        blocks["Segmentation"] = segmentation
+    if job.segment_counts:
+        blocks["Segmentation result"] = {k.replace("_", " "): v
+                                         for k, v in job.segment_counts.items()}
+    blocks.update(sections)
+    for title, entries in blocks.items():
+        lines.append(title)
+        lines.extend(f"  {key}: {value(v)}" for key, v in entries.items())
+        lines.append("")
+    return "\n".join(lines)
 
 
 def _step(shape2d, max_size: int) -> int:
@@ -548,6 +624,7 @@ def make_router(jobs: ScanJobs) -> APIRouter:
                 job.progress = {"stage": "", "done": 0, "total": 0}
             job.crop = crop
             job.segmentation = settings
+            job.segment_counts = counts
         grains = len(job.label_classes) if job.label_classes is not None else counts["labels"]
         return {"grains": grains, "counts": counts,
                 "crop": [[s.start, s.stop] for s in crop], "settings": settings,
@@ -618,7 +695,56 @@ def make_router(jobs: ScanJobs) -> APIRouter:
         summary = (summary_csv_text([g.result for g in analysed], request.keys,
                                     [f"grain_{g.label:0{width}d}" for g in analysed])
                    if analysed else "")
-        return {"grains": out, "summary_csv": summary, "segmentation": job.segmentation}
+        text = _settings_text(job, request.voxel_size, request.units, request.source, {
+            "Meshing": {"method": MESHING_DESCRIPTION, "grains left out": _left_out(request),
+                        "STL files kept": request.stl},
+            "Analysis": {"principal dimensions": request.axes, "pores (cavities)": request.cavities,
+                         "convex hull analysed instead": request.convex_hull,
+                         "output units": request.output_units},
+            "Result": {"grains analysed": len(analysed),
+                       "grains skipped": sum(1 for g in grains if g.skipped),
+                       "grains failed": sum(1 for g in grains if g.error)}})
+        return {"grains": out, "summary_csv": summary, "segmentation": job.segmentation,
+                "settings_text": text}
+
+    @router.post("/jobs/{job_id}/meshes", summary="Mesh every grain (STL), without analysis")
+    def meshes(job_id: str, request: MeshRequest) -> dict:
+        """Writes the mesh of every grain of the segmented region, as the analysis would
+        mesh it; fetch each with `/stl/{name}`. Replaces the meshes of an earlier export or
+        analysis. Poll `/progress` meanwhile."""
+        from .voxel import export_meshes
+
+        job = opened(job_id)
+        if job.labels is None:
+            raise HTTPException(409, "Segment the scan first.")
+        start = time.monotonic()
+        stl_dir = job.folder / STL_FOLDER
+
+        def report(done, total):
+            job.progress = {"stage": "meshing", "done": done, "total": total}
+
+        with job.lock:
+            shutil.rmtree(stl_dir, ignore_errors=True)
+            try:
+                grains = export_meshes(job.labels, request.voxel_size, stl_dir,
+                                       label_classes=job.label_classes,
+                                       min_voxels=request.min_voxels,
+                                       exclude_border=request.exclude_border, progress=report)
+            except (ValueError, ImportError) as exc:
+                raise HTTPException(422, str(exc)) from exc
+            finally:
+                job.progress = {"stage": "", "done": 0, "total": 0}
+        if request.units not in UNIT_SCALES:
+            raise HTTPException(422, f"Unknown units '{request.units}'.")
+        text = _settings_text(job, request.voxel_size, request.units, request.source, {
+            "Meshing": {"method": MESHING_DESCRIPTION, "grains left out": _left_out(request),
+                        "STL coordinates": f"in the unit of the voxel size ({request.units}), "
+                                           "origin at the first voxel of the region"},
+            "Result": {"meshes written": sum(1 for g in grains if g["stl"]),
+                       "grains left out": sum(1 for g in grains if g["skipped"]),
+                       "grains failed": sum(1 for g in grains if g["error"])}})
+        return {"grains": grains, "seconds": round(time.monotonic() - start, 2),
+                "settings_text": text}
 
     @router.get("/jobs/{job_id}/stl/{name}", summary="One grain's mesh (STL)",
                 response_class=Response)

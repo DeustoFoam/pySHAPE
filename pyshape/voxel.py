@@ -369,6 +369,59 @@ def mesh_label(mask: np.ndarray, voxel_size: VoxelSize, origin: Sequence[int] = 
     return nodes, faces
 
 
+def export_meshes(labels, voxel_size: VoxelSize, stl_dir: str | Path, *, prefix: str = "grain_",
+                  label_classes: Optional[dict[int, str]] = None, min_voxels: int = 1, exclude_border: bool = False,
+                  progress: Optional[Callable[[int, int], None]] = None) -> list[dict]:
+    """Write the mesh of every grain as ``<prefix><label>.stl``, without analysing it.
+
+    The meshes are those :func:`analyze_labels` would analyse (same names, same
+    coordinates), so a segmentation can be checked, or passed to another
+    program, before the analysis. ``labels`` is a label array or a
+    :class:`pyshape.segment.Segmentation` (which brings its classes). Returns one record per grain: label,
+    class, voxel count, border flag and file name (None when skipped).
+    """
+    ndimage = _require("scipy.ndimage")
+    from .io import write_stl
+
+    if hasattr(labels, "label_classes"):  # a Segmentation
+        label_classes = labels.label_classes if label_classes is None else label_classes
+        labels = labels.labels
+    label_classes = label_classes or {}
+    array = _as_labels(labels, "labels")
+    size = _voxel_size(voxel_size)
+    if size is None:
+        raise ValueError("voxel_size is required: one number or (dx, dy, dz), in the input units")
+    stl_dir = Path(stl_dir)
+    stl_dir.mkdir(parents=True, exist_ok=True)
+    objects = ndimage.find_objects(array)
+    present = [index + 1 for index, box in enumerate(objects) if box is not None]
+    width = max(4, len(str(max(present, default=0))))
+    out = []
+    for done, label in enumerate(present, 1):
+        box = objects[label - 1]
+        mask = array[box] == label
+        n_voxels = int(mask.sum())
+        touches = any(s.start == 0 or s.stop == n for s, n in zip(box, array.shape))
+        record = {"label": label, "class": label_classes.get(label, ""), "n_voxels": n_voxels,
+                  "touches_border": touches, "stl": None, "skipped": None, "error": None}
+        if n_voxels < min_voxels:
+            record["skipped"] = f"fewer than {min_voxels} voxels"
+        elif exclude_border and touches:
+            record["skipped"] = "touches the image border (may be truncated)"
+        else:
+            try:
+                nodes, faces = mesh_label(mask, size, [s.start for s in box])
+                name = f"{prefix}{label:0{width}d}.stl"
+                write_stl(stl_dir / name, nodes, faces, name=f"label {label}")
+                record["stl"] = name
+            except Exception as exc:  # one bad grain must not stop the others
+                record["error"] = f"{type(exc).__name__}: {exc}"
+        out.append(record)
+        if progress is not None:
+            progress(done, len(present))
+    return out
+
+
 def analyze_labels(
     labels: LabelImage | np.ndarray, voxel_size: Optional[VoxelSize] = None, *,
     units: str = "as-is", output_units: str = "m", axes: str = "pca", cavities: str = "fill",
