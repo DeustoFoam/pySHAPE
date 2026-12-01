@@ -501,6 +501,15 @@ CONTROLS: dict[str, dict[str, object]] = {
         "with a single pass for all but a few grains, which a watershed can split slightly "
         "differently where it meets equal distances; the blocks used are recorded in the "
         "settings file."),
+    "segment_workers": _entry(
+        "Processes that segment blocks at the same time; empty: estimated for the scan.",
+        "Each process segments its own block, so the memory limit is shared between them: more "
+        "processes mean smaller blocks, more of the work spent on their margins, and processes "
+        "slowing each other down as they share the memory bandwidth. Empty: the number is "
+        "estimated from the memory limit, the grain size and the speed measured on a sample "
+        "block, and the plan (processes, blocks, time) is shown with the progress; a small "
+        "region uses one process. The labels are the same as in one process with the same "
+        "blocks; the processes used are recorded in the settings file."),
     "min_voxels": _entry(
         "Grains with fewer voxels are dropped.",
         "Removes fragments and grains too small to describe; a grain should be at least about "

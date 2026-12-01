@@ -744,7 +744,7 @@ def _write_settings(path, args, source, image, segmentation, grains, choice, sec
                             keys=None if args.keys is None else args.keys.split(",")),
         "meshing": MESHING_DESCRIPTION, "min. grain voxels": args.min_voxels,
         "grains touching the border left out": args.exclude_border,
-        "processes": args.workers or default_workers()}
+        "processes": default_workers() if args.workers == "auto" else args.workers}
     sections["Result"] = {
         "grains analysed": sum(1 for g in grains if g.ok),
         "grains skipped": sum(1 for g in grains if g.skipped),
@@ -752,6 +752,21 @@ def _write_settings(path, args, source, image, segmentation, grains, choice, sec
         "analysis seconds": round(seconds, 1), "CSV files": choice,
         "STL files": args.export_stl, "labels saved": args.save_labels}
     path.write_text(settings_text("pyshape-voxel", sections), encoding="utf-8")
+
+
+def _workers_arg(value: str) -> int | str:
+    """``--workers``: "auto" or a number of processes (at least 1)."""
+    import argparse
+
+    if value == "auto":
+        return value
+    try:
+        number = int(value)
+    except ValueError:
+        number = 0
+    if number < 1:
+        raise argparse.ArgumentTypeError("a number of processes (1 or more) or auto")
+    return number
 
 
 def main(argv: Optional[list[str]] = None) -> int:
@@ -807,8 +822,11 @@ def main(argv: Optional[list[str]] = None) -> int:
                         help="skip grains with fewer voxels (default: 1)")
     parser.add_argument("--classification", default="angelidakis",
                         choices=["angelidakis", "zingg"], help="form classes of the Zingg diagram in the CSV files: angelidakis (Angelidakis et al. 2022; default) or zingg (Zingg 1935, 2/3 limits)")
-    parser.add_argument("--workers", type=int, default=None,
-                        help="processes that analyse the grains (default: all cores but one)")
+    parser.add_argument("--workers", type=_workers_arg, default="auto",
+                        help="processes for the segmentation and the analysis of the grains: a "
+                             "number, or auto (default): the segmentation's number is estimated "
+                             "from the memory, the grain size and the speed measured on a sample "
+                             "block; the analysis uses all cores but one")
     parser.add_argument("--exclude-border", action="store_true",
                         help="skip grains touching the image border")
     parser.add_argument("--out", type=Path,
@@ -858,7 +876,8 @@ def main(argv: Optional[list[str]] = None) -> int:
                                    smooth_sigma=args.smooth, min_region=args.min_region,
                                    split=args.split, h=args.h, min_voxels=args.min_voxels,
                                    memory=None if args.memory is None else args.memory * 1024 ** 3,
-                                   allocate=allocate, progress=stage)
+                                   allocate=allocate, progress=stage, workers=args.workers,
+                                   on_plan=lambda info: print(f"  plan: {info['text']}", flush=True))
             segmentation_settings = image.settings
             print(f"{image.n_grains} grains: " + ", ".join(
                 f"{k} {v}" for k, v in image.counts.items()), flush=True)
@@ -892,7 +911,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             min_voxels=args.min_voxels, exclude_border=args.exclude_border,
             stl_dir=out if args.export_stl else None, prefix=args.prefix,
             source_name=args.path.name, progress=report,
-            workers=args.workers or default_workers())
+            workers=default_workers() if args.workers == "auto" else args.workers)
     except (ValueError, ImportError) as exc:
         parser.error(str(exc))
     analysed = [g for g in grains if g.ok]

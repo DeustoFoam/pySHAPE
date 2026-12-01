@@ -101,6 +101,8 @@ def test_scan_workflow(client):
                "min_voxels": 50}
     segmented = client.post(f"/api/scan/jobs/{job}/segment", json=request).json()
     assert segmented["grains"] == 3 and segmented["crop"][2] == [0, 100]
+    parallel = segmented["settings"]["parallel"]  # small: one process, chosen automatically
+    assert parallel["chosen"] == "auto" and parallel["processes"] == 1 and parallel["text"]
     labels = client.get(f"/api/scan/jobs/{job}/labels-section", params={"axis": "z", "index": 40})
     grains = np.frombuffer(labels.content, dtype="<u4").reshape(90, 110)
     assert len(np.unique(grains)) == 4 and not grains[:, 100:].any()

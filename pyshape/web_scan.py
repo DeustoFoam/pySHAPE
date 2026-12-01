@@ -280,6 +280,10 @@ class SegmentRequest(BaseModel):
     memory_gb: Optional[float] = Field(None, gt=0, description="Memory budget of the "
                                        "segmentation; a larger region is processed in blocks. "
                                        "Default: half of the memory available.")
+    workers: Optional[int] = Field(None, ge=1, description="Processes that segment blocks at "
+                                   "once, sharing the memory budget. Default (empty): chosen "
+                                   "from the memory, the grain size and the speed measured on a "
+                                   "sample block; small regions use one.")
 
 
 class SegmentResponse(BaseModel):
@@ -322,6 +326,8 @@ class Progress(BaseModel):
     stage: str
     done: int
     total: int
+    detail: str = Field("", description="The segmentation's plan in words (processes, "
+                        "blocks, estimated time), once it is known.")
 
 
 def _source_from_files(job: ScanJob):
@@ -733,8 +739,15 @@ def make_router(jobs: ScanJobs) -> APIRouter:
                 return np.lib.format.open_memmap(job.folder / f"{name}_{job.runs}.npy",
                                                  mode="w+", dtype=dtype, shape=shape)
 
+            plan = {"text": ""}
+
             def report(stage, done, total):
-                job.progress = {"stage": stage, "done": done, "total": total}
+                job.progress = {"stage": stage, "done": done, "total": total,
+                                "detail": plan["text"]}
+
+            def planned(info):
+                plan["text"] = info["text"]
+                job.progress = {**job.progress, "detail": info["text"]}
 
             try:
                 if request.classes:
@@ -744,7 +757,9 @@ def make_router(jobs: ScanJobs) -> APIRouter:
                         min_region=request.min_region, split=request.split, h=request.h,
                         min_voxels=request.min_voxels, refine_levels=request.refine_levels,
                         memory=None if request.memory_gb is None else request.memory_gb * 1024 ** 3,
-                        allocate=allocate, progress=report, cancel=job.stop.is_set)
+                        allocate=allocate, progress=report, cancel=job.stop.is_set,
+                        workers="auto" if request.workers is None else request.workers,
+                        on_plan=planned)
                     job.labels, job.label_classes, job.ignored = (
                         result.labels, result.label_classes, result.ignored)
                     counts, settings = result.counts, result.settings

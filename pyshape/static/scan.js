@@ -871,7 +871,7 @@ async function poll(stop) {
         const left = p.stage === "segmenting" && p.done
           ? `, about ${Math.ceil(seconds / p.done * (p.total - p.done) / 60)} min left` : "";
         status(`${p.stage[0].toUpperCase()}${p.stage.slice(1)}: block ${Math.min(p.done + 1, p.total)} `
-          + `of ${p.total} (${Math.round(seconds)} s${left})...`);
+          + `of ${p.total} (${Math.round(seconds)} s${left})...${p.detail ? ` Plan: ${p.detail}.` : ""}`);
       } else if (p.stage) {
         status(`${p.stage[0].toUpperCase()}${p.stage.slice(1)}... (${Math.round((Date.now() - stop.start) / 1000)} s)`);
       }
@@ -895,6 +895,8 @@ $("segment").addEventListener("click", async () => {
     split: $("split").value, h: Number($("h").value),
     min_voxels: Number($("seg-min-voxels").value),
     memory_gb: Number($("memory").value) > 0 ? Number($("memory").value) : null,
+    // the Workers field (empty: automatic); absent until the page has it
+    workers: $("workers") && Number($("workers").value) >= 1 ? Math.round(Number($("workers").value)) : null,
   };
   setBusy(true);
   $("stop-segment").hidden = false; $("stop-segment").disabled = false;

@@ -30,6 +30,7 @@
   "batch.SUPPORTED_EXTENSIONS": "io.SUPPORTED_EXTENSIONS",
   "batch.UNIT_SCALES": "analysis.UNIT_SCALES",
   "batch.analyze_file": "analysis.analyze_file",
+  "batch.check_classification": "form.check_classification",
   "batch.make_export_path": "export.make_export_path",
   "batch.unit_label": "analysis.unit_label",
   "gui.AXES_METHODS": "bounding.AXES_METHODS",
@@ -75,9 +76,11 @@
   "repair.validate_mesh": "preprocess.validate_mesh",
   "voxel.AnalysisResult": "analysis.AnalysisResult",
   "voxel.analyze_mesh": "analysis.analyze_mesh",
+  "voxel.check_classification": "form.check_classification",
   "web.AXES_LABELS": "analysis.AXES_LABELS",
   "web.AnalysisResult": "analysis.AnalysisResult",
   "web.CAVITY_MODES": "preprocess.CAVITY_MODES",
+  "web.FORM_CLASSIFICATIONS": "form.FORM_CLASSIFICATIONS",
   "web.LENGTH_POWERS": "analysis.LENGTH_POWERS",
   "web.NATIVE_EXTENSIONS": "io.NATIVE_EXTENSIONS",
   "web.OUTPUT_UNITS": "analysis.OUTPUT_UNITS",
@@ -92,6 +95,7 @@
   "web.scale_nodes": "analysis.scale_nodes",
   "web_scan.AXES_METHODS": "bounding.AXES_METHODS",
   "web_scan.CAVITY_MODES": "preprocess.CAVITY_MODES",
+  "web_scan.FORM_CLASSIFICATIONS": "form.FORM_CLASSIFICATIONS",
   "web_scan.MESHING_DESCRIPTION": "voxel.MESHING_DESCRIPTION",
   "web_scan.OUTPUT_UNITS": "analysis.OUTPUT_UNITS",
   "web_scan.UNIT_SCALES": "analysis.UNIT_SCALES"
@@ -270,8 +274,8 @@
      "type": "float"
     },
     "--workers": {
-     "default": "None",
-     "type": "int"
+     "default": "'auto'",
+     "type": "_workers_arg"
     },
     "path": {
      "type": "Path"
@@ -1885,6 +1889,22 @@
      "default": "()",
      "kind": "positional_or_keyword",
      "name": "metadata"
+    }
+   ],
+   "returns": "None"
+  },
+  "form.check_classification": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "str",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "classification"
     }
    ],
    "returns": "None"
@@ -3528,6 +3548,34 @@
    ],
    "returns": "np.ndarray"
   },
+  "segment.estimate_seconds": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "dict",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "plan"
+    },
+    {
+     "annotation": "int",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "workers"
+    },
+    {
+     "annotation": "float",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "seconds_per_voxel"
+    }
+   ],
+   "returns": "float"
+  },
   "segment.particle_threshold": {
    "bases": [],
    "deprecated": null,
@@ -3583,6 +3631,40 @@
     }
    ],
    "returns": "dict"
+  },
+  "segment.plan_text": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "int",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "workers"
+    },
+    {
+     "annotation": "dict",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "plan"
+    },
+    {
+     "annotation": "float",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "seconds"
+    },
+    {
+     "annotation": "Optional[float]",
+     "default": "None",
+     "kind": "positional_or_keyword",
+     "name": "seconds_one"
+    }
+   ],
+   "returns": "str"
   },
   "segment.segment_source": {
    "bases": [],
@@ -3692,6 +3774,18 @@
      "default": "None",
      "kind": "keyword_only",
      "name": "cancel"
+    },
+    {
+     "annotation": "int | str",
+     "default": "1",
+     "kind": "keyword_only",
+     "name": "workers"
+    },
+    {
+     "annotation": "Optional[Callable[[dict], None]]",
+     "default": "None",
+     "kind": "keyword_only",
+     "name": "on_plan"
     }
    ],
    "returns": "Segmentation"
@@ -3780,9 +3874,67 @@
      "default": "None",
      "kind": "keyword_only",
      "name": "margin"
+    },
+    {
+     "annotation": "int | str",
+     "default": "1",
+     "kind": "keyword_only",
+     "name": "workers"
     }
    ],
    "returns": "Segmentation"
+  },
+  "segment.suggest_workers": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "Sequence[int]",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "shape"
+    },
+    {
+     "annotation": "str",
+     "default": "'watershed'",
+     "kind": "keyword_only",
+     "name": "split"
+    },
+    {
+     "annotation": "Optional[float]",
+     "default": "None",
+     "kind": "keyword_only",
+     "name": "memory"
+    },
+    {
+     "annotation": "int",
+     "default": "48",
+     "kind": "keyword_only",
+     "name": "margin"
+    },
+    {
+     "annotation": "Optional[float]",
+     "default": "None",
+     "kind": "keyword_only",
+     "name": "seconds_per_voxel"
+    },
+    {
+     "annotation": "Optional[int]",
+     "default": "None",
+     "kind": "keyword_only",
+     "name": "max_workers"
+    },
+    {
+     "annotation": "Optional[Sequence[int]]",
+     "default": "None",
+     "kind": "keyword_only",
+     "name": "block_shape"
+    }
+   ],
+   "returns": "dict"
   },
   "voxel.GrainResult": {
    "bases": [],
@@ -4809,6 +4961,15 @@
     }
    ],
    "returns": "APIRouter"
+  },
+  "web_scan.missing_scan_packages": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [],
+   "returns": "list[str]"
   },
   "web_scan.remove_stale_roots": {
    "bases": [],

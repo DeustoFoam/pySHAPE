@@ -81,6 +81,20 @@ https://doi.org/10.5281/zenodo.24004678).
   Single particle page has a **Zingg** panel with the particle on the diagram and
   its class in both schemes. Help texts name the classes Flat, Compact, Bladed
   and Elongated.
+- Segmentation in parallel processes: blocks are segmented at once
+  (`segment_source(..., workers=)`, `segment_volume`, `pyshape-voxel --workers`,
+  `workers` in the scan API), sharing the memory budget, with the same labels as
+  one process with the same blocks. `workers="auto"` (the default of
+  `pyshape-voxel` and the Scan page) chooses the number with the new
+  `suggest_workers` from the memory, the margin and the speed measured on the
+  sample block; the plan (`on_plan`) is printed by `pyshape-voxel`, shown with
+  the progress of the Scan page and recorded in the settings (`parallel`). Each
+  block now starts from the planned margin: a margin widened for one block no
+  longer carries over to the next ones. `pyshape-voxel --workers` accepts `auto`,
+  its new default (a number works as before; the audit records this as a
+  changed option).
+- Scan page: when scikit-image, tifffile or SciPy is missing, the error names
+  each missing package, the server's Python and the command that installs them.
 - Grains analysed in parallel processes: `analyze_labels(..., workers=)`,
   `pyshape-voxel --workers` (default: all cores but one), and the Scan page;
   identical results, and the analysis falls back to one process if the workers
