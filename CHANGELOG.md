@@ -4,6 +4,23 @@ All notable changes to pySHAPE. Versions follow the tags of the GitHub
 repository; each release is archived on Zenodo (all versions:
 https://doi.org/10.5281/zenodo.24004678).
 
+## Unreleased
+
+### Changed
+- Zingg diagram (Batch and Scan pages, single particle) in the orientation of
+  Angelidakis et al. (2022, Fig. 6): S/I (c/b) across and I/L (b/a) up, so
+  flat particles are top left and elongated ones bottom right, as in the paper
+  that defines the default form classes. Point readouts, the chart's text
+  description and the help texts follow; the classes themselves are unchanged.
+
+### Fixed
+- Zingg diagram (Batch and Scan pages, single particle): the class names and
+  counts are drawn over the points, with a wider halo, so that points no longer
+  cover them (e.g. "Compact" in the top-right corner).
+- `examples/assets/synthetic_scan/README.md`: the light class starts at 17 501
+  (half-way between the pores and the light grains, as in examples 06 and 07),
+  not 20 000, which cut the outer voxel layer off the light grains.
+
 ## 0.3.0 (2026-12-02)
 
 Grains of µCT scans and labelled 3D images, from the scan to the descriptors; form

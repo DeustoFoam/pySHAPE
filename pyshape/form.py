@@ -156,7 +156,7 @@ def form_parameters_angelidakis_et_al(S: float, I: float, L: float) -> Tuple[flo
 
 #: The four form classes of the Zingg diagram, in Zingg's (1935) order.
 FORM_CLASSES = ("flat", "compact", "bladed", "elongated")
-#: Ways to divide the Zingg diagram (I/L against S/I) into the four classes.
+#: Ways to divide the Zingg diagram (S/I across, I/L up) into the four classes.
 FORM_CLASSIFICATIONS = {
     "angelidakis": "Angelidakis et al. (2022): flatness and elongation (Eq. 5) above 0.2",
     "zingg": "Zingg (1935): S/I and I/L below 2/3",
