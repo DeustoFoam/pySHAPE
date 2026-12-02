@@ -27,7 +27,7 @@ tuple of 2: `inertia_ellipsoid`, `fitted_ellipsoid`
 ### `AnalysisResult`
 
 ```python
-AnalysisResult(metrics: 'list[Metric]', source_name: 'Optional[str]' = None, input_units: 'str' = 'as-is', scale_factor: 'float' = 1.0, axes_method: 'str' = 'pca', output_units: 'str' = 'm', output_scale: 'float' = 1.0, reader: 'Optional[str]' = None, reader_version: 'Optional[str]' = None, warnings: 'list[str]' = <factory>, cavities: 'str' = 'fill', convex_hull: 'bool' = False, source_details: 'dict[str, object]' = <factory>, form_classification: 'str' = 'angelidakis') -> None
+AnalysisResult(metrics: 'list[Metric]', source_name: 'Optional[str]' = None, input_units: 'str' = 'as-is', scale_factor: 'float' = 1.0, axes_method: 'str' = 'pca', output_units: 'str' = 'm', output_scale: 'float' = 1.0, reader: 'Optional[str]' = None, reader_version: 'Optional[str]' = None, warnings: 'list[str]' = <factory>, cavities: 'str' = 'fill', convex_hull: 'bool' = False, source_details: 'dict[str, object]' = <factory>, form_classification: 'str' = 'angelidakis', smoothing: 'int' = 0) -> None
 ```
 
 *class.* Analysis metadata and descriptors, without UI or HTTP dependencies.
@@ -43,7 +43,7 @@ Metric(key: 'str', label: 'str', value: 'Optional[float]', group: 'str' = 'Gener
 ### `analyze_file`
 
 ```python
-analyze_file(path: 'str | Path', *, units: 'str' = 'as-is', axes: 'str' = 'pca', output_units: 'str' = 'm', strict_stl: 'bool' = False, cavities: 'str' = 'fill', convex_hull: 'bool' = False, classification: 'str' = 'angelidakis') -> 'AnalysisResult'
+analyze_file(path: 'str | Path', *, units: 'str' = 'as-is', axes: 'str' = 'pca', output_units: 'str' = 'm', strict_stl: 'bool' = False, cavities: 'str' = 'fill', convex_hull: 'bool' = False, classification: 'str' = 'angelidakis', smoothing: 'int' = 0) -> 'AnalysisResult'
 ```
 
 *function.* Load and analyze a supported mesh file; no GUI or server is needed.
@@ -51,7 +51,7 @@ analyze_file(path: 'str | Path', *, units: 'str' = 'as-is', axes: 'str' = 'pca',
 ### `analyze_mesh`
 
 ```python
-analyze_mesh(nodes: 'ArrayLike', faces: 'ArrayLike', *, units: 'str' = 'as-is', axes: 'str' = 'pca', output_units: 'str' = 'm', cavities: 'str' = 'fill', convex_hull: 'bool' = False, classification: 'str' = 'angelidakis') -> 'AnalysisResult'
+analyze_mesh(nodes: 'ArrayLike', faces: 'ArrayLike', *, units: 'str' = 'as-is', axes: 'str' = 'pca', output_units: 'str' = 'm', cavities: 'str' = 'fill', convex_hull: 'bool' = False, classification: 'str' = 'angelidakis', smoothing: 'int' = 0) -> 'AnalysisResult'
 ```
 
 *function.* Analyze arrays; explicit physical units convert lengths to metres.
@@ -77,7 +77,7 @@ convex_hull_mesh(nodes: 'ArrayLike') -> 'tuple[np.ndarray, np.ndarray]'
 ### `analyze_folder`
 
 ```python
-analyze_folder(folder: 'str | Path', *, units: 'str' = 'as-is', axes: 'str' = 'pca', output_units: 'str' = 'm', keys: 'Optional[Iterable[str]]' = None, suffix: 'str' = '', write_csv: 'bool' = True, avoid_overwrite: 'bool' = False, recursive: 'bool' = False, summary: 'bool' = False, progress: 'Optional[Callable[[int, int, BatchItem], None]]' = None, strict_stl: 'bool' = False, cavities: 'str' = 'fill', convex_hull: 'bool' = False, classification: 'str' = 'angelidakis') -> 'BatchResult'
+analyze_folder(folder: 'str | Path', *, units: 'str' = 'as-is', axes: 'str' = 'pca', output_units: 'str' = 'm', keys: 'Optional[Iterable[str]]' = None, suffix: 'str' = '', write_csv: 'bool' = True, avoid_overwrite: 'bool' = False, recursive: 'bool' = False, summary: 'bool' = False, progress: 'Optional[Callable[[int, int, BatchItem], None]]' = None, strict_stl: 'bool' = False, cavities: 'str' = 'fill', convex_hull: 'bool' = False, classification: 'str' = 'angelidakis', smoothing: 'int' = 0) -> 'BatchResult'
 ```
 
 *function.* Analyse every supported particle file in ``folder``.
@@ -534,6 +534,16 @@ SegmentationCancelled
 
 *class.* Raised when ``cancel()`` returns true between two blocks.
 
+## `pyshape.smoothing`
+
+### `taubin_smooth`
+
+```python
+taubin_smooth(nodes: 'ArrayLike', faces: 'ArrayLike', iterations: 'int', *, lam: 'float' = 0.5, mu: 'float' = -0.53) -> 'np.ndarray'
+```
+
+*function.* Vertices after ``iterations`` Taubin passes; the faces are unchanged.
+
 ## `pyshape.voxel`
 
 ### `load_labels`
@@ -547,15 +557,23 @@ load_labels(path: 'str | Path', *, voxel_size: 'Optional[VoxelSize]' = None, cro
 ### `analyze_labels`
 
 ```python
-analyze_labels(labels: 'LabelImage | np.ndarray', voxel_size: 'Optional[VoxelSize]' = None, *, units: 'str' = 'as-is', output_units: 'str' = 'm', axes: 'str' = 'pca', cavities: 'str' = 'fill', convex_hull: 'bool' = False, classification: 'str' = 'angelidakis', label_ids: 'Optional[Iterable[int]]' = None, min_voxels: 'int' = 1, exclude_border: 'bool' = False, stl_dir: 'Optional[str | Path]' = None, prefix: 'str' = 'grain_', keep_meshes: 'bool' = False, source_name: 'Optional[str]' = None, label_classes: 'Optional[dict[int, str]]' = None, ignored: 'Optional[np.ndarray]' = None, progress: 'Optional[Callable[[int, int, GrainResult], None]]' = None, workers: 'int' = 1) -> 'list[GrainResult]'
+analyze_labels(labels: 'LabelImage | np.ndarray', voxel_size: 'Optional[VoxelSize]' = None, *, units: 'str' = 'as-is', output_units: 'str' = 'm', axes: 'str' = 'pca', cavities: 'str' = 'fill', convex_hull: 'bool' = False, classification: 'str' = 'angelidakis', label_ids: 'Optional[Iterable[int]]' = None, min_voxels: 'int' = 1, exclude_border: 'bool' = False, stl_dir: 'Optional[str | Path]' = None, prefix: 'str' = 'grain_', keep_meshes: 'bool' = False, source_name: 'Optional[str]' = None, label_classes: 'Optional[dict[int, str]]' = None, ignored: 'Optional[np.ndarray]' = None, progress: 'Optional[Callable[[int, int, GrainResult], None]]' = None, workers: 'int' = 1, meshing: 'str' = 'mask', blur_sigma: 'float' = 0.7, scan=None, grey_settings: 'Optional[dict]' = None, smoothing: 'int' = 0) -> 'list[GrainResult]'
 ```
 
 *function.* Mesh and analyse every grain (nonzero label) of a labelled image.
 
+### `mesh_grey`
+
+```python
+mesh_grey(grey: 'np.ndarray', level: 'float', voxel_size: 'VoxelSize', origin: 'Sequence[int]' = (0, 0, 0), *, allowed: 'Optional[np.ndarray]' = None, contrast: 'Optional[float]' = None) -> 'tuple[np.ndarray, np.ndarray]'
+```
+
+*function.* Mesh of the grey values ``grey`` (z, y, x) at ``level`` (greyscale meshing).
+
 ### `mesh_label`
 
 ```python
-mesh_label(mask: 'np.ndarray', voxel_size: 'VoxelSize', origin: 'Sequence[int]' = (0, 0, 0)) -> 'tuple[np.ndarray, np.ndarray]'
+mesh_label(mask: 'np.ndarray', voxel_size: 'VoxelSize', origin: 'Sequence[int]' = (0, 0, 0), *, blur: 'float' = 0.0) -> 'tuple[np.ndarray, np.ndarray]'
 ```
 
 *function.* Closed, outward-oriented triangle mesh of a boolean mask indexed (z, y, x).

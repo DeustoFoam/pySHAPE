@@ -194,7 +194,7 @@ same meshes. See [validation/README.md](validation/README.md).
 
 ## Licence
 
-pySHAPE extends SHAPE (© 2021 Vasileios Angelidakis, Sadegh Nadimi and Stefano Utili, Newcastle University, GPL-3.0) and, as a work based on it, is distributed under the GNU General Public License, version 3. See [LICENSE](LICENSE) for the licence terms and attribution.
+pySHAPE © 2026 Lorenzo Pedrolli (University of Deusto). It extends SHAPE (© 2021 Vasileios Angelidakis, Sadegh Nadimi and Stefano Utili, Newcastle University, GPL-3.0) and, as a work based on it, is distributed under the GNU General Public License, version 3. See [LICENSE](LICENSE) for the licence terms and attribution.
 
 ### Logo and branding
 

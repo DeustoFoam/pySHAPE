@@ -18,7 +18,8 @@ usage: pyshape-batch [-h] [--units {as-is,um,mm,cm,m,inch}]
                                [--keys KEYS] [--suffix SUFFIX] [--no-overwrite]
                                [--recursive] [--csv {summary,particles,both}]
                                [--summary] [--cavities {fill,keep}] [--convex-hull]
-                               [--classification {angelidakis,zingg}] [--strict-stl]
+                               [--classification {angelidakis,zingg}] [--smoothing N]
+                               [--strict-stl]
                                folder
 
 Analyse every particle file in a folder: a summary CSV (one row per particle), one CSV
@@ -53,6 +54,9 @@ options:
                         form classes of the Zingg diagram in the CSV files:
                         angelidakis (Angelidakis et al. 2022; default) or zingg (Zingg
                         1935, 2/3 limits)
+  --smoothing N         Taubin smoothing passes applied to each mesh before the
+                        analysis, e.g. 20 for meshes built from voxel faces (default:
+                        0, none); the files are not changed
   --strict-stl          read STL files only with the built-in parser: a file it
                         rejects fails instead of being retried with trimesh
 ```
@@ -101,7 +105,9 @@ usage: pyshape-voxel [-h] --voxel-size D [D ...]
                                [--segment-workers N] [--save-labels]
                                [--axes {pca,min_volume,min_surface_area,min_sum_edges,aabb,inertia_ellipsoid,fitted_ellipsoid}]
                                [--cavities {fill,keep}] [--convex-hull]
-                               [--labels LABELS] [--min-voxels MIN_VOXELS]
+                               [--meshing {mask,blur,grey}] [--blur-sigma S]
+                               [--smoothing N] [--labels LABELS]
+                               [--min-voxels MIN_VOXELS]
                                [--classification {angelidakis,zingg}]
                                [--workers WORKERS] [--exclude-border] [--out OUT]
                                [--prefix PREFIX] [--keys KEYS]
@@ -131,6 +137,15 @@ options:
   --cavities {fill,keep}
                         internal pores of a grain: fill (default) or keep
   --convex-hull         analyse the convex hull of each grain instead of the grain
+  --meshing {mask,blur,grey}
+                        how grains are meshed: mask (marching cubes of the label mask;
+                        default), blur (of the mask blurred by --blur-sigma) or grey
+                        (of the grey values at each grain's surface level; needs
+                        --class)
+  --blur-sigma S        Gaussian sigma in voxels for --meshing blur (default: 0.7)
+  --smoothing N         Taubin smoothing passes applied to each grain's mesh before
+                        the analysis (default: 0, none); exported STL files are not
+                        smoothed
   --labels LABELS       comma-separated label IDs to analyse (default: all)
   --min-voxels MIN_VOXELS
                         skip grains with fewer voxels (default: 1)

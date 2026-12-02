@@ -193,6 +193,28 @@ fraction of each voxel inside the particle); in a real scan, blur and noise
 add their own error, and the Gaussian filter of the segmentation moves the
 surface of a convex grain inwards by about σ²/R voxels.
 
+**Which meshing to choose.** From the study above:
+
+- **A scan segmented by pySHAPE** (Scan page, `pyshape-voxel --class`): use
+  `meshing="grey"`. It is the most accurate option, and reliable from about 20
+  voxels across.
+- **A labelled image without its scan**, or STL files built from voxel faces:
+  use the mask with Taubin smoothing (`smoothing=20`, `--smoothing 20`),
+  reliable from about 30 voxels across.
+- **The segmented grain exactly as labelled**, e.g. to compare with another
+  program that meshes the labels: keep the default `mask`. Its surface area is
+  about 9 % too large at every resolution, and C, F and E can be off by up to 0.2.
+- `blur` is kept for comparison only: it shrinks small grains.
+
+The meshing and the smoothing are recorded in each result, the CSV files and
+`pyshape_settings.txt`, so that results computed with different options are
+never mixed up unnoticed.
+
+**Current limitations.** The Single particle and Batch pages have no smoothing
+field yet (the library, the command-line tools and the HTTP API have it). On the
+Scan page, the **Export the grain meshes (STL)** button writes mask meshes; an
+analysis with **Keep each grain's mesh (STL)** writes the chosen meshing.
+
 Examples: [05_labelled_image.py](../examples/05_labelled_image.py) (labelled image),
 [06_segment_a_scan.py](../examples/06_segment_a_scan.py) (greyscale scan) and
 [07_whole_scan_in_blocks.py](../examples/07_whole_scan_in_blocks.py) (blocks, labels

@@ -80,6 +80,8 @@ files is in [results.md](results.md).
 | `axes` | How the principal dimensions S, I, L are measured. |
 | `cavities` | How nested closed shells are treated: all solid (fill) or as cavities (keep). |
 | `convex_hull` | Analyse the convex hull of the particle instead of the particle. |
+| `meshing` | How each grain is turned into a surface mesh. |
+| `mesh_smoothing` | Taubin smoothing passes applied to each mesh before the analysis (0: none). |
 | `scan_files` | The scan: a folder of TIFF slices, or one TIFF or .npy file. |
 | `voxel_size` | Size of a voxel: XY pixel size and Z spacing between slices. |
 | `keep_stl` | Keep the surface mesh of each analysed grain as an STL file. |
@@ -135,4 +137,5 @@ files is in [results.md](results.md).
 | `bagiorosz2020` | Bagi and Orosz (2020). ECMS 2020, 256-260. <https://doi.org/10.7148/2020-0256> |
 | `orosz2021` | Orosz, Angelidakis and Bagi (2021). Powder Technology, 394, 312-325. <https://doi.org/10.1016/j.powtec.2021.08.054> |
 | `tonon2005` | Tonon (2005). |
+| `taubin1995` | Taubin (1995). A signal processing approach to fair surface design. Proceedings of SIGGRAPH 95, 351-358. |
 | `welzl1991` | Welzl (1991). Smallest enclosing disks (balls and ellipsoids). Lecture Notes in Computer Science, 555, 359-370. <https://doi.org/10.1007/BFb0038202> |

@@ -43,7 +43,8 @@ flowchart LR
     tet --> m
     pc --> m
     m --> p["preprocess.prepare_solid<br/>validate, orient closed shells,<br/>solid union, cavities"]
-    p --> a["analysis.analyze_mesh"]
+    p --> sm["smoothing.taubin_smooth<br/>(optional, smoothing=N)"]
+    sm --> a["analysis.analyze_mesh"]
     a --> res["AnalysisResult<br/>metrics, warnings, units"]
     res --> csv["export: CSV"]
     res --> json["web: JSON"]
@@ -68,8 +69,12 @@ flowchart LR
     l["Labelled image"] --> lb["voxel.load_labels"]
     g --> lab["label image"]
     lb --> lab
-    lab --> mm["voxel.mesh_label<br/>marching cubes per grain"]
-    mm --> am["analysis.analyze_mesh"]
+    lab --> mesh{"meshing"}
+    mesh -->|"mask (default),<br/>blur"| mm["voxel.mesh_label<br/>marching cubes of the mask"]
+    mesh -->|"grey"| mg["voxel.mesh_grey<br/>marching cubes of the grey values<br/>at the grain's surface level"]
+    v -.->|"grey values"| mg
+    mm --> am["analysis.analyze_mesh<br/>(optional Taubin smoothing)"]
+    mg --> am
     am --> gr["GrainResult per grain"]
     gr --> o["CSV, STL export,<br/>Scan page"]
 ```
@@ -85,6 +90,7 @@ can be processed; see [scans.md](scans.md).
 | `analysis.py` | The headless core: `analyze_mesh`, `analyze_file`, the result records (`AnalysisResult`, `Metric`). |
 | `io.py` | Mesh loading: built-in ASCII/binary STL parser; other formats through trimesh. |
 | `readers.py` | Built-in readers of tetrahedral meshes and point clouds. |
+| `smoothing.py` | Taubin smoothing of a mesh (`taubin_smooth`, NumPy only), applied before the analysis when `smoothing=N`; exported STL files are not smoothed. |
 | `preprocess.py` | `validate_mesh`, `prepare_mesh`, `prepare_solid`: orientation of closed shells, solid union, cavities. |
 | `geometry.py` | Area, volume, centroid and inertia tensor from the closed surface. |
 | `bounding.py` | Boxes (PCA, minimum volume, surface area or edge sum, axis-aligned) and the minimal bounding sphere. |
@@ -94,7 +100,7 @@ can be processed; see [scans.md](scans.md).
 | `export.py` | CSV output shared by all clients. |
 | `batch.py` | `analyze_folder` and `pyshape-batch`. |
 | `repair.py` | Diagnosis of open meshes and `pyshape-repair`. |
-| `voxel.py` | 3D images: `VolumeSource`, `load_labels`, `mesh_label`, `analyze_labels`, `pyshape-voxel`. |
+| `voxel.py` | 3D images: `VolumeSource`, `load_labels`, `mesh_label`, `analyze_labels`, `pyshape-voxel`; meshing of each grain from its mask (`mesh_label`) or from the scan's grey values (`mesh_grey`). |
 | `segment.py` | Greyscale segmentation: `GreyClass`, `segment_volume`. |
 | `descriptors.py` | The help text of every result key, control and axes method, served at `GET /api/descriptors`. |
 | `web.py`, `web_scan.py`, `static/` | The FastAPI server `pyshape-web`: the browser pages (Single particle, Batch, Scan), the HTTP API and the scan jobs. |

@@ -41,6 +41,11 @@ https://doi.org/10.5281/zenodo.24004678).
   `voxel_min_across.json`.
 
 ### Changed
+- The warning for grains too small to be measured reliably now comes from the
+  validation study (#43): from 50 voxels across with the default mask meshing
+  (it was 10), 30 with `blur` and 20 with `grey`
+  (`MIN_VOXELS_ACROSS_BY_MESHING`). More grains of existing scans get the
+  warning; their results are unchanged.
 - Zingg diagram (Batch and Scan pages, single particle) in the orientation of
   Angelidakis et al. (2022, Fig. 6): S/I (c/b) across and I/L (b/a) up, so
   flat particles are top left and elongated ones bottom right, as in the paper

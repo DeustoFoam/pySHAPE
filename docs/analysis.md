@@ -26,7 +26,7 @@ Both return an `AnalysisResult` containing 35 metric records, always with the
 same keys (unavailable values are `None`, with the reason). No window or
 server is started. Both take `axes=` (how S, I, L are measured),
 `cavities=` (`"fill"` or `"keep"`, see [results.md](results.md)) and
-`convex_hull=True` (analyse the convex hull instead of the particle). `load_geometry(path)` is also public when you need the
+`convex_hull=True` (analyse the convex hull instead of the particle), and `smoothing=N` (N passes of Taubin smoothing before the analysis, for terraced meshes built from voxels; see [scans.md](scans.md#from-ct-to-pyshape-scans-and-labelled-images)). `load_geometry(path)` is also public when you need the
 mesh arrays and source metadata.
 
 **Units.** Each metric's `unit` is written for reading: `mm`, `mm²`, `mm³`,

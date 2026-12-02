@@ -111,6 +111,7 @@ def scan(browser):
     page.wait_for_timeout(1500)
     page.screenshot(path=str(OUT / "web-scan.png"))
     page.select_option("#axes", "min_volume")
+    page.select_option("#meshing", "grey")  # the recommended meshing for a scan segmented by pySHAPE
     if page.locator("#save-folder").is_visible():  # only browsers that can write to a folder
         page.uncheck("#save-folder")
     page.click("#analyse")
