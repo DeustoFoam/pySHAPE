@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 150" width="600" height="150" role="img" aria-labelledby="title desc">
-  <title id="title">pySHAPE</title>
-  <desc id="desc">A blue and teal triangulated particle beside the pySHAPE wordmark. Particle geometry for Python.</desc>
+  <title id="title">pySHAPE: SHape Analyser for Particle Engineering</title>
+  <desc id="desc">A blue and teal triangulated particle beside the pySHAPE wordmark. SHape Analyser for Particle Engineering: an extension of SHAPE to Python.</desc>
   <metadata>Original pySHAPE artwork, 2026. SPDX-License-Identifier: GPL-3.0-only. Not the upstream SHAPE logo.</metadata>
   <rect width="600" height="150" rx="16" fill="#f3f6fa"/>
   <g transform="translate(12 11)">
@@ -18,5 +18,5 @@
     <circle cx="66" cy="52" r="6" fill="#ffca65" stroke="#172e48" stroke-width="2"/>
   </g>
   <text x="155" y="91" font-family="DejaVu Sans, Arial, sans-serif" font-size="66" font-weight="600" letter-spacing="-2"><tspan fill="#17629b">py</tspan><tspan fill="#172e48">SHAPE</tspan></text>
-  <text x="159" y="121" fill="#526478" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" letter-spacing="1.2">PARTICLE GEOMETRY FOR PYTHON</text>
+  <text x="159" y="121" fill="#526478" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" letter-spacing=".5">SHape Analyser for Particle Engineering</text>
 </svg>

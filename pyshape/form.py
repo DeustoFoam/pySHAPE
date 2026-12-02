@@ -65,7 +65,7 @@ def surface_orientation_tensor(nodes: np.ndarray, faces: np.ndarray) -> Tuple[fl
     v = np.cross(e_AB, e_BC)
     areas = 0.5 * np.linalg.norm(v, axis=1)
 
-    # normals normalized; handle zero-area faces safely
+    # normals normalised; handle zero-area faces safely
     norms = np.linalg.norm(v, axis=1)
     with np.errstate(invalid='ignore', divide='ignore'):
         n = np.divide(v, norms[:, None], out=np.zeros_like(v), where=norms[:, None] > 0)

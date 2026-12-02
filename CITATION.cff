@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: >-
-  If you use pySHAPE, please cite this software and the original SHAPE paper
-  (Angelidakis, Nadimi and Utili, 2021), from which pySHAPE is derived.
-title: "pySHAPE: a Python library and browser interface for three-dimensional particle shape characterisation"
+  If you use pySHAPE, please cite this software and the SHAPE paper
+  (Angelidakis, Nadimi and Utili, 2021), which pySHAPE extends to Python.
+title: "pySHAPE: SHape Analyser for Particle Engineering. A Python library and browser interface for three-dimensional particle shape characterisation"
 type: software
 version: 0.3.0
 doi: 10.5281/zenodo.24004678

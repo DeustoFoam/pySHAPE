@@ -1,14 +1,14 @@
-![pySHAPE: particle geometry for Python](pyshape/static/pyshape-logo.svg)
+![pySHAPE: SHape Analyser for Particle Engineering](pyshape/static/pyshape-logo.svg)
 
-# pySHAPE
+# pySHAPE: SHape Analyser for Particle Engineering
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24004678.svg)](https://doi.org/10.5281/zenodo.24004678)
 
-[Features](#features) · [Project layout](#project-layout) · [Installation](#requirements-and-installation) · [Run the browser interface](#run-the-browser-interface) · [Quick start](#quick-start) · [Input and results](#input-and-result-contract) · [HTTP API & Web GUI](#optional-http-api-and-html-gui) · [Examples](#examples) · [Tests](#tests) · [Publishing](#building-and-publishing) · [Citation](#citation-and-acknowledgement) · [License](#license) · [Branding](#logo-and-branding)
+[Features](#features) · [Project layout](#project-layout) · [Installation](#requirements-and-installation) · [Run the browser interface](#run-the-browser-interface) · [Quick start](#quick-start) · [Input and results](#input-and-result-contract) · [HTTP API & Web GUI](#optional-http-api-and-html-gui) · [Examples](#examples) · [Tests](#tests) · [Publishing](#building-and-publishing) · [Citation](#citation-and-acknowledgement) · [Licence](#licence) · [Branding](#logo-and-branding)
 
-This repository contains a lightweight Python port of selected functionality from SHAPE, the SHape Analyser for Particle Engineering. It is derivative work based on the original project by Vasileios Angelidakis, Sadegh Nadimi, and Stefano Utili. Visit the [original SHAPE GitHub repository](https://github.com/vsangelidakis/SHAPE) for the full MATLAB toolbox and project history.
+pySHAPE extends SHAPE, the SHape Analyser for Particle Engineering by Vasileios Angelidakis, Sadegh Nadimi and Stefano Utili ([Computer Physics Communications 2021](https://doi.org/10.1016/j.cpc.2021.107983)), to Python. It is built on SHAPE and adds further descriptors and input formats, µCT scans, a browser interface and a Python library. See the [SHAPE repository](https://github.com/vsangelidakis/SHAPE) for the MATLAB toolbox and its history.
 
-The Python package provides tools for 3D particle geometry and form analysis. It does not currently include all features of the original MATLAB toolbox.
+The Python package provides tools for 3D particle geometry and form analysis. It does not yet include every feature of the MATLAB toolbox.
 
 ## Features
 
@@ -952,7 +952,7 @@ python -m pip install ".[dev]"
 python -m build
 ```
 
-The resulting archives are in `dist/`; the HTML/JS/CSS assets and GPL license
+The resulting archives are in `dist/`; the HTML/JS/CSS assets and GPL licence
 are included. Install a wheel in a fresh environment to validate a release.
 Before publishing to PyPI, confirm ownership/availability of the distribution
 name `pyshape` (change `project.name` if needed), update the version in
@@ -962,14 +962,13 @@ An import name and a distribution name can differ.
 For a registry release, install Twine, run `python -m twine check dist/*`,
 then upload to TestPyPI or PyPI using credentials configured outside this
 repository. No branch push or registry publication is performed automatically.
-Users distributing this derivative library must preserve its GPL licensing
-and attribution.
+Anyone distributing pySHAPE must preserve its GPL licensing and its attribution to SHAPE.
 
 ## Citation and acknowledgement
 
 If you use pySHAPE, please cite the software release you used (see
 [CITATION.cff](CITATION.cff); a Zenodo DOI is minted for every GitHub release)
-and the original SHAPE paper, on which this derivative project is based:
+and the SHAPE paper, which pySHAPE extends:
 
 Angelidakis, V., Nadimi, S. and Utili, S., 2021. [SHape Analyser for Particle Engineering (SHAPE): Seamless characterisation and simplification of particle morphology from imaging data](https://doi.org/10.1016/j.cpc.2021.107983). *Computer Physics Communications*, 265, 107983.
 
@@ -984,9 +983,9 @@ against exact solutions (Platonic solids, ellipsoids, the torus of Table 3 of th
 SHAPE paper, multi-sphere unions) and against the original MATLAB SHAPE on the
 same meshes. See [validation/README.md](validation/README.md).
 
-## License
+## Licence
 
-This is derivative work based on the original SHAPE project and is distributed under the GNU General Public License, version 3. See [LICENSE](LICENSE) for the license terms and attribution.
+pySHAPE extends SHAPE (© 2021 Vasileios Angelidakis, Sadegh Nadimi and Stefano Utili, Newcastle University, GPL-3.0) and, as a work based on it, is distributed under the GNU General Public License, version 3. See [LICENSE](LICENSE) for the licence terms and attribution.
 
 ### Logo and branding
 
@@ -996,8 +995,8 @@ for this project in 2026 and distributed under GPL-3.0-only with the repository.
 They use a generic triangulated-particle theme, not a traced or edited copy of
 the original SHAPE logo. The SVG files are the editable source artwork.
 
-The upstream [SHAPE license](https://github.com/vsangelidakis/SHAPE/blob/master/LICENSE)
-is GPLv3. At the time of review (2026-10-20), no logo-specific license or
+The upstream [SHAPE licence](https://github.com/vsangelidakis/SHAPE/blob/master/LICENSE)
+is GPLv3. At the time of review (2026-10-20), no logo-specific licence or
 trademark policy was found in the upstream README or figures directory.
 GPLv3 permits modification of works covered by it, subject to its conditions,
 but that alone does not establish that a particular logo is covered or clear
@@ -1005,6 +1004,6 @@ trademark rights. Section 7(e) explicitly permits withholding trademark rights.
 Direct reuse or adaptation of the upstream mark should therefore be confirmed
 with its rights holders before public branding use.
 
-pySHAPE is a separate derivative project; its name and artwork do not imply
-endorsement by the original SHAPE authors or Newcastle University. This is a
+The pySHAPE name and artwork are not those of SHAPE and do not imply
+endorsement by Newcastle University. This is a
 record of the licensing checks made, not legal advice or trademark clearance.
