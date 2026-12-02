@@ -8,7 +8,7 @@ reorganization, modifications and additions. The repository was reorganized into
 current Python-only layout on 2026-10-09. The original project is available at:
 https://github.com/vsangelidakis/SHAPE
 
-pySHAPE: Copyright 2026 Lorenzo Pedrolli, University of Deusto.
+pySHAPE: Copyright 2026 Lorenzo Pedrolli.
 
 The original authors retain attribution for their work. This
 distribution is made available under the GNU General Public License, version 3,
