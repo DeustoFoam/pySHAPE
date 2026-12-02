@@ -7,6 +7,13 @@ https://doi.org/10.5281/zenodo.24004678).
 ## Unreleased
 
 ### Added
+- Documentation in `docs/` (#55): the README is now short and the detail moved into
+  pages for each task, an architecture page with diagrams, a development guide
+  ("where a change goes"), screenshots of the browser interface
+  (`tools/capture_screenshots.py`), and four reference pages generated from the code
+  by `tools/make_reference.py` (result keys, Python API, command-line tools, HTTP
+  endpoints). `tests/test_docs.py` checks that the generated pages are current and that
+  every relative link resolves. Docstrings added to six form functions.
 - Tetrahedral meshes and point clouds as inputs, as in the original SHAPE
   (#49), with built-in readers and no new dependency: Gmsh `.msh` (ASCII 2
   and 4.1), Abaqus `.inp`, TetGen `.ele`/`.node` and medit `.mesh` give the
@@ -34,6 +41,11 @@ https://doi.org/10.5281/zenodo.24004678).
   `voxel_min_across.json`.
 
 ### Changed
+- The warning for grains too small to be measured reliably now comes from the
+  validation study (#43): from 50 voxels across with the default mask meshing
+  (it was 10), 30 with `blur` and 20 with `grey`
+  (`MIN_VOXELS_ACROSS_BY_MESHING`). More grains of existing scans get the
+  warning; their results are unchanged.
 - Zingg diagram (Batch and Scan pages, single particle) in the orientation of
   Angelidakis et al. (2022, Fig. 6): S/I (c/b) across and I/L (b/a) up, so
   flat particles are top left and elongated ones bottom right, as in the paper

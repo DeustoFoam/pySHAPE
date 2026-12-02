@@ -1,0 +1,67 @@
+"""The documentation: the generated reference is current and the links work."""
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCS = ROOT / "docs"
+PAGES = [ROOT / "README.md", *sorted(DOCS.glob("*.md"))]
+
+pytestmark = pytest.mark.skipif(not (ROOT / "tools" / "make_reference.py").exists(),
+                                reason="not a source checkout")
+
+
+def test_result_key_reference_is_current():
+    run = subprocess.run([sys.executable, str(ROOT / "tools" / "make_reference.py"), "--check"],
+                         capture_output=True, text=True)
+    assert run.returncode == 0, run.stdout
+
+
+def test_every_public_name_is_in_the_python_api_page():
+    import pyshape
+    page = (DOCS / "python-api.md").read_text(encoding="utf-8")
+    assert [n for n in pyshape.__all__ if f"### `{n}`" not in page] == []
+    assert "(no description)" not in page, "a public name has no docstring"
+
+
+def test_every_command_line_option_is_in_the_cli_page():
+    pytest.importorskip("fastapi")
+    page = (DOCS / "cli.md").read_text(encoding="utf-8")
+    for module in ("batch", "repair", "voxel", "web"):
+        source = (ROOT / "pyshape" / f"{module}.py").read_text(encoding="utf-8")
+        for flag in re.findall(r'add_argument\(\s*"(--[a-z-]+)"', source):
+            assert flag in page, f"{module}: {flag} (run tools/make_reference.py)"
+
+
+def test_every_endpoint_is_in_the_endpoint_page():
+    pytest.importorskip("fastapi")
+    from pyshape.web import create_app
+    page = (DOCS / "http-endpoints.md").read_text(encoding="utf-8")
+    for path in create_app().openapi()["paths"]:
+        assert f"`{path}`" in page, f"{path} (run tools/make_reference.py)"
+
+
+def _anchors(path):
+    found = set()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"#{1,6} (.*)", line)
+        if m:
+            found.add(re.sub(r"[^\w\- ]", "", m.group(1).lower()).replace(" ", "-"))
+    return found
+
+
+@pytest.mark.parametrize("page", PAGES, ids=lambda p: p.name)
+def test_relative_links_resolve(page):
+    text = page.read_text(encoding="utf-8")
+    text = re.sub(r"```.*?```", "", text, flags=re.S)
+    for target in re.findall(r"\]\(([^)\s]+)\)", text):
+        if re.match(r"[a-z]+:", target):
+            continue
+        path, _, anchor = target.partition("#")
+        dest = (page.parent / path).resolve() if path else page
+        assert dest.exists(), f"{page.name}: {target}"
+        if anchor and dest.suffix == ".md":
+            assert anchor in _anchors(dest), f"{page.name}: {target}"
