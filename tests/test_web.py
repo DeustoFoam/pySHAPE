@@ -74,7 +74,7 @@ def test_csv_matches_library(client, stl_path):
 
 @pytest.mark.parametrize("path", ["/api/analyze", "/api/export"])
 @pytest.mark.parametrize("filename,data,code", [
-    ("bad.xyz", b"not a mesh", 415),
+    ("bad.foo", b"not a mesh", 415),
     ("noextension", b"not a mesh", 415),
     ("empty.stl", b"", 422),
     ("empty.obj", b"", 422),

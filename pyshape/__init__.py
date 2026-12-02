@@ -25,6 +25,7 @@ from .form import (
 	form_parameters_zingg,
 )
 from .io import LoadedGeometry, load_geometry, load_stl, write_stl
+from .readers import MeshFileError, point_cloud_surface, tetra_boundary
 from .preprocess import CAVITY_MODES, PreparedSolid, prepare_mesh, prepare_solid
 from .repair import MeshDiagnosis, RepairReport, diagnose_mesh, repair_mesh
 from .roughness import sa, sq, sdq, sku, ssk, roughness_functions
@@ -79,6 +80,9 @@ __all__ = [
 	"form_parameters_angelidakis_et_al",
 	"form_parameters_zingg",
 	"load_stl",
+	"MeshFileError",
+	"point_cloud_surface",
+	"tetra_boundary",
 	"write_stl",
 	"diagnose_mesh",
 	"repair_mesh",

@@ -68,9 +68,10 @@ from .preprocess import CAVITY_MODES, prepare_solid
 
 MAX_UPLOAD_BYTES = 32 * 1024 * 1024
 MAX_PREVIEW_FACES = 5000
-# The web accepts the library formats except the text .gltf, which usually
-# keeps its buffers in separate files (the self-contained .glb is accepted).
-WEB_EXTENSIONS = tuple(e for e in SUPPORTED_EXTENSIONS if e != ".gltf")
+# The web accepts the library formats except those that need a second file:
+# the text .gltf, which usually keeps its buffers in separate files (the
+# self-contained .glb is accepted), and TetGen's .ele, read with its .node file.
+WEB_EXTENSIONS = tuple(e for e in SUPPORTED_EXTENSIONS if e not in (".gltf", ".ele"))
 ACCEPTED = ", ".join(WEB_EXTENSIONS)  # for messages and /docs
 
 
@@ -112,8 +113,10 @@ class AnalysisResponse(BaseModel):
     output_units: str = Field(description="Length unit of the results, or as-is.")
     output_scale: float = Field(description="Factor applied to lengths after conversion to metres.")
     reader: Optional[str] = Field(description="Reader of the file: `builtin-stl` (STL, built-in "
-                                  "parser), `trimesh` (other formats) or `trimesh-fallback` (an "
-                                  "STL file rejected by the built-in parser and read by trimesh).")
+                                  "parser), `builtin-volume-mesh` (boundary of a tetrahedral "
+                                  "mesh), `builtin-point-cloud` (convex hull of a point cloud), "
+                                  "`trimesh` (other formats) or `trimesh-fallback` (an STL file "
+                                  "rejected by the built-in parser and read by trimesh).")
     reader_version: Optional[str] = Field(description="trimesh version when trimesh read the "
                                           "file, otherwise null.")
     warnings: list[str] = Field(description="Notes about the input, e.g. why an STL file was "
@@ -233,7 +236,8 @@ KEYS_DOC = ("Comma-separated metric keys to export, e.g. `volume,convexity` (see
             "unavailable key gives 422.")
 FILE_DOC = (f"Mesh file, up to {MAX_UPLOAD_BYTES // 2**20} MiB: STL (ASCII or binary, read by "
             "pySHAPE's built-in parser, no extra package needed), or OBJ, PLY, OFF, GLB, 3MF or "
-            f"DAE (read by trimesh). The reader is chosen by the extension ({ACCEPTED}, any "
+            "DAE (read by trimesh), a tetrahedral mesh (boundary of the tetrahedra) or a point "
+            f"cloud (convex hull). The reader is chosen by the extension ({ACCEPTED}, any "
             "case) and returned as `reader`.")
 CLASSIFICATION_DOC = ("Form classes of the Zingg diagram (S/I across, I/L up), returned as "
                       "`form_class`: `angelidakis` (Angelidakis et al. 2022, flatness or "
@@ -352,6 +356,8 @@ def _analyze_upload(
         try:
             geometry = load_geometry(path)
         except ImportError as exc:
+            if extension not in io_module.TRIMESH_EXTENSIONS:  # e.g. SciPy for point clouds
+                raise HTTPException(503, str(exc)) from exc
             if not io_module.HAS_TRIMESH:
                 raise HTTPException(
                     503, f"Reading {extension} files needs trimesh, which is not installed on "

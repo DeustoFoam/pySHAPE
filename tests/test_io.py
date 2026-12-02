@@ -70,7 +70,7 @@ def test_load_geometry_stl():
 
 
 def test_load_geometry_unsupported_extension(tmp_path):
-    bogus = tmp_path / "file.xyz"
+    bogus = tmp_path / "file.foo"
     bogus.write_text("nope")
     with pytest.raises(ValueError):
         io.load_geometry(bogus)
