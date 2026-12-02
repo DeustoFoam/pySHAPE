@@ -658,9 +658,9 @@ CONTROLS: dict[str, dict[str, object]] = {
         "flatness = I² / (L S + I²) − S / (L + S); elongation = L S / (L S + I²) − S / (L + S)",
         _BOX, ("angelidakis2022", "zingg1935")),
     "zingg_diagram": _entry(
-        "Zingg diagram: I/L against S/I, divided into the form classes Flat, Compact, Bladed "
+        "Zingg diagram: S/I across and I/L up, divided into the form classes Flat, Compact, Bladed "
         "and Elongated.",
-        "Each particle is a point at I/L (across) and S/I (up), from its principal dimensions "
+        "Each particle is a point at S/I (across) and I/L (up), from its principal dimensions "
         "S ≤ I ≤ L. The tinted regions are the four form classes of the chosen "
         "classification: Angelidakis et al. (2022), where the lines are flatness or "
         "elongation 0.2, or Zingg (1935), where the lines are S/I and I/L at 2/3. The class "

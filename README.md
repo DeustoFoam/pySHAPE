@@ -236,8 +236,8 @@ preamble: they are plain tables that spreadsheets and `pandas.read_csv` read as
 they are, and the settings are in the separate text file. The principal
 dimensions S, I and L are among the default results.
 
-**Form classes.** Each particle's form class on the Zingg diagram (I/L against
-S/I) — `flat`, `compact`, `bladed` or `elongated` — is written to both CSVs:
+**Form classes.** Each particle's form class on the Zingg diagram (S/I across,
+I/L up) — `flat`, `compact`, `bladed` or `elongated` — is written to both CSVs:
 the `form_class` row of the per-particle CSV, after a `form_classification` row
 naming the scheme, and the `form_class [<scheme>]` column of the summary. By
 default the classes are those of Angelidakis et al. (2022): a particle is flat
@@ -765,7 +765,8 @@ pages:
   D10, D50 and D90, by number or by volume (for the equivalent diameter, a
   particle size distribution as from a sieve analysis). Each particle counts at
   the middle of its own step of the curve, so D50 by number is the median. The
-  **Zingg** tab shows the Zingg diagram (I/L against S/I) with the form classes
+  **Zingg** tab shows the Zingg diagram (S/I across, I/L up, as in Fig. 6 of
+  Angelidakis et al., 2022) with the form classes
   Flat, Compact, Bladed and Elongated of the chosen scheme and their counts.
   Every chart can be saved as a PNG image; the Table tab keeps the list of
   files.

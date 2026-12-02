@@ -235,7 +235,7 @@ FILE_DOC = (f"Mesh file, up to {MAX_UPLOAD_BYTES // 2**20} MiB: STL (ASCII or bi
             "pySHAPE's built-in parser, no extra package needed), or OBJ, PLY, OFF, GLB, 3MF or "
             f"DAE (read by trimesh). The reader is chosen by the extension ({ACCEPTED}, any "
             "case) and returned as `reader`.")
-CLASSIFICATION_DOC = ("Form classes of the Zingg diagram (I/L against S/I), returned as "
+CLASSIFICATION_DOC = ("Form classes of the Zingg diagram (S/I across, I/L up), returned as "
                       "`form_class`: `angelidakis` (Angelidakis et al. 2022, flatness or "
                       "elongation above 0.2; default) or `zingg` (Zingg 1935, S/I and I/L "
                       "divided at 2/3).")

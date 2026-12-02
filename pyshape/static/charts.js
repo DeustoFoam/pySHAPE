@@ -2,7 +2,7 @@
 
 // Charts of the results, shared by the Batch and Scan pages: the distribution of one result
 // over the analysed particles (a histogram, split by grain class, and its cumulative curve
-// with D10, D50 and D90) and the Zingg diagram (I/L across, S/I up) with the form classes of
+// with D10, D50 and D90) and the Zingg diagram (S/I across, I/L up, as in Angelidakis et al., 2022, Fig. 6) with the form classes of
 // Angelidakis et al. (2022) or Zingg (1935). Plain <canvas>, no libraries, so the pages also
 // work offline; every chart can be saved as a PNG image. resultCharts.particleZingg draws the
 // diagram of one particle (Single particle page). resultCharts.tabs runs the tab bar of the
@@ -24,7 +24,7 @@ const resultCharts = (() => {
   const ZINGG = 2 / 3;
   let exportScale = null;  // pixels per CSS pixel while a chart is drawn for a PNG file
 
-  // --- form classes on the Zingg diagram (x = I/L across, y = S/I up) ------------------
+  // --- form classes on the Zingg diagram (x = S/I across, y = I/L up) ------------------
 
   // Zingg's (1935) four classes, in his order, with light tints for their regions.
   const CLASSES = [
@@ -36,25 +36,25 @@ const resultCharts = (() => {
   const SCHEMES = { angelidakis: "Angelidakis et al. (2022)", zingg: "Zingg (1935)" };
   const LIMIT = 0.2;  // Angelidakis et al. (2022): flatness or elongation above it
 
-  // Their flatness and elongation (Eq. 5) at x = I/L, y = S/I (with L = 1: I = x, S = xy).
+  // Their flatness and elongation (Eq. 5) at x = S/I, y = I/L (with L = 1: I = y, S = xy).
   function indices(x, y) {
     if (x + y <= 0) return { flatness: 1, elongation: 1 };
     const xy = x * y;
-    return { flatness: x / (x + y) - xy / (1 + xy), elongation: y / (x + y) - xy / (1 + xy) };
+    return { flatness: y / (x + y) - xy / (1 + xy), elongation: x / (x + y) - xy / (1 + xy) };
   }
 
   // As pyshape.form.form_class: a value on a boundary counts as compact.
   function classify(x, y, scheme) {
     let flat, elongated;
-    if (scheme === "zingg") { flat = y < ZINGG; elongated = x < ZINGG; } else {
+    if (scheme === "zingg") { flat = x < ZINGG; elongated = y < ZINGG; } else {
       const i = indices(x, y);
       flat = i.flatness > LIMIT; elongated = i.elongation > LIMIT;
     }
     return flat && elongated ? "bladed" : flat ? "flat" : elongated ? "elongated" : "compact";
   }
 
-  // Where the flatness of Angelidakis et al. is 0.2: for each I/L, the S/I at which it falls to
-  // 0.2 (it decreases as S/I grows). The elongation line is its mirror image in the diagonal.
+  // Where the elongation of Angelidakis et al. is 0.2: for each S/I, the I/L at which it falls
+  // to 0.2 (it decreases as I/L grows). The flatness line is its mirror image in the diagonal.
   const FLAT_LINE = (() => {
     const line = [[0, 0]];
     for (let k = 1; k <= 200; k++) {
@@ -62,7 +62,7 @@ const resultCharts = (() => {
       let lo = 0, hi = 1;
       for (let n = 0; n < 40; n++) {
         const mid = (lo + hi) / 2;
-        if (indices(x, mid).flatness > LIMIT) lo = mid; else hi = mid;
+        if (indices(x, mid).elongation > LIMIT) lo = mid; else hi = mid;
       }
       line.push([x, (lo + hi) / 2]);
     }
@@ -71,7 +71,7 @@ const resultCharts = (() => {
 
   // Where each class is named: Angelidakis' bladed region is the lens along the diagonal.
   const labelSpot = (key, scheme) => ({
-    flat: [1, 0], compact: [1, 1], elongated: [0, 1],
+    flat: [0, 1], compact: [1, 1], elongated: [1, 0],
     bladed: scheme === "zingg" ? [0, 0] : [0.33, 0.33],
   }[key]);
 
@@ -255,7 +255,8 @@ const resultCharts = (() => {
 
   // Text with a halo of the surface colour, readable over points and lines.
   function haloText(ctx, text, x, y) {
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 4;
+    ctx.lineJoin = "round";
     ctx.strokeStyle = SURFACE;
     ctx.strokeText(text, x, y);
     ctx.fillText(text, x, y);
@@ -378,13 +379,15 @@ const resultCharts = (() => {
     ctx.fillStyle = INK;
     ctx.textAlign = "center";
     ctx.textBaseline = "alphabetic";
-    ctx.fillText("I/L (intermediate / long)", (plot.x0 + plot.x1) / 2, h - 8);
+    ctx.fillText("S/I (short / intermediate)", (plot.x0 + plot.x1) / 2, h - 8);
     ctx.save();
     ctx.translate(14, (plot.y0 + plot.y1) / 2);
     ctx.rotate(-Math.PI / 2);
-    ctx.fillText("S/I (short / intermediate)", 0, 0);
+    ctx.fillText("I/L (intermediate / long)", 0, 0);
     ctx.restore();
-    // the classes, named in their regions, with their counts
+    ctx.font = FONT;
+    for (const q of points) point(ctx, q.shape || "circle", X(q.x), Y(q.y), radius, q.color || SERIES);
+    // the classes, named in their regions with their counts, over the points (halo keeps them legible)
     for (const c of CLASSES) {
       const [sx, sy] = labelSpot(c.key, scheme);
       const x = sx === 1 ? plot.x1 - 6 : sx === 0 ? plot.x0 + 6 : X(sx);
@@ -401,7 +404,6 @@ const resultCharts = (() => {
       }
     }
     ctx.font = FONT;
-    for (const q of points) point(ctx, q.shape || "circle", X(q.x), Y(q.y), radius, q.color || SERIES);
     if (hover !== null && points[hover]) {
       const q = points[hover];
       markPath(ctx, q.shape || "circle", X(q.x), Y(q.y), radius + 3.5);
@@ -442,7 +444,7 @@ const resultCharts = (() => {
       const view = prepare(canvas);
       if (!view) return;
       const { ctx, w, h } = view;
-      const x = Number(values.zingg_IL), y = Number(values.zingg_SI);
+      const x = Number(values.zingg_SI), y = Number(values.zingg_IL);
       if (!Number.isFinite(x) || !Number.isFinite(y)) {
         message(ctx, w, h, "No principal dimensions S, I, L.");
         return;
@@ -451,10 +453,10 @@ const resultCharts = (() => {
         points: [{ x: Math.max(0, Math.min(1, x)), y: Math.max(0, Math.min(1, y)) }] });
     };
     drawIt();
-    const x = Number(values.zingg_IL), y = Number(values.zingg_SI);
+    const x = Number(values.zingg_SI), y = Number(values.zingg_IL);
     const name = (scheme) => CLASSES.find((c) => c.key === classify(x, y, scheme)).name.toLowerCase();
     const text = Number.isFinite(x) && Number.isFinite(y)
-      ? `I/L ${fmt(x, 3)}, S/I ${fmt(y, 3)}: ${name("angelidakis")} by ${SCHEMES.angelidakis} `
+      ? `S/I ${fmt(x, 3)}, I/L ${fmt(y, 3)}: ${name("angelidakis")} by ${SCHEMES.angelidakis} `
         + `(solid lines, tinted regions), ${name("zingg")} by ${SCHEMES.zingg} (dashed lines).`
       : "";
     readout.textContent = text;
@@ -882,13 +884,13 @@ const resultCharts = (() => {
     function zinggPoints() {
       return particles.filter((p) => p.values.zingg_IL !== undefined && p.values.zingg_SI !== undefined)
         .map((p) => {
-          const x = Math.max(0, Math.min(1, p.values.zingg_IL)), y = Math.max(0, Math.min(1, p.values.zingg_SI));
-          return { p, x, y, cls: classify(p.values.zingg_IL, p.values.zingg_SI, scheme()) };
+          const x = Math.max(0, Math.min(1, p.values.zingg_SI)), y = Math.max(0, Math.min(1, p.values.zingg_IL));
+          return { p, x, y, cls: classify(p.values.zingg_SI, p.values.zingg_IL, scheme()) };
         });
     }
 
     function pointText({ p, x, y, cls }) {
-      return `${p.name}${p.group ? ` (${p.group})` : ""}: I/L ${fmt(x, 3)}, S/I ${fmt(y, 3)}, `
+      return `${p.name}${p.group ? ` (${p.group})` : ""}: S/I ${fmt(x, 3)}, I/L ${fmt(y, 3)}, `
         + `${className(cls).toLowerCase()} (${SCHEMES[scheme()]}).`;
     }
 
@@ -918,7 +920,7 @@ const resultCharts = (() => {
       table.replaceChildren(caption, thead, tbody);
       const counts = CLASSES.map((c) => `${points.filter((q) => q.cls === c.key).length} ${c.name.toLowerCase()}`);
       zinggCanvas.setAttribute("aria-label", `Zingg diagram of ${points.length} ${plural(points.length)}, `
-        + `I/L across and S/I up, form classes of ${SCHEMES[scheme()]}: ${counts.join(", ")}.`);
+        + `S/I across and I/L up, form classes of ${SCHEMES[scheme()]}: ${counts.join(", ")}.`);
       const missing = particles.length - points.length;
       $("result-zingg-readout").textContent = (missing ? `${missing} ${plural(missing)} without principal `
         + "dimensions left out. " : "") + "Hover over a point, or focus the chart and use the arrow keys, "

@@ -24,6 +24,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+ASCII_UNIT = str.maketrans({"µ": "u", "²": "^2", "³": "^3", "⁵": "^5"})  # as pyshape.analysis.ascii_unit
 PARTICLE = ROOT / "examples" / "assets" / "Tetrahedron_ascii.stl"
 
 
@@ -92,7 +93,9 @@ def smoke_test(archive: Path, command: str | None, port: int, timeout: float) ->
             values = {m["key"]: m for m in result["metrics"]}
             assert values["volume"]["value"] > 0 and values["volume"]["unit"] == "m³", values["volume"]
             assert values["convexity"]["value"] is not None, "SciPy (analysis extra) missing"
-            print(f"Analysed {PARTICLE.name}: volume {values['volume']['value']:.6g} m³, "
+            # ASCII unit: the Windows runner's console cannot print "³" (as issue #42).
+            unit = values["volume"]["unit"].translate(ASCII_UNIT)
+            print(f"Analysed {PARTICLE.name}: volume {values['volume']['value']:.6g} {unit}, "
                   f"reader {result['reader']}")
             # The Scan page's packages (voxel extra) are in the zip.
             scan = urllib.request.Request(f"{base}/api/scan/jobs", data=b"", method="POST")

@@ -37,7 +37,7 @@ jobs:
       - name: Smoke test (start.bat, health, pages, one analysis)
         shell: bash
         run: python tools/portable/smoke_test.py portable/*.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: pyshape-portable-windows
           path: portable/*.zip

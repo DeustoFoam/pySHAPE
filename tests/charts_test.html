@@ -49,12 +49,17 @@ try {
   check("D90 by volume", d([1, 2], 0.9, [1, 3]), 2);
   check("no volume left out", d([1, 2, 100], 0.5, [1, 3, NaN]), 1.75);
 
-  // Form classes as pyshape.form.form_class (x = I/L, y = S/I).
+  // Form classes as pyshape.form.form_class (x = S/I, y = I/L, as in Angelidakis et al.,
+  // 2022, Fig. 6: their worked examples).
   check("compact", classify(1, 1, "angelidakis"), "compact");
   check("Zingg corner compact (Angelidakis)", classify(2 / 3, 2 / 3, "angelidakis"), "compact");
-  check("bladed by Zingg", classify(0.2, 0.6, "zingg"), "bladed");
-  check("elongated by Angelidakis", classify(0.2, 0.6, "angelidakis"), "elongated");
-  check("flat by Angelidakis", classify(0.2, 0.01, "angelidakis"), "flat");
+  check("bladed by Zingg", classify(0.6, 0.2, "zingg"), "bladed");
+  check("elongated by Angelidakis (c/b 0.6, b/a 0.2)", classify(0.6, 0.2, "angelidakis"), "elongated");
+  check("flat by Angelidakis (c/b 0.01, b/a 0.2)", classify(0.01, 0.2, "angelidakis"), "flat");
+  check("flat by Zingg (S/I 0.3, I/L 0.9)", classify(0.3, 0.9, "zingg"), "flat");
+  check("elongated by Zingg (S/I 0.9, I/L 0.3)", classify(0.9, 0.3, "zingg"), "elongated");
+  check("flat by Angelidakis (c/b 0.3, b/a 0.9)", classify(0.3, 0.9, "angelidakis"), "flat");
+  check("elongated by Angelidakis (c/b 0.9, b/a 0.3)", classify(0.9, 0.3, "angelidakis"), "elongated");
 
   // The one-particle Zingg diagram draws and names the class in both schemes.
   const z = resultCharts.particleZingg(document.getElementById("zingg"), document.getElementById("readout"),
