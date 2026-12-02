@@ -82,7 +82,17 @@ Python 3.12 or later is required (tested on 3.12, 3.14 and 3.15). The core
 library depends only on NumPy and does not import FastAPI or SciPy at startup. On Python 3.15 the solid-union backend (`manifold3d`) has no
 binary wheel yet, so multi-component particles need Python 3.12 to 3.14 for now.
 
-From a local checkout:
+Install into a virtual environment. On Debian, Ubuntu and derivatives (and on
+other systems with a system-managed Python), `pip install` outside one fails
+with `error: externally-managed-environment` (PEP 668). Create the environment
+once, and activate it in every new terminal before using pySHAPE:
+
+```bash
+python3 -m venv .venv          # may need: sudo apt install python3-full
+. .venv/bin/activate           # Windows: .venv\Scripts\activate
+```
+
+From a local checkout (with the environment active):
 
 ```bash
 python -m pip install .
