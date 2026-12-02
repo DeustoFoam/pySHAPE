@@ -377,7 +377,10 @@ CONTROLS: dict[str, dict[str, object]] = {
     "file": _entry(
         "Mesh file of the particle.",
         "STL (ASCII or binary) is read by pySHAPE's built-in parser. OBJ, PLY, OFF, GLB, 3MF "
-        "and DAE are read by trimesh (pyshape[mesh]). Every mesh becomes a triangle mesh; "
+        "and DAE are read by trimesh (pyshape[mesh]). A tetrahedral mesh (Gmsh .msh, Abaqus "
+        ".inp, medit .mesh) becomes the boundary of its tetrahedra; a point cloud (.xyz, .pts) "
+        "becomes the convex hull of its points, so concavities are lost. Every mesh becomes a "
+        "triangle mesh; "
         "closed shells are oriented and several shells are combined as a solid union, or, "
         "with Nested shells = keep, nested shells become cavities. The mesh is never "
         "repaired: if the surface is open, a warning says whether the openings look like "

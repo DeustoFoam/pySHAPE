@@ -36,6 +36,8 @@ function readerText(result) {
   const version = result.reader_version ? ` ${result.reader_version}` : "";
   return {
     "builtin-stl": "built-in STL parser",
+    "builtin-volume-mesh": "built-in tetrahedral-mesh reader (boundary of the tetrahedra)",
+    "builtin-point-cloud": "built-in point-cloud reader (convex hull of the points)",
     "trimesh": `trimesh${version}`,
     "trimesh-fallback": `trimesh${version} (fallback: the built-in STL parser rejected the file)`,
   }[result.reader] || result.reader || "unknown";

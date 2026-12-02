@@ -6,6 +6,17 @@ https://doi.org/10.5281/zenodo.24004678).
 
 ## Unreleased
 
+### Added
+- Tetrahedral meshes and point clouds as inputs, as in the original SHAPE
+  (#49), with built-in readers and no new dependency: Gmsh `.msh` (ASCII 2
+  and 4.1), Abaqus `.inp`, TetGen `.ele`/`.node` and medit `.mesh` give the
+  boundary of their tetrahedra (`tetra_boundary`); `.xyz` and `.pts` point
+  clouds give the convex hull of their points (`point_cloud_surface`, needs
+  SciPy), with a warning that concavities are lost. Readers
+  `builtin-volume-mesh` and `builtin-point-cloud`; `pyshape-batch` and the
+  browser interface accept the new files (TetGen in the library and batch
+  only).
+
 ### Changed
 - Zingg diagram (Batch and Scan pages, single particle) in the orientation of
   Angelidakis et al. (2022, Fig. 6): S/I (c/b) across and I/L (b/a) up, so

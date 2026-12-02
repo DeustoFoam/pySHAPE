@@ -14,6 +14,9 @@ The Python package provides tools for 3D particle geometry and form analysis. It
 
 - Geometry: surface area, enclosed volume, centroid and principal moments of inertia of closed
   triangle meshes (and of tetrahedral meshes)
+- Inputs, as in the original SHAPE: triangle meshes (STL, OBJ, PLY, OFF, GLB,
+  3MF, DAE), tetrahedral meshes (Gmsh, Abaqus, TetGen, medit), point clouds
+  (`.xyz`, `.pts`) and segmented or greyscale 3D images
 - Principal dimensions S, I, L from a PCA-aligned box (fast), an oriented
   bounding box of minimum volume, surface area or edge sum
   (orientation-independent) or the axis-aligned box, as in the original SHAPE,
@@ -325,7 +328,8 @@ result then says so: every result of a file records its reader,
 
 ```python
 result = analyze_file("particle.stl")
-result.reader          # "builtin-stl", "trimesh" (other formats) or "trimesh-fallback"
+result.reader          # "builtin-stl", "builtin-volume-mesh", "builtin-point-cloud",
+                       # "trimesh" (other formats) or "trimesh-fallback"
 result.reader_version  # trimesh version when trimesh read the file, else None
 result.warnings        # e.g. why the built-in parser rejected the file
 ```
@@ -336,6 +340,36 @@ warning. `analyze_file(..., strict_stl=True)`, `load_geometry(...,
 strict_stl=True)` and `pyshape-batch --strict-stl` disable the fallback and
 raise the parser's error instead. Other formats read by trimesh give no
 warning.
+
+### Tetrahedral meshes and point clouds
+
+As in the original SHAPE, a particle can also be given as a tetrahedral mesh
+or as a point cloud. Both are read by built-in readers (no extra package) and
+reduced to the triangulated surface that is then analysed like any other mesh:
+
+| Input | Files | Surface analysed |
+| --- | --- | --- |
+| Tetrahedral mesh | Gmsh `.msh` (ASCII, versions 2 and 4.1), Abaqus `.inp` (`C3D4`, `C3D10`), TetGen `.ele` with its `.node` file, medit `.mesh` | The boundary of the tetrahedra: faces that belong to one tetrahedron only, oriented outwards; interior nodes are dropped |
+| Point cloud | `.xyz`, `.pts`: the first three numbers of each line (spaces, tabs, commas or semicolons); header, count and extra columns are skipped | The convex hull of the points, i.e. the boundary of their Delaunay triangulation, as SHAPE's Delaunay option (needs SciPy, `pyshape[analysis]`) |
+
+A file with triangles but no tetrahedra (e.g. a Gmsh or Abaqus surface mesh)
+is read as a surface mesh. Ten-node tetrahedra and six-node triangles are read
+by their corner nodes. A point cloud's convex hull has no concavities, so its
+result carries a warning: for a non-convex particle, reconstruct the surface
+with another tool first and analyse the mesh. The same steps are available
+for arrays:
+
+```python
+from pyshape import analyze_mesh, point_cloud_surface, tetra_boundary
+
+nodes, faces = tetra_boundary(points, tetrahedra)   # tetrahedra: (M, 4) indices
+nodes, faces = point_cloud_surface(points)          # points: (N, 3)
+result = analyze_mesh(nodes, faces, units="mm")
+```
+
+The reader is recorded as `builtin-volume-mesh` or `builtin-point-cloud`. The
+browser interface accepts every format above except TetGen's, which needs two
+files.
 
 ### Open meshes and `pyshape-repair`
 

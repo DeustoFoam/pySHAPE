@@ -78,7 +78,7 @@ def test_uppercase_extension_is_accepted(client, cube_mesh):
 
 
 def test_unsupported_extension_lists_the_accepted_ones(client):
-    response = _upload(client, "/api/analyze", "particle.xyz", b"1 2 3")
+    response = _upload(client, "/api/analyze", "particle.foo", b"1 2 3")
     assert response.status_code == 415
     for extension in web.WEB_EXTENSIONS:
         assert extension in response.json()["detail"]
@@ -169,10 +169,29 @@ def _gltf(cube_mesh, uri):
     return json.dumps(document).encode()
 
 
-def test_web_accepts_library_formats_except_text_gltf():
-    assert ".gltf" in pyshape_io.SUPPORTED_EXTENSIONS  # the library still reads it
+def test_web_accepts_library_formats_except_text_gltf_and_tetgen():
+    # The library still reads both; each needs a second file next to it.
+    assert {".gltf", ".ele"} <= set(pyshape_io.SUPPORTED_EXTENSIONS)
     assert web.WEB_EXTENSIONS == tuple(
-        e for e in pyshape_io.SUPPORTED_EXTENSIONS if e != ".gltf")
+        e for e in pyshape_io.SUPPORTED_EXTENSIONS if e not in (".gltf", ".ele"))
+
+
+def test_tetrahedral_mesh_and_point_cloud_uploads(client):
+    gmsh = "\n".join(["$MeshFormat", "2.2 0 8", "$EndMeshFormat", "$Nodes", "4", "1 0 0 0",
+                      "2 1 0 0", "3 0 1 0", "4 0 0 1", "$EndNodes", "$Elements", "1",
+                      "1 4 2 0 1 1 3 2 4", "$EndElements", ""])
+    response = _upload(client, "/api/analyze", "tet.msh", gmsh.encode(), units="mm")
+    assert response.status_code == 200, response.text
+    assert response.json()["reader"] == "builtin-volume-mesh"
+    assert _values(response.json())["volume"] == pytest.approx(1e-9 / 6)
+    pytest.importorskip("scipy")
+    points = "\n".join(["0 0 0", "1 0 0", "0 1 0", "0 0 1", "0.1 0.1 0.1", ""])
+    response = _upload(client, "/api/analyze", "tet.xyz", points.encode(), units="mm")
+    assert response.status_code == 200, response.text
+    assert _values(response.json())["volume"] == pytest.approx(1e-9 / 6)
+    assert "convex hull" in response.json()["warnings"][0]
+    response = _upload(client, "/api/analyze", "tet.ele", b"1 4 0\n0 0 1 2 3\n")
+    assert response.status_code == 415
 
 
 @pytest.mark.parametrize("uri", [None, "cube.bin", "../secret.bin", "file:///etc/passwd",

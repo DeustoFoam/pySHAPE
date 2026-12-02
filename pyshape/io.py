@@ -1,9 +1,12 @@
 """Mesh file loading.
 
 STL files are always read by the built-in ASCII/binary parser of this module.
-trimesh (``pyshape[mesh]``) reads the other formats and, when the built-in
-parser rejects an STL file, is tried as a fallback; the result then records the
-reader and carries a warning with the parser's reason.
+Tetrahedral meshes (``.msh``, ``.inp``, ``.ele``, ``.mesh``) and point clouds
+(``.xyz``, ``.pts``) are read by the built-in readers of :mod:`pyshape.readers`
+and reduced to a triangulated surface. trimesh (``pyshape[mesh]``) reads the
+other formats and, when the built-in parser rejects an STL file, is tried as a
+fallback; the result then records the reader and carries a warning with the
+parser's reason.
 """
 from __future__ import annotations
 
@@ -16,6 +19,10 @@ from pathlib import Path
 from typing import Optional, Tuple
 
 import numpy as np
+
+from .readers import (
+    POINT_CLOUD_EXTENSIONS, READERS, VOLUME_MESH_EXTENSIONS, point_cloud_surface, read_points,
+)
 
 HAS_TRIMESH = find_spec("trimesh") is not None
 
@@ -30,12 +37,15 @@ def _get_trimesh():
 
 NATIVE_EXTENSIONS = (".stl",)
 TRIMESH_EXTENSIONS = (".obj", ".ply", ".off", ".glb", ".gltf", ".3mf", ".dae")
-SUPPORTED_EXTENSIONS = NATIVE_EXTENSIONS + TRIMESH_EXTENSIONS
+SUPPORTED_EXTENSIONS = (NATIVE_EXTENSIONS + TRIMESH_EXTENSIONS + VOLUME_MESH_EXTENSIONS
+                        + POINT_CLOUD_EXTENSIONS)
 
 #: Values of ``LoadedGeometry.reader`` and ``AnalysisResult.reader``.
 READER_BUILTIN_STL = "builtin-stl"
 READER_TRIMESH = "trimesh"
 READER_TRIMESH_FALLBACK = "trimesh-fallback"
+READER_BUILTIN_VOLUME = "builtin-volume-mesh"
+READER_BUILTIN_POINTS = "builtin-point-cloud"
 
 
 class STLParseError(ValueError):
@@ -54,8 +64,10 @@ class _NonFiniteSTL(ValueError):
 class LoadedGeometry:
     """A triangle mesh and its source metadata; coordinates are not rescaled.
 
-    ``reader`` is ``"builtin-stl"``, ``"trimesh"`` (formats other than STL) or
-    ``"trimesh-fallback"`` (an STL file rejected by the built-in parser);
+    ``reader`` is ``"builtin-stl"``, ``"builtin-volume-mesh"`` (the boundary
+    of a tetrahedral mesh), ``"builtin-point-cloud"`` (the convex hull of a
+    point cloud), ``"trimesh"`` (the other formats) or ``"trimesh-fallback"``
+    (an STL file rejected by the built-in parser);
     ``reader_version`` is the trimesh version when trimesh was used, and
     ``warnings`` explains a fallback.
     """
@@ -77,7 +89,11 @@ def load_geometry(path: str | Path, *, strict_stl: bool = False) -> LoadedGeomet
     trimesh is installed, trimesh is tried and the geometry records
     ``reader="trimesh-fallback"`` and a warning naming the parser's reason;
     ``strict_stl=True`` disables this fallback and raises the parser's error.
-    The other formats need the ``mesh`` extra (trimesh), and some of them
+    Tetrahedral meshes (Gmsh ``.msh``, Abaqus ``.inp``, TetGen ``.ele`` with
+    its ``.node`` file, medit ``.mesh``) give the boundary of their
+    tetrahedra; point clouds (``.xyz``, ``.pts``) give the convex hull of
+    their points, with a warning that concavities are lost (needs SciPy).
+    The trimesh formats need the ``mesh`` extra (trimesh), and some of them
     further format-specific packages. Loader errors propagate to the caller.
     """
     p = Path(path)
@@ -89,6 +105,18 @@ def load_geometry(path: str | Path, *, strict_stl: bool = False) -> LoadedGeomet
         nodes, faces, reader, version, note = _load_stl(p, True, 12, strict_stl)
         if note:
             notes.append(note)
+    elif ext in READERS:
+        nodes, faces = READERS[ext](p)
+        reader, version = READER_BUILTIN_VOLUME, None
+    elif ext in POINT_CLOUD_EXTENSIONS:
+        points = read_points(p)
+        nodes, faces = point_cloud_surface(points)
+        reader, version = READER_BUILTIN_POINTS, None
+        notes.append(
+            f"Point cloud of {len(points)} points: the surface analysed is their convex hull "
+            f"({len(faces)} triangles), as with SHAPE's Delaunay option, so concavities are "
+            "not represented. For a non-convex particle, reconstruct the surface first and "
+            "analyse the mesh.")
     elif ext in TRIMESH_EXTENSIONS:
         trimesh = _get_trimesh()
         if trimesh is None:
