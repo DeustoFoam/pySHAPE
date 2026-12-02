@@ -57,32 +57,30 @@ def test_orientation_indices_formulas():
         assert descriptors.METRICS[key]["references"] == ["bagiorosz2020", "orosz2021"]
 
 
-def _gui_control_names():
-    """Control names used by the desktop GUI, read from its source (no Tk import)."""
-    source = (PACKAGE / "gui.py").read_text(encoding="utf-8")
-    names = set(re.findall(r'_help_label\(\s*[\w.]+,\s*"[^"]*",\s*"([a-z_]+)"\)', source))
-    names |= set(re.findall(r'_tooltip\(\s*[\w.]+,\s*"([a-z_]+)"\)', source))
-    return names
-
-
 def _web_control_names(page):
     return set(re.findall(r'data-help="([a-z_]+)"', (PACKAGE / "static" / page).read_text(
         encoding="utf-8")))
 
 
 @pytest.mark.parametrize("names, expected", [
-    (_gui_control_names(), {"file", "input_units", "output_units", "axes", "load", "calculate",
-                            "results", "select_all", "select_none", "suffix", "avoid_overwrite",
-                            "export", "auto_rotate", "opacity", "surface_sides", "cavities",
-                            "convex_hull"}),
     (_web_control_names("index.html"), {"file", "input_units", "output_units", "axes",
                                         "calculate", "results", "select_all", "select_none",
                                         "suffix", "export", "auto_rotate", "opacity",
-                                        "surface_sides", "cavities", "convex_hull"}),
+                                        "surface_sides", "cavities", "convex_hull",
+                                        "classification", "zingg_diagram"}),
     (_web_control_names("batch.html"), {"folder", "files", "recursive", "input_units",
-                                        "output_units", "axes", "cavities", "convex_hull", "suffix", "summary", "run",
-                                        "stop", "download_all"}),
-], ids=["desktop", "web-single", "web-batch"])
+                                        "output_units", "axes", "cavities", "convex_hull", "suffix", "csv_output", "run",
+                                        "stop", "download_all", "result_histogram",
+                                        "result_cumulative", "zingg_diagram", "classification"}),
+    (_web_control_names("scan.html"), {"scan_files", "voxel_size", "input_units", "grey_classes",
+                                       "region", "smoothing", "min_region", "split", "h_maxima",
+                                       "min_voxels", "segment", "output_units", "axes",
+                                       "cavities", "exclude_border", "convex_hull",
+                                       "analyse_grains", "section_view", "preview_pick",
+                                       "keep_stl", "csv_output", "work_folder", "memory_limit", "export_meshes",
+                                       "result_histogram", "result_cumulative", "zingg_diagram",
+                                       "classification", "download_all", "segment_workers"}),
+], ids=["web-single", "web-batch", "web-scan"])
 def test_every_control_has_help(names, expected):
     assert names == expected
     for name in names:

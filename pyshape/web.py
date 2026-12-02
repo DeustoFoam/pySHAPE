@@ -2,11 +2,52 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
+import os
+import shutil
+import socket
 import struct
+import sys
+import threading
+import time
+import webbrowser
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Optional
+
+#: Modules the server needs (the ``web`` extra) and the packages that install them.
+WEB_PACKAGES = {"fastapi": "fastapi", "uvicorn": "uvicorn",
+                "python_multipart": "python-multipart"}
+
+
+def missing_web_packages() -> list[str]:
+    """The packages of ``WEB_PACKAGES`` that are not installed, by package name."""
+    return [package for module, package in WEB_PACKAGES.items()
+            if importlib.util.find_spec(module) is None]
+
+
+def missing_web_message(missing: list[str]) -> str:
+    """What to install, and with which Python, when the server's packages are missing."""
+    names = ", ".join(missing)
+    return (
+        f"pySHAPE's browser interface needs {', '.join(WEB_PACKAGES.values())}, and the "
+        f"Python that runs it ({sys.executable}) does not have {names}. Install "
+        f"{'it' if len(missing) == 1 else 'them'} with:\n"
+        f"  \"{sys.executable}\" -m pip install {' '.join(missing)}\n"
+        "(or install pySHAPE with its web extra, pyshape[web]), then start it again.")
+
+
+def _started_as_command() -> bool:
+    """True when run as ``pyshape-web`` or ``python -m pyshape.web``."""
+    return __name__ == "__main__" or Path(sys.argv[0]).stem.lower() == "pyshape-web"
+
+
+# Started as a command without the server's packages: a message instead of a
+# traceback. Imported as a module, the imports below fail as before (an ASGI
+# server other than uvicorn can serve ``app``).
+if _started_as_command() and (_missing := missing_web_packages()):
+    raise SystemExit(missing_web_message(_missing))
 
 import numpy as np
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -21,6 +62,7 @@ from .analysis import (
 )
 from . import descriptors
 from . import io as io_module
+from .form import FORM_CLASSIFICATIONS
 from .io import NATIVE_EXTENSIONS, SUPPORTED_EXTENSIONS, load_geometry
 from .preprocess import CAVITY_MODES, prepare_solid
 
@@ -81,6 +123,15 @@ class AnalysisResponse(BaseModel):
                           "cavity, inside two a solid island).")
     convex_hull: bool = Field(False, description="True when the convex hull of the particle "
                               "was analysed instead of the particle.")
+    form_classification: str = Field("angelidakis", description="How the Zingg diagram is "
+                                     "divided into form classes: `angelidakis` (Angelidakis et "
+                                     "al. 2022) or `zingg` (Zingg 1935).")
+    form_class: Optional[str] = Field(None, description="flat, compact, bladed or elongated "
+                                      "(None without S, I, L).")
+    source_details: dict[str, object] = Field(
+        default_factory=dict, description="Where the particle comes from: for a grain of a "
+        "labelled image or scan, its label, class, voxel size, meshing, voxel count, size in "
+        "voxels and flags (`/api/scan`); empty for mesh files.")
     preview: Optional[Preview] = Field(None, description="Only with `include_preview=true`.")
     csv: Optional[str] = Field(None, description="Only with `include_csv=true`: the CSV text "
                                "that `/api/export` returns for the same request.")
@@ -184,6 +235,10 @@ FILE_DOC = (f"Mesh file, up to {MAX_UPLOAD_BYTES // 2**20} MiB: STL (ASCII or bi
             "pySHAPE's built-in parser, no extra package needed), or OBJ, PLY, OFF, GLB, 3MF or "
             f"DAE (read by trimesh). The reader is chosen by the extension ({ACCEPTED}, any "
             "case) and returned as `reader`.")
+CLASSIFICATION_DOC = ("Form classes of the Zingg diagram (I/L against S/I), returned as "
+                      "`form_class`: `angelidakis` (Angelidakis et al. 2022, flatness or "
+                      "elongation above 0.2; default) or `zingg` (Zingg 1935, S/I and I/L "
+                      "divided at 2/3).")
 
 API_DESCRIPTION = f"""
 Three-dimensional particle shape analysis: the same results as the pySHAPE Python
@@ -261,7 +316,7 @@ def _glb_external_references(path: Path) -> list[str]:
 
 def _analyze_upload(
     file: UploadFile, units: str, axes: str = "pca", output_units: str = "m",
-    cavities: str = "fill", convex_hull: bool = False,
+    cavities: str = "fill", convex_hull: bool = False, classification: str = "angelidakis",
 ) -> tuple[AnalysisResult, np.ndarray, np.ndarray]:
     name = (file.filename or "").replace("\\", "/").rsplit("/", 1)[-1]
     # The reader is chosen by the extension (io.load_geometry); every mesh is
@@ -316,7 +371,7 @@ def _analyze_upload(
         try:
             result = analyze_mesh(
                 geometry.nodes, geometry.faces, units=units, axes=axes, output_units=output_units,
-                cavities=cavities, convex_hull=convex_hull,
+                cavities=cavities, convex_hull=convex_hull, classification=classification,
             )
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
@@ -395,19 +450,42 @@ def _preview(nodes: np.ndarray, faces: np.ndarray, cavities: str = "fill") -> di
 
 def create_app() -> FastAPI:
     """Create an ASGI app; no server is started when importing this module."""
+    from contextlib import asynccontextmanager
+
+    from .web_scan import ScanJobs, make_router
+
+    scan_jobs = ScanJobs()
+
+    @asynccontextmanager
+    async def lifespan(_app):
+        yield
+        scan_jobs.close()  # delete every scan job folder when the server stops
+
     application = FastAPI(
+        lifespan=lifespan,
         title="pySHAPE API",
         version=__version__,
         description=API_DESCRIPTION.replace("{table}", _metric_table()),
         license_info={"name": "GPL-3.0", "url": "https://www.gnu.org/licenses/gpl-3.0.html"},
         openapi_tags=[
             {"name": "analysis", "description": "Analyse an uploaded mesh file."},
+            {"name": "scan", "description": "Segment and analyse the grains of a µCT scan or "
+                                            "a labelled 3D image, uploaded slice by slice."},
             {"name": "help", "description": "Descriptions of the results and controls."},
             {"name": "service", "description": "Server status."},
         ],
     )
     static = Path(__file__).with_name("static")
     application.mount("/static", StaticFiles(directory=static), name="static")
+
+    @application.middleware("http")
+    async def revalidate_pages(request, call_next):
+        # Pages and their scripts are revalidated on every load (cheap, local), so a
+        # browser never keeps running an outdated script after pySHAPE is updated.
+        response = await call_next(request)
+        if request.url.path.startswith("/static/") or request.url.path in ("/", "/batch", "/scan"):
+            response.headers.setdefault("Cache-Control", "no-cache")
+        return response
 
     @application.get("/", include_in_schema=False)
     def index() -> FileResponse:
@@ -416,6 +494,13 @@ def create_app() -> FastAPI:
     @application.get("/batch", include_in_schema=False)
     def batch() -> FileResponse:
         return FileResponse(static / "batch.html")
+
+    @application.get("/scan", include_in_schema=False)
+    def scan() -> FileResponse:
+        return FileResponse(static / "scan.html")
+
+    application.state.scan_jobs = scan_jobs
+    application.include_router(make_router(scan_jobs))
 
     @application.get(
         "/api/health", tags=["service"], summary="Check that the server is running",
@@ -455,12 +540,14 @@ def create_app() -> FastAPI:
         keys: Optional[str] = Form(None, description="With `include_csv`: " + KEYS_DOC),
         cavities: str = Form("fill", description=CAVITIES_DOC, **_choices(CAVITY_MODES)),
         convex_hull: bool = Form(False, description=HULL_DOC),
+        classification: str = Form("angelidakis", description=CLASSIFICATION_DOC,
+                                   **_choices(FORM_CLASSIFICATIONS)),
     ) -> dict[str, object]:
         """Returns every result of the particle as a record with key, label, group,
         value, unit and, when unavailable, the reason, together with the units and
         method used. The records match `pyshape.analyze_file(...).to_dict()`."""
         result, nodes, faces = _analyze_upload(file, units, axes, output_units, cavities,
-                                               convex_hull)
+                                               convex_hull, classification)
         payload = result.to_dict()
         if include_preview:
             payload["preview"] = _preview(nodes, faces, cavities)
@@ -494,10 +581,13 @@ def create_app() -> FastAPI:
                                  **_choices(["same", *OUTPUT_UNITS])),
         cavities: str = Form("fill", description=CAVITIES_DOC, **_choices(CAVITY_MODES)),
         convex_hull: bool = Form(False, description=HULL_DOC),
+        classification: str = Form("angelidakis", description=CLASSIFICATION_DOC,
+                                   **_choices(FORM_CLASSIFICATIONS)),
     ) -> Response:
         """Returns the selected results as a CSV file (`results.csv`), as written by
         `AnalysisResult.to_csv`. Units use plain ASCII (`mm^2`, `um`)."""
-        result, _, _ = _analyze_upload(file, units, axes, output_units, cavities, convex_hull)
+        result, _, _ = _analyze_upload(file, units, axes, output_units, cavities, convex_hull,
+                                       classification)
         try:
             text = result.to_csv(None if keys is None else keys.split(","))
         except ValueError as exc:
@@ -514,15 +604,144 @@ def create_app() -> FastAPI:
 app = create_app()
 
 
-def main() -> None:
+DEFAULT_PORT = 8000
+# Without --port: 8000, or the first free port after it (issue #12).
+PORT_TRIES = 100
+
+
+def _bind(host: str, port: int) -> socket.socket:
+    """Listening socket on ``host:port``; OSError if the port is in use."""
+    family = socket.AF_INET6 if ":" in host else socket.AF_INET
+    sock = socket.socket(family, socket.SOCK_STREAM)
+    try:
+        if os.name != "nt":
+            # Restart at once after a stop (TIME_WAIT); on Linux and macOS this
+            # never shares a port that another server listens on. On Windows
+            # SO_REUSEADDR would, so it is not set there.
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        sock.bind((host, port))
+        sock.listen(2048)
+    except OSError:
+        sock.close()
+        raise
+    sock.set_inheritable(True)
+    return sock
+
+
+def bind_server_socket(host: str, port: Optional[int]) -> socket.socket:
+    """Socket for the server: ``port``, or with ``None`` the first free port from 8000.
+
+    An explicit port that is in use raises ``SystemExit`` with a message, so a
+    chosen address never changes silently.
+    """
+    if port is not None:
+        try:
+            return _bind(host, port)
+        except OSError as error:
+            raise SystemExit(
+                f"pySHAPE cannot use port {port} on {host}: {error.strerror or error}. "
+                "Another program, or pySHAPE itself, may be using it. Choose another "
+                "port with --port, or leave --port out to use the first free port "
+                f"from {DEFAULT_PORT}.") from None
+    last: Optional[OSError] = None
+    for candidate in range(DEFAULT_PORT, DEFAULT_PORT + PORT_TRIES):
+        try:
+            return _bind(host, candidate)
+        except OSError as error:
+            last = error
+    try:
+        return _bind(host, 0)  # any free port, chosen by the system
+    except OSError as error:
+        raise SystemExit(f"pySHAPE cannot listen on {host}: {error.strerror or error}") from last
+
+
+def browser_url(host: str, port: int) -> str:
+    """Address to open in a browser for a server listening on ``host:port``."""
+    if host in ("0.0.0.0", ""):
+        host = "127.0.0.1"
+    elif host == "::":
+        host = "::1"
+    return f"http://[{host}]:{port}/" if ":" in host else f"http://{host}:{port}/"
+
+
+def can_open_browser() -> bool:
+    """False where a browser would open in the terminal or not at all.
+
+    On Linux and other Unix systems (not macOS) without a graphical session,
+    :mod:`webbrowser` falls back to text browsers such as lynx, which would
+    take over the terminal that runs the server.
+    """
+    if sys.platform in ("win32", "darwin"):
+        return True
+    return bool(os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
+
+
+def start_message(url: str, *, port_note: str = "", browser: str = "") -> str:
+    """Lines printed once the server is ready: where it is, how to stop and restart it."""
+    # PYSHAPE_START_COMMAND: set by launchers, e.g. start.bat of the portable zip.
+    command = (os.environ.get("PYSHAPE_START_COMMAND")
+               or ("pyshape-web" if shutil.which("pyshape-web")
+                   else "python -m pyshape.web (the pyshape-web command is not on PATH)"))
+    lines = [f"pySHAPE {__version__}: the browser interface is running at {url}"]
+    if port_note:
+        lines.append(f"  {port_note}")
+    if browser:
+        lines.append(f"  {browser}")
+    lines += [
+        "  Keep this window open while you use it; press Ctrl+C here to stop it.",
+        f"  To start it again: {command}",
+    ]
+    return "\n".join(lines)
+
+
+def main(argv: Optional[list[str]] = None) -> None:
     """Serve locally by default; remote deployment needs separate hardening."""
     import uvicorn
 
     parser = argparse.ArgumentParser(description="pySHAPE local API and browser viewer")
     parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--port", type=int, default=8000)
-    args = parser.parse_args()
-    uvicorn.run("pyshape.web:app", host=args.host, port=args.port)
+    parser.add_argument("--port", type=int, default=None,
+                        help=f"port to listen on; default: {DEFAULT_PORT}, or the first free "
+                             "port after it")
+    parser.add_argument("--no-browser", action="store_true",
+                        help="do not open the interface in the browser at start")
+    parser.add_argument("--work-dir", default=None,
+                        help="folder for the temporary files of the Scan page (uploaded slices, "
+                             "labels); default: .pyshape-temp in the current folder")
+    args = parser.parse_args(argv)
+    if args.work_dir:
+        os.environ["PYSHAPE_WORK_DIR"] = str(Path(args.work_dir).resolve())
+    sock = bind_server_socket(args.host, args.port)
+    port = sock.getsockname()[1]
+    url = browser_url(args.host, port)
+    port_note = ""
+    if args.port is None and port != DEFAULT_PORT:
+        port_note = f"(port {DEFAULT_PORT} is in use, so it uses port {port})"
+    server = uvicorn.Server(uvicorn.Config("pyshape.web:app", host=args.host, port=port))
+
+    def announce() -> None:
+        while not server.started:
+            if server.should_exit:
+                return
+            time.sleep(0.05)
+        if args.no_browser:
+            browser = "Open this address in a browser."
+        elif not can_open_browser():
+            browser = "No graphical session: open this address in a browser."
+        else:
+            try:
+                opened = webbrowser.open(url)
+            except Exception:  # a broken browser setup must not stop the server
+                opened = False
+            browser = ("Opened in your browser; if it does not show, open this address."
+                       if opened else "Could not open a browser: open this address in one.")
+        print(start_message(url, port_note=port_note, browser=browser), flush=True)
+
+    threading.Thread(target=announce, name="pyshape-announce", daemon=True).start()
+    try:
+        server.run(sockets=[sock])
+    finally:
+        sock.close()
 
 
 if __name__ == "__main__":

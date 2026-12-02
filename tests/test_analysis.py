@@ -16,7 +16,7 @@ def test_import_does_not_load_optional_dependencies():
         [sys.executable, "-c",
          "import sys; import pyshape; "
          "assert not any(name in sys.modules for name in "
-         "('tkinter', 'matplotlib', 'fastapi', 'scipy', 'trimesh'))"],
+         "('tkinter', 'matplotlib', 'fastapi', 'scipy', 'trimesh', 'skimage', 'tifffile'))"],
         check=True,
     )
 
@@ -52,7 +52,7 @@ def test_public_api_and_result_shape(tetra_mesh):
     assert set(payload) == {
         "source_name", "input_units", "scale_factor", "axes_method", "metrics",
         "output_units", "output_scale", "reader", "reader_version", "warnings", "cavities",
-        "convex_hull",
+        "convex_hull", "source_details", "form_classification", "form_class",
     }
     assert payload["axes_method"] == "pca"
     assert set(payload["metrics"][0]) == {
@@ -187,7 +187,13 @@ def test_csv_selection_and_default_export(tetra_mesh, tmp_path):
     rows = list(csv.reader(io.StringIO(result.to_csv(["surface_area", "volume"]))))
     assert rows[0] == ["parameter", "value", "unit"]
     assert rows[1] == ["source_file", result.source_name, ""]
-    assert [row[0] for row in rows[2:]] == ["surface_area", "volume"]
+    from pyshape import __version__
+
+    assert rows[2:9] == [["input_units", "as-is", ""], ["output_units", "as-is", ""],
+                         ["axes_method", "pca", ""], ["cavities", "fill", ""],
+                         ["pyshape_version", __version__, ""],
+                         ["form_classification", "angelidakis", ""], ["form_class", "flat", ""]]
+    assert [row[0] for row in rows[9:]] == ["surface_area", "volume"]
     assert "n_vertices" not in result.to_csv()
     path = tmp_path / "results.csv"
     result.write_csv(path, ["volume"])
@@ -237,8 +243,8 @@ def test_units_of_dimensional_metrics(tetra_mesh):
     raw = analyze_mesh(*tetra_mesh)
     assert {m.key: m.unit for m in raw.metrics}["volume"] == "input_units³"
     rows = list(csv.reader(io.StringIO(si.to_csv(["surface_area", "inertia_I1", "convexity"]))))
-    assert rows[1:] == [
-        ["surface_area", rows[1][1], "m^2"], ["inertia_I1", rows[2][1], "m^5"], ["convexity", rows[3][1], ""],
+    assert [(r[0], r[2]) for r in rows[1:] if r[0] in ("surface_area", "inertia_I1", "convexity")] == [
+        ("surface_area", "m^2"), ("inertia_I1", "m^5"), ("convexity", ""),
     ]
 
 
@@ -248,6 +254,26 @@ def test_units_of_dimensional_metrics(tetra_mesh):
 def test_unit_label(units, expected):
     assert analysis.unit_label("surface_area", units, ascii=True) == expected
     assert analysis.unit_label("convexity", units) == ""
+
+
+@pytest.mark.parametrize("output_units", ["m", "mm", "um", "cm", "inch", "same"])
+@pytest.mark.parametrize("units", ["as-is", "um", "mm"])
+def test_unit_ascii(tetra_mesh, units, output_units):
+    """Issue #42: Unicode units for display, their ASCII form for CSV files and any console."""
+    result = analyze_mesh(*tetra_mesh, units=units, output_units=output_units)
+    for metric in result.metrics:
+        assert metric.unit_ascii == analysis.unit_label(
+            metric.key, units, ascii=True, output_units=result.output_units)
+        # printable where Python's output is cp1252 (Windows, redirected), which has no ⁵
+        f"{metric.label} {metric.text} {metric.unit_ascii}".encode("cp1252")
+        assert metric.unit_ascii.isascii()
+    units_of = {m.key: (m.unit, m.unit_ascii) for m in result.metrics}
+    assert units_of["convexity"] == ("", "")
+    if units == "um" and output_units == "same":
+        assert units_of["inertia_I1"] == ("µm⁵", "um^5")
+        assert units_of["volume"] == ("µm³", "um^3")
+        assert units_of["axis_L"] == ("µm", "um")
+    assert analysis.ascii_unit("mm²") == "mm^2"
 
 
 def _scaled_cube(mesh, factor):
@@ -279,7 +305,8 @@ def test_mm_output_equals_metres_scaled(cube_mesh):
     assert units["convexity"] == ""
     rows = list(csv.reader(io.StringIO(in_mm.to_csv(["volume", "inertia_I1"]))))
     assert rows[0] == ["parameter", "value", "unit"]  # no source_file row for arrays
-    assert [row[2] for row in rows[1:]] == ["mm^3", "mm^5"]
+    assert [row[2] for row in rows[-2:]] == ["mm^3", "mm^5"]
+    assert ["output_units", "mm", ""] in rows
     # a 'same' request with mm input gives the input numbers back for lengths
     same = analyze_mesh(*cube_mesh, units="mm", output_units="same")
     assert same.output_units == "mm" and same.values == in_mm.values
@@ -378,3 +405,41 @@ def test_results_grouped_by_dependency(cube_mesh, axes, source):
     labels = {m.key: m.label for m in metrics}
     for key in ("orientation_C", "orientation_F", "orientation_E", "orientation_eig1"):
         assert labels[key].endswith("(surface orientation tensor)")
+
+
+def _cube(side: float = 1.0):
+    s = side
+    nodes = np.array([
+        [0, 0, 0], [s, 0, 0], [s, s, 0], [0, s, 0],
+        [0, 0, s], [s, 0, s], [s, s, s], [0, s, s],
+    ], dtype=float)
+    faces = np.array([
+        [0, 1, 2], [0, 2, 3],
+        [4, 6, 5], [4, 7, 6],
+        [0, 4, 5], [0, 5, 1],
+        [1, 5, 6], [1, 6, 2],
+        [2, 6, 7], [2, 7, 3],
+        [3, 7, 4], [3, 4, 0],
+    ], dtype=int)
+    return nodes, faces
+
+
+def test_compute_metrics_cube():
+    nodes, faces = _cube(2.0)
+    metrics = compute_metrics(nodes, faces)
+    by_key = {m.key: m for m in metrics}
+    assert np.isclose(by_key["surface_area"].value, 24.0)
+    assert np.isclose(by_key["volume"].value, 8.0)
+    assert np.isclose(by_key["sphericity_wadell"].value, (np.pi ** (1 / 3) * (6 * 8) ** (2 / 3)) / 24.0)
+    assert by_key["axis_S"].value <= by_key["axis_I"].value <= by_key["axis_L"].value
+    assert by_key["convexity"].error is None
+    assert np.isclose(by_key["convexity"].value, 1.0, atol=1e-6)
+
+
+def test_metric_text_formatting():
+    ok = analysis.Metric("k", "Label", 1.23456789)
+    assert ok.text == "1.23457"
+    na = analysis.Metric("k", "Label", None, error="boom")
+    assert na.text == "n/a (boom)"
+    missing = analysis.Metric("k", "Label", None)
+    assert missing.text == "n/a"

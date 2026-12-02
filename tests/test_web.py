@@ -1,3 +1,4 @@
+import importlib.util
 import csv
 import numpy as np
 import io
@@ -22,7 +23,7 @@ def client():
 
 def test_static_app_and_health(client):
     assert client.get("/api/health").json() == {"status": "ok"}
-    assert "Calculate results" in client.get("/").text
+    assert "Analyse the particle" in client.get("/").text
     for name in ["app.js", "style.css", "pyshape-icon.svg", "pyshape-logo.svg"]:
         response = client.get(f"/static/{name}")
         assert response.status_code == 200
@@ -211,6 +212,21 @@ def test_batch_page_and_navigation(client):
         assert 'href="/batch"' in html and 'href="/"' in html
 
 
+def test_pages_share_the_results_layout(client):
+    # Every page: a Results heading with the download button, then Table and Zingg tabs.
+    for path, download in (("/", 'id="download"'), ("/batch", 'id="download-all"'),
+                           ("/scan", 'id="download-all"')):
+        html = client.get(path).text
+        assert 'class="results-heading"' in html and ">Results</h2>" in html
+        heading = html.index('class="results-heading"')
+        assert heading < html.index(download) < html.index('id="result-tabs"')
+        for element in ('id="result-tab-table"', 'id="result-panel-table"',
+                        'id="result-tab-zingg"', 'id="result-panel-zingg"', 'id="result-zingg"'):
+            assert element in html, (path, element)
+    for path in ("/batch", "/scan"):
+        assert 'id="result-tab-histogram"' in client.get(path).text
+
+
 def test_analyze_can_include_csv(client, stl_path):
     files = lambda: {"file": (stl_path.name, stl_path.read_bytes())}
     payload = client.post("/api/analyze", files=files(), data={"units": "mm", "include_csv": "true"}).json()
@@ -271,3 +287,60 @@ def test_descriptors_endpoint(client):
     for page in ["/", "/batch"]:
         assert "/static/help.js" in client.get(page).text
     assert "dataset.metric = metric.key" in client.get("/static/app.js").text
+
+
+def test_classification_reaches_results_and_csv(client, stl_path):
+    from pyshape.form import FORM_CLASSIFICATIONS
+
+    files = {"file": (stl_path.name, stl_path.read_bytes())}
+    for classification in FORM_CLASSIFICATIONS:
+        result = client.post("/api/analyze", files=files,
+                             data={"classification": classification}).json()
+        expected = analyze_file(stl_path, classification=classification)
+        assert result["form_classification"] == classification
+        assert result["form_class"] == expected.form_class
+        text = client.post("/api/export", files=files,
+                           data={"classification": classification}).text
+        assert f"form_classification,{classification}," in text
+    assert client.post("/api/analyze", files=files,
+                       data={"classification": "sneed"}).status_code == 422
+    schema = client.get("/openapi.json").json()
+    assert "angelidakis" in str(schema)
+
+
+def test_pages_offer_the_form_classes_and_chart_controls():
+    """The pages wire charts.js (#38): Form classes setting sent to the server, cumulative
+    curve, scheme choice, PNG buttons, and the Zingg panel of the Single particle page."""
+    import re
+    from pathlib import Path
+
+    from pyshape.form import FORM_CLASSIFICATIONS
+
+    static = Path(web.__file__).with_name("static")
+    page = {name: (static / name).read_text(encoding="utf-8")
+            for name in ("index.html", "batch.html", "scan.html", "app.js", "batch.js", "scan.js")}
+    for name in ("index.html", "batch.html", "scan.html"):
+        options = re.search(r'<select id="classification">(.*?)</select>', page[name], re.S).group(1)
+        assert re.findall(r'value="([a-z]+)"', options) == list(FORM_CLASSIFICATIONS), name
+    for name in ("app.js", "batch.js", "scan.js"):
+        assert re.search(r'classification[:"]', page[name]), name
+    assert 'data.append("classification"' in page["app.js"] and "particleZingg(" in page["app.js"]
+    assert "/static/charts.js" in page["index.html"] and 'id="result-zingg"' in page["index.html"]
+    for name in ("batch.html", "scan.html"):
+        for element in ('id="result-cumulative"', 'id="result-cumulative-readout"',
+                        'id="result-weight"', 'id="result-classification"'):
+            assert element in page[name], (name, element)
+        assert sorted(re.findall(r'data-save="([a-z-]+)"', page[name])) == [
+            "result-cumulative", "result-histogram", "result-zingg"], name
+    # batch.js writes the settings file in the browser, as pyshape.batch does
+    listed = dict(re.findall(r'^  (\w+): "([^"]+)",$', page["batch.js"], re.M))
+    assert {k: listed[k] for k in FORM_CLASSIFICATIONS} == FORM_CLASSIFICATIONS
+
+
+def test_scan_page_names_the_missing_packages(client, monkeypatch):
+    monkeypatch.setitem(sys.modules, "tifffile", None)  # import tifffile now fails
+    response = client.post("/api/scan/jobs")
+    assert response.status_code == 503
+    detail = response.json()["detail"]
+    assert "tifffile" in detail and sys.executable in detail and "-m pip install" in detail
+    assert ("scikit-image" in detail) == (importlib.util.find_spec("skimage") is None)

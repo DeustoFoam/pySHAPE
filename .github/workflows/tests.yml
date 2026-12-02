@@ -11,10 +11,10 @@ jobs:
         include:
           # Oldest supported version (current NumPy and SciPy require >= 3.12).
           - python: "3.12"
-            install: ".[mesh,analysis,web,dev]"
+            install: ".[mesh,analysis,web,voxel,dev]"
           # Newest version with wheels for every optional dependency.
           - python: "3.14"
-            install: ".[mesh,analysis,web,dev]"
+            install: ".[mesh,analysis,web,voxel,dev]"
           # Latest release. manifold3d has no 3.15 wheel yet, so the solid-union
           # backend is left out and its tests skip; everything else is tested.
           - python: "3.15"

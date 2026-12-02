@@ -28,7 +28,7 @@ def make_icosahedron(radius: float = 1.0):
         [ 0, -a,  b], [ 0,  a,  b], [ 0, -a, -b], [ 0,  a, -b],
         [ b,  0, -a], [ b,  0,  a], [-b,  0, -a], [-b,  0,  a],
     ], dtype=float)
-    # Normalize to unit radius then scale
+    # Normalise to unit radius then scale
     verts /= np.linalg.norm(verts, axis=1)[:, None]
     verts *= radius
     faces = np.array([

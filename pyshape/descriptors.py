@@ -17,8 +17,7 @@ change). Each entry has:
     Keys of ``REFERENCES``.
 
 ``CONTROLS`` holds the same fields (``formula`` and ``depends_on`` may be
-empty) for the controls of the desktop and browser interfaces, keyed by a
-control name. ``AXES_METHODS`` explains each choice of the principal-axes
+empty) for the controls of the browser interface, keyed by a control name. ``AXES_METHODS`` explains each choice of the principal-axes
 control, keyed by the method name of :data:`pyshape.bounding.AXES_METHODS`;
 ``GROUPS`` gives an optional line for result groups. The browser interface
 reads all of this from ``GET /api/descriptors`` (:func:`as_dict`).
@@ -282,18 +281,20 @@ METRICS: dict[str, dict[str, object]] = {
         _BOX, ("angelidakis2022",)),
     "zingg_SI": _entry(
         "Zingg ratio S/I (small for flat particles).",
-        "Ratio of the short to the intermediate dimension. With I/L it places the particle in "
-        "one of Zingg's four classes (discs, spheres, blades, rods), with the boundaries "
-        "at 2/3.",
+        "Ratio of the short to the intermediate dimension. With I/L it places the particle on "
+        "the Zingg diagram, in one of the form classes Flat, Compact, Bladed and Elongated: "
+        "those of Angelidakis et al. (2022) by default, or those of Zingg (1935), divided at "
+        "2/3.",
         "S / I",
-        _BOX, ("zingg1935", "shape2021")),
+        _BOX, ("zingg1935", "angelidakis2022", "shape2021")),
     "zingg_IL": _entry(
         "Zingg ratio I/L (small for elongated particles).",
-        "Ratio of the intermediate to the long dimension. With S/I it places the particle in "
-        "one of Zingg's four classes (discs, spheres, blades, rods), with the boundaries "
-        "at 2/3.",
+        "Ratio of the intermediate to the long dimension. With S/I it places the particle on "
+        "the Zingg diagram, in one of the form classes Flat, Compact, Bladed and Elongated: "
+        "those of Angelidakis et al. (2022) by default, or those of Zingg (1935), divided at "
+        "2/3.",
         "I / L",
-        _BOX, ("zingg1935", "shape2021")),
+        _BOX, ("zingg1935", "angelidakis2022", "shape2021")),
 }
 
 AXES_METHODS: dict[str, dict[str, object]] = {
@@ -376,9 +377,12 @@ CONTROLS: dict[str, dict[str, object]] = {
     "file": _entry(
         "Mesh file of the particle.",
         "STL (ASCII or binary) is read by pySHAPE's built-in parser. OBJ, PLY, OFF, GLB, 3MF "
-        "and DAE (and glTF on the desktop) are read by trimesh (pyshape[mesh]). Every mesh "
-        "becomes a triangle mesh; closed shells are oriented and several shells are combined "
-        "as a solid union, or, with Nested shells = keep, nested shells become cavities."),
+        "and DAE are read by trimesh (pyshape[mesh]). Every mesh becomes a triangle mesh; "
+        "closed shells are oriented and several shells are combined as a solid union, or, "
+        "with Nested shells = keep, nested shells become cavities. The mesh is never "
+        "repaired: if the surface is open, a warning says whether the openings look like "
+        "small gaps left by export or rounding, which the separate command pyshape-repair "
+        "can close in a copy of the file, or like holes."),
     "input_units": _entry(
         "Units of the coordinates in the file.",
         "Declares what one unit of the file's coordinates means (µm, mm, cm, m or inch) so "
@@ -420,18 +424,134 @@ CONTROLS: dict[str, dict[str, object]] = {
         "always closed, also for an open mesh, and has no cavities. The preview shows the "
         "hull. Needs SciPy (pyshape[analysis]).",
         references=("shape2021",)),
+    "scan_files": _entry(
+        "The scan: a folder of TIFF slices, or one TIFF or .npy file.",
+        "A greyscale µCT scan (one image per slice, in the natural order of the file names), "
+        "or a labelled image in which each grain has its own integer and the background is 0, "
+        "as written by segmentation programs (spam, 3D Slicer, Fiji/MorphoLibJ, Avizo). The "
+        "files are sent one by one to the pySHAPE server on this computer and deleted when "
+        "the page is closed."),
+    "voxel_size": _entry(
+        "Size of a voxel: XY pixel size and Z spacing between slices.",
+        "Lengths, areas, volumes and inertia scale with it. It is never taken from the files: "
+        "scanners and reconstruction programs can disagree (the values found in the files are "
+        "shown below for information). Leave Z empty when the voxels are cubic."),
+    "keep_stl": _entry(
+        "Keep the surface mesh of each analysed grain as an STL file.",
+        "The mesh analysed for the grain (marching cubes on its voxels), as a binary STL named "
+        "after the grain (grain_0001.stl). Coordinates are in the unit of the voxel size, in "
+        "the frame of the segmented region, so the grains keep their places when opened together. "
+        "The files are written to the working folder, or added to the zip, and can be "
+        "analysed again on the Single particle and Batch pages."),
+    "export_meshes": _entry(
+        "Write the mesh of every segmented grain as an STL file, without analysing it.",
+        "The same meshes as the analysis would use (marching cubes on each grain's voxels), "
+        "named after the grain (grain_0001.stl), in the unit of the voxel size and the frame "
+        "of the segmented region. Grains with fewer voxels than the minimum, and with "
+        "“Leave out grains cut by the region border” those touching it, are left out. The "
+        "files go to the working folder, or are downloaded as a zip; check them in another "
+        "program, or analyse them on the Single particle and Batch pages."),
+    "work_folder": _entry(
+        "Folder where the results are written after the analysis.",
+        "By default a pySHAPE folder inside the scan folder, created when needed; Change… "
+        "picks another one. It receives the chosen CSV files (the summary, one per grain, or "
+        "both), pyshape_settings.txt and, if kept, the STL files, and the meshes exported after the segmentation; files of the same name are replaced. The browser asks once for "
+        "permission to write there. Writing to a folder needs Edge or Chrome; other browsers "
+        "download the results as a zip."),
+    "grey_classes": _entry(
+        "Grey-level ranges that define the particles, and those to ignore.",
+        "Voxels at or above the lowest bound of the particle classes are solid; connected "
+        "solid regions are the grains (split where they touch by the watershed). Each grain "
+        "then belongs to the class that contains the median grey value of its interior, so "
+        "a mix of densities can be analysed, a small dense inclusion does not change the "
+        "grain's class, and grains of an ignore class (e.g. a mineral) are left out. An ignore "
+        "range below the particle threshold (e.g. a container wall darker than the grains) "
+        "flags the grains that touch it. Each grain's surface is set half-way between the "
+        "background and its own grey level."),
+    "region": _entry(
+        "Part of the volume to segment and analyse (voxel indices, last + 1).",
+        "Only this region is read, so large scans can be processed in parts. Memory grows "
+        "with the region (roughly 18 bytes per voxel while segmenting). Grains cut by the "
+        "region border are truncated."),
+    "smoothing": _entry(
+        "Gaussian filter applied before the grey-level classes (σ in voxels).",
+        "Reduces voxel noise, so that noise does not decide which voxels are solid. 0.5 to 1 "
+        "voxel is usually enough; larger values round small features."),
+    "min_region": _entry(
+        "Noise rule: connected specks and holes smaller than this are removed (voxels).",
+        "After the threshold, connected groups of solid voxels smaller than this become "
+        "background, and enclosed holes smaller than this become solid, so that noise is "
+        "judged by connectivity rather than voxel by voxel."),
+    "split": _entry(
+        "How touching grains of the same class are separated.",
+        "Watershed: the distance map of the solid is split along its saddles, from markers "
+        "at its h-maxima. Keep together: each connected region is one grain, which merges "
+        "touching grains."),
+    "h_maxima": _entry(
+        "Depth h of the distance maxima that start a grain (voxels); larger splits less.",
+        "A grain is started at each maximum of the distance map that rises at least h voxels "
+        "above its surroundings. Too small a value splits elongated or angular grains, too "
+        "large a value merges touching ones; check the result on the preview."),
+    "memory_limit": _entry(
+        "Memory the segmentation may use; a larger region is segmented in blocks.",
+        "The segmentation needs about 30 bytes per voxel with the watershed (25 without), "
+        "far more than the scan. A region that does not fit is cut into blocks with an "
+        "overlapping margin sized from the grains, so that each grain is segmented whole by "
+        "one block; the whole scan can then be segmented on any computer, at the cost of "
+        "some extra time. Empty: half of the memory free when the segmentation starts. The "
+        "labels are kept in a file on disk (5 bytes per voxel), not in memory. Blocks agree "
+        "with a single pass for all but a few grains, which a watershed can split slightly "
+        "differently where it meets equal distances; the blocks used are recorded in the "
+        "settings file. With several processes, the limit is shared between them."),
+    "segment_workers": _entry(
+        "Processes that segment blocks at the same time (default 1).",
+        "A region larger than the memory limit is cut into blocks automatically. With several "
+        "processes, blocks are segmented at the same time; each process holds its own block, "
+        "so the memory limit is shared between them and the blocks are smaller. Each block is "
+        "processed with a margin of overlap around it, sized from the grains, so smaller "
+        "blocks spend more of the work in their margins, and the processes also slow each "
+        "other down as they share the memory bandwidth. More processes pay off when each "
+        "still gets a large block: raise the memory limit with them. On a scan of 1.9 billion "
+        "voxels with grains 60 to 100 voxels across, a memory limit of 42 GB took 10.9 "
+        "minutes in one process and 5.1 minutes in 4; with the same memory, 8 processes "
+        "would cut it into 30 blocks with 126 % extra work in the margins. The plan "
+        "(processes, blocks, "
+        "extra work in the margins) is shown with the progress, with a warning when the "
+        "blocks are mostly margin. The labels are the same as in one process with the same "
+        "blocks; the processes are recorded in the settings file."),
+    "min_voxels": _entry(
+        "Grains with fewer voxels are dropped.",
+        "Removes fragments and grains too small to describe; a grain should be at least about "
+        "10 voxels across for area-based results."),
+    "segment": _entry(
+        "Read the region and label its grains.",
+        "Applies the classes, the noise rule and the watershed to the region; the grain "
+        "outlines are then shown on the preview. A labelled image is read as it is."),
+    "exclude_border": _entry(
+        "Leave out the grains that touch the border of the region.",
+        "Such grains are cut by the border of the region or of the scan, so their shape is "
+        "not their own. Without this option they are analysed with a warning."),
+    "analyse_grains": _entry(
+        "Mesh and analyse every grain.",
+        "Each grain is meshed by marching cubes of its voxels, scaled by the voxel size and "
+        "analysed like any particle; no files are written on the server. One CSV per grain "
+        "and a summary are offered for download."),
+    "preview_pick": _entry(
+        "Set the selected class to the grey values of an area of the preview.",
+        "Click a material on the preview, or drag a rectangle over it: the selected class "
+        "(marked in the list of classes) gets the range of grey values of the area, either "
+        "from its minimum to its maximum or its average ± 2 standard deviations. A click takes "
+        "a small square around the point (side set next to it, in preview pixels). Shift-click "
+        "widens the class to include another area. The area is outlined on the preview and "
+        "its range is marked on the histogram. Choose 'only reads values' to just inspect."),
+    "section_view": _entry(
+        "Which section of the scan is shown.",
+        "Z shows a slice, Y and X vertical sections. Classes colour each voxel by its grey "
+        "value; grains show the result of the segmentation, with their outlines."),
     "strict_stl": _entry(
         "Read STL files only with the built-in parser.",
         "Without it, an STL file that the built-in parser rejects is read by trimesh when it "
         "is installed, with a warning. With it, the parser's error is raised instead."),
-    "load": _entry(
-        "Read the file and show the mesh.",
-        "Reads the file with the chosen input units, prepares the mesh (orientation, solid "
-        "union and, with Nested shells = keep, the cavities) and shows the preview. Results "
-        "are computed separately; changing Nested shells prepares the loaded mesh again. The "
-        "mesh is never repaired: if the surface is open, a warning says whether the openings "
-        "look like small gaps left by export or rounding, which the separate command "
-        "pyshape-repair can close in a copy of the file, or like holes."),
     "calculate": _entry(
         "Compute all results for the mesh.",
         "Computes every result with the chosen principal-dimensions method, nested-shell "
@@ -449,16 +569,11 @@ CONTROLS: dict[str, dict[str, object]] = {
     "select_none": _entry("Untick every result.", "Unticks all results."),
     "export": _entry(
         "Save the ticked results as CSV.",
-        "Writes one row per ticked result with its value and unit (named by metric key in "
-        "the browser, by the result's label in the desktop viewer). The first rows name the "
-        "source file and its reader."),
+        "Writes one row per ticked result, named by its metric key, with its value and "
+        "unit. The first rows name the source file and its reader."),
     "suffix": _entry(
         "Text added to the file name of the CSV.",
         "The CSV is named after the mesh file plus this suffix, e.g. particle_SHAPE.csv."),
-    "avoid_overwrite": _entry(
-        "Append _1, _2, ... instead of overwriting an existing CSV.",
-        "When a CSV with the same name exists, a progressive number is appended to the new "
-        "file name."),
     "opacity": _entry(
         "Opacity of the surface in the preview (5 to 100 %, default 20 %).",
         "The default is low (20 %), so that what lies behind or inside the surface (the "
@@ -489,18 +604,75 @@ CONTROLS: dict[str, dict[str, object]] = {
                     "Choose one or more mesh files instead of a folder."),
     "recursive": _entry("Also analyse mesh files in subfolders.",
                         "Includes mesh files in the subfolders of the chosen folder."),
-    "summary": _entry(
-        "Also make one CSV with one row per particle.",
-        "Adds pyshape_summary.csv: one row per particle and one column per result exported "
-        "by default."),
+    "csv_output": _entry(
+        "Which CSV files to make: a summary, one per particle, or both.",
+        "Summary only (default): pyshape_summary.csv, one row per particle and one column per "
+        "result exported by default, with the unit in the header, and the form class (the "
+        "classification in its header). One CSV per particle: a parameter,value,unit table "
+        "per particle, which also records the units, the method of the principal dimensions, "
+        "the treatment of pores, the pySHAPE version, the classification and the form class, "
+        "so that a file read alone says how it was made. The two hold the same results. Every run also "
+        "writes pyshape_settings.txt, which records the settings of the whole run."),
     "run": _entry("Analyse every chosen file.",
-                  "Analyses the files one after the other and makes one CSV per particle."),
+                  "Analyses the files one after the other and makes the chosen CSV files."),
     "stop": _entry("Stop after the file being analysed.",
                    "The files analysed so far stay available for download."),
     "download_all": _entry(
-        "Download every CSV in one zip file.",
-        "The zip holds one CSV per particle, named after its mesh file and in the same "
-        "subfolder."),
+        "Download every result file in one zip file.",
+        "The zip holds the CSV files chosen under CSV files (the summary, one CSV per particle "
+        "or grain, or both) and pyshape_settings.txt, which records how the results were "
+        "computed; on the Batch page each particle's CSV is named after its mesh file, in the "
+        "same subfolder, and on the Scan page the kept grain meshes (STL) are included."),
+    "result_histogram": _entry(
+        "Distribution of one result over the analysed particles.",
+        "Number of particles in each bin of the chosen result. The bins have a round width; "
+        "automatic chooses their number from the number of particles and the spread of the "
+        "values (the larger of Sturges' and Freedman-Diaconis' rules, 5 to 40 bins). On the "
+        "Scan page the bars are split by grain class. The equivalent diameter is that of the "
+        "sphere with the particle's volume. The table gives the number of particles, mean, "
+        "standard deviation, minimum, D10, D50, D90 and maximum, per class when there are "
+        "several (D values as on the cumulative curve). "
+        "Hover over a bar, or focus the chart and use the arrow keys, to read its range and "
+        "count.",
+        "Equivalent diameter d = (6 V / π)^(1/3)"),
+    "result_cumulative": _entry(
+        "Cumulative curve of the chosen result, by number or by volume.",
+        "Share of the particles below each value of the result chosen for the histogram, on "
+        "the same particles. By number, each particle counts once; by volume, each counts "
+        "with its volume, which for one density is its mass, as in a sieve analysis (with "
+        "the equivalent diameter it is a particle size distribution). Each particle sits at "
+        "the middle of its own share, and the curve joins these points, so D50 by number is "
+        "the median. D10, D50 and D90 are the values below which 10, 50 and 90 % lie; "
+        "particles without a volume are left out of the curve by volume.",
+        "share of particle k = (w_1 + … + w_(k−1) + w_k / 2) / (w_1 + … + w_n), w = 1 or V"),
+    "classification": _entry(
+        "Form classes of the Zingg diagram: Angelidakis et al. (2022) or Zingg (1935).",
+        "Each particle gets one of the form classes Flat, Compact, Bladed and Elongated "
+        "(Zingg's order), written as form_class in the CSV files with the classification "
+        "used. Angelidakis et al. (2022), the default: flat when their flatness is above 0.2, "
+        "elongated when their elongation is above 0.2, bladed when both are, compact "
+        "otherwise. Zingg (1935): flat when S/I is below 2/3, elongated when I/L is below "
+        "2/3, bladed when both are. The two agree for most particles; very flat or very "
+        "elongated particles that Zingg's limits call bladed are flat or elongated after "
+        "Angelidakis et al. A value on a boundary counts as compact.",
+        "flatness = I² / (L S + I²) − S / (L + S); elongation = L S / (L S + I²) − S / (L + S)",
+        _BOX, ("angelidakis2022", "zingg1935")),
+    "zingg_diagram": _entry(
+        "Zingg diagram: I/L against S/I, divided into the form classes Flat, Compact, Bladed "
+        "and Elongated.",
+        "Each particle is a point at I/L (across) and S/I (up), from its principal dimensions "
+        "S ≤ I ≤ L. The tinted regions are the four form classes of the chosen "
+        "classification: Angelidakis et al. (2022), where the lines are flatness or "
+        "elongation 0.2, or Zingg (1935), where the lines are S/I and I/L at 2/3. The class "
+        "of each particle in the CSV files follows the Form classes setting of the analysis; "
+        "the choice above the diagram only changes the chart. On the Single particle page "
+        "both are drawn: Angelidakis et al. tinted with solid lines, Zingg dashed. On the "
+        "Scan page the points have the colour and shape of their grain class. Hover over a "
+        "point, or focus the chart and use the arrow keys, to read its name, ratios and "
+        "class; the table counts the particles of each class. Particles without principal "
+        "dimensions are left out.",
+        "across: I / L; up: S / I",
+        _BOX, ("angelidakis2022", "zingg1935", "shape2021")),
 }
 
 # Optional one-line help for result groups. Group names may carry the axes

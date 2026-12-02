@@ -4,7 +4,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24004678.svg)](https://doi.org/10.5281/zenodo.24004678)
 
-[Features](#features) · [Project layout](#project-layout) · [Installation](#requirements-and-installation) · [Run the GUIs](#run-the-graphical-interfaces) · [Quick start](#quick-start) · [Input and results](#input-and-result-contract) · [HTTP API & Web GUI](#optional-http-api-and-html-gui) · [Examples](#examples) · [Desktop GUI](#desktop-gui) · [Tests](#tests) · [Publishing](#building-and-publishing) · [Citation](#citation-and-acknowledgement) · [License](#license) · [Branding](#logo-and-branding)
+[Features](#features) · [Project layout](#project-layout) · [Installation](#requirements-and-installation) · [Run the browser interface](#run-the-browser-interface) · [Quick start](#quick-start) · [Input and results](#input-and-result-contract) · [HTTP API & Web GUI](#optional-http-api-and-html-gui) · [Examples](#examples) · [Tests](#tests) · [Publishing](#building-and-publishing) · [Citation](#citation-and-acknowledgement) · [License](#license) · [Branding](#logo-and-branding)
 
 This repository contains a lightweight Python port of selected functionality from SHAPE, the SHape Analyser for Particle Engineering. It is derivative work based on the original project by Vasileios Angelidakis, Sadegh Nadimi, and Stefano Utili. Visit the [original SHAPE GitHub repository](https://github.com/vsangelidakis/SHAPE) for the full MATLAB toolbox and project history.
 
@@ -32,13 +32,17 @@ The Python package provides tools for 3D particle geometry and form analysis. It
   as a recorded fallback, and other formats through trimesh
 - An installable, headless Python library with JSON-compatible analysis results
 - Batch analysis of a folder (`analyze_folder`, `pyshape-batch`)
+- Grains of µCT scans and labelled 3D images (`voxel` extra): grey-level
+  classes (several densities, classes to ignore), noise rule, watershed
+  separation, meshing and analysis of every grain (`pyshape-voxel`, the Scan page
+  of the browser interface)
 - Diagnosis of open meshes (gaps left by export or rounding, or holes) and a
   separate, conservative repair command (`pyshape-repair`) that writes a
   repaired copy of the file with a report; the analysis never changes the input
-- Optional local HTTP API and HTML viewer, plus the existing desktop viewer; both
-  previews colour the outer and inner side of the surface and the cavity walls
-  differently and have an opacity control (default 20 %)
-- In-app help in both viewers: a short description on hover and, on click, the definition,
+- Optional local HTTP API and browser interface, running on your computer; the
+  preview colours the outer and inner side of the surface and the cavity walls
+  differently and has an opacity control (default 20 %)
+- In-app help: a short description on hover and, on click, the definition,
   formula and references of each result and control
 
 ## Project layout
@@ -56,8 +60,7 @@ The Python package provides tools for 3D particle geometry and form analysis. It
 - `pyshape/batch.py` — batch analysis of a folder (`pyshape-batch`)
 - `pyshape/repair.py` — diagnosis of open meshes and the repair command
   (`diagnose_mesh`, `repair_mesh`, `pyshape-repair`)
-- `pyshape/descriptors.py` — help texts of the results and controls, used by both viewers
-- `pyshape/gui.py` (with the Tk-free helpers in `pyshape/gui_core.py`) — desktop viewer
+- `pyshape/descriptors.py` — help texts of the results and controls, used by the browser interface
 - `pyshape/web.py` and `pyshape/static/` — optional API and browser viewer
 - `examples/` — runnable demos and bundled STL assets;
   `examples/assets/synthetic/` is a fixed collection of synthetic test particles
@@ -73,8 +76,7 @@ The Python package provides tools for 3D particle geometry and form analysis. It
 ## Requirements and installation
 
 Python 3.12 or later is required (tested on 3.12, 3.14 and 3.15). The core
-library depends only on NumPy and does not import Tk, Matplotlib, FastAPI, or
-SciPy at startup. On Python 3.15 the solid-union backend (`manifold3d`) has no
+library depends only on NumPy and does not import FastAPI or SciPy at startup. On Python 3.15 the solid-union backend (`manifold3d`) has no
 binary wheel yet, so multi-component particles need Python 3.12 to 3.14 for now.
 
 From a local checkout:
@@ -103,7 +105,7 @@ Optional extras can be combined:
 | `mesh` | Trimesh loaders and Manifold solid unions for multi-sphere/multi-component particles; some file formats need additional trimesh dependencies |
 | `analysis` | SciPy convex-hull volume and convexity |
 | `web` | FastAPI, Uvicorn, multipart uploads, the bundled HTML viewer, and the multi-component union backend |
-| `gui` | Matplotlib, Trimesh, and SciPy for the desktop viewer; Tk must be installed through your OS |
+| `voxel` | scikit-image, tifffile and SciPy for µCT scans and labelled 3D images (`pyshape-voxel`, the Scan page) |
 | `dev` | Pytest, HTTP test client, and build tooling |
 
 To install all development and viewer dependencies:
@@ -112,27 +114,47 @@ To install all development and viewer dependencies:
 python -m pip install -r requirements.txt
 ```
 
-### Run the graphical interfaces
+### Run the browser interface
 
-Install once (from the repository folder), then start either interface:
+Install once (from the repository folder), then start the interface:
 
 ```bash
-python -m pip install ".[gui,web,mesh,analysis]"
+python -m pip install ".[web,mesh,analysis]"
 
-python -m pyshape.gui    # desktop interface
-python -m pyshape.web    # browser interface: open http://127.0.0.1:8000
+python -m pyshape.web    # opens http://127.0.0.1:8000 in your browser
 ```
 
-These commands work from any folder. Do not run the file directly
-(`python pyshape/gui.py`): it is part of the package and fails with
+The interface opens in your browser once the server is ready, and the window
+that started it says where it runs: keep that window open while you use the
+interface, and press Ctrl+C there to stop it. If port 8000 is in use, the first
+free port after it is used and named in that message.
+
+This command works from any folder. Do not run the file directly
+(`python pyshape/web.py`): it is part of the package and fails with
 `attempted relative import with no known parent package`.
 
-The install also creates the shortcuts `pyshape-gui`, `pyshape-web` and
+The install also creates the shortcuts `pyshape-web` and
 `pyshape-batch` (see [Batch analysis](#batch-analysis-of-a-folder)). If pip
 warns that its `Scripts` folder "is not on PATH", either add that folder to
-PATH or keep using the `python -m` commands above.
+PATH or keep using the `python -m` commands above. If a package of the `web`
+extra is missing, the command names it and gives the line that installs it
+into the Python that ran it.
+
+**Without installing Python (Windows).** Each [release](https://github.com/DeustoFoam/pySHAPE/releases)
+has a portable zip, `pySHAPE-<version>-windows-python<version>.zip` (about
+90 MB; 240 MB unpacked): the official embeddable Python for Windows with
+pySHAPE and its `web`, `analysis`, `mesh` and `voxel` extras. Unzip it anywhere
+(Desktop, USB stick) and double-click `start.bat`: no installation,
+administrator rights, pip or internet are needed. It still runs `python.exe`,
+so computers whose software policy blocks it block the zip too. The zip is
+built, and tested by starting it and analysing a particle, by the workflow
+`.github/workflows/portable.yml` (`python tools/portable/build.py` builds it on
+any Windows computer).
 
 ## Quick start
+
+Runnable, commented versions of what follows are in [`examples/`](examples/README.md):
+eight short scripts, from one particle to a segmented µCT scan, to read in order.
 
 ### Analyze a file
 
@@ -160,6 +182,27 @@ server is started. Both take `axes=` (how S, I, L are measured),
 `convex_hull=True` (analyse the convex hull instead of the particle). `load_geometry(path)` is also public when you need the
 mesh arrays and source metadata.
 
+**Units.** Each metric's `unit` is written for reading: `mm`, `mm²`, `mm³`,
+`mm⁵` (principal moments of inertia, per unit density), `µm`; empty for
+dimensionless results. The CSV files use the ASCII form, `mm^2`, `mm^3`,
+`mm^5`, `um`, also available as `metric.unit_ascii`, so that they open the same
+in every spreadsheet program and their column names are plain text. Printing
+`metric.unit` can fail on Windows with `UnicodeEncodeError` when Python's
+output goes to a file or a pipe instead of a terminal: it is then encoded in
+cp1252, which has no `⁵`. Run Python in UTF-8 mode (`python -X utf8 ...`, or
+`set PYTHONUTF8=1` beforehand; the default from Python 3.15), or print
+`metric.unit_ascii`, which any console accepts:
+
+```python
+for metric in result.metrics:
+    print(metric.label, metric.text, metric.unit_ascii)  # e.g. "... 0.0123 mm^5"
+```
+
+Examples: [01_single_particle.py](examples/01_single_particle.py),
+[02_units_and_boxes.py](examples/02_units_and_boxes.py),
+[04_cavities_and_convex_hull.py](examples/04_cavities_and_convex_hull.py) and,
+for working with `AnalysisResult`, [08_results_in_code.py](examples/08_results_in_code.py).
+
 ### Batch analysis of a folder
 
 Analyse every particle file in a folder with the same settings. By default each
@@ -178,20 +221,50 @@ The same from the command line (exit code 1 if any file failed):
 
 ```bash
 pyshape-batch particles/ --units mm --output-units mm
-pyshape-batch particles/ --recursive --summary --suffix _SHAPE --no-overwrite
+pyshape-batch particles/ --recursive --csv both --suffix _SHAPE --no-overwrite
 ```
+
+By default the command writes only the summary, `pyshape_summary.csv` (one row
+per particle, the unit in each column header); `--csv particles` writes one CSV
+per particle next to its file instead, and `--csv both` both (`--summary`, from
+earlier versions, means `both`). Each per-particle CSV is a
+`parameter,value,unit` table that also records the input and output units, the
+method of the principal dimensions, the treatment of pores and the pySHAPE
+version, so that a file read alone says how it was made. Every run also writes
+`pyshape_settings.txt` with the settings of the whole run. The CSV files have no
+preamble: they are plain tables that spreadsheets and `pandas.read_csv` read as
+they are, and the settings are in the separate text file. The principal
+dimensions S, I and L are among the default results.
+
+**Form classes.** Each particle's form class on the Zingg diagram (I/L against
+S/I) — `flat`, `compact`, `bladed` or `elongated` — is written to both CSVs:
+the `form_class` row of the per-particle CSV, after a `form_classification` row
+naming the scheme, and the `form_class [<scheme>]` column of the summary. By
+default the classes are those of Angelidakis et al. (2022): a particle is flat
+when their flatness (Eq. 5) is above 0.2, elongated when their elongation is,
+bladed when both are, and compact otherwise. `classification="zingg"`
+(`--classification zingg`) uses Zingg's (1935) boundaries at S/I = 2/3 and
+I/L = 2/3 instead. The two schemes nearly agree on compact particles (the
+Angelidakis compact region contains Zingg's, with a thin extra strip near its
+corner), but very flat or very elongated particles that Zingg calls bladed are
+flat or elongated for Angelidakis et al. `pyshape.form.form_class(S, I, L,
+classification)` gives the class of any S, I, L, and `result.form_class` that
+of an analysis.
 
 Options: `suffix` (added to each CSV name), `avoid_overwrite` (number new
 CSVs instead of overwriting, `--no-overwrite`), `recursive` (include
-subfolders), `summary` (also write `pyshape_summary.csv` with one row per
-particle, with `reader` and `warnings` columns), `keys` (choose the metrics),
-`write_csv=False` (results only), `axes` (`--axes`), `cavities`
-(`--cavities keep`, see the contract below), `convex_hull` (`--convex-hull`)
+subfolders), `summary` (write `pyshape_summary.csv` with one row per
+particle, with `reader` and `warnings` columns), `write_csv` (one CSV per
+particle; `write_csv=False, summary=False`: results only), `keys` (choose the
+metrics), `axes` (`--axes`), `cavities`
+(`--cavities keep`, see the contract below), `convex_hull` (`--convex-hull`),
+`classification` (`--classification angelidakis|zingg`, the form classes above)
 and `strict_stl` (`--strict-stl`, see
 [Reading STL files](#reading-stl-files)). Warnings are in
 `item.result.warnings` and printed by the command.
 Every format `analyze_file` reads is included. Inputs with the same name
 (`a.stl` and `a.obj`) never overwrite each other's CSV.
+Example: [03_batch_folder.py](examples/03_batch_folder.py).
 
 ### Analyze arrays or call individual functions
 
@@ -281,7 +354,7 @@ result.warnings
 ```
 
 The same text is in the CSV files (`warning` rows), the batch summary and
-both interfaces. `diagnose_mesh(nodes, faces)` returns the counts behind it.
+the browser interface. `diagnose_mesh(nodes, faces)` returns the counts behind it.
 
 Small gaps can be closed by a separate step, which writes a new file that can
 be inspected, kept with the data and analysed like any other:
@@ -319,6 +392,162 @@ print("\n".join(report.summary()))
 if report.closed:
     write_stl("particle_repaired.stl", nodes, faces)
 ```
+
+### From CT to pySHAPE: scans and labelled images
+
+pySHAPE analyses the grains of a 3D image, either a **greyscale µCT scan**,
+which it segments with a deliberately simple method, or a **labelled image**
+(one integer per grain, 0 for the background) made by a segmentation program.
+Each grain is cropped, meshed by marching cubes of its voxels, scaled by the
+voxel size and analysed like any particle, in memory; STL files are written
+only on request. Install the `voxel` extra (scikit-image, tifffile).
+
+Formats: a folder of TIFF slices (in the natural order of the file names), a
+multi-page TIFF file, or a `.npy` file. Only the slices of the chosen region
+are read, so large scans can be processed in parts.
+
+**Voxel size.** Always given explicitly: one value for cubic voxels, or
+`(dx, dy, dz)`, i.e. the XY pixel size and the Z spacing between slices, in the
+input units. It is never taken from the files, because scanners and
+reconstruction programs can disagree; what the files say is reported as a note.
+
+**Segmentation of a greyscale scan** (`pyshape.segment_volume`):
+
+1. A light Gaussian filter (`smooth_sigma`, default 1 voxel in the command and
+   the browser) reduces noise.
+2. Voxels at or above the lowest bound of the **particle classes** are solid.
+   Noise is then judged by connectivity: connected specks of solid and enclosed
+   holes smaller than `min_region` voxels are removed or filled.
+3. Touching grains are separated by a watershed of the distance map, started
+   from its h-maxima (`split="watershed"`, depth `h` in voxels: larger values
+   split less), or kept together (`split="none"`).
+4. Each grain belongs to the class that contains the **median grey value of its
+   interior**. Several particle classes can be defined for a mix of densities; a
+   small dense inclusion does not change a grain's class, and grains of an
+   **ignore** class (e.g. a mineral to leave out) are dropped. An ignore range
+   below the particle threshold (e.g. a container wall darker than the grains)
+   flags the grains that touch it.
+5. Each grain's surface is set half-way between the background and its own
+   grey level, so that dense grains are not enlarged by the low threshold of
+   lighter ones (`refine_levels`).
+
+For difficult scans (low contrast, strong noise, grains with large contacts,
+touching grains of different density), segment with a dedicated program such as
+spam, 3D Slicer or Fiji with MorphoLibJ and give pySHAPE the labelled image.
+
+```python
+from pyshape import GreyClass, VolumeSource, analyze_labels, segment_volume
+
+source = VolumeSource("scan_slices/")             # nothing is read yet
+volume = source.read((slice(400, 600), slice(450, 850), slice(450, 850)))  # z, y, x
+seg = segment_volume(volume, [GreyClass("sand", 24000, 34000),
+                              GreyClass("dense", 34001, float("inf"))],
+                     voxel_size=6.201, smooth_sigma=1, min_region=64,
+                     split="watershed", h=4, min_voxels=200)
+grains = analyze_labels(seg, 6.201, units="um", output_units="um", exclude_border=True)
+for grain in grains:
+    if grain.ok:
+        print(grain.label, grain.result.source_details["class"],
+              grain.result.values["sphericity_wadell"])
+```
+
+A labelled image is read with `load_labels(path, voxel_size=..., crop=...)`
+(a greyscale scan given by mistake is rejected) and analysed the same way.
+
+The same from the command line (in `<input>_pyshape/`: the summary,
+`pyshape_settings.txt` and, with `--csv particles` or `both`, one CSV per grain):
+
+```bash
+# a labelled image
+pyshape-voxel labels.tif --voxel-size 6.201 --units um --output-units um --summary
+# a greyscale scan, with two particle classes and a region
+pyshape-voxel scan_slices/ --voxel-size 6.201 --units um --crop 400:600,450:850,450:850 \
+    --class sand:24000:34000 --class dense:34001:max --h 4 --min-voxels 200 \
+    --exclude-border --summary --export-stl --save-labels
+```
+
+In the browser, the **Scan (µCT)** page of `pyshape-web` does the same
+interactively: choose the folder of slices (sent one by one to the local server
+and deleted when the page is closed), browse Z, Y and X sections, read the grey
+value under the pointer, set the classes on the histogram, choose the region,
+segment, check the grain outlines on the sections, and analyse. The histogram
+of grey values covers the whole range of the scan (one bin per grey value for an
+8-bit scan); 8- and 16-bit, signed 16-bit and 32-bit float scans are read as
+they are. Next to the table of grains, the **Histograms** and **Zingg** tabs
+chart the results as on the Batch page, by grain class. The CSV of
+each grain, the summary and, if asked, each grain's mesh (STL) are written to a
+working folder, by default `pySHAPE` inside the scan folder (Edge and Chrome can
+write to a folder; other browsers download them as a zip). **Export the grain
+meshes (STL)** writes the meshes right after the segmentation, without analysing
+them. Both write `pyshape_settings.txt`, which records the scan, region, voxel
+size, classes and segmentation settings.
+
+**Whole scans and memory.** The segmentation needs about 30 bytes per voxel at
+its peak with the watershed (25 without), far more than the scan itself, so a
+region that does not fit in the memory budget (by default half of the free
+memory; `--memory GB`, or *Memory limit* on the Scan page) is segmented in
+**blocks**. Each block is processed with an overlapping margin sized from the
+grains (measured first on a sample block), and each grain is written whole by
+the block that holds its centroid; a grain that still reaches the edge of the
+margin is segmented again on its own, in a box around it, rather than the whole
+block. The labels are kept in a file on disk
+(5 bytes per voxel), not in memory, and a labelled image is copied there a few
+slices at a time. The whole 1095 × 1316 × 1316 sand scan of the dataset below
+(1.9 billion voxels) was segmented in 32 blocks with a budget of 6.6 GB: 42
+minutes on one core, a peak of 7.2 GB of private memory instead of about 74 GB
+in one pass, 2 675 grains, none written twice or cut by a block boundary.
+**Several processes.** Blocks can be segmented in several processes at once
+(`--segment-workers N`, `workers=N`, *Processes* on the Scan page; default 1).
+The split into blocks stays automatic; what you choose is the number of
+processes and the memory. Each process holds its own block, so the memory
+budget is shared between them and the blocks are smaller: more of the work goes
+into their margins, and the processes also share the memory bandwidth. More
+processes pay off when each still gets a large block, so raise the memory with
+them. On the whole sand scan below (1.9 billion voxels, grains 60–100 voxels
+across), a 42 GB budget took 10.9 minutes in one process (2 blocks) and 5.1
+minutes in 4 (8 blocks, 49 % extra work in the margins), with the same 10 929
+grains; on a 512³ region, 27 blocks took 231 s in one process and 68 s in
+eight. With the same 42 GB, 8 processes would cut the whole scan into 30 blocks
+with 126 % extra work in the margins. The plan (processes, blocks, extra work in the
+margins) is printed and shown with the progress of the Scan page, with a warning
+when the blocks are mostly margin, and is recorded in the settings. The labels
+are the same as in one process with the same blocks.
+The grains are then meshed and analysed in parallel processes (all the cores
+but one; `--workers`, `workers=`), with the same results as in one process.
+The Scan page keeps its temporary files (uploaded slices, labels) in
+`.pyshape-temp` in the folder where `pyshape-web` was started, or in the folder
+given with `pyshape-web --work-dir`, not in the system's temporary folder. On a 300 × 600 × 600 region of a sand scan, blocks and a single pass
+gave the same 505 grains; 498 were identical voxel for voxel, and the others
+differed where two watershed markers of equal height met inside a grain, a
+tie that a single pass also settles arbitrarily. The blocks used are recorded
+in the settings. The Scan page shows the progress block by block, with the
+time left, and can stop after the current block.
+
+A small synthetic scan with known grains and its exact labels are in
+`examples/assets/synthetic_scan/` (see its README). The workflow was tested on
+the dry natural sand scan of the open dataset of Nadimi et al. (2024),
+*Micro computed tomography images of capillary actions in rough and irregular
+granular materials*, Scientific Data 11, 78,
+<https://doi.org/10.1038/s41597-024-02925-w> (48 tomograms of glass beads
+and sands at 6.2 µm voxels).
+
+Each grain's result records its `label`, `class`, voxel size, meshing, voxel
+count, `voxels_across` (diameter of the sphere of equal voxel volume),
+`touches_border`, `n_parts` and, with ignore classes, `touches_ignored`
+(`AnalysisResult.source_details`, CSV rows and summary columns), with warnings
+for grains cut by the border, next to ignored voxels, or smaller than 10 voxels
+across.
+
+**Resolution.** A mesh of voxels is terraced: its surface area is too large
+by a few per cent (about 8 % for a sphere) whatever the resolution, which
+lowers the Wadell sphericity and distorts the surface orientation tensor.
+Volume, inertia and the principal dimensions converge. Results describe the
+segmented grain exactly; no smoothing of the surface is applied.
+
+Examples: [05_labelled_image.py](examples/05_labelled_image.py) (labelled image),
+[06_segment_a_scan.py](examples/06_segment_a_scan.py) (greyscale scan) and
+[07_whole_scan_in_blocks.py](examples/07_whole_scan_in_blocks.py) (blocks, labels
+on disk, parallel analysis), all on the synthetic scan.
 
 ### Input and result contract
 
@@ -423,18 +652,18 @@ if report.closed:
   overlapping material counts once, and internal surfaces are excluded from
   area and orientation calculations. By default (`cavities="fill"`) nested
   shells are additional solid components, not cavities. Install `.[mesh]` for
-  Python-library use; the web
-  and desktop extras already include the union backend. Missing union support
+  Python-library use; the `web`
+  extra already includes the union backend. Missing union support
   raises an explicit dependency error, never a sum-of-volumes fallback.
   Single-shell winding correction remains NumPy-only.
 - Boolean unions operate on the supplied triangle surfaces, not fitted ideal
-  spheres. Coordinates are normalized during the union to preserve precision
+  spheres. Coordinates are normalised during the union to preserve precision
   for micron-scale inputs. Returned mesh counts, PCA estimates, and previews
   describe the union mesh. Self-intersections within a shell are unsupported;
   this is not a general mesh-repair tool.
 - **Internal cavities** (`cavities="keep"` in `analyze_mesh`, `analyze_file`,
-  `analyze_folder`, `pyshape-batch --cavities keep`, the HTTP API and both
-  interfaces): nested closed shells follow the even-odd rule, so a shell
+  `analyze_folder`, `pyshape-batch --cavities keep`, the HTTP API and the
+  browser interface): nested closed shells follow the even-odd rule, so a shell
   inside one other shell is a cavity and a shell inside a cavity a solid
   island, whatever their winding in the file. Then:
   - volume, centroid, principal inertia and `surface_area` refer to the
@@ -478,7 +707,6 @@ if report.closed:
   metric keys. Pass `keys=[...]` for an explicit selection; unknown,
   unavailable, or empty selections raise `ValueError`.
   `write_csv(path, keys=...)` overwrites the chosen destination.
-  The legacy desktop CSV continues using its original display labels.
 
 ### Optional HTTP API and HTML GUI
 
@@ -486,14 +714,35 @@ if report.closed:
 python -m pip install ".[web,analysis]"
 pyshape-web
 # Equivalent:
-python -m pyshape.web --host 127.0.0.1 --port 8000
+python -m pyshape.web
 ```
 
-Open <http://127.0.0.1:8000>. The interface has two pages:
+The server listens on 127.0.0.1 (this computer only) and opens
+<http://127.0.0.1:8000> in the browser when it is ready; the start-up message
+gives the address, how to stop the server, and the command that starts it again
+(`python -m pyshape.web` when `pyshape-web` is not on PATH). Options:
+
+- `--port N`: listen on port N. Without it, port 8000 is used, or the first free
+  port after it when 8000 is taken (the message says which); a port given with
+  `--port` that is in use stops the start with a message instead.
+- `--no-browser`: do not open the browser (e.g. on a server, or when calling the
+  HTTP API from another program). Without a graphical session on Linux the
+  browser is not opened either.
+- `--host`: the address to listen on (default `127.0.0.1`).
+- `--work-dir`: the folder of the Scan page's temporary files (see above).
+
+The pages share one layout: the settings on the
+left, then (beside them) the preview, if any, and a **Results** section with
+the download button in its heading and the results in tabs (Table first). The
+**Scan (µCT)** page is described [above](#from-ct-to-pyshape-scans-and-labelled-images). The other two
+pages:
 
 - **Single particle** (`/`): upload a mesh file, choose input and output
-  units, the principal-dimensions method and the treatment of nested shells,
-  view grouped results, select descriptors, and download CSV. The interactive
+  units, the principal-dimensions method, the treatment of nested shells and
+  the form classes, view grouped results with the particle's form class,
+  select descriptors, and download CSV. The **Zingg** tab places the particle
+  on the Zingg diagram with the classes of both schemes (Angelidakis et al.
+  2022 tinted, Zingg 1935 dashed) and can be saved as a PNG image. The interactive
   mesh preview supports grab-and-turn dragging (the surface under the pointer
   follows it), zoom, an XYZ triad, auto-rotation and an opacity control
   (5–100 %, default 20 %). Each triangle is coloured by the side facing the
@@ -505,21 +754,31 @@ Open <http://127.0.0.1:8000>. The interface has two pages:
 - **Batch** (`/batch`): choose a folder (optionally with subfolders) or several
   mesh files and analyse them all with the same settings. A table shows the
   status of each file. Failed files are reported and skipped. Download each
-  CSV, or a zip with one CSV per particle named after its mesh file (files
-  with the same name in different formats get `_1`, `_2`, ...), plus an
-  optional summary CSV. To write the CSVs straight next to the files, use
-  `pyshape-batch` instead.
+  CSV from the table, or a zip with the chosen CSV files (summary only by
+  default; one CSV per particle named after its mesh file, files with the same
+  name in different formats getting `_1`, `_2`, ...; or both) and
+  `pyshape_settings.txt`. To write the files straight into the folder, use
+  `pyshape-batch` instead. Once the files are analysed, the **Histograms** tab
+  shows the distribution of any result (equivalent diameter by default; also
+  volume, Wadell and Krumbein sphericity, convexity, S, I, L, flatness,
+  elongation, ...) with its mean, SD and range, and its cumulative curve with
+  D10, D50 and D90, by number or by volume (for the equivalent diameter, a
+  particle size distribution as from a sieve analysis). Each particle counts at
+  the middle of its own step of the curve, so D50 by number is the median. The
+  **Zingg** tab shows the Zingg diagram (I/L against S/I) with the form classes
+  Flat, Compact, Bladed and Elongated of the chosen scheme and their counts.
+  Every chart can be saved as a PNG image; the Table tab keeps the list of
+  files.
 
 **In-app help.** On both pages, hovering over a control or a result shows a
 one-line description. The **?** next to a control, or a click on a result's
 name, opens its definition, formula, what it depends on (e.g. the bounding box)
 and its references. The texts live in `pyshape.descriptors`, keyed by metric
-key and control name, and are served as JSON by `GET /api/descriptors`; the
-desktop viewer shows the same texts.
+key and control name, and are served as JSON by `GET /api/descriptors`.
 
 ![pySHAPE browser interface showing a generated multi-sphere particle, its solid-union preview, and grouped analysis results](docs/images/web-viewer.png)
 
-*Browser viewer analyzing a generated three-sphere demonstration mesh as one
+*Browser viewer analysing a generated three-sphere demonstration mesh as one
 solid particle. The logo, mesh, and screenshot shown here were created for pySHAPE.*
 
 Both pages and the HTTP API accept the formats of the library except the text
@@ -536,11 +795,11 @@ references to materials and textures are not available. Formats other than STL
 need trimesh (`pyshape[mesh]`, included in `pyshape[web]`); without it the
 server answers 503. DAE files also need `pycollada` (`pip install pycollada`),
 which no pySHAPE extra installs. Uploads use temporary files that are removed after each request; no server-side
-analysis sessions are retained. CSV export resubmits and analyzes the file.
-Browser downloads follow the browser's save/duplicate-filename behavior rather
+analysis sessions are retained. CSV export resubmits and analyses the file.
+Browser downloads follow the browser's save/duplicate-filename behaviour rather
 than writing alongside a file on the server.
 
-Call it from another application:
+Call it from another application (here on port 8000):
 
 ```bash
 curl -F "file=@particle.stl" -F "units=mm" \
@@ -583,7 +842,23 @@ the 32 MiB limit is unchanged.
 
 ## Examples
 
-Run from the repository root:
+[`examples/README.md`](examples/README.md) lists eight short scripts that each
+show one complete task with the library, to read in order, with the extras
+each needs. They run on the data in `examples/assets/` and are run by the
+tests (`tests/test_examples.py`):
+
+```bash
+python examples/01_single_particle.py           # one particle, results, CSV
+python examples/02_units_and_boxes.py           # units; S, I, L by every method
+python examples/03_batch_folder.py              # a folder and its summary table
+python examples/04_cavities_and_convex_hull.py  # cavities, porosity, convex hull
+python examples/05_labelled_image.py            # grains of a labelled image
+python examples/06_segment_a_scan.py            # segment a greyscale µCT scan
+python examples/07_whole_scan_in_blocks.py      # scans larger than the memory
+python examples/08_results_in_code.py           # results in code; D10/D50/D90
+```
+
+Single low-level functions:
 
 ```bash
 python examples/stl_area_and_orientation.py
@@ -592,62 +867,12 @@ python examples/form_metrics_demo.py
 python examples/shapes_gallery.py
 ```
 
-The optional GUI viewer is in `examples/gui_shape_viewer.py`; it requires Tk and Matplotlib.
-
 `examples/assets/synthetic/` holds 14 synthetic particles (binary STL,
 dimensionless coordinates) for tests and for trying the interfaces: sphere,
 ellipsoid, cuboid, subdivided cube, regular tetrahedron, torus, rough
 particle, two overlapping spheres, two open surfaces (one with a hole, one
 with small gaps along a seam), and four solids with cavities. `python examples/make_synthetic_assets.py` regenerates them; their
 [README](examples/assets/synthetic/README.md) says what each is for.
-
-## Desktop GUI
-
-A desktop viewer is available in `pyshape/gui.py` (requires Tk, Matplotlib, and
-for non-STL formats or the convexity metric, `trimesh` and `scipy`):
-
-```bash
-python -m pip install ".[gui]"
-pyshape-gui
-# or
-python -m pyshape.gui
-# or
-python examples/gui_shape_viewer.py
-```
-
-It lets you:
-
-- **Load compatible geometry** — STL natively, plus OBJ, PLY, OFF, glTF/GLB,
-  3MF and DAE via `trimesh`, which are transparently unified into the same
-  triangle-mesh representation used for STL.
-- **Choose the method and the treatment of nested shells** — "Principal
-  dimensions (S, I, L)" selects the PCA, a minimal (volume, surface area,
-  edge sum) or the axis-aligned box, or the inertia-equivalent or fitted
-  ellipsoid; "Nested shells" selects `fill` (all solid) or `keep` (cavities);
-  "Analyse the convex hull" analyses and shows the convex hull instead of
-  the particle. Changing "Nested shells" or the convex hull prepares the
-  loaded mesh again.
-- **Review result parameters and tick which to export** — clicking
-  "Calculate results" computes the same 35 results as the library, in the
-  same groups (mesh; size and mass properties, including the cavity results;
-  surface-based form; principal dimensions; form from S, I, L), each shown
-  with a checkbox.
-- **Read what a result or control means** — hovering shows a one-line
-  description; the **?** next to it opens a help window with the definition,
-  formula and references (links open in the system browser).
-- **Export to CSV** — by default the file is written next to the input as
-  `<name><suffix>.csv` (suffix defaults to `_SHAPE`, and is editable). Toggle
-  "Avoid overwrite" to automatically append a progressive counter
-  (`<name>_SHAPE_1.csv`, `_2.csv`, ...) instead of overwriting an existing
-  export.
-- **Preview the geometry** — a 3D view, with coordinates in the length unit
-  of the results (named in the title), and an XYZ axes triad scaled to the
-  mesh's bounding box and a slow auto-rotation (pauses while you drag to
-  rotate manually). The outer side of the surface is light blue and the inner
-  side darker blue, so the inside showing through an opening is not mistaken
-  for the outside; cavity walls are orange (darker from behind). The surface
-  is drawn at 20 % opacity by default (slider from 5 % to opaque), and the
-  axes are drawn beneath it, so the surface veils them.
 
 ## Tests
 
@@ -661,11 +886,14 @@ python -m pytest -q tests
 Tests cover the public Python API, existing helpers, STL reading and its fallback,
 mesh preparation and solid unions, cavities (on the synthetic particles in
 `examples/assets/synthetic/`), the principal-dimension methods, unit
-conversion, explicit unavailable metrics, the help texts, the preview colours,
-HTTP responses, CSV output, batch analysis, bundled web assets and the audit
-baseline. Tests that need an optional extra (SciPy, manifold3d, FastAPI) are
-skipped without it. CI runs the suite and builds the distribution, then
-checks that the installed wheel imports and analyzes without UI dependencies.
+conversion, explicit unavailable metrics, the form classes, the help texts,
+the preview colours, HTTP responses, CSV output, batch analysis, bundled web
+assets, the audit baseline and the numbered examples (each run as a script).
+`tests/test_charts_js.py` runs the chart code (D10/D50/D90 on known
+distributions, form classes) in headless Chrome, Chromium or Edge. Tests that
+need an optional extra (SciPy, manifold3d, FastAPI, scikit-image) or a browser
+are skipped without it. CI runs the suite and builds the distribution, then
+checks that the installed wheel imports and analyses without UI dependencies.
 
 ### Checking that existing behaviour is preserved
 

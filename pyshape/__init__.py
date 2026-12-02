@@ -1,6 +1,6 @@
 """Particle analysis as a Python library; UI dependencies are optional."""
 
-__version__ = "0.2.2"
+__version__ = "0.3.0"
 
 from .analysis import (
 	AnalysisResult, Metric, analyze_file, analyze_mesh, compute_metrics, convex_hull_mesh,
@@ -28,6 +28,10 @@ from .io import LoadedGeometry, load_geometry, load_stl, write_stl
 from .preprocess import CAVITY_MODES, PreparedSolid, prepare_mesh, prepare_solid
 from .repair import MeshDiagnosis, RepairReport, diagnose_mesh, repair_mesh
 from .roughness import sa, sq, sdq, sku, ssk, roughness_functions
+from .segment import GreyClass, Segmentation, SegmentationCancelled, segment_source, segment_volume
+from .voxel import (
+	GrainResult, LabelImage, VolumeSource, analyze_labels, load_labels, load_scan, mesh_label,
+)
 
 __all__ = [
 	"AnalysisResult",
@@ -86,4 +90,16 @@ __all__ = [
 	"sku",
 	"ssk",
 	"roughness_functions",
+	"load_labels",
+	"analyze_labels",
+	"mesh_label",
+	"LabelImage",
+	"GrainResult",
+	"VolumeSource",
+	"GreyClass",
+	"Segmentation",
+	"segment_volume",
+	"segment_source",
+	"SegmentationCancelled",
+	"load_scan",
 ]

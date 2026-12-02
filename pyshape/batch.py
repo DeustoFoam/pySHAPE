@@ -15,9 +15,50 @@ from typing import Callable, Iterable, Optional
 
 from .analysis import AXES_LABELS, CAVITY_MODES, OUTPUT_UNITS, UNIT_SCALES, AnalysisResult, analyze_file, unit_label
 from .export import make_export_path
+from .form import check_classification
 from .io import SUPPORTED_EXTENSIONS
 
 SUMMARY_NAME = "pyshape_summary.csv"
+SETTINGS_NAME = "pyshape_settings.txt"
+#: What the batch commands write: the summary (one row per particle), one CSV per
+#: particle, or both.
+CSV_CHOICES = ("summary", "particles", "both")
+
+
+def settings_text(title: str, sections: dict[str, dict[str, object]]) -> str:
+    """Readable record of how results were made (``pyshape_settings.txt``): a title
+    line with the pySHAPE version and the date, then ``Section`` / ``  key: value``."""
+    from datetime import datetime
+
+    from . import __version__
+
+    def value(v):
+        if isinstance(v, bool):
+            return "yes" if v else "no"
+        if isinstance(v, float):
+            return f"{v:.6g}"
+        return "-" if v is None or v == "" else str(v)
+
+    lines = [f"pySHAPE {__version__}, {title}, {datetime.now().isoformat(timespec='seconds')}", ""]
+    for name, entries in sections.items():
+        lines.append(name)
+        lines.extend(f"  {key}: {value(v)}" for key, v in entries.items())
+        lines.append("")
+    return "\n".join(lines)
+
+
+def analysis_settings(*, units: str, output_units: str, axes: str, cavities: str,
+                      convex_hull: bool, keys=None,
+                      classification: str = "angelidakis") -> dict[str, object]:
+    """The ``Analysis`` section of a settings file."""
+    from .form import FORM_CLASSIFICATIONS
+
+    return {"input units": units, "output units": output_units,
+            "principal dimensions (S, I, L)": axes, "pores (cavities)": cavities,
+            "convex hull analysed instead": convex_hull,
+            "form classes (Zingg diagram)": f"{classification}: "
+                                            f"{FORM_CLASSIFICATIONS[classification]}",
+            "results in the CSV files": "standard selection" if keys is None else ", ".join(keys)}
 
 
 @dataclass
@@ -63,6 +104,10 @@ def find_particle_files(folder: str | Path, *, recursive: bool = False) -> list[
     )
 
 
+def _detail_text(value) -> str:
+    return "" if value is None else "yes" if value is True else "no" if value is False else str(value)
+
+
 def summary_csv_text(
     results: Iterable[AnalysisResult],
     keys: Optional[Iterable[str]] = None,
@@ -73,7 +118,9 @@ def summary_csv_text(
     Columns are ``keys`` or, by default, every default-selected metric of the
     first result, followed by ``reader`` and ``warnings`` (joined by ``" | "``).
     Unavailable values are left empty. ``names`` replaces the ``source_file``
-    column (default: each result's ``source_name``).
+    column (default: each result's ``source_name``). The keys of the results'
+    ``source_details`` (e.g. ``label`` and ``class`` of the grains of a
+    labelled image), if any, become columns after ``source_file``.
     """
     results = list(results)
     names = [r.source_name or "" for r in results] if names is None else list(names)
@@ -89,11 +136,14 @@ def summary_csv_text(
     for key in keys:
         if key not in known:
             raise ValueError(f"Unknown metric: {key}")
-    header = ["source_file"]
+    details: list[str] = []
+    for result in results:
+        details += [k for k in result.source_details if k not in details]
+    header = ["source_file", *details]
     for key in keys:
         unit = unit_label(key, first.input_units, ascii=True, output_units=first.output_units)
         header.append(f"{key} [{unit}]" if unit else key)
-    header += ["reader", "warnings"]
+    header += [f"form_class [{first.form_classification}]", "reader", "warnings"]
     stream = StringIO(newline="")
     writer = csv.writer(stream)
     writer.writerow(header)
@@ -101,8 +151,9 @@ def summary_csv_text(
         values = result.values
         writer.writerow(
             [name]
+            + [_detail_text(result.source_details.get(k)) for k in details]
             + ["" if values.get(key) is None else values[key] for key in keys]
-            + [result.reader or "", " | ".join(result.warnings)]
+            + [result.form_class or "", result.reader or "", " | ".join(result.warnings)]
         )
     return stream.getvalue()
 
@@ -123,11 +174,12 @@ def analyze_folder(
     strict_stl: bool = False,
     cavities: str = "fill",
     convex_hull: bool = False,
+    classification: str = "angelidakis",
 ) -> BatchResult:
     """Analyse every supported particle file in ``folder``.
 
-    ``units``, ``axes``, ``output_units``, ``strict_stl``, ``cavities`` and
-    ``convex_hull`` are as in
+    ``units``, ``axes``, ``output_units``, ``strict_stl``, ``cavities``,
+    ``convex_hull`` and ``classification`` are as in
     :func:`pyshape.analyze_file` and apply to every file; warnings (e.g. an STL
     file read by the trimesh fallback) are in each item's ``result.warnings``. With ``write_csv`` (default) each result is
     written next to its input as ``<stem><suffix>.csv`` (``keys`` selects the
@@ -148,6 +200,7 @@ def analyze_folder(
         raise ValueError(
             f"Unknown output units '{output_units}'. Choose same or {', '.join(OUTPUT_UNITS)}"
         )
+    check_classification(classification)
     keys = None if keys is None else list(keys)
     folder = Path(folder)
     files = find_particle_files(folder, recursive=recursive)
@@ -158,7 +211,7 @@ def analyze_folder(
         try:
             item.result = analyze_file(
                 path, units=units, axes=axes, output_units=output_units, strict_stl=strict_stl,
-                cavities=cavities, convex_hull=convex_hull,
+                cavities=cavities, convex_hull=convex_hull, classification=classification,
             )
             if write_csv:
                 text = item.result.to_csv(keys)
@@ -176,6 +229,15 @@ def analyze_folder(
         batch.items.append(item)
         if progress is not None:
             progress(index, len(files), item)
+    if (write_csv or summary) and batch.items:
+        (folder / SETTINGS_NAME).write_text(settings_text("batch analysis", {
+            "Files": {"folder": folder, "subfolders": recursive, "files": len(batch.items),
+                      "analysed": len(batch.succeeded), "failed": len(batch.failed),
+                      "one CSV per particle": write_csv, "summary": bool(summary)},
+            "Analysis": analysis_settings(units=units, output_units=output_units, axes=axes,
+                                          cavities=cavities, convex_hull=convex_hull, keys=keys,
+                                          classification=classification),
+        }), encoding="utf-8")
     if summary and batch.succeeded:
         batch.summary_path = folder / SUMMARY_NAME
         text = summary_csv_text(
@@ -190,7 +252,8 @@ def analyze_folder(
 def main(argv: Optional[list[str]] = None) -> int:
     """Command line: ``pyshape-batch FOLDER [options]``; exit code 1 if any file failed."""
     parser = argparse.ArgumentParser(
-        description="Analyse every particle file in a folder and write one CSV per particle."
+        description="Analyse every particle file in a folder: a summary CSV (one row per "
+                    "particle), one CSV per particle, or both, and pyshape_settings.txt."
     )
     parser.add_argument("folder", type=Path)
     parser.add_argument("--units", default="as-is", choices=list(UNIT_SCALES),
@@ -204,14 +267,19 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--no-overwrite", action="store_true",
                         help="keep existing CSVs and number the new ones")
     parser.add_argument("--recursive", action="store_true", help="include subfolders")
+    parser.add_argument("--csv", choices=CSV_CHOICES, default=None,
+                        help=f"what to write: summary ({SUMMARY_NAME}, one row per particle; "
+                             "default), particles (one CSV next to each file) or both")
     parser.add_argument("--summary", action="store_true",
-                        help=f"also write {SUMMARY_NAME} with one row per particle")
+                        help="the same as --csv both (kept from earlier versions)")
     parser.add_argument("--cavities", default="fill", choices=list(CAVITY_MODES),
                         help="nested closed shells: fill (all solid; default) or keep "
                              "(even-odd rule: a shell inside another is a cavity)")
     parser.add_argument("--convex-hull", action="store_true",
                         help="analyse the convex hull of each particle instead of the "
                              "particle (needs scipy)")
+    parser.add_argument("--classification", default="angelidakis",
+                        choices=["angelidakis", "zingg"], help="form classes of the Zingg diagram in the CSV files: angelidakis (Angelidakis et al. 2022; default) or zingg (Zingg 1935, 2/3 limits)")
     parser.add_argument("--strict-stl", action="store_true",
                         help="read STL files only with the built-in parser: a file it "
                              "rejects fails instead of being retried with trimesh")
@@ -219,18 +287,22 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     def report(done: int, total: int, item: BatchItem) -> None:
         name = item.path.relative_to(args.folder) if item.path.is_relative_to(args.folder) else item.path
-        outcome = f"-> {item.csv_path.name}" if item.ok and item.csv_path else f"FAILED: {item.error}"
+        outcome = (f"-> {item.csv_path.name}" if item.ok and item.csv_path else "analysed"
+                   if item.ok else f"FAILED: {item.error}")
         print(f"[{done}/{total}] {name} {outcome}", flush=True)
         for text in item.result.warnings if item.result is not None else ():
             print(f"    warning: {text}", flush=True)
 
+    choice = args.csv or ("both" if args.summary else "summary")
     try:
         batch = analyze_folder(
             args.folder, units=args.units, axes=args.axes, output_units=args.output_units,
             keys=None if args.keys is None else args.keys.split(","), suffix=args.suffix,
             avoid_overwrite=args.no_overwrite, recursive=args.recursive,
-            summary=args.summary, progress=report, strict_stl=args.strict_stl,
+            write_csv=choice != "summary", summary=choice != "particles", progress=report,
+            strict_stl=args.strict_stl,
             cavities=args.cavities, convex_hull=args.convex_hull,
+            classification=args.classification,
         )
     except (ValueError, NotADirectoryError) as exc:
         parser.error(str(exc))

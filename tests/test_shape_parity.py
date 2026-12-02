@@ -202,7 +202,7 @@ def test_convex_hull_of_open_meshes_and_cavities():
 def test_batch_convex_hull_option(tmp_path):
     pytest.importorskip("scipy")
     (tmp_path / "torus.stl").write_bytes((SYNTHETIC / "torus_3_1.stl").read_bytes())
-    assert batch_main([str(tmp_path), "--convex-hull", "--keys", "convexity"]) == 0
+    assert batch_main([str(tmp_path), "--convex-hull", "--keys", "convexity", "--csv", "particles"]) == 0
     assert "analysed,convex_hull," in (tmp_path / "torus.csv").read_text(encoding="utf-8")
 
 

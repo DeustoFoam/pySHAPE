@@ -120,7 +120,7 @@ const pyshapeHelp = (() => {
       element.title = text;
       const target = element.htmlFor && document.getElementById(element.htmlFor);
       if (target) target.title = text;
-      if (/^(LABEL|H2)$/.test(element.tagName) && !element.querySelector(".help-button")) {
+      if (/^(LABEL|H2|H3)$/.test(element.tagName) && !element.querySelector(".help-button")) {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "help-button";

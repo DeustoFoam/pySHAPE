@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>charts.js tests</title>
+</head>
+<body>
+<!-- Run by tests/test_charts_js.py in a headless browser; can also be opened by hand. -->
+<canvas id="zingg" style="width: 480px; height: 480px"></canvas>
+<p id="readout"></p>
+<div id="tabs" role="tablist">
+  <button id="t1" role="tab" aria-selected="true" aria-controls="p1">Table</button>
+  <button id="t2" role="tab" aria-selected="false" aria-controls="p2" disabled>Histograms</button>
+  <button id="t3" role="tab" aria-selected="false" aria-controls="p3" disabled>Zingg</button>
+</div>
+<div id="p1" role="tabpanel"></div><div id="p2" role="tabpanel" hidden></div><div id="p3" role="tabpanel" hidden></div>
+<pre id="out">not run</pre>
+<script src="../pyshape/static/charts.js"></script>
+<script>
+"use strict";
+const failures = [];
+const close = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
+function check(name, got, want) {
+  const ok = typeof want === "number" ? close(got, want) : got === want;
+  if (!ok) failures.push(`${name}: got ${got}, want ${want}`);
+}
+try {
+  const { cumulative, percentile, classify } = resultCharts;
+  const rows = (values, volumes) => values.map((v, i) => ({ values: { size: v, volume: volumes ? volumes[i] : 1 } }));
+  const d = (values, q, volumes) => percentile(cumulative(rows(values, volumes), "size", Boolean(volumes)), q);
+
+  // By number, D50 is the median.
+  check("D50 [1, 2, 3]", d([3, 1, 2], 0.5), 2);
+  check("D50 [1, 2, 3, 4]", d([1, 2, 3, 4], 0.5), 2.5);
+  check("D50 [1..5]", d([1, 2, 3, 4, 5], 0.5), 3);
+  check("D50 [10, 20]", d([10, 20], 0.5), 15);
+  // A known distribution: 1, 2, ..., 100.
+  const hundred = Array.from({ length: 100 }, (_, i) => i + 1);
+  check("D10 1..100", d(hundred, 0.1), 10.5);
+  check("D50 1..100", d(hundred, 0.5), 50.5);
+  check("D90 1..100", d(hundred, 0.9), 90.5);
+  // Outside the first and last points: the smallest and largest values.
+  check("D10 [10, 20]", d([10, 20], 0.1), 10);
+  check("D90 [10, 20]", d([10, 20], 0.9), 20);
+  check("one value", d([7], 0.5), 7);
+  check("no value", Number.isNaN(d([], 0.5)), true);
+  // By volume: shares 0.125 at 1 and 0.625 at 2.
+  check("D50 by volume", d([1, 2], 0.5, [1, 3]), 1.75);
+  check("D90 by volume", d([1, 2], 0.9, [1, 3]), 2);
+  check("no volume left out", d([1, 2, 100], 0.5, [1, 3, NaN]), 1.75);
+
+  // Form classes as pyshape.form.form_class (x = I/L, y = S/I).
+  check("compact", classify(1, 1, "angelidakis"), "compact");
+  check("Zingg corner compact (Angelidakis)", classify(2 / 3, 2 / 3, "angelidakis"), "compact");
+  check("bladed by Zingg", classify(0.2, 0.6, "zingg"), "bladed");
+  check("elongated by Angelidakis", classify(0.2, 0.6, "angelidakis"), "elongated");
+  check("flat by Angelidakis", classify(0.2, 0.01, "angelidakis"), "flat");
+
+  // The one-particle Zingg diagram draws and names the class in both schemes.
+  const z = resultCharts.particleZingg(document.getElementById("zingg"), document.getElementById("readout"),
+    [{ key: "zingg_IL", value: 0.9 }, { key: "zingg_SI", value: 0.3 }]);
+  check("particle readout", /flat by Angelidakis.*flat by Zingg/.test(document.getElementById("readout").textContent), true);
+  check("particle save", typeof z.save, "function");
+
+  // The tab bar shared by the three pages.
+  const el = (id) => document.getElementById(id);
+  const key = (id, k) => el(id).dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true }));
+  const shown = [];
+  const bar = resultCharts.tabs(el("tabs"), (tab) => shown.push(tab.id));
+  key("t1", "ArrowRight");  // the other tabs are disabled: stays on the first
+  check("disabled tabs skipped", el("t1").getAttribute("aria-selected"), "true");
+  bar.enable(true);
+  key("t1", "ArrowRight");
+  check("arrow selects the next tab", el("t2").getAttribute("aria-selected"), "true");
+  check("its panel shown", el("p2").hidden, false);
+  check("other panel hidden", el("p1").hidden, true);
+  key("t2", "End");
+  check("End selects the last tab", el("p3").hidden, false);
+  el("t1").click();
+  check("click selects", el("p1").hidden, false);
+  key("t1", "ArrowLeft");
+  check("arrow wraps around", el("t3").getAttribute("aria-selected"), "true");
+  bar.enable(false);
+  check("disable returns to the first tab", el("p1").hidden, false);
+  check("disable disables the others", el("t3").disabled, true);
+  check("onSelect called", shown.join(","), "t1,t2,t3,t1,t3,t1");
+} catch (error) {
+  failures.push(`error: ${error && error.stack ? error.stack : error}`);
+}
+document.getElementById("out").textContent = failures.length ? `FAIL\n${failures.join("\n")}` : "PASS";
+</script>
+</body>
+</html>

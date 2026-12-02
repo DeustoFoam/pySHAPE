@@ -48,7 +48,7 @@ Below the table it lists:
 - public library definitions that no test uses;
 - public definitions without a docstring;
 - deprecated definitions;
-- backward-compatibility modules, such as `gui_core`.
+- backward-compatibility modules (a module whose docstring says it is backward-compatible).
 
 The inventory parses the source files and does not import them, so it works without the optional extras.
 
@@ -67,7 +67,7 @@ Two things are compared.
    - dataclass fields;
    - the names exported from `pyshape`;
    - the names re-exported by backward-compatibility modules;
-   - the options of the console scripts (`pyshape-batch`, `pyshape-repair`, `pyshape-web`, `pyshape-gui`);
+   - the options of the console scripts (`pyshape-batch`, `pyshape-repair`, `pyshape-voxel`, `pyshape-web`);
    - the HTTP routes of the server.
 
    This baseline is `tools/baseline/api.json`.
@@ -90,7 +90,7 @@ Each finding has a level:
 | Level | Meaning | Fails `check`? |
 | --- | --- | --- |
 | `BREAKING` | Existing code that used pySHAPE may now fail or give different numbers. Examples: a removed or renamed function or parameter, a parameter that became required, a changed default or parameter order, a removed export, CLI option or HTTP route, a result that is missing or changed beyond tolerance, a changed unit, a changed CSV layout, an analysis that now raises. | yes |
-| `WARN` | Something changed in the internals of the GUI or server (`gui.py`, `web.py`), or a module no longer imports a name from another module. Their CLI options and HTTP routes are still `BREAKING`. | with `--strict` |
+| `WARN` | Something changed in the internals of the server (`web.py`), or a module no longer imports a name from another module. Their CLI options and HTTP routes are still `BREAKING`. | with `--strict` |
 | `NOTICE` | A change in type annotations, labels, groups or error messages, or a newly deprecated definition. | no |
 | `ADDED` | New functions, optional parameters, CLI options, routes or results. These do not affect existing users. | no |
 | `SKIPPED` | A reference case needs an extra that is not installed (SciPy, or manifold3d for the solid union). | no |

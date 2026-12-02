@@ -12,6 +12,12 @@ let analysisAxes = "pca";
 let analysisOutput = "same";
 let analysisCavities = "fill";
 let analysisHull = false;
+let analysisClassification = "angelidakis";
+// Same names as pyshape.form.FORM_CLASSIFICATIONS (checked by the tests).
+const CLASSIFICATION_NAMES = { angelidakis: "Angelidakis et al. 2022", zingg: "Zingg 1935" };
+let zingg = null;  // the Zingg diagram of the particle (charts.js), after an analysis
+// Table and Zingg tabs, as on the Batch and Scan pages; the diagram is drawn when shown.
+const resultTabs = resultCharts.tabs($("result-tabs"), () => zingg?.draw());
 let busy = false;
 let triangles = [];
 let cavityTriangles = [];
@@ -25,7 +31,7 @@ function status(message, error = false) {
   $("status").classList.toggle("error", error);
 }
 
-// Same names as pyshape.gui_core.reader_text.
+// Readable names of the readers of pyshape.io.load_geometry (result.reader).
 function readerText(result) {
   const version = result.reader_version ? ` ${result.reader_version}` : "";
   return {
@@ -38,7 +44,7 @@ function readerText(result) {
 function setBusy(value) {
   busy = value;
   $("analyze").disabled = value;
-  $("export").disabled = value || !analysisFile;
+  $("download").disabled = value || !analysisFile;
 }
 
 async function post(path, data) {
@@ -107,6 +113,8 @@ $("analyze-form").addEventListener("submit", async (event) => {
   cavityTriangles = [];
   $("results").replaceChildren();
   $("metadata").textContent = "";
+  resultTabs.enable(false);
+  zingg = null;
   $("preview-info").textContent = "Drag to turn the particle. Scroll to zoom.";
   draw();
   setBusy(true);
@@ -122,6 +130,8 @@ $("analyze-form").addEventListener("submit", async (event) => {
   data.append("cavities", cavities);
   const convexHull = $("convex-hull").checked;
   data.append("convex_hull", String(convexHull));
+  const classification = $("classification").value;
+  data.append("classification", classification);
   data.append("output_units", outputUnits);
   data.append("include_preview", "true");
   try {
@@ -135,6 +145,7 @@ $("analyze-form").addEventListener("submit", async (event) => {
     cavityTriangles = result.preview.cavity_triangles || [];
     analysisCavities = cavities;
     analysisHull = convexHull;
+    analysisClassification = classification;
     zoom = 1;
     const unitNames = { m: "m", mm: "mm", um: "µm", cm: "cm", inch: "in" };
     const out = unitNames[result.output_units];
@@ -147,6 +158,12 @@ $("analyze-form").addEventListener("submit", async (event) => {
       + "Large meshes are simplified for display only; calculations always use the full mesh. "
       + "Drag to turn the particle, scroll to zoom.";
     $("metadata").textContent += ` Read by: ${readerText(result)}.`;
+    if (result.form_class) {
+      $("metadata").textContent += ` Form class: ${result.form_class} `
+        + `(${CLASSIFICATION_NAMES[result.form_classification] || result.form_classification}).`;
+    }
+    zingg = resultCharts.particleZingg($("result-zingg"), $("result-zingg-readout"), result.metrics);
+    resultTabs.enable(true);
     const failed = result.metrics.filter((metric) => metric.error).length;
     status((failed ? `Analysis complete. ${failed} parameters unavailable; see results.` : "Analysis complete.")
       + result.warnings.map((text) => ` Warning: ${text}`).join(""), result.warnings.length > 0);
@@ -166,7 +183,7 @@ for (const [id, selected] of [["select-all", true], ["select-none", false]]) {
   });
 }
 
-$("export").addEventListener("click", async () => {
+$("download").addEventListener("click", async () => {
   if (busy || !analysisFile) return;
   const keys = [...$("results").querySelectorAll("input:checked")].map((check) => check.value);
   if (!keys.length) {
@@ -179,6 +196,7 @@ $("export").addEventListener("click", async () => {
   data.append("axes", analysisAxes);
   data.append("cavities", analysisCavities);
   data.append("convex_hull", String(analysisHull));
+  data.append("classification", analysisClassification);
   data.append("output_units", analysisOutput);
   data.append("keys", keys.join(","));
   setBusy(true);
@@ -323,6 +341,11 @@ function animate(time) {
 }
 draw();
 requestAnimationFrame(animate);
+
+// The Zingg diagram is drawn again when its tab is shown or the page is resized.
+if (window.ResizeObserver) new ResizeObserver(() => zingg?.draw()).observe($("result-zingg"));
+else window.addEventListener("resize", () => zingg?.draw());
+document.querySelector("[data-save=result-zingg]").addEventListener("click", () => zingg?.save());
 
 function syncOutputUnits() {
   $("output-units").disabled = $("units").value === "as-is";

@@ -67,7 +67,17 @@ _SUPERSCRIPTS = {1: "", 2: "²", 3: "³", 5: "⁵"}
 # Length units for results: metres per unit. "same" means "same as the input units".
 OUTPUT_UNITS = {"m": 1.0, "mm": 1e-3, "um": 1e-6, "cm": 1e-2, "inch": 0.0254}
 _UNIT_SYMBOLS = {"m": "m", "mm": "mm", "um": "µm", "cm": "cm", "inch": "in"}
-_ASCII_SYMBOLS = {"m": "m", "mm": "mm", "um": "um", "cm": "cm", "inch": "in"}
+# ASCII spelling of the characters of the Unicode units (issue #42).
+_ASCII_UNIT = str.maketrans({"µ": "u", "²": "^2", "³": "^3", "⁵": "^5"})
+
+
+def ascii_unit(unit: str) -> str:
+    """ASCII form of a unit: ``mm³`` → ``mm^3``, ``µm²`` → ``um^2``.
+
+    The form of the CSV files, and safe to print on any console (a Windows
+    console redirected to a file encodes in cp1252, which has no ``⁵``).
+    """
+    return unit.translate(_ASCII_UNIT)
 
 
 def resolve_output_units(input_units: str, output_units: str) -> str:
@@ -93,7 +103,8 @@ def unit_label(key: str, units: str, *, ascii: bool = False, output_units: str =
     m, m², m³, m⁵); ``as-is`` keeps the coordinates of the input file, so
     results are in ``input_units`` (no space, safe in CSV files) whatever
     ``output_units`` is.
-    ``ascii=True`` writes powers as ``^2`` and µm as ``um`` (used for CSV files).
+    ``ascii=True`` gives the :func:`ascii_unit` form (``^2``, ``um``), used
+    for CSV files.
     """
     power = LENGTH_POWERS.get(key, 0)
     if power == 0:
@@ -101,10 +112,9 @@ def unit_label(key: str, units: str, *, ascii: bool = False, output_units: str =
     if units == "as-is" or output_units == "as-is":
         base = "input_units"
     else:
-        base = (_ASCII_SYMBOLS if ascii else _UNIT_SYMBOLS)[output_units]
-    if power == 1:
-        return base
-    return f"{base}^{power}" if ascii else f"{base}{_SUPERSCRIPTS[power]}"
+        base = _UNIT_SYMBOLS[output_units]
+    unit = base + _SUPERSCRIPTS[power]
+    return ascii_unit(unit) if ascii else unit
 
 
 def apply_output_units(
@@ -140,6 +150,16 @@ class Metric:
     unit: str = ""
 
     @property
+    def unit_ascii(self) -> str:
+        """The unit in ASCII (``mm^3``, ``um``), as in the CSV files.
+
+        ``unit`` (``mm³``, ``µm``) is for display; print ``unit_ascii`` where
+        the output may not accept every character, e.g. Python's output
+        redirected to a file on Windows (cp1252 has no ``⁵``).
+        """
+        return ascii_unit(self.unit)
+
+    @property
     def text(self) -> str:
         if self.error is not None:
             return f"n/a ({self.error})"
@@ -157,7 +177,9 @@ class AnalysisResult:
     trimesh fallback. All three are empty for arrays. ``cavities`` records how
     nested closed shells were treated (``"fill"`` or ``"keep"``), and
     ``convex_hull`` whether the convex hull was analysed instead of the
-    particle.
+    particle. ``source_details`` describes where in the source the particle
+    comes from, e.g. its label, voxel size and meshing for a grain of a
+    labelled image (:func:`pyshape.analyze_labels`); empty for mesh files.
     """
 
     metrics: list[Metric]
@@ -172,11 +194,30 @@ class AnalysisResult:
     warnings: list[str] = field(default_factory=list)
     cavities: str = "fill"
     convex_hull: bool = False
+    source_details: dict[str, object] = field(default_factory=dict)
+    form_classification: str = "angelidakis"
+
+    @property
+    def form_class(self) -> Optional[str]:
+        """Form class from S, I, L by ``form_classification`` (None without S, I, L)."""
+        from .form import form_class
+
+        values = self.values
+        try:
+            return form_class(values.get("axis_S"), values.get("axis_I"), values.get("axis_L"),
+                              self.form_classification)
+        except (TypeError, ValueError):
+            return None
 
     def metadata_rows(self) -> list[tuple[str, str, str]]:
-        """CSV rows after ``source_file``: ``analysed`` (for the convex hull), reader, its
-        version and each warning."""
-        rows = []
+        """CSV rows after ``source_file``: the ``source_details`` (one row each),
+        ``analysed`` (for the convex hull), how the results were computed (units,
+        principal-dimension method, cavities, pySHAPE version), the reader, its
+        version and each warning, so that a file read alone says how it was made."""
+        from . import __version__
+
+        rows = [(key, "yes" if value is True else "no" if value is False else str(value), "")
+                for key, value in self.source_details.items()]
         if self.convex_hull:
             rows.append(("analysed", "convex_hull", ""))
         if self.reader is not None:
@@ -184,6 +225,11 @@ class AnalysisResult:
         if self.reader_version is not None:
             rows.append(("reader_version", self.reader_version, ""))
         rows.extend(("warning", text, "") for text in self.warnings)
+        rows += [("input_units", self.input_units, ""), ("output_units", self.output_units, ""),
+                 ("axes_method", self.axes_method, ""), ("cavities", self.cavities, ""),
+                 ("pyshape_version", __version__, ""),
+                 ("form_classification", self.form_classification, ""),
+                 ("form_class", self.form_class or "", "")]
         return rows
 
     @property
@@ -192,8 +238,8 @@ class AnalysisResult:
         return {metric.key: metric.value for metric in self.metrics}
 
     def to_dict(self) -> dict[str, object]:
-        """Return JSON-compatible metadata and full metric records."""
-        return asdict(self)
+        """Return JSON-compatible metadata and full metric records (and ``form_class``)."""
+        return {**asdict(self), "form_class": self.form_class}
 
     def to_csv(self, keys: Optional[Iterable[str]] = None) -> str:
         """Export available results using stable metric keys.
@@ -496,7 +542,7 @@ def compute_metrics(
     for axis, label, value in (
         ("S", "Short", short), ("I", "Intermediate", intermediate), ("L", "Long", long),
     ):
-        add(f"axis_{axis}", f"{label} axis {axis} ({method_label})", value, axes_group, False,
+        add(f"axis_{axis}", f"{label} axis {axis} ({method_label})", value, axes_group, True,
             dims_error)
     dims_group = f"Form from S, I, L ({AXES_SOURCES[axes]})"
 
@@ -524,6 +570,7 @@ def compute_metrics(
 def analyze_mesh(
     nodes: ArrayLike, faces: ArrayLike, *, units: str = "as-is", axes: str = "pca",
     output_units: str = "m", cavities: str = "fill", convex_hull: bool = False,
+    classification: str = "angelidakis",
 ) -> AnalysisResult:
     """Analyze arrays; explicit physical units convert lengths to metres.
 
@@ -540,6 +587,9 @@ def analyze_mesh(
     openings look like small gaps, which ``pyshape-repair`` can close, or like
     holes. The mesh itself is analysed as given.
     """
+    from .form import check_classification
+
+    check_classification(classification)
     resolve_output_units(units if units == "as-is" else "m", output_units)  # validate early
     raw_vertices, indices = validate_mesh(nodes, faces)
     vertices, scale = scale_nodes(raw_vertices, units)
@@ -549,7 +599,7 @@ def analyze_mesh(
     result = AnalysisResult(
         metrics, input_units=units, scale_factor=scale, axes_method=axes,
         output_units=effective, output_scale=factor, cavities=cavities,
-        convex_hull=convex_hull,
+        convex_hull=convex_hull, form_classification=classification,
     )
     if not convex_hull and any(m.key == "volume" and m.error == _NOT_CLOSED for m in metrics):
         note = open_mesh_warning(raw_vertices, indices)
@@ -561,6 +611,7 @@ def analyze_mesh(
 def analyze_file(
     path: str | Path, *, units: str = "as-is", axes: str = "pca", output_units: str = "m",
     strict_stl: bool = False, cavities: str = "fill", convex_hull: bool = False,
+    classification: str = "angelidakis",
 ) -> AnalysisResult:
     """Load and analyze a supported mesh file; no GUI or server is needed.
 
@@ -573,7 +624,7 @@ def analyze_file(
     geometry = load_geometry(path, strict_stl=strict_stl)
     result = analyze_mesh(
         geometry.nodes, geometry.faces, units=units, axes=axes, output_units=output_units,
-        cavities=cavities, convex_hull=convex_hull,
+        cavities=cavities, convex_hull=convex_hull, classification=classification,
     )
     return attach_source(result, geometry)
 

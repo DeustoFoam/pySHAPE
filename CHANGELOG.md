@@ -4,6 +4,183 @@ All notable changes to pySHAPE. Versions follow the tags of the GitHub
 repository; each release is archived on Zenodo (all versions:
 https://doi.org/10.5281/zenodo.24004678).
 
+## 0.3.0 (2026-12-02)
+
+Grains of µCT scans and labelled 3D images, from the scan to the descriptors; form
+classes and result charts; the desktop interface removed.
+
+### Removed
+- The desktop (Tkinter) interface (#12): `pyshape/gui.py`, its helpers
+  `pyshape/gui_core.py`, the `pyshape-gui` command, the `gui` extra
+  (Matplotlib was used only there) and `examples/gui_shape_viewer.py`. The
+  browser interface (`pyshape-web`) does everything it did, plus batch
+  analysis, the Scan page and the result charts, and also runs locally and
+  offline. pySHAPE is now used as a Python module (with the command-line tools)
+  or through the browser interface and its HTTP API. Version 0.2.2
+  (https://doi.org/10.5281/zenodo.24680471), the last one with the desktop
+  interface, stays available and citable. Only the desktop interface opened
+  text glTF (`.gltf`) files; the browser pages accept `.glb` only, because a
+  `.gltf` file usually refers to separate files. The Python module and
+  `pyshape-batch` still read `.gltf`. The help texts of its two controls of
+  its own (Load, Avoid overwrite) are gone; the note that the mesh is never
+  repaired is now in the help of the file control.
+
+### New
+- Grains of µCT scans and labelled 3D images (#1), with the new optional extra
+  `voxel` (scikit-image, tifffile):
+  - `pyshape.load_labels`, `VolumeSource` (folder of TIFF slices, multi-page
+    TIFF or `.npy`, read lazily: sections, samples, regions) and
+    `analyze_labels`: each label is meshed by marching cubes of its voxels
+    (`mesh_label`), scaled by the voxel size (XY and Z) and analysed; per-grain
+    `GrainResult` with voxel count, size in voxels and flags.
+  - `pyshape.segment_volume` / `GreyClass` / `Segmentation`: grey-level
+    classes (particle or ignore; several densities), Gaussian smoothing, a
+    connectivity rule against noise, watershed separation of touching grains,
+    class per grain from its interior median and per-grain surface level.
+  - `pyshape-voxel`: one CSV per grain, summary, optional STL per grain with a
+    JSON report and the labelled image.
+  - Scan (µCT) page of the browser interface: slices uploaded one by one into a
+    temporary job on the local server; Z/Y/X sections, grey value under the
+    pointer, histogram, classes, region, segmentation preview with grain
+    outlines, analysis and downloads (HTTP API under `/api/scan`).
+    Optionally keeps each grain's mesh as STL; results are written to a working
+    folder (default: `pySHAPE` inside the scan folder; Edge and Chrome) or
+    downloaded as a zip. The grain meshes can also be exported right after the
+    segmentation, before any analysis (`export_meshes`, `POST /api/scan/jobs/{id}/meshes`);
+    `pyshape_settings.txt` goes with them and with the results: scan, region,
+    voxel size, classes, segmentation and meshing settings, counts.
+- Result charts on the Batch and Scan pages: next to the results table, a
+  **Histograms** tab (distribution of any result, equivalent diameter by
+  default, with n, mean, SD, median, minimum and maximum; stacked by grain class
+  on the Scan page) and a **Zingg** tab (I/L against S/I with the four form
+  classes and their counts). Plain canvas in the new `charts.js`, no libraries.
+- Scan page: the histogram of grey values covers the whole range of the
+  sample, in bins of whole grey values for integer scans (one per value for
+  8-bit scans); values that are not numbers are skipped. 8- and 16-bit,
+  signed 16-bit and float scans are supported; an 8-bit scan that is smooth or
+  little noisy, or a signed one, is no longer taken for a labelled image (Scan
+  page, `load_labels`, `pyshape-voxel`): the check also counts the regions of
+  equal value (one per grain in a labelled image, many specks per grey value in
+  a scan) and rejects negative values.
+- Whole scans within a memory budget: a region that does not fit is segmented
+  in blocks (`segment_source`, `plan_blocks`; `memory`/`--memory`/*Memory
+  limit*), with a margin sized from the grains, each grain written by the block
+  holding its centroid, blocks redone with a wider margin when a grain reaches
+  the margin, and the background level of `refine_levels` from a pass over the
+  whole region. Labels and the ignored mask can be memory maps on disk; the
+  Scan page and `pyshape-voxel` keep them there. Labelled images are copied to
+  disk a few slices at a time. The Scan page shows the progress per block with
+  the time left and has a Stop button (`POST /api/scan/jobs/{id}/stop`); the
+  free disk space is checked before segmenting.
+- CSV outputs: `pyshape-batch`, `pyshape-voxel`, the Batch page and the Scan page
+  write the summary only by default; `--csv particles|both` (and the *CSV files*
+  choice on the pages) add one CSV per particle (`--summary` means `both`).
+  Every batch and scan run writes `pyshape_settings.txt` (units, method of the
+  principal dimensions, cavities, convex hull, results selected, pySHAPE
+  version, date; and the scan, segmentation and blocks for `pyshape-voxel`).
+  The per-particle CSV also records `input_units`, `output_units`,
+  `axes_method`, `cavities` and `pyshape_version`, and the principal dimensions
+  `axis_S`, `axis_I`, `axis_L` are now default results (summary columns
+  included). `pyshape-voxel` passes `--min-voxels` to the segmentation too, as
+  the Scan page does.
+- Form classes on the Zingg diagram (#38): each particle is flat, compact,
+  bladed or elongated after Angelidakis et al. (2022; flatness or elongation
+  above 0.2) by default, or Zingg (1935; S/I and I/L below 2/3) with
+  `classification="zingg"` (`--classification` for `pyshape-batch` and
+  `pyshape-voxel`, *Form classes* on the three pages, `classification` in the
+  HTTP API). New `pyshape.form.form_class` and `FORM_CLASSIFICATIONS`,
+  `AnalysisResult.form_class`. The per-particle CSV gains `form_classification`
+  and `form_class` rows, the summary a `form_class [<scheme>]` column, and the
+  scheme is recorded in `pyshape_settings.txt`. An unknown scheme is refused
+  before any file is analysed.
+- Charts (#38): the **Zingg** tab tints the regions of the chosen scheme, with a
+  choice between the two schemes; the **Histograms** tab adds the cumulative
+  curve of the selected result with D10, D50 and D90, by number or by volume,
+  also in its table (in place of the median); each chart has a PNG button. The
+  Single particle page has a **Zingg** panel with the particle on the diagram and
+  its class in both schemes. Help texts name the classes Flat, Compact, Bladed
+  and Elongated.
+- `load_scan`, `segment_source` and `SegmentationCancelled` are exported from
+  `pyshape` (#1), next to `segment_volume`; examples 06 and 07 use them from there.
+- A grain cut by the edge of its block's margin is segmented again in a box of
+  its own instead of the whole block being redone with a wider margin; the
+  settings record `grains_repaired` and `widest_repair_margin` (in place of
+  `blocks_redone` and `widest_margin`). The whole sand scan (42 GB, 4 processes)
+  took 306 s instead of 406 s, where one block had been redone.
+- Segmentation in parallel processes: blocks are segmented at once
+  (`segment_source(..., workers=N)`, `segment_volume`, `pyshape-voxel
+  --segment-workers N`, *Processes* on the Scan page; default 1). The split into
+  blocks stays automatic: each process holds its own block, so the memory budget
+  is shared and the blocks are smaller. The labels are the same as in one
+  process with the same blocks. The plan (processes, blocks, extra work in the
+  margins; `on_plan`) is printed by `pyshape-voxel`, shown with the progress of
+  the Scan page and recorded in the settings (`parallel`), with a warning when
+  the blocks are mostly margin. The README and the help of the Scan page say how
+  to choose the processes and the memory. `pyshape-voxel --workers` still sets
+  the processes of the grain analysis only.
+- Scan page: when scikit-image, tifffile or SciPy is missing, the error names
+  each missing package, the server's Python and the command that installs them.
+- Grains analysed in parallel processes: `analyze_labels(..., workers=)`,
+  `pyshape-voxel --workers` (default: all cores but one), and the Scan page;
+  identical results, and the analysis falls back to one process if the workers
+  cannot start.
+- The Scan page's temporary files go to `.pyshape-temp` in the current folder,
+  or to `pyshape-web --work-dir` (`PYSHAPE_WORK_DIR`), instead of the system's
+  temporary folder.
+- Distance map of the watershed (`segment.distance_map`) with the values of
+  SciPy's and about a third of its temporary memory, and the watershed of
+  scikit-image run on padded arrays built once (identical labels; the public
+  function is used if its internals differ): the segmentation peak drops from
+  about 56 to 28 bytes per voxel with the watershed (22 without), so blocks can
+  be about twice as large for the same memory.
+- `examples/assets/synthetic_scan/`: a synthetic 16-bit scan of known grains
+  with its exact labels (`examples/make_synthetic_scan.py`).
+- `AnalysisResult.source_details`: where a particle comes from (for grains:
+  label, class, voxel size, meshing, voxel count, `voxels_across`, border and
+  ignored-voxel flags), as CSV rows after `source_file` and as summary columns.
+- Examples (#39): eight short, commented scripts in `examples/`, to read in
+  order (`examples/README.md`): one particle, units and the principal-dimension
+  methods, a folder and its summary, cavities and the convex hull, a labelled
+  image, segmenting a scan, a whole scan in blocks, and the results in code
+  (D10/D50/D90). They run on the committed data, and `tests/test_examples.py`
+  runs them all.
+- The same results layout on the three pages of the browser interface: a
+  Results section with the download button in its heading, then tabs (Table and
+  Zingg on the Single particle page, which showed them one after the other;
+  Table, Histograms and Zingg on the Batch and Scan pages). The main buttons
+  read "Analyse the particle", "Analyse all particles", "Analyse all grains".
+- `Metric.unit_ascii` (#42): the unit in ASCII (`mm^3`, `mm^5`, `um`), as in
+  the CSV files, for printing on any console. `Metric.unit` stays Unicode
+  (`mm³`, `mm⁵`, `µm`); the CSV files keep ASCII units. README: printing
+  `metric.unit` on Windows with the output redirected (cp1252, no `⁵`) needs
+  UTF-8 mode (`python -X utf8`, `PYTHONUTF8=1`).
+- Starting `pyshape-web` (#12): the interface opens in the browser once the
+  server is ready (`--no-browser` to turn it off; not on Linux without a
+  graphical session). Without `--port`, port 8000 is used, or the first free
+  port after it; a port given with `--port` that is in use stops the start with
+  a message. The start-up message gives the address, how to stop the server and
+  the command that starts it again (`python -m pyshape.web` when `pyshape-web`
+  is not on PATH).
+  When a package of the `web` extra (fastapi, uvicorn, python-multipart) is
+  missing, `pyshape-web` names it and the command that installs it into the
+  Python that ran it, instead of a traceback.
+- Portable Windows zip (#12): the official embeddable Python for Windows with
+  pySHAPE and its `web`, `analysis`, `mesh` and `voxel` extras, and a
+  `start.bat` that starts the browser interface; no installation, pip or
+  internet needed. Built (`tools/portable/build.py`), smoke-tested (start,
+  pages, one analysis, the Scan page's packages) and attached to each published
+  release by `.github/workflows/portable.yml`.
+
+### Development
+- `zip.js` shared by the Batch and Scan pages; the tab bar of the results
+  (`resultCharts.tabs` in `charts.js`) shared by all three pages.
+- The noise rule (`min_region`) calls scikit-image with `max_size` from version
+  0.26 on (`min_size`/`area_threshold` before). With scikit-image 0.26, even the
+  old arguments removed specks and filled holes of exactly `min_region` voxels;
+  they are kept again, as with earlier versions, and there are no deprecation
+  warnings. On the dry sand scan this keeps 221 specks of exactly 50 voxels in
+  the container wall that 0.26 had dropped.
+
 ## 0.2.2 (2026-11-30)
 
 Features of the original SHAPE that were missing (checked against
