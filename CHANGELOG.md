@@ -7,6 +7,13 @@ https://doi.org/10.5281/zenodo.24004678).
 ## Unreleased
 
 ### Added
+- Documentation in `docs/` (#55): the README is now short and the detail moved into
+  pages for each task, an architecture page with diagrams, a development guide
+  ("where a change goes"), screenshots of the browser interface
+  (`tools/capture_screenshots.py`), and four reference pages generated from the code
+  by `tools/make_reference.py` (result keys, Python API, command-line tools, HTTP
+  endpoints). `tests/test_docs.py` checks that the generated pages are current and that
+  every relative link resolves. Docstrings added to six form functions.
 - Tetrahedral meshes and point clouds as inputs, as in the original SHAPE
   (#49), with built-in readers and no new dependency: Gmsh `.msh` (ASCII 2
   and 4.1), Abaqus `.inp`, TetGen `.ele`/`.node` and medit `.mesh` give the
