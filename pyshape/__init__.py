@@ -25,13 +25,14 @@ from .form import (
 	form_parameters_zingg,
 )
 from .io import LoadedGeometry, load_geometry, load_stl, write_stl
+from .smoothing import taubin_smooth
 from .readers import MeshFileError, point_cloud_surface, tetra_boundary
 from .preprocess import CAVITY_MODES, PreparedSolid, prepare_mesh, prepare_solid
 from .repair import MeshDiagnosis, RepairReport, diagnose_mesh, repair_mesh
 from .roughness import sa, sq, sdq, sku, ssk, roughness_functions
 from .segment import GreyClass, Segmentation, SegmentationCancelled, segment_source, segment_volume
 from .voxel import (
-	GrainResult, LabelImage, VolumeSource, analyze_labels, load_labels, load_scan, mesh_label,
+	GrainResult, LabelImage, VolumeSource, analyze_labels, load_labels, load_scan, mesh_grey, mesh_label,
 )
 
 __all__ = [
@@ -83,6 +84,7 @@ __all__ = [
 	"MeshFileError",
 	"point_cloud_surface",
 	"tetra_boundary",
+	"taubin_smooth",
 	"write_stl",
 	"diagnose_mesh",
 	"repair_mesh",
@@ -96,6 +98,7 @@ __all__ = [
 	"roughness_functions",
 	"load_labels",
 	"analyze_labels",
+	"mesh_grey",
 	"mesh_label",
 	"LabelImage",
 	"GrainResult",

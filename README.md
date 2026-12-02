@@ -569,14 +569,44 @@ Each grain's result records its `label`, `class`, voxel size, meshing, voxel
 count, `voxels_across` (diameter of the sphere of equal voxel volume),
 `touches_border`, `n_parts` and, with ignore classes, `touches_ignored`
 (`AnalysisResult.source_details`, CSV rows and summary columns), with warnings
-for grains cut by the border, next to ignored voxels, or smaller than 10 voxels
-across.
+for grains cut by the border, next to ignored voxels, or smaller than the size
+from which the validation study found reliable volumes and dimensions (below).
 
-**Resolution.** A mesh of voxels is terraced: its surface area is too large
-by a few per cent (about 8 % for a sphere) whatever the resolution, which
-lowers the Wadell sphericity and distorts the surface orientation tensor.
-Volume, inertia and the principal dimensions converge. Results describe the
-segmented grain exactly; no smoothing of the surface is applied.
+**Resolution and meshing.** A mesh of voxels is terraced: its surface area is
+too large whatever the resolution, which lowers the Wadell sphericity and
+distorts the surface orientation tensor. Volume, inertia and the principal
+dimensions converge. By default (`meshing="mask"`) the grain is meshed as
+labelled; three options reduce the terracing:
+
+| Option | What it does |
+| --- | --- |
+| `meshing="grey"` (`--meshing grey`, Scan page) | Meshes the scan's grey values at each grain's surface level, within one voxel of the label; at contacts with other grains the surface follows the labels. Needs a scan segmented by pySHAPE (or `scan=` and `grey_settings=`). |
+| `meshing="blur"` (`--meshing blur`) | Blurs the label mask by a Gaussian of `blur_sigma` (0.7) voxels before meshing it. |
+| `smoothing=N` (`--smoothing N`) | N passes of Taubin smoothing of the mesh before the analysis; also for any mesh (`analyze_file`, `pyshape-batch`). Exported STL files are not smoothed. |
+
+The validation study (`validation/voxel_study.py`, issue #43) voxelised a
+sphere, a 3:2:1 ellipsoid, a 4:2:1 cuboid and an irregular particle at 10 to
+100 voxels across (equivalent diameter), at random orientations and
+sub-voxel offsets, and compared each meshing with the original mesh
+(`validation/results/`). Errors in the worst of 4 particles × 5 repeats,
+at 30 and 100 voxels across (volume and area relative; Wadell sphericity and
+C absolute):
+
+| Meshing | Volume | Surface area | Wadell sphericity | C | Reliable from |
+| --- | --- | --- | --- | --- | --- |
+| mask (default) | 0.5 % / 0.0 % | +9 % / +9 % | −0.08 / −0.08 | 0.22 / 0.16 | 50 voxels |
+| mask, 20 Taubin passes | 0.3 % / 0.0 % | 2.7 % / 0.8 % | 0.02 / 0.005 | 0.03 / 0.05 | 30 voxels |
+| blur (σ = 0.7) | 1.3 % / 0.1 % | 3.9 % / 1.3 % | 0.02 / 0.01 | 0.04 / 0.06 | 30 voxels |
+| grey (ideal scan) | 0.6 % / 0.1 % | 2.9 % / 0.6 % | 0.02 / 0.004 | 0.015 / 0.009 | 20 voxels |
+
+"Reliable from" is the size from which the volume was within 2 % and S, I, L
+(PCA and minimum-volume boxes) within 5 % for every case; flat particles set
+it, as their short side is a fraction of the equivalent diameter. A grain
+smaller than that gets a warning (`MIN_VOXELS_ACROSS_BY_MESHING`). The form
+class was right in every case. The grey meshing here used an ideal scan (the
+fraction of each voxel inside the particle); in a real scan, blur and noise
+add their own error, and the Gaussian filter of the segmentation moves the
+surface of a convex grain inwards by about σ²/R voxels.
 
 Examples: [05_labelled_image.py](examples/05_labelled_image.py) (labelled image),
 [06_segment_a_scan.py](examples/06_segment_a_scan.py) (greyscale scan) and

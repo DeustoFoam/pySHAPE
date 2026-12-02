@@ -131,6 +131,8 @@ class AnalysisResponse(BaseModel):
                                      "al. 2022) or `zingg` (Zingg 1935).")
     form_class: Optional[str] = Field(None, description="flat, compact, bladed or elongated "
                                       "(None without S, I, L).")
+    smoothing: int = Field(0, description="Taubin smoothing passes applied to the mesh "
+                           "before the analysis (0: none; set for grains on the Scan page).")
     source_details: dict[str, object] = Field(
         default_factory=dict, description="Where the particle comes from: for a grain of a "
         "labelled image or scan, its label, class, voxel size, meshing, voxel count, size in "

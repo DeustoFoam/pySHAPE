@@ -79,7 +79,8 @@ def _web_control_names(page):
                                        "analyse_grains", "section_view", "preview_pick",
                                        "keep_stl", "csv_output", "work_folder", "memory_limit", "export_meshes",
                                        "result_histogram", "result_cumulative", "zingg_diagram",
-                                       "classification", "download_all", "segment_workers"}),
+                                       "classification", "download_all", "segment_workers",
+                                       "meshing", "mesh_smoothing"}),
 ], ids=["web-single", "web-batch", "web-scan"])
 def test_every_control_has_help(names, expected):
     assert names == expected

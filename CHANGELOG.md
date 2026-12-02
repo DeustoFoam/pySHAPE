@@ -16,6 +16,22 @@ https://doi.org/10.5281/zenodo.24004678).
   `builtin-volume-mesh` and `builtin-point-cloud`; `pyshape-batch` and the
   browser interface accept the new files (TetGen in the library and batch
   only).
+- Taubin smoothing of the mesh before the analysis (#44): `smoothing=` (number
+  of passes, 0 by default) in `analyze_mesh`, `analyze_file`, `analyze_folder`
+  and `analyze_labels`, `--smoothing` in `pyshape-batch` and `pyshape-voxel`,
+  and a field on the Scan page; `taubin_smooth` (NumPy only). Exported STL
+  files are not smoothed. Recorded as `AnalysisResult.smoothing`, a CSV row
+  and in the settings files.
+- Meshing options for grains of 3D images (#44): `analyze_labels(...,
+  meshing="mask" | "blur" | "grey")`, `pyshape-voxel --meshing`, and a choice
+  on the Scan page. `blur` meshes the label mask blurred by a Gaussian
+  (`blur_sigma`, 0.7 voxels); `grey` meshes the scan's grey values at each
+  grain's surface level within one voxel of the label, following the label
+  boundary at contacts with other grains (`mesh_grey`; needs a scan segmented
+  by pySHAPE, or `scan=` and `grey_settings=`). The default stays `mask`.
+- Validation study of voxel meshing (#43): `validation/voxel_study.py`, with
+  its results in `validation/results/voxel_resolution*.csv` and
+  `voxel_min_across.json`.
 
 ### Changed
 - Zingg diagram (Batch and Scan pages, single particle) in the orientation of

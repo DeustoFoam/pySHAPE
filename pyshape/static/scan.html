@@ -126,6 +126,14 @@
           <option value="fill">Filled (fill)</option>
           <option value="keep">Kept as cavities (keep)</option>
         </select>
+        <label for="meshing" data-help="meshing">Meshing of each grain</label>
+        <select id="meshing">
+          <option value="mask">Voxel mask (default)</option>
+          <option value="blur">Blurred voxel mask</option>
+          <option value="grey">Grey values of the scan</option>
+        </select>
+        <label for="mesh-smoothing" data-help="mesh_smoothing">Smoothing passes of each mesh (Taubin; 0: none)</label>
+        <input id="mesh-smoothing" type="number" min="0" max="1000" step="1" value="0">
         <label class="check" data-help="exclude_border"><input id="exclude-border" type="checkbox" checked> Leave out grains cut by the region border</label>
         <label class="check" data-help="convex_hull"><input id="convex-hull" type="checkbox"> Analyse each grain's own convex hull (not the grain itself)</label>
         <label for="classification" data-help="classification">Form classes (Zingg diagram)</label>

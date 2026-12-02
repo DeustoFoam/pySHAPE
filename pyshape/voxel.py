@@ -13,7 +13,13 @@ The grains come from either input:
 Each label is cropped, padded so that its surface is closed, meshed by
 marching cubes (scikit-image, Lewiner variant) at level 0.5 of its mask,
 scaled by the voxel size and analysed by :func:`pyshape.analyze_mesh` like any
-other particle. The command line (``pyshape-voxel``) and the Scan page of the
+other particle. Two other meshings are options (``meshing``, issue #44):
+``"blur"`` meshes the mask after a Gaussian blur, and ``"grey"`` meshes the
+grey values of the scan at the grain's own surface level, so that the
+surface follows the scan with sub-voxel accuracy where the grain faces a pore
+(at contacts with other grains it still follows the labels). Taubin
+smoothing of the mesh before the analysis (``smoothing``) is a separate
+option, which leaves exported meshes unchanged. The command line (``pyshape-voxel``) and the Scan page of the
 browser interface use these functions.
 
 Axes and units. The array is indexed ``(z, y, x)``: slice, row, column. The
@@ -22,15 +28,19 @@ the input ``units``, and mesh coordinates are ``x = column * dx``,
 ``y = row * dy``, ``z = slice * dz``. Every descriptor is invariant to the
 reflection this may imply with respect to how the image is displayed.
 
-Resolution. A mesh of the voxel mask is terraced: its surface area is too
-large by a factor that does not vanish as the resolution increases (for a
-sphere, several per cent with marching cubes), which lowers the Wadell
-sphericity and distorts the surface orientation tensor. Volume, inertia and
-the principal dimensions converge. Each grain reports its size in voxels
-(``voxels_across``: diameter of the sphere of equal voxel volume) and gets a
-warning below :data:`MIN_VOXELS_ACROSS`. The mesh is not smoothed, so that the
-results describe the labelled grain exactly (the smoothing option of the
-segmentation acts on the grey values, before the grains are labelled).
+Resolution (validation study of issue #43, ``validation/voxel_study.py``). A
+mesh of the voxel mask is terraced: its surface area is about 8 % too large
+(6-11 %) at any resolution, which lowers the Wadell sphericity by about 0.07
+and distorts the surface orientation tensor (C, F, E off by up to 0.2). Volume,
+inertia and the principal dimensions converge with resolution. Greyscale
+meshing, or Taubin smoothing (``smoothing`` of about 20 passes), removes most
+of the area bias. Each grain reports its size in voxels (``voxels_across``:
+diameter of the sphere of equal voxel volume) and gets a warning below the
+size of :data:`MIN_VOXELS_ACROSS` for its meshing, from which the study found
+the volume within 2 % and S, I, L within 5 % for every particle tested. By
+default the mask is meshed as it is, so that the results describe the
+labelled grain exactly (the smoothing option of the segmentation acts on the
+grey values, before the grains are labelled).
 
 Needs the ``voxel`` extra (scikit-image, tifffile; SciPy comes with
 scikit-image). Importing :mod:`pyshape` loads none of them.
@@ -49,12 +59,22 @@ import numpy as np
 from .analysis import AnalysisResult, analyze_mesh
 from .form import check_classification
 
-#: Provisional threshold (equivalent diameter, in voxels) below which a grain
-#: gets a resolution warning; to be set by the validation study of issue #1.
-MIN_VOXELS_ACROSS = 10.0
+#: Size (equivalent diameter, in voxels) below which a grain gets a resolution
+#: warning, for the default meshing (``"mask"``). From the validation study of
+#: issue #43 (``validation/results/voxel_min_across.json``): from this size, the
+#: volume was within 2 % and S, I, L within 5 % for every particle, orientation
+#: and offset tested (the limit comes from flat particles, whose short side is
+#: a fraction of the equivalent diameter).
+MIN_VOXELS_ACROSS = 50.0
+#: The same threshold for each meshing (Taubin smoothing does not change it).
+MIN_VOXELS_ACROSS_BY_MESHING = {"mask": 50.0, "blur": 30.0, "grey": 20.0}
 #: Value of ``AnalysisResult.reader`` for grains meshed from a labelled image.
 READER_LABELS = "labels-marching-cubes"
 MESHING_DESCRIPTION = "marching cubes (Lewiner) of the label mask at level 0.5, no smoothing"
+#: Meshing methods of :func:`analyze_labels` (``meshing=``).
+MESHING_METHODS = ("mask", "blur", "grey")
+#: Default sigma, in voxels, of ``meshing="blur"``.
+BLUR_SIGMA = 0.7
 LABEL_EXTENSIONS = (".tif", ".tiff", ".npy")
 _INSTALL = "install the voxel extra: pip install 'pyshape[voxel]'"
 
@@ -374,21 +394,36 @@ class GrainResult:
         return self.result is not None
 
 
-def mesh_label(mask: np.ndarray, voxel_size: VoxelSize, origin: Sequence[int] = (0, 0, 0),
-               ) -> tuple[np.ndarray, np.ndarray]:
-    """Closed, outward-oriented triangle mesh of a boolean mask indexed (z, y, x).
+def meshing_description(meshing: str = "mask", blur_sigma: float = BLUR_SIGMA) -> str:
+    """How grains are meshed, for results, CSV files and reports."""
+    if meshing == "mask":
+        return MESHING_DESCRIPTION
+    if meshing == "blur":
+        return (f"marching cubes (Lewiner) at level 0.5 of the label mask blurred by a Gaussian "
+                f"of sigma {blur_sigma:g} voxels")
+    if meshing == "grey":
+        return ("marching cubes (Lewiner) of the grey values at the grain's surface level, within "
+                "one voxel of the label; label boundary at contacts with other grains")
+    raise ValueError(f"Unknown meshing '{meshing}'. Choose one of: {', '.join(MESHING_METHODS)}")
 
-    ``origin`` is the (z, y, x) index of ``mask[0, 0, 0]`` in the full image;
-    vertices are returned as (x, y, z) coordinates scaled by ``voxel_size``
-    (dx, dy, dz). The mask is padded by one voxel, so the surface is closed
-    also where the grain touches the edge of the crop.
+
+def _mesh_field(field: np.ndarray, level: float, pad: int, voxel_size: VoxelSize,
+                origin: Sequence[int]) -> tuple[np.ndarray, np.ndarray]:
+    """Marching cubes of ``field`` (z, y, x) at ``level``, already padded by ``pad``.
+
+    Values exactly at the level (common with integer grey values and an integer
+    threshold) would give zero-area triangles, which marching cubes drops,
+    leaving holes; they are moved just below the level (by 1e-4 of the range).
     """
     measure = _require("skimage.measure")
     dx, dy, dz = _voxel_size(voxel_size)
-    padded = np.pad(np.asarray(mask, dtype=np.float32), 1)
+    exact = field == level
+    if exact.any():
+        span = float(field.max() - field.min()) or 1.0
+        field = np.where(exact, field.dtype.type(level - 1e-4 * span), field)
     verts, faces, _, _ = measure.marching_cubes(
-        padded, level=0.5, spacing=(dz, dy, dx), allow_degenerate=False, method="lewiner")
-    verts = verts + (np.asarray(origin, dtype=float) - 1) * (dz, dy, dx)
+        field, level=level, spacing=(dz, dy, dx), allow_degenerate=False, method="lewiner")
+    verts = verts + (np.asarray(origin, dtype=float) - pad) * (dz, dy, dx)
     nodes = verts[:, ::-1].copy()  # (z, y, x) -> (x, y, z): an odd permutation
     faces = np.ascontiguousarray(faces[:, ::-1], dtype=np.int64)  # keeps the winding outward
     tri = nodes[faces] - nodes.mean(axis=0)
@@ -396,6 +431,64 @@ def mesh_label(mask: np.ndarray, voxel_size: VoxelSize, origin: Sequence[int] = 
     if signed < 0:
         faces = faces[:, ::-1].copy()
     return nodes, faces
+
+
+def mesh_label(mask: np.ndarray, voxel_size: VoxelSize, origin: Sequence[int] = (0, 0, 0),
+               *, blur: float = 0.0) -> tuple[np.ndarray, np.ndarray]:
+    """Closed, outward-oriented triangle mesh of a boolean mask indexed (z, y, x).
+
+    ``origin`` is the (z, y, x) index of ``mask[0, 0, 0]`` in the full image;
+    vertices are returned as (x, y, z) coordinates scaled by ``voxel_size``
+    (dx, dy, dz). The mask is padded, so the surface is closed also where the
+    grain touches the edge of the crop. ``blur`` > 0 blurs the mask with a
+    Gaussian of that sigma (in voxels) before meshing it at level 0.5.
+    """
+    if blur < 0:
+        raise ValueError("blur is a Gaussian sigma in voxels: 0 or more")
+    pad = 1 + (int(np.ceil(3 * blur)) if blur > 0 else 0)
+    padded = np.pad(np.asarray(mask, dtype=np.float32), pad)
+    if blur > 0:
+        ndimage = _require("scipy.ndimage")
+        padded = ndimage.gaussian_filter(padded, blur)
+    return _mesh_field(padded, 0.5, pad, voxel_size, origin)
+
+
+def mesh_grey(grey: np.ndarray, level: float, voxel_size: VoxelSize,
+              origin: Sequence[int] = (0, 0, 0), *, allowed: Optional[np.ndarray] = None,
+              contrast: Optional[float] = None) -> tuple[np.ndarray, np.ndarray]:
+    """Mesh of the grey values ``grey`` (z, y, x) at ``level`` (greyscale meshing).
+
+    Where the grain faces a pore, the surface then lies where the grey values
+    cross the level, with sub-voxel accuracy. ``allowed`` (boolean, same
+    shape) limits the grain: outside it (e.g. other grains, ignored voxels,
+    or more than one voxel from the label) the grey value is set to at most
+    ``level - contrast``, so that the surface follows the boundary of
+    ``allowed`` there, about half-way between voxel centres when ``contrast``
+    is the grain's grey value above the level (its default is the largest
+    one); inside ``allowed`` the grey values are unchanged.
+    """
+    field = np.asarray(grey, dtype=np.float32) - np.float32(level)
+    if allowed is not None:
+        allowed = np.asarray(allowed, dtype=bool)
+        if allowed.shape != field.shape:
+            raise ValueError("allowed must have the shape of the grey values")
+        if contrast is None:
+            contrast = float(field[allowed].max()) if allowed.any() else 1.0
+        contrast = max(float(contrast), 1e-6)
+        field = np.where(allowed, field, np.minimum(field, np.float32(-contrast)))
+    low = float(min(field.min(), 0.0)) - 1.0
+    return _mesh_field(np.pad(field, 1, constant_values=low), 0.0, 1, voxel_size, origin)
+
+
+def _mesh_task(task, size, origin):
+    """Mesh of one grain from its meshing task (see analyze_labels)."""
+    kind = task[0]
+    if kind == "mask":
+        return mesh_label(task[1], size, origin)
+    if kind == "blur":
+        return mesh_label(task[1], size, origin, blur=task[2])
+    _, grey, level, allowed, contrast = task
+    return mesh_grey(grey, level, size, origin, allowed=allowed, contrast=contrast)
 
 
 def export_meshes(labels, voxel_size: VoxelSize, stl_dir: str | Path, *, prefix: str = "grain_",
@@ -458,9 +551,9 @@ def default_workers() -> int:
     return max(1, (os.cpu_count() or 2) - 1)
 
 
-def _mesh_and_analyse(mask, size, origin, options, stl_path, label, keep_meshes):
+def _mesh_and_analyse(task, size, origin, options, stl_path, label, keep_meshes):
     """Mesh one grain and analyse it (run in a worker process when there are several)."""
-    nodes, faces = mesh_label(mask, size, origin)
+    nodes, faces = _mesh_task(task, size, origin)
     result = analyze_mesh(nodes, faces, **options)
     if stl_path is not None:
         from .io import write_stl
@@ -478,6 +571,8 @@ def analyze_labels(
     keep_meshes: bool = False, source_name: Optional[str] = None,
     label_classes: Optional[dict[int, str]] = None, ignored: Optional[np.ndarray] = None,
     progress: Optional[Callable[[int, int, GrainResult], None]] = None, workers: int = 1,
+    meshing: str = "mask", blur_sigma: float = BLUR_SIGMA, scan=None,
+    grey_settings: Optional[dict] = None, smoothing: int = 0,
 ) -> list[GrainResult]:
     """Mesh and analyse every grain (nonzero label) of a labelled image.
 
@@ -499,12 +594,35 @@ def analyze_labels(
     classes) are then used, as when given explicitly: each grain records its
     class, and a grain next to ignored voxels gets a warning, because it may
     be cut by what was ignored.
+
+    Meshing (issue #44): ``meshing="mask"`` (default) meshes the label mask;
+    ``"blur"`` blurs the mask with a Gaussian of ``blur_sigma`` voxels first;
+    ``"grey"`` meshes the greyscale ``scan`` at each grain's surface level
+    (see :func:`mesh_grey`). ``scan`` is an array with the shape of the labels,
+    or a function that returns the grey values of a ``(z, y, x)`` tuple of
+    slices of the labels. The level is that of the segmentation: the threshold,
+    or half-way between the background and the grain's median grey value when
+    the segmentation refined the levels. ``grey_settings`` gives ``threshold``
+    and optionally ``background``, ``refine_levels`` and ``smooth_sigma`` (the
+    Gaussian applied to the grey values, as in the segmentation); they are
+    taken from a :class:`~pyshape.segment.Segmentation`, and a labelled image
+    from elsewhere needs at least the threshold. ``smoothing`` is passed to
+    :func:`pyshape.analyze_mesh` (Taubin passes before the analysis); exported
+    STL files keep the mesh as meshed.
     """
     ndimage = _require("scipy.ndimage")
     skimage = _require("skimage")
+    from .analysis import check_smoothing
+
+    smoothing = check_smoothing(smoothing)
+    description = meshing_description(meshing, blur_sigma)
+    if meshing == "blur" and not blur_sigma > 0:
+        raise ValueError("blur_sigma must be positive")
     if hasattr(labels, "label_classes") and hasattr(labels, "ignored"):  # a Segmentation
         label_classes = labels.label_classes if label_classes is None else label_classes
         ignored = labels.ignored if ignored is None else ignored
+        if grey_settings is None:
+            grey_settings = labels.settings
         labels = labels.labels
     if isinstance(labels, LabelImage):
         image = labels
@@ -533,12 +651,48 @@ def analyze_labels(
     if stl_dir is not None:
         stl_dir = Path(stl_dir)
         stl_dir.mkdir(parents=True, exist_ok=True)
+    if meshing == "grey":
+        if scan is None:
+            raise ValueError("meshing='grey' needs the greyscale scan (scan=)")
+        if not grey_settings or grey_settings.get("threshold") is None:
+            raise ValueError("meshing='grey' needs the grey level of the grain surfaces: "
+                             "grey_settings={'threshold': ...}, or a Segmentation")
+        if isinstance(scan, np.ndarray) and scan.shape != array.shape:
+            raise ValueError("scan must have the shape of the labels")
     details_common = {
         "voxel_size": " ".join(f"{v:.9g}" for v in size),
-        "meshing": MESHING_DESCRIPTION,
+        "meshing": description,
     }
+    min_across = MIN_VOXELS_ACROSS_BY_MESHING[meshing]
     options = dict(units=units, axes=axes, output_units=output_units, cavities=cavities,
-                   convex_hull=convex_hull, classification=classification)
+                   convex_hull=convex_hull, classification=classification, smoothing=smoothing)
+
+    def grey_task(label, box):
+        """Greyscale meshing task of one grain: grey values, level, allowed voxels."""
+        from .segment import _level
+
+        sigma = float(grey_settings.get("smooth_sigma") or 0.0)
+        grown = tuple(slice(max(s.start - 2, 0), min(s.stop + 2, n)) for s, n in zip(box, array.shape))
+        extra = int(np.ceil(4 * sigma)) + 1 if sigma > 0 else 0
+        wide = tuple(slice(max(g.start - extra, 0), min(g.stop + extra, n))
+                     for g, n in zip(grown, array.shape))
+        grey = scan[wide] if isinstance(scan, np.ndarray) else scan(wide)
+        grey = np.asarray(grey, dtype=np.float32)
+        if sigma > 0:
+            grey = ndimage.gaussian_filter(grey, sigma)
+        grey = grey[tuple(slice(g.start - w.start, g.stop - w.start) for g, w in zip(grown, wide))]
+        local = array[grown]
+        mask = local == label
+        allowed = ndimage.binary_dilation(mask) & ((local == 0) | mask)
+        if ignored is not None:
+            allowed &= ~ignored[grown]
+        interior = ndimage.binary_erosion(mask)
+        median = float(np.median(grey[interior if interior.any() else mask]))
+        threshold = float(grey_settings["threshold"])
+        level = _level(threshold, grey_settings.get("background"), median,
+                       bool(grey_settings.get("refine_levels", False)))
+        level = threshold if level is None else level
+        return ("grey", grey, level, allowed, max(median - level, 1e-6)), [g.start for g in grown]
 
     def prepared():
         """Each grain with its measurements, and the meshing task unless it is skipped."""
@@ -567,7 +721,12 @@ def analyze_labels(
                 grain.skipped = "touches the image border (may be truncated)"
             else:
                 stl_path = None if stl_dir is None else stl_dir / f"{prefix}{label:0{width}d}.stl"
-                task = (mask, size, [s.start for s in box], options, stl_path, label, keep_meshes)
+                if meshing == "grey":
+                    mesh, origin = grey_task(label, box)
+                else:
+                    mesh = ("mask", mask) if meshing == "mask" else ("blur", mask, blur_sigma)
+                    origin = [s.start for s in box]
+                task = (mesh, size, origin, options, stl_path, label, keep_meshes)
             yield grain, near_ignored, task
 
     def finish(grain, near_ignored, outcome):
@@ -589,11 +748,11 @@ def analyze_labels(
         }
         if grain.touches_border:
             result.warnings.append("the grain touches the image border and may be truncated")
-        if grain.voxels_across < MIN_VOXELS_ACROSS:
+        if grain.voxels_across < min_across:
             result.warnings.append(
-                f"only {grain.voxels_across:.1f} voxels across (equivalent diameter): the voxel "
-                "surface makes area-based results (surface area, Wadell sphericity, "
-                "orientation tensor) unreliable")
+                f"only {grain.voxels_across:.1f} voxels across (equivalent diameter), fewer than "
+                f"{min_across:g}: with this meshing the volume may be off by more than 2 % and "
+                "S, I, L by more than 5 % (validation study, issue #43)")
         if near_ignored:
             result.warnings.append("the grain touches voxels of an ignored class and may be cut "
                                    "by them")
@@ -664,7 +823,7 @@ def analyze_labels(
 
 
 def grain_report(grains: Sequence[GrainResult], *, source: Optional[str], voxel_size,
-                 units: str, settings: dict) -> dict[str, object]:
+                 units: str, settings: dict, meshing: str = MESHING_DESCRIPTION) -> dict[str, object]:
     """JSON-compatible report of a labelled-image analysis (written with the STL files)."""
     from . import __version__
 
@@ -675,7 +834,7 @@ def grain_report(grains: Sequence[GrainResult], *, source: Optional[str], voxel_
         "input": source,
         "voxel_size": list(_voxel_size(voxel_size)),
         "units": units,
-        "meshing": MESHING_DESCRIPTION,
+        "meshing": meshing,
         "settings": settings,
         "grains": [
             {"label": g.label, "n_voxels": g.n_voxels, "voxels_across": round(g.voxels_across, 3),
@@ -741,8 +900,10 @@ def _write_settings(path, args, source, image, segmentation, grains, choice, sec
         **analysis_settings(units=args.units, output_units=args.output_units, axes=args.axes,
                             cavities=args.cavities, convex_hull=args.convex_hull,
                             classification=args.classification,
-                            keys=None if args.keys is None else args.keys.split(",")),
-        "meshing": MESHING_DESCRIPTION, "min. grain voxels": args.min_voxels,
+                            keys=None if args.keys is None else args.keys.split(","),
+                            smoothing=args.smoothing),
+        "meshing": meshing_description(args.meshing, args.blur_sigma),
+        "min. grain voxels": args.min_voxels,
         "grains touching the border left out": args.exclude_border,
         "processes": args.workers or default_workers()}
     sections["Result"] = {
@@ -806,6 +967,15 @@ def main(argv: Optional[list[str]] = None) -> int:
                         help="internal pores of a grain: fill (default) or keep")
     parser.add_argument("--convex-hull", action="store_true",
                         help="analyse the convex hull of each grain instead of the grain")
+    parser.add_argument("--meshing", default="mask", choices=list(MESHING_METHODS),
+                        help="how grains are meshed: mask (marching cubes of the label mask; "
+                             "default), blur (of the mask blurred by --blur-sigma) or grey (of "
+                             "the grey values at each grain's surface level; needs --class)")
+    parser.add_argument("--blur-sigma", type=float, default=BLUR_SIGMA, metavar="S",
+                        help=f"Gaussian sigma in voxels for --meshing blur (default: {BLUR_SIGMA})")
+    parser.add_argument("--smoothing", type=int, default=0, metavar="N",
+                        help="Taubin smoothing passes applied to each grain's mesh before the "
+                             "analysis (default: 0, none); exported STL files are not smoothed")
     parser.add_argument("--labels", help="comma-separated label IDs to analyse (default: all)")
     parser.add_argument("--min-voxels", type=int, default=1,
                         help="skip grains with fewer voxels (default: 1)")
@@ -829,6 +999,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     args = parser.parse_args(argv)
     if len(args.voxel_size) not in (1, 3):
         parser.error("--voxel-size takes one value or three (dx dy dz)")
+    if args.meshing == "grey" and not args.classes:
+        parser.error("--meshing grey needs a greyscale scan segmented here (--class)")
     out = args.out or args.path.parent / f"{args.path.stem if args.path.is_file() else args.path.name}_pyshape"
     temporary = []  # label files of the segmentation not asked for (--save-labels)
     try:
@@ -892,6 +1064,13 @@ def main(argv: Optional[list[str]] = None) -> int:
                  f"{grain.voxels_across:.0f} voxels across")
         print(f"[{done}/{total}] label {grain.label}: {state}", flush=True)
 
+    scan_reader = None
+    if args.meshing == "grey":
+        region = source._crop(crop)
+
+        def scan_reader(box):  # grey values of a box of the labels, read from the file
+            return source.read(tuple(slice(r.start + b.start, r.start + b.stop)
+                                     for r, b in zip(region, box)))
     try:
         analysis_start = time.monotonic()
         grains = analyze_labels(
@@ -902,7 +1081,8 @@ def main(argv: Optional[list[str]] = None) -> int:
             min_voxels=args.min_voxels, exclude_border=args.exclude_border,
             stl_dir=out if args.export_stl else None, prefix=args.prefix,
             source_name=args.path.name, progress=report,
-            workers=args.workers or default_workers())
+            workers=args.workers or default_workers(), meshing=args.meshing,
+            blur_sigma=args.blur_sigma, scan=scan_reader, smoothing=args.smoothing)
     except (ValueError, ImportError) as exc:
         parser.error(str(exc))
     analysed = [g for g in grains if g.ok]
@@ -918,12 +1098,15 @@ def main(argv: Optional[list[str]] = None) -> int:
             encoding="utf-8", newline="")
     if args.export_stl:
         settings = {k: getattr(args, k) for k in ("axes", "cavities", "convex_hull", "min_voxels",
-                                                    "exclude_border", "output_units", "crop")}
+                                                    "exclude_border", "output_units", "crop",
+                                                    "meshing", "blur_sigma", "smoothing")}
         if segmentation_settings is not None:
             settings["segmentation"] = segmentation_settings
         (out / "pyshape_voxel_report.json").write_text(json.dumps(
             grain_report(grains, source=str(args.path.name), voxel_size=args.voxel_size,
-                         units=args.units, settings=settings), indent=2, default=str),
+                         units=args.units, settings=settings,
+                         meshing=meshing_description(args.meshing, args.blur_sigma)),
+            indent=2, default=str),
             encoding="utf-8")
     failed = [g for g in grains if g.error]
     skipped = [g for g in grains if g.skipped]

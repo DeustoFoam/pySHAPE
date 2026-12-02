@@ -333,3 +333,43 @@ def test_labelled_image_copied_to_disk_in_slabs(client, monkeypatch):
     state = client.app.state.scan_jobs.jobs[job]
     assert isinstance(state.labels, np.memmap)
     np.testing.assert_array_equal(state.labels, labels)
+
+
+def _sphericities(result):
+    return [{m["key"]: m["value"] for m in g["result"]["metrics"]}["sphericity_wadell"]
+            for g in result["grains"] if g["result"]]
+
+
+def test_meshing_options_of_the_scan_page(client):
+    volume = scan().astype(np.uint16)
+    job = upload_one_file(client, volume, "scan.npy")
+    client.post(f"/api/scan/jobs/{job}/open")
+    request = {"classes": [{"name": c.name, "low": c.low, "high": min(c.high, 1e300),
+                            "role": c.role} for c in CLASSES],
+               "voxel_size": [1, 1, 1], "h": 2, "min_voxels": 50}
+    assert client.post(f"/api/scan/jobs/{job}/segment", json=request).json()["grains"] == 3
+    mask = client.post(f"/api/scan/jobs/{job}/analyze", json={"voxel_size": [1, 1, 1]}).json()
+    grey = client.post(f"/api/scan/jobs/{job}/analyze",
+                       json={"voxel_size": [1, 1, 1], "meshing": "grey", "smoothing": 5}).json()
+    for by_mask, by_grey in zip(_sphericities(mask), _sphericities(grey)):
+        assert by_grey > by_mask + 0.03
+    lines = grey["settings_text"].splitlines()
+    assert any(line.startswith("  method: marching cubes (Lewiner) of the grey values")
+               for line in lines)
+    assert "  smoothing of the mesh: Taubin, 5 passes" in lines
+    assert client.post(f"/api/scan/jobs/{job}/analyze",
+                       json={"voxel_size": [1, 1, 1], "meshing": "x"}).status_code == 422
+
+
+def test_grey_meshing_needs_a_greyscale_scan(client):
+    labels = np.zeros((20, 30, 30), dtype=np.uint16)
+    labels[5:15, 5:15, 5:15] = 3
+    job = upload_one_file(client, labels, "labels.npy")
+    client.post(f"/api/scan/jobs/{job}/open")
+    client.post(f"/api/scan/jobs/{job}/segment", json={"voxel_size": [1, 1, 1]})
+    response = client.post(f"/api/scan/jobs/{job}/analyze",
+                           json={"voxel_size": [1, 1, 1], "meshing": "grey"})
+    assert response.status_code == 422 and "greyscale scan" in response.json()["detail"]
+    blurred = client.post(f"/api/scan/jobs/{job}/analyze",
+                          json={"voxel_size": [1, 1, 1], "meshing": "blur"}).json()
+    assert "blurred by a Gaussian" in blurred["settings_text"]
