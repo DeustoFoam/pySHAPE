@@ -13,7 +13,7 @@ from io import StringIO
 from pathlib import Path
 from typing import Callable, Iterable, Optional
 
-from .analysis import AXES_LABELS, CAVITY_MODES, OUTPUT_UNITS, UNIT_SCALES, AnalysisResult, analyze_file, unit_label
+from .analysis import AXES_LABELS, CAVITY_MODES, OUTPUT_UNITS, UNIT_SCALES, AnalysisResult, analyze_file, check_smoothing, unit_label
 from .export import make_export_path
 from .form import check_classification
 from .io import SUPPORTED_EXTENSIONS
@@ -49,13 +49,15 @@ def settings_text(title: str, sections: dict[str, dict[str, object]]) -> str:
 
 def analysis_settings(*, units: str, output_units: str, axes: str, cavities: str,
                       convex_hull: bool, keys=None,
-                      classification: str = "angelidakis") -> dict[str, object]:
+                      classification: str = "angelidakis",
+                      smoothing: int = 0) -> dict[str, object]:
     """The ``Analysis`` section of a settings file."""
     from .form import FORM_CLASSIFICATIONS
 
     return {"input units": units, "output units": output_units,
             "principal dimensions (S, I, L)": axes, "pores (cavities)": cavities,
             "convex hull analysed instead": convex_hull,
+            "smoothing of the mesh": f"Taubin, {smoothing} passes" if smoothing else "none",
             "form classes (Zingg diagram)": f"{classification}: "
                                             f"{FORM_CLASSIFICATIONS[classification]}",
             "results in the CSV files": "standard selection" if keys is None else ", ".join(keys)}
@@ -175,11 +177,12 @@ def analyze_folder(
     cavities: str = "fill",
     convex_hull: bool = False,
     classification: str = "angelidakis",
+    smoothing: int = 0,
 ) -> BatchResult:
     """Analyse every supported particle file in ``folder``.
 
     ``units``, ``axes``, ``output_units``, ``strict_stl``, ``cavities``,
-    ``convex_hull`` and ``classification`` are as in
+    ``convex_hull``, ``classification`` and ``smoothing`` are as in
     :func:`pyshape.analyze_file` and apply to every file; warnings (e.g. an STL
     file read by the trimesh fallback) are in each item's ``result.warnings``. With ``write_csv`` (default) each result is
     written next to its input as ``<stem><suffix>.csv`` (``keys`` selects the
@@ -201,6 +204,7 @@ def analyze_folder(
             f"Unknown output units '{output_units}'. Choose same or {', '.join(OUTPUT_UNITS)}"
         )
     check_classification(classification)
+    smoothing = check_smoothing(smoothing)
     keys = None if keys is None else list(keys)
     folder = Path(folder)
     files = find_particle_files(folder, recursive=recursive)
@@ -212,6 +216,7 @@ def analyze_folder(
             item.result = analyze_file(
                 path, units=units, axes=axes, output_units=output_units, strict_stl=strict_stl,
                 cavities=cavities, convex_hull=convex_hull, classification=classification,
+                smoothing=smoothing,
             )
             if write_csv:
                 text = item.result.to_csv(keys)
@@ -236,7 +241,7 @@ def analyze_folder(
                       "one CSV per particle": write_csv, "summary": bool(summary)},
             "Analysis": analysis_settings(units=units, output_units=output_units, axes=axes,
                                           cavities=cavities, convex_hull=convex_hull, keys=keys,
-                                          classification=classification),
+                                          classification=classification, smoothing=smoothing),
         }), encoding="utf-8")
     if summary and batch.succeeded:
         batch.summary_path = folder / SUMMARY_NAME
@@ -280,6 +285,10 @@ def main(argv: Optional[list[str]] = None) -> int:
                              "particle (needs scipy)")
     parser.add_argument("--classification", default="angelidakis",
                         choices=["angelidakis", "zingg"], help="form classes of the Zingg diagram in the CSV files: angelidakis (Angelidakis et al. 2022; default) or zingg (Zingg 1935, 2/3 limits)")
+    parser.add_argument("--smoothing", type=int, default=0, metavar="N",
+                        help="Taubin smoothing passes applied to each mesh before the analysis, "
+                             "e.g. 20 for meshes built from voxel faces (default: 0, none); "
+                             "the files are not changed")
     parser.add_argument("--strict-stl", action="store_true",
                         help="read STL files only with the built-in parser: a file it "
                              "rejects fails instead of being retried with trimesh")
@@ -302,7 +311,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             write_csv=choice != "summary", summary=choice != "particles", progress=report,
             strict_stl=args.strict_stl,
             cavities=args.cavities, convex_hull=args.convex_hull,
-            classification=args.classification,
+            classification=args.classification, smoothing=args.smoothing,
         )
     except (ValueError, NotADirectoryError) as exc:
         parser.error(str(exc))

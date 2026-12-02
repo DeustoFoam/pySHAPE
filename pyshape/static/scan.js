@@ -943,6 +943,7 @@ $("analyse").addEventListener("click", async () => {
     voxel_size: size, units: $("units").value, output_units: $("output-units").value,
     axes: $("axes").value, cavities: $("cavities").value,
     convex_hull: $("convex-hull").checked, classification: $("classification").value,
+    meshing: $("meshing").value, smoothing: Math.max(0, Math.round(Number($("mesh-smoothing").value) || 0)),
     exclude_border: $("exclude-border").checked, min_voxels: Number($("seg-min-voxels").value) || 1, stl: $("keep-stl").checked,
     source: sourceLabel,
   };

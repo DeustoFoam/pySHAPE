@@ -1,0 +1,108 @@
+{
+  "tolerances": {
+    "volume": 0.02,
+    "axis_S": 0.05,
+    "axis_I": 0.05,
+    "axis_L": 0.05,
+    "box_S": 0.05,
+    "box_I": 0.05,
+    "box_L": 0.05
+  },
+  "particles": [
+    "sphere",
+    "ellipsoid_3_2_1",
+    "cuboid_4_2_1",
+    "rough_particle"
+  ],
+  "sizes": [
+    10,
+    15,
+    20,
+    30,
+    40,
+    50,
+    70,
+    100
+  ],
+  "repeats": 5,
+  "pyshape": "0.3.0",
+  "seconds": 2427.6,
+  "mask": {
+    "min_voxels_across": 50,
+    "passing": {
+      "10": false,
+      "15": false,
+      "20": false,
+      "30": false,
+      "40": false,
+      "50": true,
+      "70": true,
+      "100": true
+    }
+  },
+  "blur": {
+    "min_voxels_across": 30,
+    "passing": {
+      "10": false,
+      "15": false,
+      "20": false,
+      "30": true,
+      "40": true,
+      "50": true,
+      "70": true,
+      "100": true
+    }
+  },
+  "grey": {
+    "min_voxels_across": 20,
+    "passing": {
+      "10": false,
+      "15": false,
+      "20": true,
+      "30": true,
+      "40": true,
+      "50": true,
+      "70": true,
+      "100": true
+    }
+  },
+  "mask_taubin10": {
+    "min_voxels_across": 40,
+    "passing": {
+      "10": false,
+      "15": false,
+      "20": false,
+      "30": false,
+      "40": true,
+      "50": true,
+      "70": true,
+      "100": true
+    }
+  },
+  "mask_taubin20": {
+    "min_voxels_across": 30,
+    "passing": {
+      "10": false,
+      "15": false,
+      "20": false,
+      "30": true,
+      "40": true,
+      "50": true,
+      "70": true,
+      "100": true
+    }
+  },
+  "grey_taubin10": {
+    "min_voxels_across": 30,
+    "passing": {
+      "10": false,
+      "15": false,
+      "20": false,
+      "30": true,
+      "40": true,
+      "50": true,
+      "70": true,
+      "100": true
+    }
+  }
+}

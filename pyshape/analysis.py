@@ -177,7 +177,8 @@ class AnalysisResult:
     trimesh fallback. All three are empty for arrays. ``cavities`` records how
     nested closed shells were treated (``"fill"`` or ``"keep"``), and
     ``convex_hull`` whether the convex hull was analysed instead of the
-    particle. ``source_details`` describes where in the source the particle
+    particle, and ``smoothing`` the number of Taubin passes applied to the
+    mesh before the analysis (0: none). ``source_details`` describes where in the source the particle
     comes from, e.g. its label, voxel size and meshing for a grain of a
     labelled image (:func:`pyshape.analyze_labels`); empty for mesh files.
     """
@@ -196,6 +197,7 @@ class AnalysisResult:
     convex_hull: bool = False
     source_details: dict[str, object] = field(default_factory=dict)
     form_classification: str = "angelidakis"
+    smoothing: int = 0
 
     @property
     def form_class(self) -> Optional[str]:
@@ -220,6 +222,8 @@ class AnalysisResult:
                 for key, value in self.source_details.items()]
         if self.convex_hull:
             rows.append(("analysed", "convex_hull", ""))
+        if self.smoothing:
+            rows.append(("smoothing", f"Taubin, {self.smoothing} passes", ""))
         if self.reader is not None:
             rows.append(("reader", self.reader, ""))
         if self.reader_version is not None:
@@ -279,6 +283,14 @@ class AnalysisResult:
         text = self.to_csv(keys)
         with Path(path).open("w", encoding="utf-8", newline="") as stream:
             stream.write(text)
+
+
+def check_smoothing(smoothing) -> int:
+    """The number of Taubin passes as an int; ValueError unless 0 to 1000."""
+    if isinstance(smoothing, bool) or not isinstance(smoothing, (int, np.integer)) \
+            or not 0 <= smoothing <= 1000:
+        raise ValueError("smoothing is the number of Taubin passes: an integer from 0 to 1000")
+    return int(smoothing)
 
 
 def scale_nodes(nodes: np.ndarray, units: str) -> tuple[np.ndarray, float]:
@@ -570,7 +582,7 @@ def compute_metrics(
 def analyze_mesh(
     nodes: ArrayLike, faces: ArrayLike, *, units: str = "as-is", axes: str = "pca",
     output_units: str = "m", cavities: str = "fill", convex_hull: bool = False,
-    classification: str = "angelidakis",
+    classification: str = "angelidakis", smoothing: int = 0,
 ) -> AnalysisResult:
     """Analyze arrays; explicit physical units convert lengths to metres.
 
@@ -581,6 +593,11 @@ def analyze_mesh(
     ``output_units`` (``"m"`` by default, or ``"mm"``, ``"um"``, ``"cm"``,
     ``"inch"``, ``"same"``) sets the length unit of the dimensional results;
     it is ignored for ``units="as-is"``, whose results stay in input units.
+
+    ``smoothing`` > 0 applies that many passes of Taubin smoothing
+    (:func:`pyshape.taubin_smooth`) to the mesh before the analysis, e.g.
+    to remove the terracing of a mesh built from voxels; the arrays passed in
+    are not changed. 0 (default) analyses the mesh as given.
 
     For an open or non-manifold mesh, ``warnings`` gets the diagnosis of
     :func:`pyshape.diagnose_mesh` (in the units of the input): whether the
@@ -593,13 +610,18 @@ def analyze_mesh(
     resolve_output_units(units if units == "as-is" else "m", output_units)  # validate early
     raw_vertices, indices = validate_mesh(nodes, faces)
     vertices, scale = scale_nodes(raw_vertices, units)
+    smoothing = check_smoothing(smoothing)
+    if smoothing:
+        from .smoothing import taubin_smooth
+
+        vertices = taubin_smooth(vertices, indices, smoothing)
     metrics = compute_metrics(vertices, indices, axes=axes, cavities=cavities,
                               convex_hull=convex_hull)
     effective, factor = apply_output_units(metrics, units, output_units)
     result = AnalysisResult(
         metrics, input_units=units, scale_factor=scale, axes_method=axes,
         output_units=effective, output_scale=factor, cavities=cavities,
-        convex_hull=convex_hull, form_classification=classification,
+        convex_hull=convex_hull, form_classification=classification, smoothing=smoothing,
     )
     if not convex_hull and any(m.key == "volume" and m.error == _NOT_CLOSED for m in metrics):
         note = open_mesh_warning(raw_vertices, indices)
@@ -611,7 +633,7 @@ def analyze_mesh(
 def analyze_file(
     path: str | Path, *, units: str = "as-is", axes: str = "pca", output_units: str = "m",
     strict_stl: bool = False, cavities: str = "fill", convex_hull: bool = False,
-    classification: str = "angelidakis",
+    classification: str = "angelidakis", smoothing: int = 0,
 ) -> AnalysisResult:
     """Load and analyze a supported mesh file; no GUI or server is needed.
 
@@ -625,6 +647,7 @@ def analyze_file(
     result = analyze_mesh(
         geometry.nodes, geometry.faces, units=units, axes=axes, output_units=output_units,
         cavities=cavities, convex_hull=convex_hull, classification=classification,
+        smoothing=smoothing,
     )
     return attach_source(result, geometry)
 

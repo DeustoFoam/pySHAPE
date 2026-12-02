@@ -14,7 +14,7 @@ from pyshape import (  # noqa: E402
     segment_volume,
 )
 from pyshape.batch import summary_csv_text  # noqa: E402
-from pyshape.voxel import MIN_VOXELS_ACROSS, main  # noqa: E402
+from pyshape.voxel import MIN_VOXELS_ACROSS, MIN_VOXELS_ACROSS_BY_MESHING, main  # noqa: E402
 
 
 def ball(shape, centre, radius):
@@ -71,6 +71,7 @@ def test_analyze_labels(labels):
     assert grains[7].voxels_across < MIN_VOXELS_ACROSS
     assert any("image border" in w for w in grains[7].result.warnings)
     assert any("voxels across" in w for w in grains[7].result.warnings)
+    assert MIN_VOXELS_ACROSS == MIN_VOXELS_ACROSS_BY_MESHING["mask"]
     details = grains[4].result.source_details
     assert details["label"] == 4 and details["n_voxels"] == 6000 and details["n_parts"] == 1
     rows = grains[4].result.to_csv().splitlines()

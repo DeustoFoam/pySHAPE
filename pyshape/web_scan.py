@@ -39,7 +39,9 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from .analysis import OUTPUT_UNITS, UNIT_SCALES
-from .voxel import MESHING_DESCRIPTION
+from .voxel import (  # noqa: F401 (MESHING_DESCRIPTION: kept importable from here)
+    BLUR_SIGMA, MESHING_DESCRIPTION, MESHING_METHODS, meshing_description,
+)
 from .bounding import AXES_METHODS
 from .form import FORM_CLASSIFICATIONS
 from .preprocess import CAVITY_MODES
@@ -308,6 +310,14 @@ class AnalyzeRequest(BaseModel):
     keys: Optional[list[str]] = None
     source: str = Field("", max_length=500, description="How the page describes the scan "
                         "(folder and file names), for the settings file.")
+    meshing: Literal[MESHING_METHODS] = Field(  # type: ignore[valid-type]
+        "mask", description="How grains are meshed: `mask` (marching cubes of the label mask), "
+        "`blur` (of the mask blurred by `blur_sigma` voxels) or `grey` (of the grey values at "
+        "each grain's surface level; needs a greyscale scan segmented by this job).")
+    blur_sigma: float = Field(BLUR_SIGMA, gt=0, le=5, description="Gaussian sigma in voxels "
+                              "for `meshing` = `blur`.")
+    smoothing: int = Field(0, ge=0, le=1000, description="Taubin smoothing passes applied to "
+                           "each grain's mesh before the analysis; STL files are not smoothed.")
     stl: bool = Field(False, description="Keep each analysed grain's mesh as an STL file "
                                          "(in the voxel-size units), fetched with `/stl/{name}`.")
 
@@ -816,6 +826,16 @@ def make_router(jobs: ScanJobs) -> APIRouter:
             raise HTTPException(422, f"Unknown output units '{request.output_units}'.")
         source_name = "scan region " + " ".join(
             f"{axis}{s.start}:{s.stop}" for axis, s in zip("zyx", job.crop))
+        scan_reader = None
+        if request.meshing == "grey":
+            if job.label_classes is None:
+                raise HTTPException(422, "Meshing by grey values needs a greyscale scan "
+                                         "segmented on this page, not a labelled image.")
+            region = job.crop
+
+            def scan_reader(box):  # grey values of a box of the labels, read from the scan
+                return job.source.read(tuple(slice(r.start + b.start, r.start + b.stop)
+                                             for r, b in zip(region, box)))
 
         def report(done, total, grain):
             job.progress = {"stage": "analysing", "done": done, "total": total}
@@ -833,7 +853,10 @@ def make_router(jobs: ScanJobs) -> APIRouter:
                     label_classes=job.label_classes, ignored=job.ignored,
                     source_name=source_name, progress=report,
                     stl_dir=stl_dir if request.stl else None,
-                    workers=ANALYSIS_WORKERS or default_workers())
+                    workers=ANALYSIS_WORKERS or default_workers(), meshing=request.meshing,
+                    blur_sigma=request.blur_sigma, scan=scan_reader,
+                    grey_settings=job.segmentation if request.meshing == "grey" else None,
+                    smoothing=request.smoothing)
             except (ValueError, ImportError) as exc:
                 raise HTTPException(422, str(exc)) from exc
             finally:
@@ -859,10 +882,12 @@ def make_router(jobs: ScanJobs) -> APIRouter:
                                     [f"grain_{g.label:0{width}d}" for g in analysed])
                    if analysed else "")
         text = _settings_text(job, request.voxel_size, request.units, request.source, {
-            "Meshing": {"method": MESHING_DESCRIPTION, "grains left out": _left_out(request),
-                        "STL files kept": request.stl},
+            "Meshing": {"method": meshing_description(request.meshing, request.blur_sigma),
+                        "grains left out": _left_out(request), "STL files kept": request.stl},
             "Analysis": {"principal dimensions": request.axes, "pores (cavities)": request.cavities,
                          "convex hull analysed instead": request.convex_hull,
+                         "smoothing of the mesh": (f"Taubin, {request.smoothing} passes"
+                                                   if request.smoothing else "none"),
                          "form classes (Zingg diagram)": f"{request.classification}: "
                          f"{FORM_CLASSIFICATIONS[request.classification]}",
                          "output units": request.output_units},
@@ -902,7 +927,7 @@ def make_router(jobs: ScanJobs) -> APIRouter:
         if request.units not in UNIT_SCALES:
             raise HTTPException(422, f"Unknown units '{request.units}'.")
         text = _settings_text(job, request.voxel_size, request.units, request.source, {
-            "Meshing": {"method": MESHING_DESCRIPTION, "grains left out": _left_out(request),
+            "Meshing": {"method": meshing_description(), "grains left out": _left_out(request),
                         "STL coordinates": f"in the unit of the voxel size ({request.units}), "
                                            "origin at the first voxel of the region"},
             "Result": {"meshes written": sum(1 for g in grains if g["stl"]),

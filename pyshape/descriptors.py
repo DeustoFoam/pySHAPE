@@ -54,6 +54,11 @@ REFERENCES: dict[str, dict[str, str]] = {
         "url": "https://doi.org/10.1016/j.powtec.2021.08.054",
     },
     "tonon2005": {"citation": "Tonon (2005).", "url": ""},
+    "taubin1995": {
+        "citation": "Taubin (1995). A signal processing approach to fair surface design. "
+                    "Proceedings of SIGGRAPH 95, 351-358.",
+        "url": "",
+    },
     "welzl1991": {
         "citation": "Welzl (1991). Smallest enclosing disks (balls and ellipsoids). Lecture "
                     "Notes in Computer Science, 555, 359-370.",
@@ -427,6 +432,31 @@ CONTROLS: dict[str, dict[str, object]] = {
         "always closed, also for an open mesh, and has no cavities. The preview shows the "
         "hull. Needs SciPy (pyshape[analysis]).",
         references=("shape2021",)),
+    "meshing": _entry(
+        "How each grain is turned into a surface mesh.",
+        "Mask (default): marching cubes of the grain's voxels at level 0.5. The surface is "
+        "terraced, so at any resolution the surface area is about 8 % too large, the Wadell "
+        "sphericity about 0.07 too low, and C, F, E of the orientation tensor off by up to "
+        "0.2 (validation study of issue #43). Blurred mask: the voxels are blurred by a "
+        "Gaussian of 0.7 voxels first, which removes most of the terracing but shrinks small "
+        "grains (by about 2 % of the volume at 20 voxels across, 9 % at 10). Grey values: the "
+        "scan itself is meshed at each grain's surface level, within one voxel of the grain, "
+        "so that the surface follows the grey values with sub-voxel accuracy where the grain "
+        "faces a pore (in the study, area within about 1 % and volume, S, I, L within "
+        "tolerance from 20 voxels across); at contacts with other grains it follows the "
+        "labels. It needs a scan segmented on this page and takes about as long as the mask. "
+        "Grains smaller than 50 (mask), 30 (blurred) or 20 (grey) voxels across get a "
+        "warning: below that, the volume may be off by more than 2 % and S, I, L by more "
+        "than 5 %."),
+    "mesh_smoothing": _entry(
+        "Taubin smoothing passes applied to each mesh before the analysis (0: none).",
+        "Taubin's filter alternates a shrinking and an inflating smoothing step, so it removes "
+        "the terracing of meshes built from voxels while keeping the volume almost unchanged. "
+        "With 20 passes, the surface area of particles meshed from their voxels was within "
+        "about 2 % from 30 voxels across and the volume almost unchanged (validation study of "
+        "issue #43); many more passes start to change the volume. The smoothed mesh is only "
+        "analysed: exported STL files keep the mesh as meshed.",
+        references=("taubin1995",)),
     "scan_files": _entry(
         "The scan: a folder of TIFF slices, or one TIFF or .npy file.",
         "A greyscale µCT scan (one image per slice, in the natural order of the file names), "

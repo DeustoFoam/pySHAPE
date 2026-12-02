@@ -20,6 +20,29 @@ python validation/export_crosscheck.py       # pySHAPE side of the comparison wi
 | `invariance` | Rotation, translation, scaling, vertex/face re-indexing and winding reversal of an irregular particle | `results/invariance.csv` |
 | `performance` | Run time against mesh size | `results/performance.csv` |
 
+## Voxel meshing (issue #43)
+
+```bash
+python -m pip install -e ".[voxel,analysis]"
+python validation/voxel_study.py              # about 30 min on 6 processes
+```
+
+[`voxel_study.py`](voxel_study.py) scales each synthetic particle of
+`examples/assets/synthetic/` (sphere, ellipsoid 3:2:1, cuboid 4:2:1, rough
+particle) to 10–100 voxels across (equivalent diameter), with a random rotation
+and sub-voxel offset per repeat (5 repeats), voxelises it exactly (voxel
+centres inside the surface, by ray parity) and meshes it with each method:
+`mask` (the default of `analyze_labels`), `blur`, `grey` (an ideal scan: the
+fraction of each voxel inside the particle, from 4³ samples per voxel),
+`mask` and `grey` followed by Taubin smoothing (10 or 20 passes). Each result
+is compared with that of the original mesh at the same scale.
+
+| Output | Content |
+| --- | --- |
+| `results/voxel_resolution.csv` | One row per particle, size, repeat and method: relative error of volume, surface area, and S, I, L of the PCA box and of the minimum-volume box (`box_*`); absolute error of the Wadell and Krumbein sphericities, convexity and C, F, E; and whether the form class matches |
+| `results/voxel_resolution_summary.csv` | Mean, standard deviation and largest absolute error per particle, size and method |
+| `results/voxel_min_across.json` | Smallest size from which every particle meets the tolerances of `TOLERANCES` (volume 2 %, S, I, L 5 %): the basis of `MIN_VOXELS_ACROSS` |
+
 ## Cross-validation against the original MATLAB SHAPE
 
 1. `python validation/export_crosscheck.py` exports 33 particles (Platonic
