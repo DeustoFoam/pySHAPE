@@ -4,7 +4,10 @@ All notable changes to pySHAPE. Versions follow the tags of the GitHub
 repository; each release is archived on Zenodo (all versions:
 https://doi.org/10.5281/zenodo.24004678).
 
-## Unreleased
+## 0.3.1 (2026-12-02)
+
+Meshing options for µCT grains and their validation study, Taubin smoothing,
+tetrahedral meshes and point clouds as inputs, and the documentation in `docs/`.
 
 ### Added
 - Documentation in `docs/` (#55): the README is now short and the detail moved into
