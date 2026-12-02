@@ -1,1 +1,1 @@
--e .[mesh,analysis,web,dev]
+-e .[mesh,analysis,web,voxel,dev]
