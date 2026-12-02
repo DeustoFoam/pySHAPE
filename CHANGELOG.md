@@ -4,7 +4,10 @@ All notable changes to pySHAPE. Versions follow the tags of the GitHub
 repository; each release is archived on Zenodo (all versions:
 https://doi.org/10.5281/zenodo.24004678).
 
-## Unreleased
+## 0.3.0 (2026-12-02)
+
+Grains of µCT scans and labelled 3D images, from the scan to the descriptors; form
+classes and result charts; the desktop interface removed.
 
 ### Removed
 - The desktop (Tkinter) interface (#12): `pyshape/gui.py`, its helpers

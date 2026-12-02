@@ -11,7 +11,7 @@ It runs on any system: the Windows wheels are downloaded with pip's
 chosen Python (the build fails otherwise).
 
     python tools/portable/build.py                  # latest 3.14.x, wheel built from this checkout
-    python tools/portable/build.py --python 3.13 --wheel dist/pyshape-0.2.2-py3-none-any.whl
+    python tools/portable/build.py --python 3.13 --wheel dist/pyshape-0.3.0-py3-none-any.whl
 """
 from __future__ import annotations
 
