@@ -1,6 +1,6 @@
 """Smoke test of the portable Windows zip (issue #12): unzip, start, analyse a particle.
 
-    python tools/portable/smoke_test.py dist/pySHAPE-0.3.0-windows-python3.14.10.zip
+    python tools/portable/smoke_test.py dist/pySHAPE-0.3.1-windows-python3.14.10.zip
 
 On Windows the zip's ``start.bat`` is started (with ``--no-browser`` and a fixed
 port); ``--command`` replaces it, e.g. to try the test elsewhere with

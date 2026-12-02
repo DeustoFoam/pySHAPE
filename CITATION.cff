@@ -4,7 +4,7 @@ message: >-
   (Angelidakis, Nadimi and Utili, 2021), which pySHAPE extends to Python.
 title: "pySHAPE: SHape Analyser for Particle Engineering. A Python library and browser interface for three-dimensional particle shape characterisation"
 type: software
-version: 0.3.0
+version: 0.3.1
 doi: 10.5281/zenodo.24004678
 identifiers:
   - type: doi
