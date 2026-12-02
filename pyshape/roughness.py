@@ -21,7 +21,7 @@ def sq(z: np.ndarray) -> float:
     Returns
     -------
     float
-        RMS of (z - mean(z)). Matches MATLAB Sq.m behavior (population RMS).
+        RMS of (z - mean(z)). Matches MATLAB Sq.m behaviour (population RMS).
     """
     z, zm = _mean_center(z)
     return float(np.sqrt(np.mean((z - zm) ** 2)))

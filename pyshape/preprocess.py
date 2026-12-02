@@ -30,7 +30,7 @@ CAVITY_MODES = ("fill", "keep")
 def validate_mesh(nodes: ArrayLike, faces: ArrayLike) -> tuple[np.ndarray, np.ndarray]:
     """Normalize a nonempty, finite triangular mesh without mutating inputs.
 
-    MATLAB-style one-based faces are recognized only when their minimum is 1
+    MATLAB-style one-based faces are recognised only when their minimum is 1
     and maximum equals the vertex count, matching the existing low-level API.
     """
     vertices = np.asarray(nodes, dtype=float)

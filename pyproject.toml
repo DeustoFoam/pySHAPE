@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "pyshape"
 dynamic = ["version"]
-description = "Particle geometry, form, and surface roughness analysis (Python port of SHAPE)"
+description = "pySHAPE: SHape Analyser for Particle Engineering. Particle geometry, form and surface roughness analysis; an extension of SHAPE to Python"
 readme = "README.md"
 requires-python = ">=3.12"
 license = {text = "GPL-3.0-only"}

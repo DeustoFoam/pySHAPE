@@ -9,6 +9,8 @@ nav a:hover { border-bottom-color: #bfe1ff; }
 nav a[aria-current=page] { color: white; font-weight: 600; border-bottom-color: #e7a52b; }
 h1 { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; margin: 0; font-size: 1.7rem; }
 .brand-icon { flex: none; }
+h1 small { display: block; margin-left: 3.3rem; font-size: .75rem; font-weight: 400; color: #bfe1ff; }
+h1 small a { color: #bfe1ff; }
 h1 span { font-size: 1rem; font-weight: 400; margin-left: .7rem; }
 h2 { font-size: 1.1rem; margin: 0 0 .8rem; }
 main { max-width: 1500px; display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 1.5rem; margin: auto; padding: 1.5rem; }
