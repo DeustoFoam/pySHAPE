@@ -28,6 +28,11 @@ https://doi.org/10.5281/zenodo.24004678).
   material, grains found, results compared with the exact labels).
   `tools/capture_screenshots.py tutorial` makes the pictures by driving the page and
   prints those values.
+- Descriptor guide (`docs/descriptors.md`, #59): PCA and minimum-volume boxes, the
+  non-unique PCA box of a cube, the Zingg diagram with both classifications, the surface
+  orientation tensor (C, F, E), the meshing of voxels (mask, blur, grey) and the three
+  ellipsoids, in six figures drawn from synthetic particles by `tools/make_figures.py`
+  (needs matplotlib, not a dependency), which also prints every number quoted.
 - Geometric ellipsoid fit, `axes="geometric_ellipsoid"` (Python, `--axes`, the
   Single particle, Batch, Scan and Simplify pages, the HTTP API) and `geometric_ellipsoid(nodes,
   faces)`: S, I, L from the ellipsoid (centre, orientation, three positive semi-axes)
