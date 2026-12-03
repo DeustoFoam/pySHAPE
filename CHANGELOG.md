@@ -126,6 +126,16 @@ https://doi.org/10.5281/zenodo.24004678).
   `pyshape.<name>` still works but emits a `DeprecationWarning` and will be removed
   before 1.0. Results are unchanged.
 
+### Removed
+- The code audit (#78): `tools/audit.py`, its baseline `tools/baseline/`,
+  `tests/test_audit.py` and `docs/audit.md`. The unit tests already assert the results
+  against exact, SHAPE or reference values, and the generated reference pages, checked
+  in CI, show any change to a signature, default, export, command-line option or HTTP
+  route as a diff. New `tests/test_csv_layout.py` pins the rows of a file's CSV and the
+  header of the batch summary, which only the audit checked. `docs/development.md` now
+  holds the "deprecate before removing" rule. Development tooling only: the package
+  and its results are unchanged.
+
 ### Fixed
 - Fitted ellipsoid (algebraic, `axes="fitted_ellipsoid"`): on a coarsely meshed
   cylinder the fitted quadric was an ellipsoid only by rounding, with semi-axes of

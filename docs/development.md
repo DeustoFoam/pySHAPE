@@ -47,8 +47,8 @@ Tests cover the public Python API, existing helpers, STL reading and its fallbac
 mesh preparation and solid unions, cavities (on the synthetic particles in
 `examples/assets/synthetic/`), the principal-dimension methods, unit
 conversion, explicit unavailable metrics, the form classes, the help texts,
-the preview colours, HTTP responses, CSV output, batch analysis, bundled web
-assets, the audit baseline and the numbered examples (each run as a script).
+the preview colours, HTTP responses, CSV output and its layout, batch analysis, bundled web
+assets and the numbered examples (each run as a script).
 `tests/test_charts_js.py` runs the chart code (D10/D50/D90 on known
 distributions, form classes) in headless Chrome, Chromium or Edge. Tests that
 need an optional extra (SciPy, manifold3d, FastAPI, scikit-image) or a browser
@@ -61,22 +61,24 @@ and analyses without UI dependencies.
 
 ### Checking that existing behaviour is preserved
 
-The audit tool compares the code with a recorded baseline: public functions
-and their signatures, CLI options, HTTP routes, and the results of a fixed set
-of reference meshes. It also lists every function with its location and
-whether it is exported, documented, tested or deprecated. See
-[docs/audit.md](audit.md).
+There is no separate baseline: changes to existing behaviour are caught by the
+tests and by the generated reference pages.
 
-```bash
-python tools/audit.py tests   # unit tests + comparison with the baseline
-python tools/audit.py list    # inventory of functions, classes and methods
-```
+- **Results**: the tests assert values against exact answers, SHAPE
+  (`tests/test_shape_parity.py`) or reference values.
+- **Signatures, defaults, exports, command-line options and HTTP routes**: they
+  are written into [python-api.md](python-api.md), [cli.md](cli.md) and
+  [http-endpoints.md](http-endpoints.md) by `tools/make_reference.py`, and CI fails
+  if a page is not current. A changed signature therefore shows up as a diff of
+  these pages in the pull request. `tests/test_exports.py` checks the exported
+  names.
+- **CSV layout**: `tests/test_csv_layout.py` pins the rows of a file's CSV and the
+  header of the batch summary.
 
-CI runs the same check through `tests/test_audit.py`, part of the test suite,
-and fails on any breaking change. If the change is intended (a fixed result, a
-renamed parameter, a name removed from `pyshape.__all__`), run `python tools/audit.py snapshot --yes`,
-say why in `CHANGELOG.md`, and commit `tools/baseline/` in the same pull request,
-so the diff of the baseline shows reviewers exactly what changed.
+A change to any of these that is intended needs a CHANGELOG entry. Deprecate
+before removing: keep the old name or parameter working, make it emit
+`warnings.warn(..., DeprecationWarning, stacklevel=2)`, and say so in its
+docstring and in the CHANGELOG ("Deprecated").
 
 ## Building and publishing
 
@@ -106,13 +108,13 @@ places below; the tests named fail when one is forgotten.
 
 | To add | Change | Checked by |
 | --- | --- | --- |
-| A result key | compute it in `compute_metrics` (`pyshape/analysis.py`); add its help text to `METRICS` in `pyshape/descriptors.py`; run `python tools/make_reference.py` | `tests/test_descriptors.py` (every key has help), `tests/test_docs.py` (the generated page is current), `tools/audit.py` (the baseline changes: `snapshot` only if the change is intended) |
+| A result key | compute it in `compute_metrics` (`pyshape/analysis.py`); add its help text to `METRICS` in `pyshape/descriptors.py`; run `python tools/make_reference.py` | `tests/test_descriptors.py` (every key has help), `tests/test_docs.py` (the generated page is current) |
 | A method for the principal dimensions (`axes`) | the function in `pyshape/bounding.py` or `pyshape/ellipsoid.py`; the method's name in `AXES_METHODS` and the labels in `pyshape/analysis.py`; its text in `AXES_METHODS` of `pyshape/descriptors.py`; the command-line choices follow from the labels | `tests/test_bounding.py`, `tests/test_ellipsoid.py`, `tests/test_descriptors.py` |
 | An input format | the extension in `pyshape/io.py` (`SUPPORTED_EXTENSIONS`) and a reader in `pyshape/io.py` or `pyshape/readers.py`; the browser accepts it through `WEB_EXTENSIONS` in `pyshape/web.py`; the `file` text in `CONTROLS` of `pyshape/descriptors.py` and [formats.md](formats.md) | `tests/test_io.py`, `tests/test_readers.py`, `tests/test_web_formats.py` |
 | A command-line option | `add_argument` in the tool's `main`; run `python tools/make_reference.py` | `tests/test_docs.py` (every option is in [cli.md](cli.md)) |
-| An HTTP endpoint | the route in `pyshape/web.py` or `pyshape/web_scan.py`, with a `summary`; run `python tools/make_reference.py` | `tests/test_docs.py` (every endpoint is in [http-endpoints.md](http-endpoints.md)), `tools/audit.py` |
+| An HTTP endpoint | the route in `pyshape/web.py` or `pyshape/web_scan.py`, with a `summary`; run `python tools/make_reference.py` | `tests/test_docs.py` (every endpoint is in [http-endpoints.md](http-endpoints.md)) |
 | A control or chart of the browser interface | `pyshape/static/` (`app.js`, `batch.js`, `scan.js`, `charts.js`); its help text in `CONTROLS` of `pyshape/descriptors.py`; if the pages look different, rerun `python tools/capture_screenshots.py` (Playwright; `tutorial` also prints the values quoted in [the scan tutorial](tutorial-scan.md)) | `tests/test_web.py`, `tests/test_charts_js.py`, `tests/test_descriptors.py` |
-| A public function | export it in `pyshape/__init__.py` (`__all__`) and give it a docstring; run `python tools/make_reference.py` | `tests/test_docs.py` (every public name is in [python-api.md](python-api.md) and has a description), `tools/audit.py` |
+| A public function | export it in `pyshape/__init__.py` (`__all__`) and give it a docstring; run `python tools/make_reference.py` | `tests/test_docs.py` (every public name is in [python-api.md](python-api.md) and has a description), `tests/test_exports.py` |
 
 Result keys, command-line options and API names are a public interface: renaming or removing
 one is a breaking change and belongs in the [changelog](../CHANGELOG.md).

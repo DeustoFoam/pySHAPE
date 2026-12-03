@@ -33,7 +33,6 @@ below explain how to use it and how it is built.
 | --- | --- |
 | [Architecture](architecture.md) | The layers, the flow from a file or a scan to a result, the modules and the repository layout. |
 | [Development](development.md) | Examples, tests, releases, and where a change goes. |
-| [Code audit](audit.md) | `tools/audit.py` and the baseline. |
 
 The scripts that reproduce the validation are in [`validation/`](../validation/README.md); the
 results are summarised in [Validation](validation.md).
