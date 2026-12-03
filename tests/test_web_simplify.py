@@ -93,6 +93,7 @@ def test_without_correction_and_with_a_limit(client, bumpy_stl):
 def test_several_shells_are_prepared_and_kept(client, tmp_path):
     """Nested shells are filled as in the analysis, so the reduced mesh keeps the
     volume of the analysed solid and is a single closed surface."""
+    pytest.importorskip("manifold3d")  # the shells are united (pyshape[mesh])
     nodes, faces = _bumpy(4)
     path = tmp_path / "nested.stl"
     write_stl(path, np.vstack([nodes, 0.5 * nodes]), np.vstack([faces, faces + len(nodes)]))

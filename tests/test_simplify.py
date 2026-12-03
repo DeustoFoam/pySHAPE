@@ -173,8 +173,8 @@ def _several_shells(kind):
 def test_analysis_keeps_the_properties_of_the_analysed_solid(kind, cavities):
     """The reduction works on the prepared solid, so the kept volume, centroid and
     inertia are those the analysis of the full mesh reports, whatever the shells."""
-    if kind == "overlapping":
-        pytest.importorskip("manifold3d")
+    if kind == "overlapping" or (cavities == "fill" and kind != "flipped faces"):
+        pytest.importorskip("manifold3d")  # several shells united (pyshape[mesh])
     nodes, faces = _several_shells(kind)
     full = analyze_mesh(nodes, faces, cavities=cavities).values
     result = analyze_mesh(nodes, faces, cavities=cavities, decimate=2000)
