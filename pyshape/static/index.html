@@ -71,6 +71,8 @@
         </select>
         <p class="hint">Keep: a shell inside another is a cavity (even-odd rule); mass
           properties then refer to the material, form to the outer surface.</p>
+        <label for="mesh-smoothing" data-help="mesh_smoothing">Smoothing passes of the mesh (Taubin; 0: none)</label>
+        <input id="mesh-smoothing" type="number" min="0" max="1000" step="1" value="0">
         <label class="check" data-help="convex_hull"><input id="convex-hull" type="checkbox"> Analyse the particle's convex hull (not the particle itself)</label>
         <label for="classification" data-help="classification">Form classes (Zingg diagram)</label>
         <select id="classification">

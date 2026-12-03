@@ -12,6 +12,17 @@ https://doi.org/10.5281/zenodo.24004678).
   `pyshape-batch --workers N` (default: all the cores but one). The settings file
   records the number of processes. Sixteen 84 k-face meshes with the minimum-volume
   box: 42.9 s in one process, 11.7 s in four, 8.2 s in eight (16 logical cores).
+- Smoothing field on the Single particle and Batch pages (#44 follow-up): the
+  `smoothing` form field of `/api/analyze` and `/api/export` applies Taubin passes
+  before the analysis; the preview shows the smoothed surface, and the Batch
+  settings file records it.
+
+### Changed
+- The Scan page's **Export the grain meshes (STL)** uses the meshing chosen for the
+  analysis (mask, blurred mask or grey values) instead of always the mask:
+  `export_meshes` takes `meshing`, `blur_sigma`, `scan`, `grey_settings` and
+  `ignored` as `analyze_labels` does, and the `/meshes` endpoint takes `meshing` and
+  `blur_sigma`. Exported files remain unsmoothed.
 
 ## 0.3.1 (2026-12-02)
 

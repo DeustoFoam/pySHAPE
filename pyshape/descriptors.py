@@ -454,8 +454,9 @@ CONTROLS: dict[str, dict[str, object]] = {
         "the terracing of meshes built from voxels while keeping the volume almost unchanged. "
         "With 20 passes, the surface area of particles meshed from their voxels was within "
         "about 2 % from 30 voxels across and the volume almost unchanged (validation study of "
-        "issue #43); many more passes start to change the volume. The smoothed mesh is only "
-        "analysed: exported STL files keep the mesh as meshed.",
+        "issue #43); many more passes start to change the volume. It helps any mesh built "
+        "from voxels or with visible facets, also on the Single particle and Batch pages. The "
+        "smoothed mesh is only analysed: exported STL files keep the mesh as meshed.",
         references=("taubin1995",)),
     "scan_files": _entry(
         "The scan: a folder of TIFF slices, or one TIFF or .npy file.",
@@ -478,8 +479,9 @@ CONTROLS: dict[str, dict[str, object]] = {
         "analysed again on the Single particle and Batch pages."),
     "export_meshes": _entry(
         "Write the mesh of every segmented grain as an STL file, without analysing it.",
-        "The same meshes as the analysis would use (marching cubes on each grain's voxels), "
-        "named after the grain (grain_0001.stl), in the unit of the voxel size and the frame "
+        "The same meshes as the analysis would use, with the meshing chosen in the analysis "
+        "settings (voxel mask, blurred mask or grey values; without the Taubin smoothing, "
+        "which is applied only when analysing), named after the grain (grain_0001.stl), in the unit of the voxel size and the frame "
         "of the segmented region. Grains with fewer voxels than the minimum, and with "
         "“Leave out grains cut by the region border” those touching it, are left out. The "
         "files go to the working folder, or are downloaded as a zip; check them in another "

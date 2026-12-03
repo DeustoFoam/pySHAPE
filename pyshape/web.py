@@ -245,6 +245,9 @@ CLASSIFICATION_DOC = ("Form classes of the Zingg diagram (S/I across, I/L up), r
                       "`form_class`: `angelidakis` (Angelidakis et al. 2022, flatness or "
                       "elongation above 0.2; default) or `zingg` (Zingg 1935, S/I and I/L "
                       "divided at 2/3).")
+SMOOTHING_DOC = ("Taubin smoothing passes applied to the mesh before the analysis (0: none, "
+                 "up to 1000), e.g. about 20 for meshes built from voxels; `preview` shows the "
+                 "smoothed surface.")
 
 API_DESCRIPTION = f"""
 Three-dimensional particle shape analysis: the same results as the pySHAPE Python
@@ -323,6 +326,7 @@ def _glb_external_references(path: Path) -> list[str]:
 def _analyze_upload(
     file: UploadFile, units: str, axes: str = "pca", output_units: str = "m",
     cavities: str = "fill", convex_hull: bool = False, classification: str = "angelidakis",
+    smoothing: int = 0,
 ) -> tuple[AnalysisResult, np.ndarray, np.ndarray]:
     name = (file.filename or "").replace("\\", "/").rsplit("/", 1)[-1]
     # The reader is chosen by the extension (io.load_geometry); every mesh is
@@ -380,6 +384,7 @@ def _analyze_upload(
             result = analyze_mesh(
                 geometry.nodes, geometry.faces, units=units, axes=axes, output_units=output_units,
                 cavities=cavities, convex_hull=convex_hull, classification=classification,
+                smoothing=smoothing,
             )
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
@@ -387,6 +392,10 @@ def _analyze_upload(
             raise HTTPException(503, str(exc)) from exc
         attach_source(result, geometry, name)  # file name, reader and load warnings
         nodes, faces = scale_nodes(geometry.nodes, units)[0], geometry.faces
+        if smoothing:  # show the surface that was analysed
+            from .smoothing import taubin_smooth
+
+            nodes = taubin_smooth(nodes, faces, smoothing)
         if convex_hull:
             nodes, faces = convex_hull_mesh(nodes)
         return result, nodes, faces
@@ -550,12 +559,13 @@ def create_app() -> FastAPI:
         convex_hull: bool = Form(False, description=HULL_DOC),
         classification: str = Form("angelidakis", description=CLASSIFICATION_DOC,
                                    **_choices(FORM_CLASSIFICATIONS)),
+        smoothing: int = Form(0, ge=0, le=1000, description=SMOOTHING_DOC),
     ) -> dict[str, object]:
         """Returns every result of the particle as a record with key, label, group,
         value, unit and, when unavailable, the reason, together with the units and
         method used. The records match `pyshape.analyze_file(...).to_dict()`."""
         result, nodes, faces = _analyze_upload(file, units, axes, output_units, cavities,
-                                               convex_hull, classification)
+                                               convex_hull, classification, smoothing)
         payload = result.to_dict()
         if include_preview:
             payload["preview"] = _preview(nodes, faces, cavities)
@@ -591,11 +601,12 @@ def create_app() -> FastAPI:
         convex_hull: bool = Form(False, description=HULL_DOC),
         classification: str = Form("angelidakis", description=CLASSIFICATION_DOC,
                                    **_choices(FORM_CLASSIFICATIONS)),
+        smoothing: int = Form(0, ge=0, le=1000, description=SMOOTHING_DOC),
     ) -> Response:
         """Returns the selected results as a CSV file (`results.csv`), as written by
         `AnalysisResult.to_csv`. Units use plain ASCII (`mm^2`, `um`)."""
         result, _, _ = _analyze_upload(file, units, axes, output_units, cavities, convex_hull,
-                                       classification)
+                                       classification, smoothing)
         try:
             text = result.to_csv(None if keys is None else keys.split(","))
         except ValueError as exc:

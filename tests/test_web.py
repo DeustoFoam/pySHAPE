@@ -344,3 +344,27 @@ def test_scan_page_names_the_missing_packages(client, monkeypatch):
     detail = response.json()["detail"]
     assert "tifffile" in detail and sys.executable in detail and "-m pip install" in detail
     assert ("scikit-image" in detail) == (importlib.util.find_spec("skimage") is None)
+
+
+def test_smoothing_on_the_single_particle_and_batch_pages(client, tmp_path):
+    """The pages send ``smoothing``: the mesh is smoothed before the analysis and the preview."""
+    pytest.importorskip("skimage")
+    from pyshape.io import write_stl
+    from pyshape.voxel import mesh_label
+
+    z, y, x = np.indices((30, 30, 30)) + 0.5
+    nodes, faces = mesh_label((z - 15.3) ** 2 + (y - 15.1) ** 2 + (x - 14.6) ** 2 <= 100, 1.0)
+    path = tmp_path / "ball.stl"
+    write_stl(path, nodes, faces)
+    files = lambda: {"file": (path.name, path.read_bytes())}  # noqa: E731
+    plain = client.post("/api/analyze", files=files(), data={"include_preview": "true"}).json()
+    smooth = client.post("/api/analyze", files=files(),
+                         data={"smoothing": "20", "include_preview": "true"}).json()
+    value = lambda payload, key: next(m["value"] for m in payload["metrics"] if m["key"] == key)  # noqa: E731
+    assert plain["smoothing"] == 0 and smooth["smoothing"] == 20
+    assert value(smooth, "surface_area") < 0.95 * value(plain, "surface_area")
+    assert smooth["preview"]["triangles"] != plain["preview"]["triangles"]
+    exported = client.post("/api/export", files=files(), data={"smoothing": "20"}).text
+    assert "smoothing,\"Taubin, 20 passes\"" in exported or "smoothing,Taubin, 20 passes" in exported
+    for bad in ("-1", "1001", "x"):
+        assert client.post("/api/analyze", files=files(), data={"smoothing": bad}).status_code == 422

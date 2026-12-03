@@ -13,6 +13,9 @@ let analysisOutput = "same";
 let analysisCavities = "fill";
 let analysisHull = false;
 let analysisClassification = "angelidakis";
+let analysisSmoothing = 0;
+// Taubin passes from the "mesh-smoothing" field: an integer from 0 to 1000.
+const smoothingPasses = () => Math.min(1000, Math.max(0, Math.round(Number($("mesh-smoothing").value) || 0)));
 // Same names as pyshape.form.FORM_CLASSIFICATIONS (checked by the tests).
 const CLASSIFICATION_NAMES = { angelidakis: "Angelidakis et al. 2022", zingg: "Zingg 1935" };
 let zingg = null;  // the Zingg diagram of the particle (charts.js), after an analysis
@@ -135,6 +138,8 @@ $("analyze-form").addEventListener("submit", async (event) => {
   const classification = $("classification").value;
   data.append("classification", classification);
   data.append("output_units", outputUnits);
+  const smoothing = smoothingPasses();
+  data.append("smoothing", String(smoothing));
   data.append("include_preview", "true");
   try {
     const result = await (await post("/api/analyze", data)).json();
@@ -148,12 +153,14 @@ $("analyze-form").addEventListener("submit", async (event) => {
     analysisCavities = cavities;
     analysisHull = convexHull;
     analysisClassification = classification;
+    analysisSmoothing = smoothing;
     zoom = 1;
     const unitNames = { m: "m", mm: "mm", um: "µm", cm: "cm", inch: "in" };
     const out = unitNames[result.output_units];
     $("metadata").textContent = `${result.source_name} | Input: ${result.input_units}`
       + (out ? ` | Output: ${result.output_units}` : "")
-      + ` | Axes: ${(AXES_NAMES[result.axes_method] || result.axes_method)}${result.convex_hull ? " | Convex hull analysed" : ""}. `
+      + ` | Axes: ${(AXES_NAMES[result.axes_method] || result.axes_method)}${result.convex_hull ? " | Convex hull analysed" : ""}`
+      + `${result.smoothing ? ` | Taubin smoothing: ${result.smoothing} passes` : ""}. `
       + (out ? `Results in ${out} (area: ${out}², volume: ${out}³, inertia: ${out}⁵).`
              : "Results use the input units of the file.");
     $("preview-info").textContent = `Showing ${result.preview.shown_faces} of ${result.preview.total_faces} faces. `
@@ -199,6 +206,7 @@ $("download").addEventListener("click", async () => {
   data.append("cavities", analysisCavities);
   data.append("convex_hull", String(analysisHull));
   data.append("classification", analysisClassification);
+  data.append("smoothing", String(analysisSmoothing));
   data.append("output_units", analysisOutput);
   data.append("keys", keys.join(","));
   setBusy(true);
