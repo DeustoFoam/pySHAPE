@@ -1,7 +1,9 @@
 """Simplify page of the browser interface: mesh reduction with a comparison (issue #48).
 
-``POST /api/simplify`` reduces an uploaded mesh with :func:`pyshape.simplify_mesh`,
-optionally keeping its volume, centroid and inertia exactly, analyses the full
+``POST /api/simplify`` prepares an uploaded mesh as the analysis does (shells
+oriented, overlapping or nested shells united), reduces it with
+:func:`pyshape.simplify_mesh`, optionally keeping its volume, centroid and
+inertia exactly, analyses the full
 and the reduced mesh with the same settings and returns both results, the
 difference of every descriptor, previews of both meshes and, on request, the
 reduced mesh as a binary STL file (base64). The page sends the files one by
@@ -23,7 +25,7 @@ from . import __version__
 from .analysis import AXES_LABELS, OUTPUT_UNITS, UNIT_SCALES, analyze_mesh, attach_source
 from .form import FORM_CLASSIFICATIONS
 from .io import write_stl
-from .preprocess import validate_mesh
+from .preprocess import prepare_solid, validate_mesh
 from .simplify import MIN_FACES, PRESERVABLE, check_preserve, simplify_mesh
 
 #: Largest target accepted by the page (more faces than that is not a reduction
@@ -171,7 +173,12 @@ def make_router(read_upload, preview, docs: dict) -> APIRouter:
             original = analyze_mesh(nodes, faces, units=units, axes=axes,
                                     output_units=output_units, classification=classification)
             start = time.perf_counter()
-            out = simplify_mesh(nodes, faces, target_faces, preserve=names, max_error=max_error)
+            # Reduce the solid that the analysis sees (shells oriented, overlapping or
+            # nested shells united as with cavities="fill"), so that the kept
+            # properties are those of the full mesh's results.
+            solid = prepare_solid(nodes, faces, cavities="fill")
+            out = simplify_mesh(solid.nodes, solid.faces, target_faces, preserve=names,
+                                max_error=max_error)
             seconds = time.perf_counter() - start
             reduced = analyze_mesh(out.nodes, out.faces, units=units, axes=axes,
                                    output_units=output_units, classification=classification)
@@ -182,7 +189,7 @@ def make_router(read_upload, preview, docs: dict) -> APIRouter:
         attach_source(original, geometry, name)
         attach_source(reduced, geometry, name)
         payload = {
-            "pyshape_version": __version__, "source_name": name, "faces_before": out.faces_before,
+            "pyshape_version": __version__, "source_name": name, "faces_before": len(faces),
             "faces_after": out.faces_after, "target_faces": target_faces,
             "rounds": out.rounds, "max_collapse_error": out.max_collapse_error,
             "max_error": max_error, "preserve": list(names), "preserved": list(out.preserved),

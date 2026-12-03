@@ -667,9 +667,13 @@ def analyze_mesh(
     decimate = check_decimate(decimate)
     decimated_from = 0
     if decimate and len(indices) > decimate:
+        from .preprocess import prepare_solid
         from .simplify import simplify_mesh
 
-        reduced = simplify_mesh(vertices, indices, decimate,
+        # Reduce the solid that is analysed (shells oriented, united or nested
+        # as `cavities` says), so that its volume, centroid and inertia are kept.
+        solid = prepare_solid(vertices, indices, cavities=cavities)
+        reduced = simplify_mesh(solid.nodes, solid.faces, decimate,
                                 preserve=("volume", "centroid", "inertia"))
         decimated_from = len(indices)
         vertices, indices = reduced.nodes, reduced.faces

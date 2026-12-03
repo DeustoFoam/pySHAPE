@@ -27,13 +27,16 @@ https://doi.org/10.5281/zenodo.24004678).
   is not applied, and `correction_note` says why. `max_error` refuses collapses whose
   RMS distance to the original planes exceeds it. `decimate=N` in the analysis now keeps
   the volume, centroid and inertia (recorded as `decimation_kept` and in the CSV
-  `decimation` row). `validation/simplify_study.py` measures the descriptors against
+  `decimation` row); the mesh is prepared (shells oriented, united or nested as
+  `cavities` says) before it is reduced, so that these are the properties of the
+  analysed solid also for meshes with several shells. `validation/simplify_study.py` measures the descriptors against
   the face count: the volume within 1 % and S, I, L within 2 % down to 1000 faces
   without the correction and 500 with it (`validation/results/simplify_faces.csv`,
   `simplify_min_faces.json`).
 - Simplify page of the browser interface (#48, step 3, `/simplify`) and
   `POST /api/simplify`: reduce a folder of meshes (optionally with subfolders) or
-  several files, keep volume, centroid and inertia,
+  several files (each prepared as for the analysis, so shells are oriented and
+  overlapping or nested shells united), keep volume, centroid and inertia,
   limit the surface error, compare every result of the full and the reduced mesh, see
   both meshes side by side, and download the reduced meshes (STL) with a summary, the
   comparison and the settings in a zip.

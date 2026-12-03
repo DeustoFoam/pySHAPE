@@ -153,6 +153,41 @@ def test_analyze_mesh_reduces_warns_and_records():
     assert analyze_mesh(nodes, faces).decimate == 0
 
 
+def _several_shells(kind):
+    """A bumpy particle with a second shell: a cavity (wound either way), an
+    overlapping particle, or every third face turned."""
+    nodes, faces = _bumpy(4)
+    if kind == "flipped faces":
+        faces = faces.copy()
+        faces[::3] = faces[::3, ::-1]
+        return nodes, faces
+    second = {"cavity outward": 0.5 * nodes, "cavity inward": 0.5 * nodes,
+              "overlapping": nodes + [1.5, 0.0, 0.0]}[kind]
+    second_faces = faces[:, ::-1] if kind == "cavity inward" else faces
+    return np.vstack([nodes, second]), np.vstack([faces, second_faces + len(nodes)])
+
+
+@pytest.mark.parametrize("cavities", ["fill", "keep"])
+@pytest.mark.parametrize("kind", ["cavity outward", "cavity inward", "overlapping",
+                                  "flipped faces"])
+def test_analysis_keeps_the_properties_of_the_analysed_solid(kind, cavities):
+    """The reduction works on the prepared solid, so the kept volume, centroid and
+    inertia are those the analysis of the full mesh reports, whatever the shells."""
+    if kind == "overlapping":
+        pytest.importorskip("manifold3d")
+    nodes, faces = _several_shells(kind)
+    full = analyze_mesh(nodes, faces, cavities=cavities).values
+    result = analyze_mesh(nodes, faces, cavities=cavities, decimate=2000)
+    assert result.decimation_kept == ["volume", "centroid", "inertia"]
+    reduced = result.values
+    size = full["volume"] ** (1 / 3)
+    assert reduced["volume"] == pytest.approx(full["volume"], rel=1e-9)
+    for axis in "xyz":
+        assert abs(reduced[f"centroid_{axis}"] - full[f"centroid_{axis}"]) < 1e-9 * size
+    for moment in ("inertia_I1", "inertia_I2", "inertia_I3"):
+        assert reduced[moment] == pytest.approx(full[moment], rel=1e-9)
+
+
 @pytest.mark.parametrize("bad", [1, -1, 3, 2.0, True])
 def test_decimate_must_be_zero_or_a_face_count(bad):
     with pytest.raises(ValueError, match="decimate"):

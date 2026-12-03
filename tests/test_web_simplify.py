@@ -90,6 +90,26 @@ def test_without_correction_and_with_a_limit(client, bumpy_stl):
     assert limited["preserved"] == ["volume"]
 
 
+def test_several_shells_are_prepared_and_kept(client, tmp_path):
+    """Nested shells are filled as in the analysis, so the reduced mesh keeps the
+    volume of the analysed solid and is a single closed surface."""
+    nodes, faces = _bumpy(4)
+    path = tmp_path / "nested.stl"
+    write_stl(path, np.vstack([nodes, 0.5 * nodes]), np.vstack([faces, faces + len(nodes)]))
+    payload = _post(client, path, target_faces=1000, include_stl="true").json()
+    assert payload["faces_before"] == 2 * len(faces)
+    assert payload["preserved"] == ["volume", "centroid", "inertia"]
+    rows = {row["key"]: row for row in payload["comparison"]}
+    assert abs(rows["volume"]["relative"]) < 1e-9
+    assert abs(rows["inertia_I1"]["relative"]) < 1e-9
+    back = tmp_path / "back.stl"
+    back.write_bytes(base64.b64decode(payload["stl_base64"]))
+    reduced = load_geometry(back)
+    assert len(reduced.faces) == payload["faces_after"] <= 1000
+    # The inner shell (ellipsoidal radius about 0.5; the outer one about 1) is gone.
+    assert np.linalg.norm(reduced.nodes / [3.0, 2.0, 1.0], axis=1).min() > 0.75
+
+
 @pytest.mark.parametrize("data", [{"target_faces": 3}, {"target_faces": 100, "preserve": "mass"},
                                   {"target_faces": 100, "max_error": -1},
                                   {"target_faces": 100, "units": "furlong"}, {}])

@@ -702,7 +702,9 @@ CONTROLS: dict[str, dict[str, object]] = {
         "sphere, volume and inertia change together and are matched to about 1e-5. If the "
         "reduction changed the shape too much (the correction would move the surface by more "
         "than 5 % of the particle size or leave more than 1e-4), the mesh is left uncorrected "
-        "and the table says why. The surface area is not corrected."),
+        "and the table says why. The surface area is not corrected. Before the reduction "
+        "the mesh is prepared as for the analysis (shells oriented, overlapping or nested "
+        "shells united), so the reduced mesh has a single surface for each solid part."),
     "max_error": _entry(
         "Largest error allowed for a collapse, in the units of the file.",
         "The error of a collapse is the root mean square distance, weighted by area, from the "

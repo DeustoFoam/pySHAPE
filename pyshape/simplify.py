@@ -149,7 +149,11 @@ def simplify_mesh(nodes: ArrayLike, faces: ArrayLike, target_faces: int, *,
     inertia tensor about the centroid, so the principal moments and axes).
     They are matched after the reduction by :func:`match_properties`, which
     moves the vertices slightly along the surface normals. A closed mesh is
-    needed; if the correction fails, the uncorrected mesh is returned and
+    needed, and the properties are those of the mesh as given: a mesh with
+    several shells (nested, overlapping, or wound inconsistently) should first
+    be prepared with :func:`pyshape.prepare_solid`, as ``analyze_mesh`` and the
+    Simplify page do, so that they are those of the analysed solid. If the
+    correction fails, the uncorrected mesh is returned and
     ``correction_note`` says why.
     """
     points = np.array(nodes, dtype=float)
