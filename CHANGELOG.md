@@ -22,6 +22,12 @@ https://doi.org/10.5281/zenodo.24004678).
   voxel study drawn by `validation/plot_voxel_resolution.py` (needs matplotlib). The
   table of the voxel study moved from `docs/scans.md` to the validation page, so its
   numbers are in one place.
+- Scan tutorial (`docs/tutorial-scan.md`, #59): the synthetic scan of
+  `examples/assets/synthetic_scan/` on the Scan page, from loading the slices to the
+  charts, with one picture per step and the values the page shows (grey values of each
+  material, grains found, results compared with the exact labels).
+  `tools/capture_screenshots.py tutorial` makes the pictures by driving the page and
+  prints those values.
 - Geometric ellipsoid fit, `axes="geometric_ellipsoid"` (Python, `--axes`, the
   Single particle, Batch, Scan and Simplify pages, the HTTP API) and `geometric_ellipsoid(nodes,
   faces)`: S, I, L from the ellipsoid (centre, orientation, three positive semi-axes)

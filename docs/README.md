@@ -10,6 +10,7 @@ below explain how to use it and how it is built.
 | [Analysing particles](analysis.md) | One file, a folder (batch), arrays, and the analysed surface. |
 | [Input formats](formats.md) | STL, other mesh formats, tetrahedral meshes and point clouds. |
 | [Open meshes and `pyshape-repair`](open-meshes.md) | The diagnosis of gaps and holes, and the repair command. |
+| [Tutorial: a µCT scan, step by step](tutorial-scan.md) | The synthetic scan on the Scan page, from the slices to the form classes, one picture per step. |
 | [µCT scans and labelled images](scans.md) | Segmentation of a scan, grains, the Scan page and `pyshape-voxel`. |
 | [Input and result contract](results.md) | Units, the input conditions, what each output file contains. |
 | [Browser interface and HTTP API](http-api.md) | The local server, its pages and how to call it from other programs. |

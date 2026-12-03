@@ -7,7 +7,9 @@ synthetic particles and the synthetic scan in examples/assets/ only.
 
 Starts a local pySHAPE server on port 8767, drives the four pages in a headless browser
 and writes web-single.png, web-batch.png, web-scan.png, web-scan-charts.png and
-web-simplify.png.
+web-simplify.png. ``tutorial`` writes the steps of docs/tutorial-scan.md
+(tutorial-scan-1-load.png ... tutorial-scan-8-charts.png) and prints the texts the page
+shows at each step, from which the numbers of the tutorial are taken.
 """
 from __future__ import annotations
 
@@ -148,7 +150,150 @@ def simplify(browser):
         raise RuntimeError("; ".join(errors))
 
 
-STEPS = {"single": single, "batch": batch, "scan": scan, "simplify": simplify}
+def _box(page, selector):
+    box = page.locator(selector).first.bounding_box()
+    scroll = page.evaluate("[window.scrollX, window.scrollY]")
+    return box["x"] + scroll[0], box["y"] + scroll[1], box["width"], box["height"]
+
+
+def crop(page, name, *selectors, until=None, pad=8):
+    """Screenshot of the union of the elements (or from the first one down to ``until``)."""
+    boxes = [_box(page, s) for s in selectors]
+    left = min(b[0] for b in boxes) - pad
+    top = min(b[1] for b in boxes) - pad
+    right = max(b[0] + b[2] for b in boxes) + pad
+    bottom = (_box(page, until)[1] - 2) if until else max(b[1] + b[3] for b in boxes) + pad
+    page.screenshot(path=str(OUT / name), full_page=True,
+                    clip={"x": max(left, 0), "y": max(top, 0), "width": right - left,
+                          "height": bottom - top})
+
+
+def step_heading(number):
+    return f"#scan-form h2:text-matches('^{number}\\\\.')"
+
+
+def on_section(page, a, b):
+    """Viewport point of voxel (row a, column b) of the preview section."""
+    page.locator("#section").scroll_into_view_if_needed()
+    return page.evaluate("""([a, b]) => {
+        const box = document.getElementById("section").getBoundingClientRect();
+        return [box.left + (b / section.step + 0.5) * box.width / section.w,
+                box.top + (a / section.step + 0.5) * box.height / section.h];
+    }""", [a, b])
+
+
+def text(page, selector):
+    return " ".join(page.locator(selector).inner_text().split())
+
+
+def tutorial(browser):
+    """docs/tutorial-scan.md: the synthetic scan, step by step."""
+    page = browser.new_page(viewport={"width": 1400, "height": 1150}, device_scale_factor=1.25,
+                            locale="en-US")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    show = lambda label, value: print(f"[{label}] {value}")  # noqa: E731
+    page.goto(BASE + "/scan")
+    # 1. Load: the folder of slices.
+    page.set_input_files("#folder", str(ASSETS / "synthetic_scan" / "scan_slices"))
+    page.click("#load")
+    page.wait_for_function("document.getElementById('status').textContent.startsWith('Greyscale scan')",
+                           timeout=120_000)
+    page.select_option("#axis", "x")  # every object of the synthetic scan is centred at x = 40
+    set_value(page, "#position-number", 40)
+    page.wait_for_timeout(800)
+    show("load status", text(page, "#status"))
+    show("suggested class", page.evaluate("JSON.stringify(classes)"))
+    show("display range", [page.input_value("#window-low"), page.input_value("#window-high")])
+    crop(page, "tutorial-scan-1-load.png", step_heading(1), "#status", until=step_heading(2))
+    # 2. Voxel size.
+    set_value(page, "#voxel-xy", 6.2)
+    page.select_option("#units", "um")
+    show("voxel notes", text(page, "#voxel-notes") or "(none)")
+    crop(page, "tutorial-scan-2-voxel-size.png", step_heading(2), until="#classes-step")
+    # 3. Classes: read the grey values on the image, then set the classes.
+    page.select_option("#pick", "off")
+    for name, (z, y) in {"pore": (40, 50), "light grain 2": (52, 30),
+                         "heavy grain 3": (55, 65), "oxide 4": (20, 70)}.items():
+        x, y_ = on_section(page, z, y)
+        page.mouse.click(x, y_)
+        page.wait_for_timeout(200)
+        show(f"area on {name}", text(page, "#status"))
+    page.evaluate("""() => {
+        classes = [
+          { name: "light", low: 17501, high: 32000, role: "particle" },
+          { name: "heavy", low: 32001, high: 50000, role: "particle" },
+          { name: "oxide", low: 50001, high: null, role: "ignore" },
+          { name: "wall", low: 13000, high: 17000, role: "ignore" }];
+        active = 0; renderClasses(); changed();
+    }""")
+    page.wait_for_timeout(800)
+    page.mouse.move(*on_section(page, 52, 30))  # the readout names the class under the pointer
+    page.wait_for_timeout(300)
+    show("readout with classes", text(page, "#readout"))
+    crop(page, "tutorial-scan-3-classes.png", "#classes-step", "#section", "#histogram",
+         ".legend")
+    # 4. Segmentation (whole volume).
+    set_value(page, "#min-region", 27)
+    set_value(page, "#h", 2)
+    set_value(page, "#seg-min-voxels", 50)
+    show("region", text(page, "#region-size"))
+    page.click("#segment")
+    page.wait_for_function("/grains in .* s/.test(document.getElementById('status').textContent)",
+                           timeout=300_000)
+    page.wait_for_timeout(1000)
+    show("segmentation status", text(page, "#status"))
+    crop(page, "tutorial-scan-4-segment.png", "#segment-step", "#status", until=step_heading(6))
+    # 5. Check on the preview: grain outlines, and the readout over each grain.
+    page.check("#show-grains")
+    page.wait_for_timeout(800)
+    for name, (z, y) in {"grain 1": (25, 30), "grain 2": (52, 30), "grain 3": (55, 65),
+                         "oxide": (20, 70)}.items():
+        x, y_ = on_section(page, z, y)
+        page.mouse.move(x, y_)
+        page.wait_for_timeout(200)
+        show(f"readout over {name}", text(page, "#readout"))
+    x, y_ = on_section(page, 52, 30)
+    page.mouse.move(x, y_)
+    page.wait_for_timeout(300)
+    crop(page, "tutorial-scan-5-check.png", "#preview-heading", "#section", "#readout")
+    # 6. Meshing.
+    page.select_option("#meshing", "grey")
+    crop(page, "tutorial-scan-6-meshing.png", step_heading(6), until=step_heading(7))
+    # 7. Analysis.
+    page.select_option("#axes", "min_volume")
+    if page.locator("#save-folder").is_visible():  # only browsers that can write to a folder
+        page.uncheck("#save-folder")
+    page.click("#analyse")
+    page.wait_for_function("document.querySelectorAll('#results tr').length > 1 && "
+                           "!/Analysing|Meshing/.test(document.getElementById('status').textContent)",
+                           timeout=300_000)
+    page.wait_for_timeout(800)
+    show("analysis status", text(page, "#status"))
+    show("metadata", text(page, "#metadata"))
+    show("results header", text(page, "#result-panel-table thead"))
+    for row in page.locator("#results tr").all():
+        show("results row", " | ".join(" ".join(c.split()) for c in row.locator("td, th").all_inner_texts()))
+    page.evaluate("window.scrollTo(0, 0)")
+    crop(page, "tutorial-scan-7-analysis.png", "#results-heading", "#result-panel-table")
+    # 8. Charts: histogram of the equivalent diameter (the Zingg diagram is web-scan-charts.png).
+    page.click("#result-tab-histogram")
+    page.select_option("#result-metric", label="Equivalent diameter (sphere of equal volume) (µm)")
+    page.wait_for_timeout(800)
+    show("histogram readout", text(page, "#result-histogram-readout"))
+    show("histogram stats", text(page, "#result-histogram-stats"))
+    show("cumulative readout", text(page, "#result-cumulative-readout"))
+    crop(page, "tutorial-scan-8-charts.png", "#result-tabs", "#result-panel-histogram")
+    page.click("#result-tab-zingg")
+    page.wait_for_timeout(800)
+    show("zingg stats", text(page, "#result-zingg-stats"))
+    page.close()
+    if errors:
+        raise RuntimeError("; ".join(errors))
+
+
+STEPS = {"single": single, "batch": batch, "scan": scan, "simplify": simplify,
+         "tutorial": tutorial}
 
 with sync_playwright() as p:
     browser = launch(p)

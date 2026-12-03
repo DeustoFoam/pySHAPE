@@ -23,6 +23,9 @@ noise of standard deviation 1 500.
 
 ## Try it
 
+The [scan tutorial](../../../docs/tutorial-scan.md) goes through these steps on the Scan
+page, with a picture of each.
+
 On the Scan page, choose the `scan_slices` folder, give a voxel size (for
 example 6.2 µm, the voxel size of the dataset below) and define the classes
 `light` 17 501–32 000 and `heavy` 32 001–50 000 (particle), `oxide` 50 001–max

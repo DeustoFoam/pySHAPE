@@ -173,7 +173,7 @@ The [documentation](docs/README.md) is in the `docs/` folder:
 | analyse a file, a folder or arrays | [Analysing particles](docs/analysis.md) |
 | use a tetrahedral mesh, a point cloud or another format | [Input formats](docs/formats.md) |
 | check or close the gaps of an open mesh | [Open meshes and `pyshape-repair`](docs/open-meshes.md) |
-| analyse the grains of a µCT scan or a labelled image | [µCT scans](docs/scans.md) |
+| analyse the grains of a µCT scan or a labelled image | [µCT scans](docs/scans.md), and the step-by-step [tutorial](docs/tutorial-scan.md) |
 | know the units, the inputs and what each output file contains | [Input and result contract](docs/results.md) |
 | use the browser interface or call the HTTP API | [Browser interface and HTTP API](docs/http-api.md) |
 | look up a result, a function, a command-line option or an endpoint | [Result keys](docs/result-keys.md), [Python API](docs/python-api.md), [Command-line tools](docs/cli.md), [HTTP endpoints](docs/http-endpoints.md) |

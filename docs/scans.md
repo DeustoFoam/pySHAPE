@@ -16,7 +16,8 @@ previewed in sections (true to scale), the particle classes are chosen on the im
 the histogram of grey values, the segmentation is checked on the preview with the grain
 outlines, and then every grain is analysed. The picture shows the synthetic scan of
 `examples/assets/synthetic_scan/` after segmentation: three grains found, the dense
-inclusion and the container wall left out.
+inclusion and the container wall left out. The [tutorial](tutorial-scan.md) goes
+through the same scan step by step.
 
 ![The Scan page after segmenting the synthetic scan: preview with a grain outlined and the classes overlaid, next to the first steps of the settings (scan, voxel size, grey-level classes)](images/web-scan.png)
 
