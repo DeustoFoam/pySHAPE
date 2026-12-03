@@ -4,6 +4,12 @@ All notable changes to pySHAPE. Versions follow the tags of the GitHub
 repository; each release is archived on Zenodo (all versions:
 https://doi.org/10.5281/zenodo.24004678).
 
+## Unreleased
+
+### Fixed
+- Reading `.3mf` files failed with "No module named 'lxml'" because the `mesh` and `web`
+  extras did not install `lxml`, which trimesh needs for 3MF.
+
 ## 0.4.0 (2026-12-03)
 
 Mesh reduction with exact volume, centroid and inertia, a geometric ellipsoid fit,

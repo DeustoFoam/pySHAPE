@@ -30,9 +30,9 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-mesh = ["trimesh>=5.0", "manifold3d>=3"]
+mesh = ["trimesh>=5.0", "manifold3d>=3", "lxml"]
 analysis = ["scipy>=1.7"]
-web = ["fastapi>=0.100", "uvicorn>=0.23", "python-multipart>=0.0.18", "trimesh>=5.0", "manifold3d>=3"]
+web = ["fastapi>=0.100", "uvicorn>=0.23", "python-multipart>=0.0.18", "trimesh>=5.0", "manifold3d>=3", "lxml"]
 voxel = ["scikit-image>=0.21", "tifffile>=2023.1", "scipy>=1.7"]
 dev = ["pytest>=7", "httpx>=0.24", "build>=1", "networkx>=3"]
 

@@ -121,7 +121,7 @@ usually keeps its buffers in separate files (export `.glb`), a `.glb` that
 refers to external buffers or images is rejected, and OBJ or DAE
 references to materials and textures are not available. Formats other than STL
 need trimesh (`pyshape[mesh]`, included in `pyshape[web]`); without it the
-server answers 503. DAE files also need `pycollada` (`pip install pycollada`),
+server answers 503. 3MF files also need `lxml`, which the `mesh` and `web` extras install. DAE files also need `pycollada` (`pip install pycollada`),
 which no pySHAPE extra installs. Uploads use temporary files that are removed after each request; no server-side
 analysis sessions are retained. CSV export resubmits and analyses the file.
 Browser downloads follow the browser's save/duplicate-filename behaviour rather
