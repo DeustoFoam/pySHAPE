@@ -1123,7 +1123,8 @@ $("export-meshes").addEventListener("click", async () => {
     }
   }
   const body = { voxel_size: size, units: $("units").value, source: sourceLabel,
-    min_voxels: Number($("seg-min-voxels").value) || 1, exclude_border: $("exclude-border").checked };
+    min_voxels: Number($("seg-min-voxels").value) || 1, exclude_border: $("exclude-border").checked,
+    meshing: $("meshing").value };
   setBusy(true);
   meshes = [];  // the server replaces the meshes of an earlier analysis
   for (const a of document.querySelectorAll("#results a[download$='.stl']")) a.remove();

@@ -176,3 +176,28 @@ def test_size_thresholds_come_from_the_validation_study():
     study = json.loads(path.read_text(encoding="utf-8"))
     for meshing, size in MIN_VOXELS_ACROSS_BY_MESHING.items():
         assert study[meshing]["min_voxels_across"] == size, meshing
+
+
+def test_export_meshes_with_the_meshing_of_the_analysis(tmp_path):
+    from pyshape.voxel import export_meshes
+
+    volume = scan()
+    seg = segment_volume(volume, CLASSES, smooth_sigma=1.0, min_region=27, split="watershed",
+                         h=2, min_voxels=50)
+    for meshing, options in (("mask", {}), ("blur", {"blur_sigma": 0.7}),
+                             ("grey", {"scan": volume})):
+        analyze_labels(seg, 1.0, meshing=meshing, stl_dir=tmp_path / f"analysed_{meshing}",
+                       smoothing=5, **options)
+        records = export_meshes(seg, 1.0, tmp_path / f"exported_{meshing}", meshing=meshing,
+                                **options)
+        names = [r["stl"] for r in records if r["stl"]]
+        assert len(names) == 3
+        for name in names:  # the analysis writes its STL files unsmoothed, as meshed
+            assert ((tmp_path / f"exported_{meshing}" / name).read_bytes()
+                    == (tmp_path / f"analysed_{meshing}" / name).read_bytes())
+    assert ((tmp_path / "exported_grey" / names[0]).read_bytes()
+            != (tmp_path / "exported_mask" / names[0]).read_bytes())
+    with pytest.raises(ValueError, match="greyscale scan"):
+        export_meshes(seg, 1.0, tmp_path / "x", meshing="grey")
+    with pytest.raises(ValueError, match="Unknown meshing"):
+        export_meshes(seg, 1.0, tmp_path / "x", meshing="smooth")

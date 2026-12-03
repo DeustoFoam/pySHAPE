@@ -17,6 +17,17 @@ https://doi.org/10.5281/zenodo.24004678).
   records `decimate` and `decimated_from`, the CSV a `decimation` row, and a warning
   says that the area-based descriptors depend on the face count. Measured: 600 068 →
   10 000 faces in about 8 s, 84 360 → 5 000 in about 1 s (one process).
+- Smoothing field on the Single particle and Batch pages (#44 follow-up): the
+  `smoothing` form field of `/api/analyze` and `/api/export` applies Taubin passes
+  before the analysis; the preview shows the smoothed surface, and the Batch
+  settings file records it.
+
+### Changed
+- The Scan page's **Export the grain meshes (STL)** uses the meshing chosen for the
+  analysis (mask, blurred mask or grey values) instead of always the mask:
+  `export_meshes` takes `meshing`, `blur_sigma`, `scan`, `grey_settings` and
+  `ignored` as `analyze_labels` does, and the `/meshes` endpoint takes `meshing` and
+  `blur_sigma`. Exported files remain unsmoothed.
 
 ## 0.3.1 (2026-12-02)
 
