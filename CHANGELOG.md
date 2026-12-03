@@ -14,6 +14,14 @@ https://doi.org/10.5281/zenodo.24004678).
   "docs" CI job on Python 3.12. A pull-request template (docs, reference pages,
   changelog), a bug-report template and `CONTRIBUTING.md`. The README lists its former
   sections with their old anchors, so links to them land on a pointer to the new page.
+- Documentation (#59): `docs/troubleshooting.md` (installation with
+  `externally-managed-environment`, commands not on PATH, Python 3.15 without
+  `manifold3d`, `UnicodeEncodeError` on Windows, open meshes, memory of large scans)
+  and `docs/validation.md`, which summarises the validation (exact solutions, the
+  comparison with SHAPE, voxel meshing, mesh reduction) with a convergence plot of the
+  voxel study drawn by `validation/plot_voxel_resolution.py` (needs matplotlib). The
+  table of the voxel study moved from `docs/scans.md` to the validation page, so its
+  numbers are in one place.
 - Geometric ellipsoid fit, `axes="geometric_ellipsoid"` (Python, `--axes`, the
   Single particle, Batch, Scan and Simplify pages, the HTTP API) and `geometric_ellipsoid(nodes,
   faces)`: S, I, L from the ellipsoid (centre, orientation, three positive semi-axes)

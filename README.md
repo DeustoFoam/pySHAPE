@@ -131,7 +131,7 @@ The install also creates the shortcuts `pyshape-web` and
 warns that its `Scripts` folder "is not on PATH", either add that folder to
 PATH or keep using the `python -m` commands above. If a package of the `web`
 extra is missing, the command names it and gives the line that installs it
-into the Python that ran it.
+into the Python that ran it. Other problems: [Troubleshooting](docs/troubleshooting.md).
 
 **Without installing Python (Windows).** Each [release](https://github.com/DeustoFoam/pySHAPE/releases)
 has a portable zip, `pySHAPE-<version>-windows-python<version>.zip` (about
@@ -196,7 +196,9 @@ The package also implements descriptors and methods reported by Wadell (1932), K
 The [validation/](validation/) folder reproduces the verification of pySHAPE
 against exact solutions (Platonic solids, ellipsoids, the torus of Table 3 of the
 SHAPE paper, multi-sphere unions) and against the original MATLAB SHAPE on the
-same meshes. See [validation/README.md](validation/README.md).
+same meshes, and measures the accuracy of voxel meshing and mesh reduction. The
+results are summarised in [docs/validation.md](docs/validation.md); the scripts
+are described in [validation/README.md](validation/README.md).
 
 ## Licence
 
