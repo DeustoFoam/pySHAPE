@@ -25,7 +25,12 @@ The pages share one layout: the settings on the
 left, then (beside them) the preview, if any, and a **Results** section with
 the download button in its heading and the results in tabs (Table first). The
 **Scan (µCT)** page is described in [scans.md](scans.md#from-ct-to-pyshape-scans-and-labelled-images). The other two
-pages:
+pages. On every page the settings are grouped in the order of the work: the
+input, the surface (nested shells; on the Scan page the segmentation and the
+meshing come first), the measurement (principal dimensions, form classes) and
+the output (units, CSV files). Settings that are rarely changed, the Taubin
+smoothing of the mesh and analysing the convex hull instead of the particle,
+are under **More options**.
 
 - **Single particle** (`/`): upload a mesh file, choose input and output
   units, the principal-dimensions method, the treatment of nested shells,

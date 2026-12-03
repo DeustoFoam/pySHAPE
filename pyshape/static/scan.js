@@ -82,7 +82,7 @@ $("folder").addEventListener("change", () => folderChosen([...$("folder").files]
 function classicFolderInput(message) {
   $("folder").hidden = false;
   status(`${message} You can also choose the folder with the field below the button; the `
-    + "working folder is then picked with Change… in step 6.", true);
+    + "working folder is then picked with Change… in step 8.", true);
   console.error("showDirectoryPicker:", message);
 }
 
@@ -1139,7 +1139,7 @@ $("export-meshes").addEventListener("click", async () => {
     const skipped = result.grains.filter((g) => g.skipped).length;
     const failed = result.grains.filter((g) => g.error).length;
     const made = `${names.length} grain meshes made in ${result.seconds} s`
-      + (skipped ? `, ${skipped} left out (border or size, as in step 6)` : "")
+      + (skipped ? `, ${skipped} left out (border or size, as in steps 5 and 6)` : "")
       + (failed ? `, ${failed} failed` : "") + ".";
     const settings = [{ path: SETTINGS_FILE, text: result.settings_text }];
     if (!names.length) status(made, true);

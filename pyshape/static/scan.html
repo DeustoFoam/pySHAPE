@@ -76,7 +76,7 @@
         <div id="segment-step">
           <h2 class="step">5. Segmentation</h2>
           <div class="pair">
-            <div><label for="smooth" data-help="smoothing">Smoothing σ (voxels)</label>
+            <div><label for="smooth" data-help="smoothing">Grey-value filter σ (voxels)</label>
               <input id="smooth" type="number" min="0" max="5" step="0.25" value="1"></div>
             <div><label for="min-region" data-help="min_region">Noise: min. region</label>
               <input id="min-region" type="number" min="0" step="1" value="64"></div>
@@ -92,25 +92,35 @@
             <div><label for="seg-min-voxels" data-help="min_voxels">Min. grain voxels</label>
               <input id="seg-min-voxels" type="number" min="1" step="1" value="200"></div>
           </div>
-          <label for="memory" data-help="memory_limit">Memory limit (GB)</label>
-          <input id="memory" type="number" min="0.5" step="0.5" placeholder="auto: half of the free memory">
-          <label for="workers" data-help="segment_workers">Processes</label>
-          <input id="workers" type="number" min="1" step="1" value="1">
+          <details class="more">
+            <summary>Performance</summary>
+            <label for="memory" data-help="memory_limit">Memory limit (GB)</label>
+            <input id="memory" type="number" min="0.5" step="0.5" placeholder="auto: half of the free memory">
+            <label for="workers" data-help="segment_workers">Processes</label>
+            <input id="workers" type="number" min="1" step="1" value="1">
+          </details>
         </div>
         <button id="segment" type="button" data-help="segment" disabled>Segment</button>
         <button id="stop-segment" type="button" class="secondary" hidden>Stop</button>
-        <button id="export-meshes" type="button" class="secondary" data-help="export_meshes" disabled>Export the grain meshes (STL)</button>
 
-        <h2 class="step">6. Analysis</h2>
-        <label for="output-units" data-help="output_units">Output units</label>
-        <select id="output-units">
-          <option value="same">Same as the voxel size</option>
-          <option value="m">Metres</option>
-          <option value="mm">Millimetres</option>
-          <option value="um">Micrometres</option>
-          <option value="cm">Centimetres</option>
-          <option value="inch">Inches</option>
+        <h2 class="step">6. Meshing</h2>
+        <label for="meshing" data-help="meshing">Meshing of each grain</label>
+        <select id="meshing">
+          <option value="mask">Voxel mask (default)</option>
+          <option value="blur">Blurred voxel mask</option>
+          <option value="grey">Grey values of the scan</option>
         </select>
+        <label class="check" data-help="exclude_border"><input id="exclude-border" type="checkbox" checked> Leave out grains cut by the region border</label>
+        <details class="more">
+          <summary>More options</summary>
+          <label for="mesh-smoothing" data-help="mesh_smoothing">Smoothing passes of each mesh (Taubin; 0: none)</label>
+          <input id="mesh-smoothing" type="number" min="0" max="1000" step="1" value="0">
+        </details>
+        <button id="export-meshes" type="button" class="secondary" data-help="export_meshes" disabled>Export the grain meshes (STL)</button>
+        <p class="hint">The export writes the meshes with this meshing, without the smoothing,
+          which only the analysis applies.</p>
+
+        <h2 class="step">7. Analysis</h2>
         <label for="axes" data-help="axes">Principal dimensions (S, I, L)</label>
         <select id="axes" name="axes">
           <option value="pca">PCA-aligned box (fast)</option>
@@ -121,25 +131,30 @@
           <option value="inertia_ellipsoid">Inertia-equivalent ellipsoid</option>
           <option value="fitted_ellipsoid">Fitted ellipsoid (least squares)</option>
         </select>
-        <label for="cavities" data-help="cavities">Pores inside a grain</label>
-        <select id="cavities">
-          <option value="fill">Filled (fill)</option>
-          <option value="keep">Kept as cavities (keep)</option>
-        </select>
-        <label for="meshing" data-help="meshing">Meshing of each grain</label>
-        <select id="meshing">
-          <option value="mask">Voxel mask (default)</option>
-          <option value="blur">Blurred voxel mask</option>
-          <option value="grey">Grey values of the scan</option>
-        </select>
-        <label for="mesh-smoothing" data-help="mesh_smoothing">Smoothing passes of each mesh (Taubin; 0: none)</label>
-        <input id="mesh-smoothing" type="number" min="0" max="1000" step="1" value="0">
-        <label class="check" data-help="exclude_border"><input id="exclude-border" type="checkbox" checked> Leave out grains cut by the region border</label>
-        <label class="check" data-help="convex_hull"><input id="convex-hull" type="checkbox"> Analyse each grain's own convex hull (not the grain itself)</label>
         <label for="classification" data-help="classification">Form classes (Zingg diagram)</label>
         <select id="classification">
           <option value="angelidakis">Angelidakis et al. (2022)</option>
           <option value="zingg">Zingg (1935), limits at 2/3</option>
+        </select>
+        <label for="cavities" data-help="cavities">Nested shells (pores inside a grain)</label>
+        <select id="cavities">
+          <option value="fill">All solid (fill)</option>
+          <option value="keep">Inner shells are cavities (keep)</option>
+        </select>
+        <details class="more">
+          <summary>More options</summary>
+          <label class="check" data-help="convex_hull"><input id="convex-hull" type="checkbox"> Analyse each grain's own convex hull (not the grain itself)</label>
+        </details>
+
+        <h2 class="step">8. Output</h2>
+        <label for="output-units" data-help="output_units">Output units</label>
+        <select id="output-units">
+          <option value="same">Same as the voxel size</option>
+          <option value="m">Metres</option>
+          <option value="mm">Millimetres</option>
+          <option value="um">Micrometres</option>
+          <option value="cm">Centimetres</option>
+          <option value="inch">Inches</option>
         </select>
         <label for="csv-output" data-help="csv_output">CSV files</label>
         <select id="csv-output">

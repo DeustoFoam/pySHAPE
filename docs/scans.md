@@ -89,7 +89,10 @@ In the browser, the **Scan (µCT)** page of `pyshape-web` does the same
 interactively: choose the folder of slices (sent one by one to the local server
 and deleted when the page is closed), browse Z, Y and X sections, read the grey
 value under the pointer, set the classes on the histogram, choose the region,
-segment, check the grain outlines on the sections, and analyse. The histogram
+segment, check the grain outlines on the sections, choose the meshing, and
+analyse. The steps are numbered on the page: 1 scan, 2 voxel size, 3 classes,
+4 region, 5 segmentation (memory and processes under **Performance**),
+6 meshing (with the export of the meshes), 7 analysis, 8 output. The histogram
 of grey values covers the whole range of the scan (one bin per grey value for an
 8-bit scan); 8- and 16-bit, signed 16-bit and 32-bit float scans are read as
 they are. Next to the table of grains, the **Histograms** and **Zingg** tabs

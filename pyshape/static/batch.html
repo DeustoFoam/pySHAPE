@@ -42,15 +42,23 @@
           <option value="m">Metres</option>
           <option value="inch">Inches</option>
         </select>
-        <label for="output-units" data-help="output_units">Output units</label>
-        <select id="output-units" name="output_units">
-          <option value="same">Same as input</option>
-          <option value="m">Metres</option>
-          <option value="mm">Millimetres</option>
-          <option value="um">Micrometres</option>
-          <option value="cm">Centimetres</option>
-          <option value="inch">Inches</option>
+        <p class="hint">The same settings apply to every file. They work as on the
+          single-particle page.</p>
+
+        <h2 class="step">Surface</h2>
+        <label for="cavities" data-help="cavities">Nested shells</label>
+        <select id="cavities" name="cavities">
+          <option value="fill">All solid (fill)</option>
+          <option value="keep">Inner shells are cavities (keep)</option>
         </select>
+        <details class="more">
+          <summary>More options</summary>
+          <label for="mesh-smoothing" data-help="mesh_smoothing">Smoothing passes of the mesh (Taubin; 0: none)</label>
+          <input id="mesh-smoothing" type="number" min="0" max="1000" step="1" value="0">
+          <label class="check" data-help="convex_hull"><input id="convex-hull" type="checkbox"> Analyse each particle's convex hull (not the particle itself)</label>
+        </details>
+
+        <h2 class="step">Measurement</h2>
         <label for="axes" data-help="axes">Principal dimensions (S, I, L)</label>
         <select id="axes" name="axes">
           <option value="pca">PCA-aligned box (fast)</option>
@@ -61,21 +69,22 @@
           <option value="inertia_ellipsoid">Inertia-equivalent ellipsoid</option>
           <option value="fitted_ellipsoid">Fitted ellipsoid (least squares)</option>
         </select>
-        <label for="cavities" data-help="cavities">Nested shells</label>
-        <select id="cavities" name="cavities">
-          <option value="fill">All solid (fill)</option>
-          <option value="keep">Inner shells are cavities (keep)</option>
-        </select>
-        <label for="mesh-smoothing" data-help="mesh_smoothing">Smoothing passes of the mesh (Taubin; 0: none)</label>
-        <input id="mesh-smoothing" type="number" min="0" max="1000" step="1" value="0">
-        <label class="check" data-help="convex_hull"><input id="convex-hull" type="checkbox"> Analyse each particle's convex hull (not the particle itself)</label>
         <label for="classification" data-help="classification">Form classes (Zingg diagram)</label>
         <select id="classification">
           <option value="angelidakis">Angelidakis et al. (2022)</option>
           <option value="zingg">Zingg (1935), limits at 2/3</option>
         </select>
-        <p class="hint">The same settings apply to every file. They work as on the
-          single-particle page.</p>
+
+        <h2 class="step">Output</h2>
+        <label for="output-units" data-help="output_units">Output units</label>
+        <select id="output-units" name="output_units">
+          <option value="same">Same as input</option>
+          <option value="m">Metres</option>
+          <option value="mm">Millimetres</option>
+          <option value="um">Micrometres</option>
+          <option value="cm">Centimetres</option>
+          <option value="inch">Inches</option>
+        </select>
         <label for="suffix" data-help="suffix">CSV filename suffix</label>
         <input id="suffix" value="" placeholder="none: particle.stl → particle.csv">
         <label for="csv-output" data-help="csv_output">CSV files</label>
