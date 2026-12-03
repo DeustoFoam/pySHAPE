@@ -439,7 +439,10 @@ const resultCharts = (() => {
 
   // The Zingg diagram of one particle (Single particle page): both classifications.
   function particleZingg(canvas, readout, metrics) {
-    const values = Object.fromEntries((metrics || []).map((m) => [m.key, m.value]));
+    // Unavailable values (null, e.g. a failed ellipsoid fit) are left out: Number(null) is 0,
+    // which would draw the particle at S/I = I/L = 0.
+    const values = Object.fromEntries((metrics || [])
+      .filter((m) => m.value !== null && m.value !== undefined).map((m) => [m.key, m.value]));
     const drawIt = () => {
       const view = prepare(canvas);
       if (!view) return;
