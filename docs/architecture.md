@@ -91,6 +91,7 @@ can be processed; see [scans.md](scans.md).
 | `io.py` | Mesh loading: built-in ASCII/binary STL parser; other formats through trimesh. |
 | `readers.py` | Built-in readers of tetrahedral meshes and point clouds. |
 | `smoothing.py` | Taubin smoothing of a mesh (`taubin_smooth`, NumPy only), applied before the analysis when `smoothing=N`; exported STL files are not smoothed. |
+| `simplify.py` | Mesh reduction by quadric edge collapse in NumPy (`simplify_mesh`), applied before the analysis when `decimate=N`, after any smoothing. |
 | `preprocess.py` | `validate_mesh`, `prepare_mesh`, `prepare_solid`: orientation of closed shells, solid union, cavities. |
 | `geometry.py` | Area, volume, centroid and inertia tensor from the closed surface. |
 | `bounding.py` | Boxes (PCA, minimum volume, surface area or edge sum, axis-aligned) and the minimal bounding sphere. |

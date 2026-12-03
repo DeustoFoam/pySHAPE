@@ -178,7 +178,10 @@ class AnalysisResult:
     nested closed shells were treated (``"fill"`` or ``"keep"``), and
     ``convex_hull`` whether the convex hull was analysed instead of the
     particle, and ``smoothing`` the number of Taubin passes applied to the
-    mesh before the analysis (0: none). ``source_details`` describes where in the source the particle
+    mesh before the analysis (0: none). ``decimate`` is the target number of
+    faces of the mesh reduction before the analysis (0: none) and
+    ``decimated_from`` the number of faces before it (0 when the mesh was not
+    reduced); the ``n_faces`` result is the number analysed. ``source_details`` describes where in the source the particle
     comes from, e.g. its label, voxel size and meshing for a grain of a
     labelled image (:func:`pyshape.analyze_labels`); empty for mesh files.
     """
@@ -198,6 +201,8 @@ class AnalysisResult:
     source_details: dict[str, object] = field(default_factory=dict)
     form_classification: str = "angelidakis"
     smoothing: int = 0
+    decimate: int = 0
+    decimated_from: int = 0
 
     @property
     def form_class(self) -> Optional[str]:
@@ -224,6 +229,9 @@ class AnalysisResult:
             rows.append(("analysed", "convex_hull", ""))
         if self.smoothing:
             rows.append(("smoothing", f"Taubin, {self.smoothing} passes", ""))
+        if self.decimated_from:
+            rows.append(("decimation", f"quadric edge collapse, {self.decimated_from} to "
+                                       f"{self.values.get('n_faces'):.0f} faces", ""))
         if self.reader is not None:
             rows.append(("reader", self.reader, ""))
         if self.reader_version is not None:
@@ -291,6 +299,24 @@ def check_smoothing(smoothing) -> int:
             or not 0 <= smoothing <= 1000:
         raise ValueError("smoothing is the number of Taubin passes: an integer from 0 to 1000")
     return int(smoothing)
+
+
+def check_decimate(decimate) -> int:
+    """The target number of faces as an int; ValueError unless 0 (off) or at least 4."""
+    from .simplify import MIN_FACES
+
+    if isinstance(decimate, bool) or not isinstance(decimate, (int, np.integer))             or (decimate != 0 and decimate < MIN_FACES):
+        raise ValueError(f"decimate is the target number of faces: 0 (no reduction) or an "
+                         f"integer of at least {MIN_FACES}")
+    return int(decimate)
+
+
+#: Warning added to a result whose mesh was reduced before the analysis.
+DECIMATION_WARNING = (
+    "the mesh was reduced from {before} to {after} faces before the analysis: the volume "
+    "and dimensions change little, but the surface area and the descriptors that use it "
+    "(sphericities, roughness, orientation tensor) depend on the face count; compare only "
+    "results reduced in the same way")
 
 
 def scale_nodes(nodes: np.ndarray, units: str) -> tuple[np.ndarray, float]:
@@ -582,7 +608,7 @@ def compute_metrics(
 def analyze_mesh(
     nodes: ArrayLike, faces: ArrayLike, *, units: str = "as-is", axes: str = "pca",
     output_units: str = "m", cavities: str = "fill", convex_hull: bool = False,
-    classification: str = "angelidakis", smoothing: int = 0,
+    classification: str = "angelidakis", smoothing: int = 0, decimate: int = 0,
 ) -> AnalysisResult:
     """Analyze arrays; explicit physical units convert lengths to metres.
 
@@ -598,6 +624,13 @@ def analyze_mesh(
     (:func:`pyshape.taubin_smooth`) to the mesh before the analysis, e.g.
     to remove the terracing of a mesh built from voxels; the arrays passed in
     are not changed. 0 (default) analyses the mesh as given.
+
+    ``decimate`` > 0 reduces a mesh with more faces than that to about that
+    many faces (:func:`pyshape.simplify_mesh`, quadric edge collapse) before
+    the analysis and after any smoothing, to make dense meshes faster to
+    analyse. The result then carries a warning, because the surface area and
+    the descriptors that use it depend on the face count. 0 (default) keeps
+    every face.
 
     For an open or non-manifold mesh, ``warnings`` gets the diagnosis of
     :func:`pyshape.diagnose_mesh` (in the units of the input): whether the
@@ -615,6 +648,14 @@ def analyze_mesh(
         from .smoothing import taubin_smooth
 
         vertices = taubin_smooth(vertices, indices, smoothing)
+    decimate = check_decimate(decimate)
+    decimated_from = 0
+    if decimate and len(indices) > decimate:
+        from .simplify import simplify_mesh
+
+        reduced = simplify_mesh(vertices, indices, decimate)
+        decimated_from = len(indices)
+        vertices, indices = reduced.nodes, reduced.faces
     metrics = compute_metrics(vertices, indices, axes=axes, cavities=cavities,
                               convex_hull=convex_hull)
     effective, factor = apply_output_units(metrics, units, output_units)
@@ -622,7 +663,11 @@ def analyze_mesh(
         metrics, input_units=units, scale_factor=scale, axes_method=axes,
         output_units=effective, output_scale=factor, cavities=cavities,
         convex_hull=convex_hull, form_classification=classification, smoothing=smoothing,
+        decimate=decimate, decimated_from=decimated_from,
     )
+    if decimated_from:
+        result.warnings.append(DECIMATION_WARNING.format(before=decimated_from,
+                                                         after=len(indices)))
     if not convex_hull and any(m.key == "volume" and m.error == _NOT_CLOSED for m in metrics):
         note = open_mesh_warning(raw_vertices, indices)
         if note:
@@ -633,7 +678,7 @@ def analyze_mesh(
 def analyze_file(
     path: str | Path, *, units: str = "as-is", axes: str = "pca", output_units: str = "m",
     strict_stl: bool = False, cavities: str = "fill", convex_hull: bool = False,
-    classification: str = "angelidakis", smoothing: int = 0,
+    classification: str = "angelidakis", smoothing: int = 0, decimate: int = 0,
 ) -> AnalysisResult:
     """Load and analyze a supported mesh file; no GUI or server is needed.
 
@@ -647,7 +692,7 @@ def analyze_file(
     result = analyze_mesh(
         geometry.nodes, geometry.faces, units=units, axes=axes, output_units=output_units,
         cavities=cavities, convex_hull=convex_hull, classification=classification,
-        smoothing=smoothing,
+        smoothing=smoothing, decimate=decimate,
     )
     return attach_source(result, geometry)
 
