@@ -108,8 +108,8 @@ class AnalysisResponse(BaseModel):
     input_units: str = Field(description="Units of the coordinates in the file.")
     scale_factor: float = Field(description="Metres per input unit (1 for as-is).")
     axes_method: str = Field(description="How S, I and L were measured: pca, min_volume, "
-                             "min_surface_area, min_sum_edges, aabb, inertia_ellipsoid or "
-                             "fitted_ellipsoid.")
+                             "min_surface_area, min_sum_edges, aabb, inertia_ellipsoid, "
+                             "fitted_ellipsoid or geometric_ellipsoid.")
     output_units: str = Field(description="Length unit of the results, or as-is.")
     output_scale: float = Field(description="Factor applied to lengths after conversion to metres.")
     reader: Optional[str] = Field(description="Reader of the file: `builtin-stl` (STL, built-in "
@@ -226,9 +226,12 @@ AXES_DOC = ("How the principal dimensions S, I, L are measured: `pca` (box align
             "(box of minimum volume, surface area or S + I + L; orientation-independent, "
             "slower), `aabb` (box aligned with the coordinate axes of the file; depends on "
             "the orientation), `inertia_ellipsoid` (full axes of the "
-            "ellipsoid with the same volume and principal moments of inertia) or "
-            "`fitted_ellipsoid` (area-weighted least-squares ellipsoid through the surface "
-            "vertices). Ellipsoid axes are not enclosing dimensions.")
+            "ellipsoid with the same volume and principal moments of inertia), "
+            "`fitted_ellipsoid` (area-weighted algebraic least-squares ellipsoid through the "
+            "surface vertices, as SHAPE; may fail on elongated or flat particles) or "
+            "`geometric_ellipsoid` (least squares on the distance from the surface to the "
+            "ellipsoid; always an ellipsoid, hardly depends on the meshing). Ellipsoid axes "
+            "are not enclosing dimensions.")
 CAVITIES_DOC = ("How nested closed shells are treated: `fill` (default; every shell is "
                 "solid, e.g. the spheres of a clump) or `keep` (even-odd rule: a shell inside "
                 "one other shell is a cavity, inside two a solid island). With `keep`, volume, "

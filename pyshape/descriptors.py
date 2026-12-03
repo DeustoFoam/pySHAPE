@@ -375,12 +375,34 @@ AXES_METHODS: dict[str, dict[str, object]] = {
         "weighted by its share of the "
         "surface area, and the fitted quadric is checked: if it is not an ellipsoid (or the "
         "mesh has fewer than nine vertices), S, I, L and the indices derived from them are "
-        "reported as unavailable. The axes are not enclosing dimensions, so Zingg classes "
-        "and form indices from them are not directly comparable with box-based ones.",
+        "reported as unavailable. On angular, elongated or flat particles this algebraic fit "
+        "can exaggerate the flatness and elongation, change with the meshing, or give a "
+        "hyperboloid; the geometric fit avoids this. The axes are not enclosing dimensions, "
+        "so Zingg classes and form indices from them are not directly comparable with "
+        "box-based ones.",
         formula="A x² + B y² + C z² + 2D xy + 2E xz + 2F yz + 2G x + 2H y + 2I z + J = 0, "
                 "A + B + C = 3; S = 2c, I = 2b, L = 2a",
         depends_on="The surface vertices (at least nine; those of the outer surface when "
                    "cavities are kept).", references=("shape2021",)),
+    "geometric_ellipsoid": _entry(
+        "Full axes of the ellipsoid fitted to the surface by least squares on the distance.",
+        "S, I, L are the full axes 2c, 2b, 2a of the ellipsoid (centre, orientation and three "
+        "positive semi-axes) that minimises the area-weighted mean square distance from the "
+        "surface, measured along the line through the centre of the ellipsoid. The result is "
+        "always an ellipsoid. The surface is sampled with points spread evenly over every "
+        "triangle and merged in cells of 1/48 of the particle's extent along each principal "
+        "direction, so a cuboid of 8 vertices and a finely meshed one give the same "
+        "ellipsoid, and the result does not depend on the position or orientation of the "
+        "particle (to about 1e-5, from the sampling). For a 4 × 2 × 1 box, S/I = 0.51 and "
+        "I/L = 0.52. Slower than the algebraic fit (typically 20–200 ms per particle). If a "
+        "semi-axis reaches 1e-6 or 2 times the largest distance from the surface centroid "
+        "(e.g. a flat open surface), S, I, L are reported as unavailable. The axes are not "
+        "enclosing dimensions, so Zingg classes and form indices from them are not directly "
+        "comparable with box-based ones.",
+        formula="min over centre, rotation, a, b, c of Σ w_k d_k², d_k = |p_k − x0| (1 − 1/ρ_k), "
+                "ρ_k = ‖diag(1/a, 1/b, 1/c) Rᵀ (p_k − x0)‖; S = 2c, I = 2b, L = 2a",
+        depends_on="The surface (that of the outer surface when cavities are kept); SciPy "
+                   "(pyshape[analysis])."),
 }
 
 CONTROLS: dict[str, dict[str, object]] = {

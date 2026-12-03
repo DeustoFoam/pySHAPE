@@ -5,6 +5,7 @@ const AXES_NAMES = {
   pca: "PCA", min_volume: "minimum-volume box", min_surface_area: "minimum-surface-area box",
   min_sum_edges: "minimum-edge-sum box", aabb: "axis-aligned box",
   inertia_ellipsoid: "inertia-equivalent ellipsoid", fitted_ellipsoid: "fitted ellipsoid",
+  geometric_ellipsoid: "geometric ellipsoid fit",
 };
 const MAX_BYTES = 32 * 1024 * 1024;
 // Same list as pyshape.web.WEB_EXTENSIONS (checked by the tests).

@@ -16,11 +16,11 @@ tuple of 2: `fill`, `keep`
 
 ### `AXES_METHODS`
 
-tuple of 7: `pca`, `min_volume`, `min_surface_area`, `min_sum_edges`, `aabb`, `inertia_ellipsoid`, `fitted_ellipsoid`
+tuple of 8: `pca`, `min_volume`, `min_surface_area`, `min_sum_edges`, `aabb`, `inertia_ellipsoid`, `fitted_ellipsoid`, `geometric_ellipsoid`
 
 ### `ELLIPSOID_METHODS`
 
-tuple of 2: `inertia_ellipsoid`, `fitted_ellipsoid`
+tuple of 3: `inertia_ellipsoid`, `fitted_ellipsoid`, `geometric_ellipsoid`
 
 ## `pyshape.analysis`
 
@@ -111,7 +111,7 @@ BatchResult(folder: 'Path', items: 'list[BatchItem]' = <factory>, summary_path: 
 ### `OrientedBox`
 
 ```python
-OrientedBox(short: float, intermediate: float, long: float, directions: np.ndarray, center: np.ndarray)
+OrientedBox(short: ForwardRef('float'), intermediate: ForwardRef('float'), long: ForwardRef('float'), directions: ForwardRef('np.ndarray'), center: ForwardRef('np.ndarray'))
 ```
 
 *class.* Box edge lengths sorted as short, intermediate, long, with directions.
@@ -159,7 +159,7 @@ aabb_box(nodes: 'ArrayLike') -> 'OrientedBox'
 ### `Sphere`
 
 ```python
-Sphere(center: np.ndarray, radius: float)
+Sphere(center: ForwardRef('np.ndarray'), radius: ForwardRef('float'))
 ```
 
 *class.* Sphere with ``center`` (in the coordinates of the mesh) and ``radius``.
@@ -193,7 +193,7 @@ pca_box(nodes: 'ArrayLike') -> 'OrientedBox'
 ### `Ellipsoid`
 
 ```python
-Ellipsoid(a: float, b: float, c: float, directions: np.ndarray, center: np.ndarray)
+Ellipsoid(a: ForwardRef('float'), b: ForwardRef('float'), c: ForwardRef('float'), directions: ForwardRef('np.ndarray'), center: ForwardRef('np.ndarray'))
 ```
 
 *class.* Semi-axes ``a >= b >= c`` with unit ``directions`` (rows: S, I, L) and ``center``.
@@ -213,6 +213,14 @@ fitted_ellipsoid(nodes: 'ArrayLike', faces: 'ArrayLike', *, weighting: 'str' = '
 ```
 
 *function.* Least-squares ellipsoid fitted to the surface vertices.
+
+### `geometric_ellipsoid`
+
+```python
+geometric_ellipsoid(nodes: 'ArrayLike', faces: 'ArrayLike') -> 'Ellipsoid'
+```
+
+*function.* Ellipsoid fitted to the surface by least squares on the radial distance.
 
 ## `pyshape.form`
 
@@ -471,7 +479,7 @@ sdq(z: numpy.ndarray, dx: float, dy: float) -> float
 ### `sku`
 
 ```python
-sku(z: numpy.ndarray, sq_value: float | None = None) -> float
+sku(z: numpy.ndarray, sq_value: Optional[float] = None) -> float
 ```
 
 *function.* Kurtosis of rough surface height.
@@ -479,7 +487,7 @@ sku(z: numpy.ndarray, sq_value: float | None = None) -> float
 ### `ssk`
 
 ```python
-ssk(z: numpy.ndarray, sq_value: float | None = None) -> float
+ssk(z: numpy.ndarray, sq_value: Optional[float] = None) -> float
 ```
 
 *function.* Skewness of rough surface height.

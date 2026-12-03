@@ -69,6 +69,7 @@ files is in [results.md](results.md).
 | `aabb` | Box aligned with the X, Y, Z axes of the file (depends on orientation). |
 | `inertia_ellipsoid` | Full axes of the ellipsoid with the particle's volume and principal moments of inertia. |
 | `fitted_ellipsoid` | Full axes of the ellipsoid fitted to the surface vertices by least squares. |
+| `geometric_ellipsoid` | Full axes of the ellipsoid fitted to the surface by least squares on the distance. |
 
 ## Controls
 

@@ -21,7 +21,8 @@ The Python package provides tools for 3D particle geometry and form analysis. It
   bounding box of minimum volume, surface area or edge sum
   (orientation-independent) or the axis-aligned box, as in the original SHAPE,
   or from an equivalent ellipsoid: inertia-equivalent, or least-squares fitted
-  to the surface
+  to the surface (algebraically, as SHAPE, or geometrically, which always gives
+  an ellipsoid and hardly depends on the meshing)
 - Diameter of the minimal bounding sphere, and analysis of the convex hull
   instead of the particle (`convex_hull=True`), as SHAPE's convex-hull particle
 - Surface-based form (independent of any box): Wadell sphericity, convexity, and

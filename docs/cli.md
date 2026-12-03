@@ -12,15 +12,14 @@ fallback when the `Scripts` folder is not on PATH). The text below is the output
 Analyse every particle file in a folder.
 
 ```text
-usage: pyshape-batch [-h] [--units {as-is,um,mm,cm,m,inch}]
-                               [--output-units {same,m,mm,um,cm,inch}]
-                               [--axes {pca,min_volume,min_surface_area,min_sum_edges,aabb,inertia_ellipsoid,fitted_ellipsoid}]
-                               [--keys KEYS] [--suffix SUFFIX] [--no-overwrite]
-                               [--recursive] [--csv {summary,particles,both}]
-                               [--summary] [--cavities {fill,keep}] [--convex-hull]
-                               [--classification {angelidakis,zingg}] [--smoothing N]
-                               [--decimate N] [--workers N] [--strict-stl]
-                               folder
+usage: batch.py [-h] [--units {as-is,um,mm,cm,m,inch}]
+                [--output-units {same,m,mm,um,cm,inch}]
+                [--axes {pca,min_volume,min_surface_area,min_sum_edges,aabb,inertia_ellipsoid,fitted_ellipsoid,geometric_ellipsoid}]
+                [--keys KEYS] [--suffix SUFFIX] [--no-overwrite] [--recursive]
+                [--csv {summary,particles,both}] [--summary] [--cavities {fill,keep}]
+                [--convex-hull] [--classification {angelidakis,zingg}] [--smoothing N]
+                [--decimate N] [--workers N] [--strict-stl]
+                folder
 
 Analyse every particle file in a folder: a summary CSV (one row per particle), one CSV
 per particle, or both, and pyshape_settings.txt.
@@ -34,7 +33,7 @@ options:
                         units of the coordinates in the files (default: as-is)
   --output-units {same,m,mm,um,cm,inch}
                         length unit of the results (default: m; ignored for as-is)
-  --axes {pca,min_volume,min_surface_area,min_sum_edges,aabb,inertia_ellipsoid,fitted_ellipsoid}
+  --axes {pca,min_volume,min_surface_area,min_sum_edges,aabb,inertia_ellipsoid,fitted_ellipsoid,geometric_ellipsoid}
                         principal dimensions S, I, L (default: pca)
   --keys KEYS           comma-separated metric keys (default: standard selection)
   --suffix SUFFIX       appended to each CSV name (default: none)
@@ -59,8 +58,8 @@ options:
                         0, none); the files are not changed
   --decimate N          reduce each mesh with more than N faces to about N faces
                         before the analysis, keeping volume, centroid and inertia
-                        (default: 0, none); faster for dense smooth meshes, but the surface
-                        area then depends on N; the files are not changed
+                        (default: 0, none); faster for dense smooth meshes, but the
+                        surface area then depends on N; the files are not changed
   --workers N           files analysed at the same time, in separate processes
                         (default: all the cores but one; 1: one after another)
   --strict-stl          read STL files only with the built-in parser: a file it
@@ -72,8 +71,9 @@ options:
 Close small gaps in open meshes (writes a copy).
 
 ```text
-usage: pyshape-repair [-h] [-o OUTPUT] [--suffix SUFFIX] [--tol TOL |
-                      --rel-tol REL_TOL] [--check] [--no-overwrite] [--strict-stl]
+usage: pyshape-repair [-h] [-o OUTPUT] [--suffix SUFFIX]
+                      [--tol TOL | --rel-tol REL_TOL] [--check] [--no-overwrite]
+                      [--strict-stl]
                       files [files ...]
 
 Close small gaps (left by export or rounding) in particle meshes and remove degenerate
@@ -81,20 +81,22 @@ and duplicate triangles. The repaired mesh is written to a new file, with a JSON
 report next to it; the input is not changed. Holes are not filled.
 
 positional arguments:
-  files                mesh files to repair
+  files                 mesh files to repair
 
 options:
-  -h, --help           show this help message and exit
-  -o, --output OUTPUT  output file, for a single input (default: <name><suffix>.stl
-                       next to the input); .stl is written by pySHAPE, other
-                       extensions by trimesh
-  --suffix SUFFIX      appended to the name of each output file (default: _repaired)
-  --tol TOL            absolute stitching tolerance, in the units of the file
-  --rel-tol REL_TOL    stitching tolerance as a fraction of the median edge length
-                       (default: 0.001)
-  --check              only report the defects and what repair would do; write nothing
-  --no-overwrite       number new output files instead of replacing existing ones
-  --strict-stl         read STL files only with the built-in parser
+  -h, --help            show this help message and exit
+  -o OUTPUT, --output OUTPUT
+                        output file, for a single input (default: <name><suffix>.stl
+                        next to the input); .stl is written by pySHAPE, other
+                        extensions by trimesh
+  --suffix SUFFIX       appended to the name of each output file (default: _repaired)
+  --tol TOL             absolute stitching tolerance, in the units of the file
+  --rel-tol REL_TOL     stitching tolerance as a fraction of the median edge length
+                        (default: 0.001)
+  --check               only report the defects and what repair would do; write
+                        nothing
+  --no-overwrite        number new output files instead of replacing existing ones
+  --strict-stl          read STL files only with the built-in parser
 ```
 
 ## `pyshape-voxel`
@@ -102,24 +104,19 @@ options:
 Grains of a µCT scan or a labelled 3D image.
 
 ```text
-usage: pyshape-voxel [-h] --voxel-size D [D ...]
-                               [--units {as-is,um,mm,cm,m,inch}]
-                               [--output-units {same,m,mm,um,cm,inch}] [--crop CROP]
-                               [--class NAME:LOW:HIGH] [--ignore NAME:LOW:HIGH]
-                               [--smooth SMOOTH] [--min-region MIN_REGION]
-                               [--split {none,watershed}] [--h H] [--memory GB]
-                               [--segment-workers N] [--save-labels]
-                               [--axes {pca,min_volume,min_surface_area,min_sum_edges,aabb,inertia_ellipsoid,fitted_ellipsoid}]
-                               [--cavities {fill,keep}] [--convex-hull]
-                               [--meshing {mask,blur,grey}] [--blur-sigma S]
-                               [--smoothing N] [--labels LABELS]
-                               [--min-voxels MIN_VOXELS]
-                               [--classification {angelidakis,zingg}]
-                               [--workers WORKERS] [--exclude-border] [--out OUT]
-                               [--prefix PREFIX] [--keys KEYS]
-                               [--csv {summary,particles,both}] [--summary]
-                               [--export-stl]
-                               path
+usage: voxel.py [-h] --voxel-size D [D ...] [--units {as-is,um,mm,cm,m,inch}]
+                [--output-units {same,m,mm,um,cm,inch}] [--crop CROP]
+                [--class NAME:LOW:HIGH] [--ignore NAME:LOW:HIGH] [--smooth SMOOTH]
+                [--min-region MIN_REGION] [--split {none,watershed}] [--h H]
+                [--memory GB] [--segment-workers N] [--save-labels]
+                [--axes {pca,min_volume,min_surface_area,min_sum_edges,aabb,inertia_ellipsoid,fitted_ellipsoid,geometric_ellipsoid}]
+                [--cavities {fill,keep}] [--convex-hull] [--meshing {mask,blur,grey}]
+                [--blur-sigma S] [--smoothing N] [--labels LABELS]
+                [--min-voxels MIN_VOXELS] [--classification {angelidakis,zingg}]
+                [--workers WORKERS] [--exclude-border] [--out OUT] [--prefix PREFIX]
+                [--keys KEYS] [--csv {summary,particles,both}] [--summary]
+                [--export-stl]
+                path
 
 Mesh and analyse every grain of a 3D image: a folder of TIFF slices, a TIFF file or a
 .npy file. The image is a labelled image (one integer per grain, 0 for the background)
@@ -138,7 +135,7 @@ options:
                         length unit of the results (default: m; ignored for as-is)
   --crop CROP           read only z0:z1,y0:y1,x0:x1 (voxel indices; empty parts mean
                         the whole axis)
-  --axes {pca,min_volume,min_surface_area,min_sum_edges,aabb,inertia_ellipsoid,fitted_ellipsoid}
+  --axes {pca,min_volume,min_surface_area,min_sum_edges,aabb,inertia_ellipsoid,fitted_ellipsoid,geometric_ellipsoid}
                         principal dimensions S, I, L (default: pca)
   --cavities {fill,keep}
                         internal pores of a grain: fill (default) or keep
@@ -200,8 +197,7 @@ greyscale scans (segmentation by grey-level classes):
 Start the browser interface and the HTTP API.
 
 ```text
-usage: pyshape-web [-h] [--host HOST] [--port PORT] [--no-browser]
-                             [--work-dir WORK_DIR]
+usage: web.py [-h] [--host HOST] [--port PORT] [--no-browser] [--work-dir WORK_DIR]
 
 pySHAPE local API and browser viewer
 

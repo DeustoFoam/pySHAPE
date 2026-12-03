@@ -49,7 +49,7 @@ from numpy.typing import ArrayLike
 
 # Box methods; AXES_METHODS also lists the ellipsoid methods of pyshape.ellipsoid.
 BOX_METHODS = ("pca", "min_volume", "min_surface_area", "min_sum_edges", "aabb")
-AXES_METHODS = (*BOX_METHODS, "inertia_ellipsoid", "fitted_ellipsoid")
+AXES_METHODS = (*BOX_METHODS, "inertia_ellipsoid", "fitted_ellipsoid", "geometric_ellipsoid")
 # Quantity minimised by each minimal-box method.
 MINIMAL_BOX_OBJECTIVES = {"min_volume": "volume", "min_surface_area": "surface_area",
                           "min_sum_edges": "sum_edges"}

@@ -5,6 +5,7 @@ const AXES_NAMES = {
   pca: "PCA", min_volume: "minimum-volume box", min_surface_area: "minimum-surface-area box",
   min_sum_edges: "minimum-edge-sum box", aabb: "axis-aligned box",
   inertia_ellipsoid: "inertia-equivalent ellipsoid", fitted_ellipsoid: "fitted ellipsoid",
+  geometric_ellipsoid: "geometric ellipsoid fit",
 };
 let analysisFile = null;
 let analysisUnits = "as-is";

@@ -58,9 +58,10 @@
   about twice as long. `axes="aabb"` uses the box aligned with the coordinate
   axes of the file (SHAPE's AABB): it changes when the particle is rotated, so
   it describes the particle only when the particle is aligned with the axes.
-- `axes="inertia_ellipsoid"` and `axes="fitted_ellipsoid"` take S, I, L as
-  the full axes 2c ≤ 2b ≤ 2a of an equivalent ellipsoid (`pyshape.ellipsoid`;
-  NumPy only):
+- `axes="inertia_ellipsoid"`, `axes="fitted_ellipsoid"` and
+  `axes="geometric_ellipsoid"` take S, I, L as the full axes 2c ≤ 2b ≤ 2a of
+  an equivalent ellipsoid (`pyshape.ellipsoid`; NumPy only, except the
+  geometric fit, which needs SciPy):
   - **inertia-equivalent ellipsoid**: the uniform ellipsoid with the
     particle's volume V and principal moments I1 ≤ I2 ≤ I3,
     a² = 5(I2 + I3 − I1)/(2V), b² = 5(I1 + I3 − I2)/(2V),
@@ -73,7 +74,22 @@
     its share of the surface area, and with a check that the result is an
     ellipsoid: otherwise S, I, L and the indices derived from them carry an
     error. At least nine vertices are needed. `fitted_ellipsoid(nodes, faces,
-    weighting="none")` reproduces SHAPE's unweighted fit.
+    weighting="none")` reproduces SHAPE's unweighted fit. On angular,
+    elongated or flat particles this fit can exaggerate the flatness and
+    elongation, change with the meshing, or give a hyperboloid (then S, I, L
+    are unavailable): for a 10 × 1 × 1 box, its long semi-axis goes from 25
+    to 14 as the mesh is refined.
+  - **geometric ellipsoid fit**: the ellipsoid (centre, orientation and three
+    positive semi-axes) that minimises the area-weighted mean square distance
+    from the surface, measured along the line through its centre, so the
+    result is always an ellipsoid. The surface is sampled with points spread
+    evenly over every triangle (merged in cells of 1/48 of the particle's
+    extent along each principal direction), so a cuboid of 8 vertices and a
+    finely meshed one give the same ellipsoid (for the 10 × 1 × 1 box, a
+    long semi-axis of 6.52 at every refinement; for a 4 × 2 × 1 box,
+    S/I = 0.51, I/L = 0.52). It is rotation-invariant to about 1e-5 (from
+    the sampling) and takes typically 20–200 ms per particle.
+    `geometric_ellipsoid(nodes, faces)`.
 
   Ellipsoid axes are not enclosing dimensions: they differ from box dimensions
   by a factor that depends on the shape (the inertia-equivalent ellipsoid of a
@@ -84,10 +100,11 @@
 - None of the methods assumes that the particle is at the coordinate
   origin. The boxes are centred on the midpoint of the vertex extents along
   their directions, the inertia-equivalent ellipsoid on the barycentre (volume
-  centroid), and the fitted ellipsoid on the centre of the fitted quadric,
-  which is fitted along with the axes and need not be the barycentre.
+  centroid), and the fitted ellipsoids on their fitted centre, which is
+  fitted along with the axes and need not be the barycentre.
   `pca_box`, `min_volume_box`, `min_surface_area_box`, `min_sum_edges_box`,
-  `aabb_box`, `inertia_ellipsoid` and `fitted_ellipsoid` return the centre
+  `aabb_box`, `inertia_ellipsoid`, `fitted_ellipsoid` and
+  `geometric_ellipsoid` return the centre
   (`.center`) with the directions; `min_bounding_sphere` returns the centre
   and radius of the bounding sphere. No result depends on
   where the particle is: the tests check this for offsets up to 10⁵ times the
