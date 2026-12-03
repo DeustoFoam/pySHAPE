@@ -53,6 +53,9 @@ https://doi.org/10.5281/zenodo.24004678).
   settings file records it.
 
 ### Changed
+- File and folder fields of the browser pages: the same buttons everywhere, **Choose
+  folder**, **Choose files** or **Choose file**, with the selection next to them, instead
+  of the browser's own buttons, whose text could not be changed (`static/file-picker.js`).
 - Browser pages: the settings are grouped in the same order on every page: input,
   surface, measurement, output. The Scan page gets a step 6 **Meshing** (meshing,
   smoothing, border grains and the export of the meshes) and a step 8 **Output**;

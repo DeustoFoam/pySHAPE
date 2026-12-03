@@ -72,23 +72,26 @@ function folderChosen(files, dir = null) {
   $("selection").textContent = range ? `${range}.` : "No .tif or .tiff files in that folder.";
   const name = dir ? dir.name : (chosen[0]?.webkitRelativePath || "").split("/")[0];
   chosenLabel = name ? `folder ${name}: ${range}` : range;
+  if (dir) $("folder-name").textContent = `${dir.name} (${chosen.length} TIFF slices)`;
   $("load").disabled = !chosen.length;
   showWorkFolder();
 }
 
 $("folder").addEventListener("change", () => folderChosen([...$("folder").files]));
 
-// Back to the plain folder input (no default working folder) if the picker cannot be used.
+// Back to the plain folder input (no default working folder) if the picker cannot be used;
+// it replaces the picker's button, so that one "Choose folder" button is shown.
 function classicFolderInput(message) {
   $("folder").hidden = false;
-  status(`${message} You can also choose the folder with the field below the button; the `
-    + "working folder is then picked with Change… in step 8.", true);
+  $("choose-folder-row").hidden = true;
+  status(`${message} Choose the folder again with Choose folder; the working folder is then `
+    + "picked with Change… in step 8.", true);
   console.error("showDirectoryPicker:", message);
 }
 
 if (CAN_WRITE) {  // a folder handle instead of a list of files
   $("folder").hidden = true;
-  $("choose-folder").hidden = false;
+  $("choose-folder-row").hidden = false;
   document.querySelector("label[for=folder]").htmlFor = "choose-folder";
   $("choose-folder").addEventListener("click", async () => {
     let dir;
@@ -97,9 +100,12 @@ if (CAN_WRITE) {  // a folder handle instead of a list of files
     try {
       dir = await window.showDirectoryPicker({ id: "pyshape-scan", mode: "read" });
     } catch (error) {
-      classicFolderInput(error.name === "AbortError"
-        ? "No folder was chosen: the dialog was closed, or viewing the files was not allowed."
-        : `The folder picker failed (${error.name}: ${error.message}).`);
+      if (error.name === "AbortError") {  // dialog closed, or viewing the files not allowed
+        status("No folder was chosen: the dialog was closed, or viewing the files was not "
+          + "allowed. Choose the folder again.", true);
+      } else {
+        classicFolderInput(`The folder picker failed (${error.name}: ${error.message}).`);
+      }
       return;
     }
     status(`Listing ${dir.name}...`);
@@ -120,6 +126,7 @@ if (CAN_WRITE) {  // a folder handle instead of a list of files
 $("single").addEventListener("change", () => {
   chosen = [...$("single").files];
   scanDir = null;
+  $("folder-name").textContent = "No folder chosen";
   $("folder").value = "";
   $("selection").textContent = chosen.length ? `${chosen[0].name}.` : "";
   chosenLabel = chosen.length ? `file ${chosen[0].name}` : "";

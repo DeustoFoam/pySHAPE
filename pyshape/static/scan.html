@@ -7,6 +7,7 @@
   <link rel="icon" href="/static/pyshape-icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/style.css">
   <script src="/static/help.js" defer></script>
+  <script src="/static/file-picker.js" defer></script>
   <script src="/static/zip.js" defer></script>
   <script src="/static/charts.js" defer></script>
   <script src="/static/scan.js" defer></script>
@@ -28,7 +29,10 @@
         <h2>1. Choose the scan</h2>
         <label for="folder" data-help="scan_files">Folder of TIFF slices</label>
         <input id="folder" type="file" webkitdirectory multiple>
-        <button id="choose-folder" type="button" class="secondary" hidden>Choose a folder…</button>
+        <div id="choose-folder-row" class="file-picker" hidden>
+          <button id="choose-folder" type="button" class="small secondary">Choose folder</button>
+          <span id="folder-name" class="hint">No folder chosen</span>
+        </div>
         <label for="single" data-help="scan_files">…or one TIFF or .npy file</label>
         <input id="single" type="file" accept=".tif,.tiff,.npy">
         <p id="selection" class="hint">A greyscale scan, or a labelled image (one integer per
