@@ -169,8 +169,8 @@ labelled; three options reduce the terracing:
 | Option | What it does |
 | --- | --- |
 | `meshing="grey"` (`--meshing grey`, Scan page) | Meshes the scan's grey values at each grain's surface level, within one voxel of the label; at contacts with other grains the surface follows the labels. Needs a scan segmented by pySHAPE (or `scan=` and `grey_settings=`). |
-| `meshing="blur"` (`--meshing blur`) | Blurs the label mask by a Gaussian of `blur_sigma` (0.7) voxels before meshing it. |
-| `smoothing=N` (`--smoothing N`) | N passes of Taubin smoothing of the mesh before the analysis; also for any mesh (`analyze_file`, `pyshape-batch`). Exported STL files are not smoothed. |
+| `meshing="blur"` (`--meshing blur`, Scan page) | Blurs the label mask by a Gaussian of `blur_sigma` (0.7) voxels before meshing it. |
+| `smoothing=N` (`--smoothing N`, **More options** on every page) | N passes of Taubin smoothing of the mesh before the analysis; also for any mesh (`analyze_file`, `pyshape-batch`). Exported STL files are not smoothed. |
 
 The validation study (`validation/voxel_study.py`, issue #43) voxelised a
 sphere, a 3:2:1 ellipsoid, a 4:2:1 cuboid and an irregular particle at 10 to
@@ -214,7 +214,7 @@ The meshing and the smoothing are recorded in each result, the CSV files and
 never mixed up unnoticed.
 
 On the Scan page, **Export the grain meshes (STL)** writes the meshes with the
-meshing chosen in the analysis settings, as **Keep each grain's mesh (STL)**
+meshing chosen in step 6 (Meshing), as **Keep each grain's mesh (STL)**
 does; neither applies the smoothing, which is used only in the analysis. The
 Single particle and Batch pages have the smoothing field too, for meshes made
 from voxels elsewhere.
