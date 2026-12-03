@@ -71,7 +71,8 @@ collapsed **More options**. The other three pages:
   Flat, Compact, Bladed and Elongated of the chosen scheme and their counts.
   Every chart can be saved as a PNG image; the Table tab keeps the list of
   files.
-- **Simplify** (`/simplify`, issue #48): reduce one or more meshes to a target
+- **Simplify** (`/simplify`, issue #48): reduce a folder (optionally with
+  subfolders) or several mesh files to a target
   number of faces by quadric edge collapse and compare them with the full
   meshes. **Keep exactly** (volume, centroid, inertia; all three by default)
   corrects the reduced mesh so that it keeps those properties of the full mesh;

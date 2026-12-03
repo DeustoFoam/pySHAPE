@@ -11,7 +11,7 @@ const MAX_BYTES = 32 * 1024 * 1024;
 const EXTENSIONS = [".stl", ".obj", ".ply", ".off", ".glb", ".3mf", ".dae", ".msh", ".inp", ".mesh",
   ".xyz", ".pts"];
 const MESH_FILE = new RegExp(`(${EXTENSIONS.map((e) => e.replace(".", "\\.")).join("|")})$`, "i");
-let chosen = [];    // File objects, sorted by name
+let chosen = [];    // { file, path }, path relative to the chosen folder
 let results = [];   // { name, payload } or { name, error }, in table order
 let selected = -1;  // index in results shown in the comparison
 let busy = false;
@@ -27,7 +27,7 @@ function syncOutputUnits() {
   $("output-units").disabled = $("units").value === "as-is";
 }
 
-const CONTROLS = ["run", "files", "units", "target-faces", "keep-volume", "keep-centroid",
+const CONTROLS = ["run", "folder", "files", "recursive", "units", "target-faces", "keep-volume", "keep-centroid",
   "keep-inertia", "max-error", "axes", "output-units"];
 
 function setBusy(value) {
@@ -35,7 +35,7 @@ function setBusy(value) {
   for (const id of CONTROLS) $(id).disabled = value;
   if (!value) {
     syncOutputUnits();
-    $("run").disabled = !chosen.length;
+    $("run").disabled = !meshFiles().length;
   }
   $("stop").hidden = !value;
   $("download-all").disabled = value || !results.some((r) => r.payload);
@@ -178,17 +178,44 @@ function select(index) {
 
 // --- Files and run ------------------------------------------------------------------
 
-$("files").addEventListener("change", () => {
-  chosen = [...$("files").files].filter((file) => MESH_FILE.test(file.name))
-    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-  const large = chosen.filter((file) => file.size > MAX_BYTES).length;
-  $("selection").textContent = chosen.length
-    ? `${chosen.length} mesh file${chosen.length > 1 ? "s" : ""} chosen`
-      + (large ? `; ${large} larger than 32 MiB will fail.` : ".")
+// Paths inside a picked folder start with the folder's own name; drop it.
+function fromFolder(file) {
+  return { file, path: file.webkitRelativePath.split("/").slice(1).join("/") || file.name };
+}
+
+function meshFiles() {
+  const recursive = $("recursive").checked;
+  return chosen
+    .filter(({ path }) => MESH_FILE.test(path))
+    .filter(({ path }) => recursive || !path.includes("/"))
+    .sort((a, b) => a.path.localeCompare(b.path, undefined, { numeric: true }));
+}
+
+function showSelection() {
+  const files = meshFiles();
+  const skipped = chosen.length - files.length;
+  const large = files.filter(({ file }) => file.size > MAX_BYTES).length;
+  $("selection").textContent = files.length
+    ? `${files.length} mesh file${files.length > 1 ? "s" : ""} chosen`
+      + (skipped ? `; ${skipped} other file${skipped > 1 ? "s" : ""} skipped`
+        + ($("recursive").checked ? "" : " (subfolders are off)") : "")
+      + (large ? `; ${large} larger than 32 MiB will fail` : "") + "."
     : "No mesh files chosen. Each file up to 32 MiB.";
-  $("run").disabled = busy || !chosen.length;
-  status(chosen.length ? "Ready: press Simplify." : "Choose one or more mesh files to begin.");
+  $("run").disabled = busy || !files.length;
+  status(files.length ? "Ready: press Simplify." : "Choose a folder or mesh files to begin.");
+}
+
+$("folder").addEventListener("change", () => {
+  chosen = [...$("folder").files].map(fromFolder);
+  $("files").value = "";
+  showSelection();
 });
+$("files").addEventListener("change", () => {
+  chosen = [...$("files").files].map((file) => ({ file, path: file.name }));
+  $("folder").value = "";
+  showSelection();
+});
+$("recursive").addEventListener("change", showSelection);
 
 $("units").addEventListener("change", syncOutputUnits);
 syncOutputUnits();
@@ -221,7 +248,8 @@ async function simplifyFile(file) {
 
 $("simplify-form").addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (busy || !chosen.length) return;
+  const files = meshFiles();
+  if (busy || !files.length) return;
   const target = targetFaces();
   if (target === null) {
     status("The target number of faces must be a whole number of at least 4.", true);
@@ -234,21 +262,21 @@ $("simplify-form").addEventListener("submit", async (event) => {
   }
   settingsUsed = { target, preserve: preserveList(), maxError, units: $("units").value,
     axes: $("axes").value, outputUnits: $("output-units").value };
-  results = chosen.map((file) => ({ name: file.name }));
+  results = files.map(({ path }) => ({ name: path }));
   selected = -1;
   renderTable();
   stopRequested = false;
   setBusy(true);
   $("progress").hidden = false;
-  $("progress").max = chosen.length;
+  $("progress").max = files.length;
   $("progress").value = 0;
   let failed = 0;
-  for (let i = 0; i < chosen.length; i++) {
+  for (let i = 0; i < files.length; i++) {
     if (stopRequested) break;
-    status(`Simplifying ${chosen[i].name} (${i + 1} of ${chosen.length})…`);
+    status(`Simplifying ${files[i].path} (${i + 1} of ${files.length})…`);
     try {
-      if (chosen[i].size > MAX_BYTES) throw new Error("larger than 32 MiB");
-      results[i].payload = await simplifyFile(chosen[i]);
+      if (files[i].file.size > MAX_BYTES) throw new Error("larger than 32 MiB");
+      results[i].payload = await simplifyFile(files[i].file);
     } catch (error) {
       results[i].error = error.message;
       failed++;
@@ -261,7 +289,7 @@ $("simplify-form").addEventListener("submit", async (event) => {
   renderTable();
   $("progress").hidden = true;
   setBusy(false);
-  status(`${done} of ${chosen.length} files simplified` + (failed ? `, ${failed} failed.` : ".")
+  status(`${done} of ${files.length} files simplified` + (failed ? `, ${failed} failed.` : ".")
     + (stopRequested ? " Stopped." : ""), failed > 0);
 });
 
@@ -293,7 +321,8 @@ function save(blob, filename) {
 $("download-mesh").addEventListener("click", () => {
   const item = results[selected];
   if (!item?.payload) return;
-  save(new Blob([stlBytes(item.payload)], { type: "model/stl" }), stlName(item.name, item.payload, new Set()));
+  save(new Blob([stlBytes(item.payload)], { type: "model/stl" }),
+    stlName(item.name, item.payload, new Set()).split("/").pop());
 });
 
 const quote = (value) => /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;

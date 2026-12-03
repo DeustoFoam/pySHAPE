@@ -83,7 +83,7 @@ def _web_control_names(page):
                                        "result_histogram", "result_cumulative", "zingg_diagram",
                                        "classification", "download_all", "segment_workers",
                                        "meshing", "mesh_smoothing"}),
-    (_web_control_names("simplify.html"), {"files", "input_units", "target_faces", "preserve",
+    (_web_control_names("simplify.html"), {"folder", "recursive", "files", "input_units", "target_faces", "preserve",
                                            "max_error", "axes", "output_units", "simplify_run",
                                            "stop", "download_all", "auto_rotate", "opacity",
                                            "download_mesh", "comparison"}),

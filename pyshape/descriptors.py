@@ -638,12 +638,12 @@ CONTROLS: dict[str, dict[str, object]] = {
         "by hand (in the browser, the surface under the pointer follows it; scroll to "
         "zoom). The preview is for display only."),
     "folder": _entry(
-        "Folder of mesh files to analyse.",
-        "Every mesh file in the folder is analysed with the same settings; other files are "
+        "Folder of mesh files to analyse (or, on the Simplify page, to reduce).",
+        "Every mesh file in the folder is processed with the same settings; other files are "
         "ignored."),
     "files": _entry("Individual mesh files to analyse.",
                     "Choose one or more mesh files (on the Batch page, instead of a folder)."),
-    "recursive": _entry("Also analyse mesh files in subfolders.",
+    "recursive": _entry("Also include mesh files in subfolders.",
                         "Includes mesh files in the subfolders of the chosen folder."),
     "csv_output": _entry(
         "Which CSV files to make: a summary, one per particle, or both.",

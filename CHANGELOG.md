@@ -32,7 +32,8 @@ https://doi.org/10.5281/zenodo.24004678).
   without the correction and 500 with it (`validation/results/simplify_faces.csv`,
   `simplify_min_faces.json`).
 - Simplify page of the browser interface (#48, step 3, `/simplify`) and
-  `POST /api/simplify`: reduce one or more meshes, keep volume, centroid and inertia,
+  `POST /api/simplify`: reduce a folder of meshes (optionally with subfolders) or
+  several files, keep volume, centroid and inertia,
   limit the surface error, compare every result of the full and the reduced mesh, see
   both meshes side by side, and download the reduced meshes (STL) with a summary, the
   comparison and the settings in a zip.

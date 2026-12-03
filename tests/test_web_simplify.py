@@ -37,6 +37,7 @@ def _post(client, path, **data):
 def test_page_and_navigation(client):
     page = client.get("/simplify")
     assert page.status_code == 200 and 'id="simplify-form"' in page.text
+    assert "webkitdirectory" in page.text and 'id="recursive"' in page.text
     assert client.get("/static/simplify.js").status_code == 200
     for path in ("/", "/batch", "/scan", "/simplify"):
         assert 'href="/simplify"' in client.get(path).text, path

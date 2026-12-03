@@ -111,9 +111,9 @@ files is in [results.md](results.md).
 | `opacity` | Opacity of the surface in the preview (5 to 100 %, default 20 %). |
 | `surface_sides` | Light blue: outer side of the surface; dark blue: inner side; orange: cavity walls. |
 | `auto_rotate` | Rotate the preview slowly. |
-| `folder` | Folder of mesh files to analyse. |
+| `folder` | Folder of mesh files to analyse (or, on the Simplify page, to reduce). |
 | `files` | Individual mesh files to analyse. |
-| `recursive` | Also analyse mesh files in subfolders. |
+| `recursive` | Also include mesh files in subfolders. |
 | `csv_output` | Which CSV files to make: a summary, one per particle, or both. |
 | `run` | Analyse every chosen file. |
 | `stop` | Stop after the file being analysed. |

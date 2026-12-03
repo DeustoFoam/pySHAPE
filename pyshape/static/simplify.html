@@ -25,8 +25,11 @@
     <section class="controls" aria-label="Simplification controls">
       <form id="simplify-form">
         <h2>Choose meshes</h2>
-        <label for="files" data-help="files">Mesh files (one or more)</label>
+        <label for="folder" data-help="folder">Folder of mesh files</label>
+        <input id="folder" type="file" webkitdirectory multiple>
+        <label for="files" data-help="files">…or individual mesh files</label>
         <input id="files" type="file" accept=".stl,.obj,.ply,.off,.glb,.3mf,.dae,.msh,.inp,.mesh,.xyz,.pts" multiple>
+        <label class="check" data-help="recursive"><input id="recursive" type="checkbox"> Include subfolders</label>
         <p id="selection" class="hint">No files chosen. Each file up to 32 MiB.</p>
         <label for="units" data-help="input_units">Input units (files)</label>
         <select id="units" name="units">
@@ -74,7 +77,8 @@
           <option value="inch">Inches</option>
         </select>
         <p class="hint">The full and the reduced mesh are analysed with these settings. The zip
-          (button next to Results) holds each reduced mesh as STL, in the units of its file,
+          (button next to Results) holds each reduced mesh as STL, in the units of its file and
+          in the same subfolder,
           <code>simplify_summary.csv</code>, <code>simplify_comparison.csv</code> (every result
           of both meshes) and <code>pyshape_settings.txt</code>.</p>
         <button id="run" type="submit" data-help="simplify_run" disabled>Simplify</button>
