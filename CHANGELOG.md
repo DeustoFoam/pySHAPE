@@ -6,9 +6,6 @@ https://doi.org/10.5281/zenodo.24004678).
 
 ## Unreleased
 
-### Fixed
-- Reading `.3mf` files failed with "No module named 'lxml'" because the `mesh` and `web`
-  extras did not install `lxml`, which trimesh needs for 3MF.
 ### Added
 - Documentation site (#59): `docs/` is published at
   <https://deustofoam.github.io/pySHAPE/> with MkDocs Material, one version per release
@@ -35,6 +32,8 @@ https://doi.org/10.5281/zenodo.24004678).
   value the tutorial quotes; pictures stored with 256 colours, about 400 KiB in all).
 
 ### Fixed
+- Reading `.3mf` files failed with "No module named 'lxml'" because the `mesh` and `web`
+  extras did not install `lxml`, which trimesh needs for 3MF.
 - Single particle page: the hint of the Zingg diagram still gave the orientation before
   #47 ("I/L across, S/I up"); it now says S/I across, I/L up, as the diagram draws it.
 

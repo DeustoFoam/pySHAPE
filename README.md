@@ -2,13 +2,16 @@
 
 # pySHAPE: SHape Analyser for Particle Engineering
 
+[![Documentation](https://img.shields.io/badge/docs-deustofoam.github.io%2FpySHAPE-blue)](https://deustofoam.github.io/pySHAPE/)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24004678.svg)](https://doi.org/10.5281/zenodo.24004678)
 
-[Features](#features) · [Installation](#requirements-and-installation) · [Browser interface](#run-the-browser-interface) · [Quick start](#quick-start) · [Documentation](#documentation) · [Citation](#citation-and-acknowledgement) · [Licence](#licence)
+**[Documentation site](https://deustofoam.github.io/pySHAPE/)** · [Features](#features) · [Installation](#requirements-and-installation) · [Browser interface](#run-the-browser-interface) · [Quick start](#quick-start) · [Documentation](#documentation) · [Citation](#citation-and-acknowledgement) · [Licence](#licence)
 
 pySHAPE extends SHAPE, the SHape Analyser for Particle Engineering by Vasileios Angelidakis, Sadegh Nadimi and Stefano Utili ([Computer Physics Communications 2021](https://doi.org/10.1016/j.cpc.2021.107983)), to Python. It is built on SHAPE and adds further descriptors and input formats, µCT scans, a browser interface and a Python library. See the [SHAPE repository](https://github.com/vsangelidakis/SHAPE) for the MATLAB toolbox and its history.
 
 The Python package provides tools for 3D particle geometry and form analysis. It does not yet include every feature of the MATLAB toolbox.
+
+**The documentation is at <https://deustofoam.github.io/pySHAPE/>**: installation, tutorials for the browser interface and µCT scans, guides to the settings and the descriptors, and the reference of every result, function, command-line option and endpoint, one version per release.
 
 ## Features
 
