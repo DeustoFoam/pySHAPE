@@ -18,7 +18,7 @@ outlines, and then every grain is analysed. The picture shows the synthetic scan
 `examples/assets/synthetic_scan/` after segmentation: three grains found, the dense
 inclusion and the container wall left out.
 
-![The Scan page after segmenting the synthetic scan: preview with a grain outlined, histogram with the class ranges, and the segmentation settings](images/web-scan.png)
+![The Scan page after segmenting the synthetic scan: preview with a grain outlined and the classes overlaid, next to the first steps of the settings (scan, voxel size, grey-level classes)](images/web-scan.png)
 
 After the analysis, the results are a table and two charts: histograms and the Zingg
 diagram of the form classes.
