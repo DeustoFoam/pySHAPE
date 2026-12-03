@@ -329,6 +329,11 @@ class MeshRequest(BaseModel):
     exclude_border: bool = False
     source: str = Field("", max_length=500, description="How the page describes the scan "
                         "(folder and file names), for the settings file.")
+    meshing: Literal[MESHING_METHODS] = Field(  # type: ignore[valid-type]
+        "mask", description="How grains are meshed, as for the analysis: `mask`, `blur` or "
+        "`grey`.")
+    blur_sigma: float = Field(BLUR_SIGMA, gt=0, le=5, description="Gaussian sigma in voxels "
+                              "for `meshing` = `blur`.")
 
 
 class Progress(BaseModel):
@@ -338,6 +343,21 @@ class Progress(BaseModel):
     detail: str = Field("", description="The segmentation's plan in words (processes, "
                         "blocks, extra work in the margins, and a warning when the blocks are "
                         "mostly margin), once it is known.")
+
+
+def _grey_reader(job: ScanJob, meshing: str):
+    """For ``meshing="grey"``, a function returning the grey values of a box of the labels."""
+    if meshing != "grey":
+        return None
+    if job.label_classes is None:
+        raise HTTPException(422, "Meshing by grey values needs a greyscale scan "
+                                 "segmented on this page, not a labelled image.")
+    region = job.crop
+
+    def read(box):
+        return job.source.read(tuple(slice(r.start + b.start, r.start + b.stop)
+                                     for r, b in zip(region, box)))
+    return read
 
 
 def _source_from_files(job: ScanJob):
@@ -826,17 +846,7 @@ def make_router(jobs: ScanJobs) -> APIRouter:
             raise HTTPException(422, f"Unknown output units '{request.output_units}'.")
         source_name = "scan region " + " ".join(
             f"{axis}{s.start}:{s.stop}" for axis, s in zip("zyx", job.crop))
-        scan_reader = None
-        if request.meshing == "grey":
-            if job.label_classes is None:
-                raise HTTPException(422, "Meshing by grey values needs a greyscale scan "
-                                         "segmented on this page, not a labelled image.")
-            region = job.crop
-
-            def scan_reader(box):  # grey values of a box of the labels, read from the scan
-                return job.source.read(tuple(slice(r.start + b.start, r.start + b.stop)
-                                             for r, b in zip(region, box)))
-
+        scan_reader = _grey_reader(job, request.meshing)
         def report(done, total, grain):
             job.progress = {"stage": "analysing", "done": done, "total": total}
 
@@ -907,6 +917,7 @@ def make_router(jobs: ScanJobs) -> APIRouter:
         job = opened(job_id)
         if job.labels is None:
             raise HTTPException(409, "Segment the scan first.")
+        scan_reader = _grey_reader(job, request.meshing)
         start = time.monotonic()
         stl_dir = job.folder / STL_FOLDER
 
@@ -919,7 +930,11 @@ def make_router(jobs: ScanJobs) -> APIRouter:
                 grains = export_meshes(job.labels, request.voxel_size, stl_dir,
                                        label_classes=job.label_classes,
                                        min_voxels=request.min_voxels,
-                                       exclude_border=request.exclude_border, progress=report)
+                                       exclude_border=request.exclude_border, progress=report,
+                                       meshing=request.meshing, blur_sigma=request.blur_sigma,
+                                       scan=scan_reader, ignored=job.ignored,
+                                       grey_settings=job.segmentation
+                                       if request.meshing == "grey" else None)
             except (ValueError, ImportError) as exc:
                 raise HTTPException(422, str(exc)) from exc
             finally:
@@ -927,7 +942,9 @@ def make_router(jobs: ScanJobs) -> APIRouter:
         if request.units not in UNIT_SCALES:
             raise HTTPException(422, f"Unknown units '{request.units}'.")
         text = _settings_text(job, request.voxel_size, request.units, request.source, {
-            "Meshing": {"method": meshing_description(), "grains left out": _left_out(request),
+            "Meshing": {"method": meshing_description(request.meshing, request.blur_sigma),
+                        "smoothing": "none (STL files are written as meshed)",
+                        "grains left out": _left_out(request),
                         "STL coordinates": f"in the unit of the voxel size ({request.units}), "
                                            "origin at the first voxel of the region"},
             "Result": {"meshes written": sum(1 for g in grains if g["stl"]),

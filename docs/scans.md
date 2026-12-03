@@ -98,7 +98,7 @@ each grain, the summary and, if asked, each grain's mesh (STL) are written to a
 working folder, by default `pySHAPE` inside the scan folder (Edge and Chrome can
 write to a folder; other browsers download them as a zip). **Export the grain
 meshes (STL)** writes the meshes right after the segmentation, without analysing
-them. Both write `pyshape_settings.txt`, which records the scan, region, voxel
+them, with the chosen meshing (`export_meshes(..., meshing=)`). Both write `pyshape_settings.txt`, which records the scan, region, voxel
 size, classes and segmentation settings.
 
 **Whole scans and memory.** The segmentation needs about 30 bytes per voxel at
@@ -210,10 +210,11 @@ The meshing and the smoothing are recorded in each result, the CSV files and
 `pyshape_settings.txt`, so that results computed with different options are
 never mixed up unnoticed.
 
-**Current limitations.** The Single particle and Batch pages have no smoothing
-field yet (the library, the command-line tools and the HTTP API have it). On the
-Scan page, the **Export the grain meshes (STL)** button writes mask meshes; an
-analysis with **Keep each grain's mesh (STL)** writes the chosen meshing.
+On the Scan page, **Export the grain meshes (STL)** writes the meshes with the
+meshing chosen in the analysis settings, as **Keep each grain's mesh (STL)**
+does; neither applies the smoothing, which is used only in the analysis. The
+Single particle and Batch pages have the smoothing field too, for meshes made
+from voxels elsewhere.
 
 Examples: [05_labelled_image.py](../examples/05_labelled_image.py) (labelled image),
 [06_segment_a_scan.py](../examples/06_segment_a_scan.py) (greyscale scan) and

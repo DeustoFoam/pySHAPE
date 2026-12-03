@@ -28,8 +28,9 @@ the download button in its heading and the results in tabs (Table first). The
 pages:
 
 - **Single particle** (`/`): upload a mesh file, choose input and output
-  units, the principal-dimensions method, the treatment of nested shells and
-  the form classes, view grouped results with the particle's form class,
+  units, the principal-dimensions method, the treatment of nested shells,
+  the form classes and the Taubin smoothing of the mesh (0 passes by default;
+  the preview then shows the smoothed surface), view grouped results with the particle's form class,
   select descriptors, and download CSV. The **Zingg** tab places the particle
   on the Zingg diagram with the classes of both schemes (Angelidakis et al.
   2022 tinted, Zingg 1935 dashed) and can be saved as a PNG image. The interactive

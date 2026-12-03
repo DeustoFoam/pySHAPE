@@ -480,6 +480,55 @@ def mesh_grey(grey: np.ndarray, level: float, voxel_size: VoxelSize,
     return _mesh_field(np.pad(field, 1, constant_values=low), 0.0, 1, voxel_size, origin)
 
 
+def _check_meshing(meshing, blur_sigma, scan, grey_settings, shape) -> None:
+    """ValueError unless the meshing options can mesh labels of ``shape``."""
+    meshing_description(meshing, blur_sigma)  # known method
+    if meshing == "blur" and not blur_sigma > 0:
+        raise ValueError("blur_sigma must be positive")
+    if meshing == "grey":
+        if scan is None:
+            raise ValueError("meshing='grey' needs the greyscale scan (scan=)")
+        if not grey_settings or grey_settings.get("threshold") is None:
+            raise ValueError("meshing='grey' needs the grey level of the grain surfaces: "
+                             "grey_settings={'threshold': ...}, or a Segmentation")
+        if isinstance(scan, np.ndarray) and scan.shape != shape:
+            raise ValueError("scan must have the shape of the labels")
+
+
+def _grain_task(array, label, box, mask, meshing, blur_sigma, scan, grey_settings, ignored):
+    """Meshing task of one grain (see :func:`_mesh_task`) and the origin of its voxels."""
+    if meshing == "mask":
+        return ("mask", mask), [s.start for s in box]
+    if meshing == "blur":
+        return ("blur", mask, blur_sigma), [s.start for s in box]
+    # Grey values, level and allowed voxels of the grain.
+    ndimage = _require("scipy.ndimage")
+    from .segment import _level
+
+    sigma = float(grey_settings.get("smooth_sigma") or 0.0)
+    grown = tuple(slice(max(s.start - 2, 0), min(s.stop + 2, n)) for s, n in zip(box, array.shape))
+    extra = int(np.ceil(4 * sigma)) + 1 if sigma > 0 else 0
+    wide = tuple(slice(max(g.start - extra, 0), min(g.stop + extra, n))
+                 for g, n in zip(grown, array.shape))
+    grey = scan[wide] if isinstance(scan, np.ndarray) else scan(wide)
+    grey = np.asarray(grey, dtype=np.float32)
+    if sigma > 0:
+        grey = ndimage.gaussian_filter(grey, sigma)
+    grey = grey[tuple(slice(g.start - w.start, g.stop - w.start) for g, w in zip(grown, wide))]
+    local = array[grown]
+    own = local == label
+    allowed = ndimage.binary_dilation(own) & ((local == 0) | own)
+    if ignored is not None:
+        allowed &= ~ignored[grown]
+    interior = ndimage.binary_erosion(own)
+    median = float(np.median(grey[interior if interior.any() else own]))
+    threshold = float(grey_settings["threshold"])
+    level = _level(threshold, grey_settings.get("background"), median,
+                   bool(grey_settings.get("refine_levels", False)))
+    level = threshold if level is None else level
+    return ("grey", grey, level, allowed, max(median - level, 1e-6)), [g.start for g in grown]
+
+
 def _mesh_task(task, size, origin):
     """Mesh of one grain from its meshing task (see analyze_labels)."""
     kind = task[0]
@@ -493,26 +542,36 @@ def _mesh_task(task, size, origin):
 
 def export_meshes(labels, voxel_size: VoxelSize, stl_dir: str | Path, *, prefix: str = "grain_",
                   label_classes: Optional[dict[int, str]] = None, min_voxels: int = 1, exclude_border: bool = False,
-                  progress: Optional[Callable[[int, int], None]] = None) -> list[dict]:
+                  progress: Optional[Callable[[int, int], None]] = None, meshing: str = "mask",
+                  blur_sigma: float = BLUR_SIGMA, scan=None, grey_settings: Optional[dict] = None,
+                  ignored: Optional[np.ndarray] = None) -> list[dict]:
     """Write the mesh of every grain as ``<prefix><label>.stl``, without analysing it.
 
-    The meshes are those :func:`analyze_labels` would analyse (same names, same
-    coordinates), so a segmentation can be checked, or passed to another
-    program, before the analysis. ``labels`` is a label array or a
-    :class:`pyshape.segment.Segmentation` (which brings its classes). Returns one record per grain: label,
-    class, voxel count, border flag and file name (None when skipped).
+    The meshes are those :func:`analyze_labels` would write with the same
+    ``meshing``, ``blur_sigma``, ``scan``, ``grey_settings`` and ``ignored``
+    (same names, same coordinates), so a segmentation can be checked, or passed
+    to another program, before the analysis. As there, Taubin smoothing is not
+    applied to the files. ``labels`` is a label array or a
+    :class:`pyshape.segment.Segmentation` (which brings its classes, ignored
+    voxels and grey settings). Returns one record per grain: label, class,
+    voxel count, border flag and file name (None when skipped).
     """
     ndimage = _require("scipy.ndimage")
     from .io import write_stl
 
     if hasattr(labels, "label_classes"):  # a Segmentation
         label_classes = labels.label_classes if label_classes is None else label_classes
+        if ignored is None:
+            ignored = getattr(labels, "ignored", None)
+        if grey_settings is None:
+            grey_settings = getattr(labels, "settings", None)
         labels = labels.labels
     label_classes = label_classes or {}
     array = _as_labels(labels, "labels")
     size = _voxel_size(voxel_size)
     if size is None:
         raise ValueError("voxel_size is required: one number or (dx, dy, dz), in the input units")
+    _check_meshing(meshing, blur_sigma, scan, grey_settings, array.shape)
     stl_dir = Path(stl_dir)
     stl_dir.mkdir(parents=True, exist_ok=True)
     objects = ndimage.find_objects(array)
@@ -532,7 +591,9 @@ def export_meshes(labels, voxel_size: VoxelSize, stl_dir: str | Path, *, prefix:
             record["skipped"] = "touches the image border (may be truncated)"
         else:
             try:
-                nodes, faces = mesh_label(mask, size, [s.start for s in box])
+                task, origin = _grain_task(array, label, box, mask, meshing, blur_sigma, scan,
+                                           grey_settings, ignored)
+                nodes, faces = _mesh_task(task, size, origin)
                 name = f"{prefix}{label:0{width}d}.stl"
                 write_stl(stl_dir / name, nodes, faces, name=f"label {label}")
                 record["stl"] = name
@@ -651,14 +712,7 @@ def analyze_labels(
     if stl_dir is not None:
         stl_dir = Path(stl_dir)
         stl_dir.mkdir(parents=True, exist_ok=True)
-    if meshing == "grey":
-        if scan is None:
-            raise ValueError("meshing='grey' needs the greyscale scan (scan=)")
-        if not grey_settings or grey_settings.get("threshold") is None:
-            raise ValueError("meshing='grey' needs the grey level of the grain surfaces: "
-                             "grey_settings={'threshold': ...}, or a Segmentation")
-        if isinstance(scan, np.ndarray) and scan.shape != array.shape:
-            raise ValueError("scan must have the shape of the labels")
+    _check_meshing(meshing, blur_sigma, scan, grey_settings, array.shape)
     details_common = {
         "voxel_size": " ".join(f"{v:.9g}" for v in size),
         "meshing": description,
@@ -666,33 +720,6 @@ def analyze_labels(
     min_across = MIN_VOXELS_ACROSS_BY_MESHING[meshing]
     options = dict(units=units, axes=axes, output_units=output_units, cavities=cavities,
                    convex_hull=convex_hull, classification=classification, smoothing=smoothing)
-
-    def grey_task(label, box):
-        """Greyscale meshing task of one grain: grey values, level, allowed voxels."""
-        from .segment import _level
-
-        sigma = float(grey_settings.get("smooth_sigma") or 0.0)
-        grown = tuple(slice(max(s.start - 2, 0), min(s.stop + 2, n)) for s, n in zip(box, array.shape))
-        extra = int(np.ceil(4 * sigma)) + 1 if sigma > 0 else 0
-        wide = tuple(slice(max(g.start - extra, 0), min(g.stop + extra, n))
-                     for g, n in zip(grown, array.shape))
-        grey = scan[wide] if isinstance(scan, np.ndarray) else scan(wide)
-        grey = np.asarray(grey, dtype=np.float32)
-        if sigma > 0:
-            grey = ndimage.gaussian_filter(grey, sigma)
-        grey = grey[tuple(slice(g.start - w.start, g.stop - w.start) for g, w in zip(grown, wide))]
-        local = array[grown]
-        mask = local == label
-        allowed = ndimage.binary_dilation(mask) & ((local == 0) | mask)
-        if ignored is not None:
-            allowed &= ~ignored[grown]
-        interior = ndimage.binary_erosion(mask)
-        median = float(np.median(grey[interior if interior.any() else mask]))
-        threshold = float(grey_settings["threshold"])
-        level = _level(threshold, grey_settings.get("background"), median,
-                       bool(grey_settings.get("refine_levels", False)))
-        level = threshold if level is None else level
-        return ("grey", grey, level, allowed, max(median - level, 1e-6)), [g.start for g in grown]
 
     def prepared():
         """Each grain with its measurements, and the meshing task unless it is skipped."""
@@ -721,11 +748,8 @@ def analyze_labels(
                 grain.skipped = "touches the image border (may be truncated)"
             else:
                 stl_path = None if stl_dir is None else stl_dir / f"{prefix}{label:0{width}d}.stl"
-                if meshing == "grey":
-                    mesh, origin = grey_task(label, box)
-                else:
-                    mesh = ("mask", mask) if meshing == "mask" else ("blur", mask, blur_sigma)
-                    origin = [s.start for s in box]
+                mesh, origin = _grain_task(array, label, box, mask, meshing, blur_sigma, scan,
+                                           grey_settings, ignored)
                 task = (mesh, size, origin, options, stl_path, label, keep_meshes)
             yield grain, near_ignored, task
 

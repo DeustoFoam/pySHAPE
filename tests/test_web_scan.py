@@ -359,6 +359,14 @@ def test_meshing_options_of_the_scan_page(client):
     assert "  smoothing of the mesh: Taubin, 5 passes" in lines
     assert client.post(f"/api/scan/jobs/{job}/analyze",
                        json={"voxel_size": [1, 1, 1], "meshing": "x"}).status_code == 422
+    # The export of the meshes uses the meshing of the analysis.
+    exported = client.post(f"/api/scan/jobs/{job}/meshes",
+                           json={"voxel_size": [1, 1, 1], "meshing": "grey"}).json()
+    assert sum(1 for g in exported["grains"] if g["stl"]) == 3
+    lines = exported["settings_text"].splitlines()
+    assert any(line.startswith("  method: marching cubes (Lewiner) of the grey values")
+               for line in lines)
+    assert "  smoothing: none (STL files are written as meshed)" in lines
 
 
 def test_grey_meshing_needs_a_greyscale_scan(client):
@@ -368,6 +376,9 @@ def test_grey_meshing_needs_a_greyscale_scan(client):
     client.post(f"/api/scan/jobs/{job}/open")
     client.post(f"/api/scan/jobs/{job}/segment", json={"voxel_size": [1, 1, 1]})
     response = client.post(f"/api/scan/jobs/{job}/analyze",
+                           json={"voxel_size": [1, 1, 1], "meshing": "grey"})
+    assert response.status_code == 422 and "greyscale scan" in response.json()["detail"]
+    response = client.post(f"/api/scan/jobs/{job}/meshes",
                            json={"voxel_size": [1, 1, 1], "meshing": "grey"})
     assert response.status_code == 422 and "greyscale scan" in response.json()["detail"]
     blurred = client.post(f"/api/scan/jobs/{job}/analyze",
