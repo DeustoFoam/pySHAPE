@@ -59,7 +59,7 @@ options:
                         0, none); the files are not changed
   --decimate N          reduce each mesh with more than N faces to about N faces
                         before the analysis, keeping volume, centroid and inertia
-                        (default: 0, none); faster for dense meshes, but the surface
+                        (default: 0, none); faster for dense smooth meshes, but the surface
                         area then depends on N; the files are not changed
   --workers N           files analysed at the same time, in separate processes
                         (default: all the cores but one; 1: one after another)

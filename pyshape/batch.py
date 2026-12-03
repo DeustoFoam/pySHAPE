@@ -360,7 +360,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--decimate", type=int, default=0, metavar="N",
                         help="reduce each mesh with more than N faces to about N faces before "
                              "the analysis, keeping volume, centroid and inertia (default: 0, "
-                             "none); faster for dense meshes, but the surface area then "
+                             "none); faster for dense smooth meshes, but the surface area then "
                              "depends on N; the files are not changed")
     parser.add_argument("--workers", type=int, default=None, metavar="N",
                         help="files analysed at the same time, in separate processes "

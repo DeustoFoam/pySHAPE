@@ -258,7 +258,7 @@ SMOOTHING_DOC = ("Taubin smoothing passes applied to the mesh before the analysi
 
 DECIMATE_DOC = ("Reduce a mesh with more faces than this to about this many faces before the "
                 "analysis (quadric edge collapse after any smoothing; volume, centroid and "
-                "inertia kept exactly), 0: no reduction (default). Faster for dense meshes; "
+                "inertia kept exactly), 0: no reduction (default). Faster for dense smooth meshes (not for voxel meshes); "
                 "the surface area and the descriptors that use it then depend on the face "
                 "count. `preview` shows the reduced surface. `/api/simplify` gives the "
                 "reduced mesh and a comparison.")
