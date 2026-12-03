@@ -107,13 +107,13 @@ The test suite also contains `tests/test_audit.py`, which runs `check`, so `pyte
 
 ### In CI
 
-The "audit" job of `.github/workflows/tests.yml` runs `python tools/audit.py check` on Python 3.12 with `.[mesh,analysis,web,dev]` installed, so every reference case is compared and none is skipped. A pull request that changes existing behaviour fails this job. When the change is intended:
+The CI test jobs (`.github/workflows/tests.yml`) run `pytest`, and with it `tests/test_audit.py`, which runs `check`. A pull request that changes existing behaviour therefore fails CI. On Python 3.12 and 3.14 every extra is installed and every reference case is compared; on 3.15, without manifold3d, the solid-union cases are skipped. When the change is intended:
 
-1. run `python tools/audit.py snapshot --yes` locally, with the same extras installed;
+1. run `python tools/audit.py snapshot --yes` locally, with `.[mesh,analysis,web,dev]` installed;
 2. record the reason in `CHANGELOG.md`;
 3. commit `tools/baseline/` in the same pull request.
 
-New functions, options and results (`ADDED`) do not fail the job, but take a snapshot anyway when convenient. Otherwise they pile up in every later `check` and hide the findings that matter.
+New functions, options and results (`ADDED`) do not fail CI, but take a snapshot anyway when convenient. Otherwise they pile up in every later `check` and hide the findings that matter.
 
 ### `snapshot`: record a new baseline after an intended change
 
