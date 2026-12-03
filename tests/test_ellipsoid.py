@@ -258,3 +258,34 @@ def test_geometric_fit_of_a_cuboid_with_eight_vertices():
     values = analyze_mesh(*CUBE, axes="geometric_ellipsoid").values
     assert values["axis_S"] == pytest.approx(values["axis_L"], rel=1e-4)
     assert 0.5 < values["axis_S"] < np.sqrt(3)
+
+
+def _cylinder(sections, radius=1.0, height=10.0):
+    """A closed cylinder: two rings of ``sections`` vertices and the centres of the caps."""
+    angle = 2 * np.pi * np.arange(sections) / sections
+    ring = np.column_stack([radius * np.cos(angle), radius * np.sin(angle), np.zeros(sections)])
+    nodes = np.vstack([ring, ring + [0, 0, height], [[0, 0, 0], [0, 0, height]]])
+    k = np.arange(sections)
+    j = (k + 1) % sections
+    bottom, top = 2 * sections, 2 * sections + 1
+    faces = np.vstack([np.column_stack([k, j, k + sections]),
+                       np.column_stack([j, j + sections, k + sections]),
+                       np.column_stack([np.full(sections, bottom), j, k]),
+                       np.column_stack([np.full(sections, top), k + sections, j + sections])])
+    return nodes, faces
+
+
+def test_degenerate_algebraic_fit_is_reported():
+    """A coarse cylinder (vertices on two circles) fits a quadric that is an ellipsoid
+    only by rounding, with semi-axes of ~1e7: reported as unavailable, not as S/I ~ 0."""
+    nodes, faces = _cylinder(16)
+    with pytest.raises(ValueError, match="degenerate"):
+        fitted_ellipsoid(nodes, faces)
+    result = analyze_mesh(nodes, faces, axes="fitted_ellipsoid")
+    error = {m.key: m.error for m in result.metrics}["zingg_SI"]
+    assert result.values["zingg_SI"] is None and "degenerate" in error
+    # The geometric fit samples the faces and fits it.
+    assert analyze_mesh(nodes, faces, axes="geometric_ellipsoid").values["zingg_IL"] < 0.3
+    # Elongated fits that are exaggerated but not degenerate are unchanged (a = 8 x reach).
+    long_box = subdivide(CUBE[0] * [20, 2, 1], CUBE[1], 3)
+    assert fitted_ellipsoid(*long_box).a == pytest.approx(33.02, rel=1e-3)

@@ -63,6 +63,10 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 ELLIPSOID_METHODS = ("inertia_ellipsoid", "fitted_ellipsoid", "geometric_ellipsoid")
+# Algebraic fit: largest semi-axis accepted, in units of the largest distance from
+# the centroid of the points to a point. Fits exaggerate elongated particles up to
+# about 8 (a 20 x 2 x 1 box); degenerate ones (nearly a cylinder) reach millions.
+MAX_FIT_REACH = 10.0
 # Geometric fit: sample spacing and merging cell, as fractions of the particle
 # size, and the most sub-triangles per edge of a triangle.
 SAMPLES_PER_SIZE = 48
@@ -200,8 +204,11 @@ def fit_ellipsoid(points: ArrayLike, weights: ArrayLike | None = None) -> Ellips
     """Weighted algebraic least-squares ellipsoid through ``points`` (constraint A + B + C = 3).
 
     Raises ``ValueError`` if the points do not determine a quadric (e.g. fewer
-    than nine points in general position, or coplanar points) or if the
-    fitted quadric is not an ellipsoid.
+    than nine points in general position, or coplanar points), if the fitted
+    quadric is not an ellipsoid, or if it is a degenerate one: a semi-axis
+    longer than 10 times, or a centre farther than once, the largest distance
+    from the centroid of the points to a point (e.g. a coarse cylinder, whose
+    fit is nearly a cylinder).
     """
     p = np.asarray(points, dtype=float)
     if p.ndim != 2 or p.shape[1] != 3:
@@ -259,6 +266,16 @@ def fit_ellipsoid(points: ArrayLike, weights: ArrayLike | None = None) -> Ellips
             + (f" ({kinds[negative]})" if negative in kinds else "")
         )
     semi_axes = scale / np.sqrt(eigenvalues)
+    # Nearly a cylinder or paraboloid (an eigenvalue close to 0): the quadric is an
+    # ellipsoid only by rounding, with an axis or a centre far beyond the points.
+    reach = float(np.sqrt((q ** 2).sum(axis=1)).max())
+    offset = float(np.linalg.norm(center)) * scale
+    if semi_axes.max() > MAX_FIT_REACH * reach or offset > reach:
+        what = (f"a semi-axis of {semi_axes.max():.3g}" if semi_axes.max() > MAX_FIT_REACH * reach
+                else f"a centre {offset:.3g} from the centroid")
+        raise ValueError(
+            f"the fitted ellipsoid is degenerate (nearly a cylinder or paraboloid): {what}, "
+            f"where the points lie within {reach:.3g} of their centroid")
     return _sorted(semi_axes, eigenvectors, center * scale + shift)
 
 
