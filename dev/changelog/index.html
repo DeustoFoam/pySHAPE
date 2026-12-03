@@ -437,6 +437,8 @@
       
         
       
+        
+      
     
     
     
@@ -497,6 +499,34 @@
     
   
     Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial-particles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial: particles in the browser
   
 
     
@@ -1427,6 +1457,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#fixed_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1489,7 +1530,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed_1" class="md-nav__link">
+  <a href="#fixed_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -1539,7 +1580,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed_2" class="md-nav__link">
+  <a href="#fixed_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -1628,7 +1669,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed_3" class="md-nav__link">
+  <a href="#fixed_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -1750,7 +1791,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed_4" class="md-nav__link">
+  <a href="#fixed_5" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -1991,6 +2032,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#fixed_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2053,7 +2105,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed_1" class="md-nav__link">
+  <a href="#fixed_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -2103,7 +2155,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed_2" class="md-nav__link">
+  <a href="#fixed_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -2192,7 +2244,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed_3" class="md-nav__link">
+  <a href="#fixed_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -2314,7 +2366,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed_4" class="md-nav__link">
+  <a href="#fixed_5" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -2534,6 +2586,17 @@ https://doi.org/10.5281/zenodo.24004678).</p>
   what changes with the face count (the validation study, per number of faces), and how
   to use it from Python (<code>simplify_mesh</code>, <code>decimate=N</code>), <code>pyshape-batch --decimate</code> and
   the pages, with three pictures made by <code>tools/capture_screenshots.py guide</code>.</li>
+<li>Tutorial for the Single particle and Batch pages (<code>docs/tutorial-particles.md</code>): one
+  particle (settings, results table, preview, Zingg diagram, CSV file, and S, I, L of a
+  box by four methods) and the folder of synthetic particles (table with the warnings of
+  the open meshes, histograms with D10/D50/D90, Zingg diagram, zip of results), one
+  picture per step, made by <code>tools/capture_screenshots.py particles</code> (which prints every
+  value the tutorial quotes; pictures stored with 256 colours, about 400 KiB in all).</li>
+</ul>
+<h3 id="fixed_1">Fixed<a class="headerlink" href="#fixed_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Single particle page: the hint of the Zingg diagram still gave the orientation before
+  #47 ("I/L across, S/I up"); it now says S/I across, I/L up, as the diagram draws it.</li>
 </ul>
 <h2 id="040-2026-12-03">0.4.0 (2026-12-03)<a class="headerlink" href="#040-2026-12-03" title="Permanent link">&para;</a></h2>
 <p>Mesh reduction with exact volume, centroid and inertia, a geometric ellipsoid fit,
@@ -2673,7 +2736,7 @@ of #59 (descriptor guide, scan tutorial, troubleshooting, checked examples).</p>
   holds the "deprecate before removing" rule. Development tooling only: the package
   and its results are unchanged.</li>
 </ul>
-<h3 id="fixed_1">Fixed<a class="headerlink" href="#fixed_1" title="Permanent link">&para;</a></h3>
+<h3 id="fixed_2">Fixed<a class="headerlink" href="#fixed_2" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Fitted ellipsoid (algebraic, <code>axes="fitted_ellipsoid"</code>): on a coarsely meshed
   cylinder the fitted quadric was an ellipsoid only by rounding, with semi-axes of
@@ -2742,7 +2805,7 @@ tetrahedral meshes and point clouds as inputs, and the documentation in <code>do
   that defines the default form classes. Point readouts, the chart's text
   description and the help texts follow; the classes themselves are unchanged.</li>
 </ul>
-<h3 id="fixed_2">Fixed<a class="headerlink" href="#fixed_2" title="Permanent link">&para;</a></h3>
+<h3 id="fixed_3">Fixed<a class="headerlink" href="#fixed_3" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Zingg diagram (Batch and Scan pages, single particle): the class names and
   counts are drawn over the points, with a wider halo, so that points no longer
@@ -2954,7 +3017,7 @@ github.com/vsangelidakis/SHAPE).</p>
   SciPy. The result records it (<code>convex_hull</code>), and CSV files gain the row
   <code>analysed,convex_hull</code>. New <code>pyshape.convex_hull_mesh</code>.</li>
 </ul>
-<h3 id="fixed_3">Fixed<a class="headerlink" href="#fixed_3" title="Permanent link">&para;</a></h3>
+<h3 id="fixed_4">Fixed<a class="headerlink" href="#fixed_4" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Desktop preview: the coordinates are in the length unit of the results
   (named in the title) instead of metres; they follow the output units.</li>
@@ -3047,7 +3110,7 @@ github.com/vsangelidakis/SHAPE).</p>
   without it, and unavailable values are compared without <code>pytest.approx</code>
   (newer pytest rejects <code>None</code>).</li>
 </ul>
-<h3 id="fixed_4">Fixed<a class="headerlink" href="#fixed_4" title="Permanent link">&para;</a></h3>
+<h3 id="fixed_5">Fixed<a class="headerlink" href="#fixed_5" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Browser preview: the camera is right-handed; before, the particle was drawn
   as its mirror image.</li>
