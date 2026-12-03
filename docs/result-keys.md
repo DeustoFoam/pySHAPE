@@ -118,6 +118,7 @@ files is in [results.md](results.md).
 | `run` | Analyse every chosen file. |
 | `stop` | Stop after the file being analysed. |
 | `download_all` | Download every result file in one zip file. |
+| `mesh_decimate` | Reduce each mesh with more faces than this before the analysis (0: off). |
 | `target_faces` | Number of faces to reduce each mesh to. |
 | `preserve` | Properties of the full mesh that the reduced mesh keeps exactly. |
 | `max_error` | Largest error allowed for a collapse, in the units of the file. |

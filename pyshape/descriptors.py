@@ -667,6 +667,17 @@ CONTROLS: dict[str, dict[str, object]] = {
         "the Simplify page it holds the reduced meshes (STL), simplify_summary.csv (one row "
         "per file), simplify_comparison.csv (every result of both meshes) and "
         "pyshape_settings.txt."),
+    "mesh_decimate": _entry(
+        "Reduce each mesh with more faces than this before the analysis (0: off).",
+        "An advanced option for dense meshes, e.g. from high-resolution scans: each mesh with "
+        "more faces than the number given is reduced to about that many faces by quadric "
+        "edge collapse, after any smoothing, and corrected to the volume, centroid and "
+        "inertia of the full mesh; the minimum-volume and other optimal boxes are then much "
+        "faster. The surface area and the descriptors that use it (sphericities, roughness, "
+        "orientation tensor) depend on the face count, so the result carries a warning and "
+        "records the reduction; compare only results reduced in the same way. The file is "
+        "not changed. The Simplify page offers the other settings, the reduced mesh and a "
+        "comparison of the results.", references=("garland1997",)),
     "target_faces": _entry(
         "Number of faces to reduce each mesh to.",
         "Each mesh is reduced by quadric edge collapse: edges are collapsed into the point "

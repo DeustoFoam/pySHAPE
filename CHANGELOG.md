@@ -36,6 +36,11 @@ https://doi.org/10.5281/zenodo.24004678).
   limit the surface error, compare every result of the full and the reduced mesh, see
   both meshes side by side, and download the reduced meshes (STL) with a summary, the
   comparison and the settings in a zip.
+- Reduction before the analysis as an advanced option: a field under **More options**
+  of the Single particle and Batch pages (`decimate` form field of `/api/analyze` and
+  `/api/export`; the preview shows the reduced surface; the Batch settings file records
+  it), `analyze_folder(decimate=N)` and `pyshape-batch --decimate N`. The other
+  settings stay on the Simplify page.
 - Batches on several cores: `analyze_folder(workers=N)` analyses N files at the same
   time in separate processes, with the same results, order and files as one process;
   `pyshape-batch --workers N` (default: all the cores but one). The settings file

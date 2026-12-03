@@ -256,6 +256,13 @@ SMOOTHING_DOC = ("Taubin smoothing passes applied to the mesh before the analysi
                  "up to 1000), e.g. about 20 for meshes built from voxels; `preview` shows the "
                  "smoothed surface.")
 
+DECIMATE_DOC = ("Reduce a mesh with more faces than this to about this many faces before the "
+                "analysis (quadric edge collapse after any smoothing; volume, centroid and "
+                "inertia kept exactly), 0: no reduction (default). Faster for dense meshes; "
+                "the surface area and the descriptors that use it then depend on the face "
+                "count. `preview` shows the reduced surface. `/api/simplify` gives the "
+                "reduced mesh and a comparison.")
+
 API_DESCRIPTION = f"""
 Three-dimensional particle shape analysis: the same results as the pySHAPE Python
 library (`pyshape.analyze_file`), for programs written in any language.
@@ -391,14 +398,14 @@ def _read_upload(file: UploadFile):
 def _analyze_upload(
     file: UploadFile, units: str, axes: str = "pca", output_units: str = "m",
     cavities: str = "fill", convex_hull: bool = False, classification: str = "angelidakis",
-    smoothing: int = 0,
+    smoothing: int = 0, decimate: int = 0,
 ) -> tuple[AnalysisResult, np.ndarray, np.ndarray]:
     geometry, name = _read_upload(file)
     try:
         result = analyze_mesh(
             geometry.nodes, geometry.faces, units=units, axes=axes, output_units=output_units,
             cavities=cavities, convex_hull=convex_hull, classification=classification,
-            smoothing=smoothing,
+            smoothing=smoothing, decimate=decimate,
         )
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
@@ -410,6 +417,11 @@ def _analyze_upload(
         from .smoothing import taubin_smooth
 
         nodes = taubin_smooth(nodes, faces, smoothing)
+    if result.decimated_from:  # the reduced surface, as analysed
+        from .simplify import simplify_mesh
+
+        reduced = simplify_mesh(nodes, faces, decimate, preserve=result.decimation_kept)
+        nodes, faces = reduced.nodes, reduced.faces
     if convex_hull:
         nodes, faces = convex_hull_mesh(nodes)
     return result, nodes, faces
@@ -587,12 +599,14 @@ def create_app() -> FastAPI:
         classification: str = Form("angelidakis", description=CLASSIFICATION_DOC,
                                    **_choices(FORM_CLASSIFICATIONS)),
         smoothing: int = Form(0, ge=0, le=1000, description=SMOOTHING_DOC),
+        decimate: int = Form(0, ge=0, le=10_000_000, description=DECIMATE_DOC),
     ) -> dict[str, object]:
         """Returns every result of the particle as a record with key, label, group,
         value, unit and, when unavailable, the reason, together with the units and
         method used. The records match `pyshape.analyze_file(...).to_dict()`."""
         result, nodes, faces = _analyze_upload(file, units, axes, output_units, cavities,
-                                               convex_hull, classification, smoothing)
+                                               convex_hull, classification, smoothing,
+                                               decimate)
         payload = result.to_dict()
         if include_preview:
             payload["preview"] = _preview(nodes, faces, cavities)
@@ -629,11 +643,12 @@ def create_app() -> FastAPI:
         classification: str = Form("angelidakis", description=CLASSIFICATION_DOC,
                                    **_choices(FORM_CLASSIFICATIONS)),
         smoothing: int = Form(0, ge=0, le=1000, description=SMOOTHING_DOC),
+        decimate: int = Form(0, ge=0, le=10_000_000, description=DECIMATE_DOC),
     ) -> Response:
         """Returns the selected results as a CSV file (`results.csv`), as written by
         `AnalysisResult.to_csv`. Units use plain ASCII (`mm^2`, `um`)."""
         result, _, _ = _analyze_upload(file, units, axes, output_units, cavities, convex_hull,
-                                       classification, smoothing)
+                                       classification, smoothing, decimate)
         try:
             text = result.to_csv(None if keys is None else keys.split(","))
         except ValueError as exc:

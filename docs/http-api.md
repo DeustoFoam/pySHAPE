@@ -30,7 +30,9 @@ On every page the settings are grouped in the order of the work: the input
 segmentation and the meshing, with the nested shells in its step 7 Analysis),
 the measurement (principal dimensions, form classes) and the output (output
 units, CSV files). Settings that are rarely changed, the Taubin smoothing of the
-mesh and analysing the convex hull instead of the particle, are under a
+mesh, the reduction of dense meshes to a number of faces (0: off; volume,
+centroid and inertia kept; the other settings are on the Simplify page) and
+analysing the convex hull instead of the particle, are under a
 collapsed **More options**. The other three pages:
 
 - **Single particle** (`/`): upload a mesh file, choose the input units, the

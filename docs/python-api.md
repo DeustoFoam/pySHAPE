@@ -77,7 +77,7 @@ convex_hull_mesh(nodes: 'ArrayLike') -> 'tuple[np.ndarray, np.ndarray]'
 ### `analyze_folder`
 
 ```python
-analyze_folder(folder: 'str | Path', *, units: 'str' = 'as-is', axes: 'str' = 'pca', output_units: 'str' = 'm', keys: 'Optional[Iterable[str]]' = None, suffix: 'str' = '', write_csv: 'bool' = True, avoid_overwrite: 'bool' = False, recursive: 'bool' = False, summary: 'bool' = False, progress: 'Optional[Callable[[int, int, BatchItem], None]]' = None, strict_stl: 'bool' = False, cavities: 'str' = 'fill', convex_hull: 'bool' = False, classification: 'str' = 'angelidakis', smoothing: 'int' = 0, workers: 'int' = 1) -> 'BatchResult'
+analyze_folder(folder: 'str | Path', *, units: 'str' = 'as-is', axes: 'str' = 'pca', output_units: 'str' = 'm', keys: 'Optional[Iterable[str]]' = None, suffix: 'str' = '', write_csv: 'bool' = True, avoid_overwrite: 'bool' = False, recursive: 'bool' = False, summary: 'bool' = False, progress: 'Optional[Callable[[int, int, BatchItem], None]]' = None, strict_stl: 'bool' = False, cavities: 'str' = 'fill', convex_hull: 'bool' = False, classification: 'str' = 'angelidakis', smoothing: 'int' = 0, workers: 'int' = 1, decimate: 'int' = 0) -> 'BatchResult'
 ```
 
 *function.* Analyse every supported particle file in ``folder``.
