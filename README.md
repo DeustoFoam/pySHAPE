@@ -36,6 +36,10 @@ The Python package provides tools for 3D particle geometry and form analysis. It
 - An installable, headless Python library with JSON-compatible analysis results
 - Batch analysis of a folder (`analyze_folder`, `pyshape-batch`), on several
   cores (`workers=N`, `--workers N`)
+- Mesh reduction by quadric edge collapse (NumPy only), keeping the volume,
+  centroid and inertia exactly if asked: before the analysis (`decimate=N`),
+  as a function (`simplify_mesh`) and on the Simplify page of the browser
+  interface, which compares the results of the full and the reduced mesh
 - Grains of µCT scans and labelled 3D images (`voxel` extra): grey-level
   classes (several densities, classes to ignore), noise rule, watershed
   separation, meshing and analysis of every grain (`pyshape-voxel`, the Scan page

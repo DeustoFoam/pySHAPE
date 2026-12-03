@@ -64,6 +64,11 @@ REFERENCES: dict[str, dict[str, str]] = {
                     "Notes in Computer Science, 555, 359-370.",
         "url": "https://doi.org/10.1007/BFb0038202",
     },
+    "garland1997": {
+        "citation": "Garland, M. and Heckbert, P.S., 1997. Surface simplification using "
+                    "quadric error metrics. Proceedings of SIGGRAPH 97, 209-216.",
+        "url": "https://doi.org/10.1145/258734.258849",
+    },
 }
 
 _BOX = ("The principal dimensions S, I, L, and so the method chosen under Principal "
@@ -637,7 +642,7 @@ CONTROLS: dict[str, dict[str, object]] = {
         "Every mesh file in the folder is analysed with the same settings; other files are "
         "ignored."),
     "files": _entry("Individual mesh files to analyse.",
-                    "Choose one or more mesh files instead of a folder."),
+                    "Choose one or more mesh files (on the Batch page, instead of a folder)."),
     "recursive": _entry("Also analyse mesh files in subfolders.",
                         "Includes mesh files in the subfolders of the chosen folder."),
     "csv_output": _entry(
@@ -658,7 +663,51 @@ CONTROLS: dict[str, dict[str, object]] = {
         "The zip holds the CSV files chosen under CSV files (the summary, one CSV per particle "
         "or grain, or both) and pyshape_settings.txt, which records how the results were "
         "computed; on the Batch page each particle's CSV is named after its mesh file, in the "
-        "same subfolder, and on the Scan page the kept grain meshes (STL) are included."),
+        "same subfolder, and on the Scan page the kept grain meshes (STL) are included. On "
+        "the Simplify page it holds the reduced meshes (STL), simplify_summary.csv (one row "
+        "per file), simplify_comparison.csv (every result of both meshes) and "
+        "pyshape_settings.txt."),
+    "target_faces": _entry(
+        "Number of faces to reduce each mesh to.",
+        "Each mesh is reduced by quadric edge collapse: edges are collapsed into the point "
+        "closest to the planes of the original faces around them, the cheapest first, many "
+        "at a time. A closed mesh stays closed, open edges are kept and no face is turned "
+        "over. The reduction stops a few faces below the target, or above it when no edge can "
+        "be collapsed without changing the topology or exceeding the largest surface error. "
+        "In the validation study (validation/simplify_study.py), the volume stayed within "
+        "1 % and S, I, L within 2 % down to 1000 faces without correction and 500 with it; "
+        "the surface area of meshes built from voxels falls by several per cent as the "
+        "terraces disappear.", references=("garland1997",)),
+    "preserve": _entry(
+        "Properties of the full mesh that the reduced mesh keeps exactly.",
+        "After the reduction the vertices are moved slightly along the surface normals, by a "
+        "smooth polynomial of position, so that the reduced mesh has the volume, the centroid "
+        "and/or the inertia tensor (principal moments and axes) of the full mesh, to about "
+        "1e-12. The inertia-equivalent ellipsoid is then exact too. On an ellipsoid or a "
+        "sphere, volume and inertia change together and are matched to about 1e-5. If the "
+        "reduction changed the shape too much (the correction would move the surface by more "
+        "than 5 % of the particle size or leave more than 1e-4), the mesh is left uncorrected "
+        "and the table says why. The surface area is not corrected."),
+    "max_error": _entry(
+        "Largest error allowed for a collapse, in the units of the file.",
+        "The error of a collapse is the root mean square distance, weighted by area, from the "
+        "new vertex to the planes of the original faces around the collapsed edge. With a "
+        "limit, collapses above it are refused, so the reduction may stop above the target "
+        "number of faces and fine details stay. Empty: no limit."),
+    "simplify_run": _entry(
+        "Reduce every chosen file and compare the results.",
+        "Sends the files one after the other: each is reduced, the full and the reduced mesh "
+        "are analysed with the same settings and the table shows the error of the main "
+        "results. Click a row to see both meshes and every result."),
+    "download_mesh": _entry(
+        "Download the reduced mesh of the selected file as STL.",
+        "Binary STL when the coordinates are exact in single precision, otherwise ASCII, in "
+        "the units of the uploaded file; named after the file and its new number of faces."),
+    "comparison": _entry(
+        "Every result of the full and the reduced mesh, with the error.",
+        "Error: relative (reduced / full − 1) for results with a unit, except the centroid, "
+        "and the difference (reduced − full) for dimensionless results and the centroid. The "
+        "number of faces and vertices are those of each mesh."),
     "result_histogram": _entry(
         "Distribution of one result over the analysed particles.",
         "Number of particles in each bin of the chosen result. The bins have a round width; "

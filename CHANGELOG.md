@@ -17,6 +17,25 @@ https://doi.org/10.5281/zenodo.24004678).
   records `decimate` and `decimated_from`, the CSV a `decimation` row, and a warning
   says that the area-based descriptors depend on the face count. Measured: 600 068 →
   10 000 faces in about 8 s, 84 360 → 5 000 in about 1 s (one process).
+- Exact properties after a reduction (#48, step 2): `simplify_mesh(...,
+  preserve=("volume", "centroid", "inertia"))` corrects the reduced mesh to the volume,
+  centroid and/or inertia tensor of the full mesh (to about 1e-12) by moving the
+  vertices along the normals by a polynomial of degree 0 to 2 in position, found by
+  Newton iterations on the exact moments (`match_properties`, `mesh_moments`). On an
+  ellipsoid, volume and inertia together are matched to about 1e-5; a correction that
+  would move the surface by more than 5 % of the particle size or leave more than 1e-4
+  is not applied, and `correction_note` says why. `max_error` refuses collapses whose
+  RMS distance to the original planes exceeds it. `decimate=N` in the analysis now keeps
+  the volume, centroid and inertia (recorded as `decimation_kept` and in the CSV
+  `decimation` row). `validation/simplify_study.py` measures the descriptors against
+  the face count: the volume within 1 % and S, I, L within 2 % down to 1000 faces
+  without the correction and 500 with it (`validation/results/simplify_faces.csv`,
+  `simplify_min_faces.json`).
+- Simplify page of the browser interface (#48, step 3, `/simplify`) and
+  `POST /api/simplify`: reduce one or more meshes, keep volume, centroid and inertia,
+  limit the surface error, compare every result of the full and the reduced mesh, see
+  both meshes side by side, and download the reduced meshes (STL) with a summary, the
+  comparison and the settings in a zip.
 - Batches on several cores: `analyze_folder(workers=N)` analyses N files at the same
   time in separate processes, with the same results, order and files as one process;
   `pyshape-batch --workers N` (default: all the cores but one). The settings file

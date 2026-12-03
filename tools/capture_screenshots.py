@@ -3,9 +3,11 @@ synthetic particles and the synthetic scan in examples/assets/ only.
 
     python -m pip install playwright && python -m playwright install firefox
     python tools/capture_screenshots.py            # Firefox; PYSHAPE_BROWSER=chrome for Chrome
+    python tools/capture_screenshots.py simplify   # only the named pages
 
-Starts a local pySHAPE server on port 8767, drives the three pages in a headless browser
-and writes web-single.png, web-batch.png, web-scan.png and web-scan-charts.png.
+Starts a local pySHAPE server on port 8767, drives the four pages in a headless browser
+and writes web-single.png, web-batch.png, web-scan.png, web-scan-charts.png and
+web-simplify.png.
 """
 from __future__ import annotations
 
@@ -125,9 +127,32 @@ def scan(browser):
     page.close()
 
 
+def simplify(browser):
+    page = browser.new_page(viewport={"width": 1300, "height": 1000}, device_scale_factor=1.5,
+                            locale="en-US")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(BASE + "/simplify")
+    names = ["rough_particle", "sphere", "ellipsoid_3_2_1"]
+    page.set_input_files("#files", [str(ASSETS / "synthetic" / f"{n}.stl") for n in names])
+    set_value(page, "#target-faces", 500)
+    page.click("#run")
+    page.wait_for_selector("#status:has-text('files simplified')", timeout=120_000)
+    page.click("#files-table tr:first-child")
+    page.uncheck("#rotate")
+    page.evaluate("window.scrollTo(0, 0)")
+    page.wait_for_timeout(500)
+    page.screenshot(path=str(OUT / "web-simplify.png"))
+    page.close()
+    if errors:
+        raise RuntimeError("; ".join(errors))
+
+
+STEPS = {"single": single, "batch": batch, "scan": scan, "simplify": simplify}
+
 with sync_playwright() as p:
     browser = launch(p)
-    for step in (single, batch, scan):
+    for step in [STEPS[name] for name in sys.argv[1:]] or STEPS.values():
         try:
             step(browser)
             print("saved", step.__name__)

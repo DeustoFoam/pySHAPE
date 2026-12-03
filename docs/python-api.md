@@ -27,7 +27,7 @@ tuple of 2: `inertia_ellipsoid`, `fitted_ellipsoid`
 ### `AnalysisResult`
 
 ```python
-AnalysisResult(metrics: 'list[Metric]', source_name: 'Optional[str]' = None, input_units: 'str' = 'as-is', scale_factor: 'float' = 1.0, axes_method: 'str' = 'pca', output_units: 'str' = 'm', output_scale: 'float' = 1.0, reader: 'Optional[str]' = None, reader_version: 'Optional[str]' = None, warnings: 'list[str]' = <factory>, cavities: 'str' = 'fill', convex_hull: 'bool' = False, source_details: 'dict[str, object]' = <factory>, form_classification: 'str' = 'angelidakis', smoothing: 'int' = 0, decimate: 'int' = 0, decimated_from: 'int' = 0) -> None
+AnalysisResult(metrics: 'list[Metric]', source_name: 'Optional[str]' = None, input_units: 'str' = 'as-is', scale_factor: 'float' = 1.0, axes_method: 'str' = 'pca', output_units: 'str' = 'm', output_scale: 'float' = 1.0, reader: 'Optional[str]' = None, reader_version: 'Optional[str]' = None, warnings: 'list[str]' = <factory>, cavities: 'str' = 'fill', convex_hull: 'bool' = False, source_details: 'dict[str, object]' = <factory>, form_classification: 'str' = 'angelidakis', smoothing: 'int' = 0, decimate: 'int' = 0, decimated_from: 'int' = 0, decimation_kept: 'list[str]' = <factory>) -> None
 ```
 
 *class.* Analysis metadata and descriptors, without UI or HTTP dependencies.
@@ -539,7 +539,7 @@ SegmentationCancelled
 ### `simplify_mesh`
 
 ```python
-simplify_mesh(nodes: 'ArrayLike', faces: 'ArrayLike', target_faces: 'int', *, max_rounds: 'int' = 10000) -> 'Simplification'
+simplify_mesh(nodes: 'ArrayLike', faces: 'ArrayLike', target_faces: 'int', *, preserve=(), max_error: 'Optional[float]' = None, max_rounds: 'int' = 10000) -> 'Simplification'
 ```
 
 *function.* Reduce a triangle mesh to about ``target_faces`` faces by quadric edge collapse.
@@ -547,10 +547,26 @@ simplify_mesh(nodes: 'ArrayLike', faces: 'ArrayLike', target_faces: 'int', *, ma
 ### `Simplification`
 
 ```python
-Simplification(nodes: 'np.ndarray', faces: 'np.ndarray', faces_before: 'int', rounds: 'int') -> None
+Simplification(nodes: 'np.ndarray', faces: 'np.ndarray', faces_before: 'int', rounds: 'int', max_collapse_error: 'float' = 0.0, preserved: 'tuple' = (), correction_residual: 'float' = 0.0, correction_note: 'str' = '') -> None
 ```
 
 *class.* Outcome of :func:`simplify_mesh`: the mesh and how it was reduced.
+
+### `match_properties`
+
+```python
+match_properties(nodes: 'ArrayLike', faces: 'ArrayLike', reference_nodes: 'ArrayLike', reference_faces: 'ArrayLike', preserve=('volume', 'centroid', 'inertia'), *, tolerance: 'float' = 1e-10, max_iterations: 'int' = 20) -> 'tuple[np.ndarray, float]'
+```
+
+*function.* Move the vertices of a closed mesh so that it has the volume, centroid and/or inertia of a reference mesh.
+
+### `mesh_moments`
+
+```python
+mesh_moments(nodes: 'ArrayLike', faces: 'ArrayLike') -> 'tuple[float, np.ndarray, np.ndarray]'
+```
+
+*function.* Volume, centroid and second-moment tensor about the centroid of a closed mesh.
 
 ## `pyshape.smoothing`
 

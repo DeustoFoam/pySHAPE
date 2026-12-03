@@ -21,6 +21,7 @@ to try each call, at `http://127.0.0.1:8000/docs`. How to use the API is in
 | POST | `/api/scan/jobs/{job_id}/meshes` | Mesh every grain (STL), without analysis |
 | GET | `/api/scan/jobs/{job_id}/stl/{name}` | One grain's mesh (STL) |
 | DELETE | `/api/scan/jobs/{job_id}` | Delete a scan job and its files |
+| POST | `/api/simplify` | Reduce a mesh and compare its results |
 | GET | `/api/health` | Check that the server is running |
 | GET | `/api/descriptors` | Descriptions of the results and controls |
 | POST | `/api/analyze` | Analyse a mesh file (JSON results) |

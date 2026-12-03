@@ -181,7 +181,10 @@ class AnalysisResult:
     mesh before the analysis (0: none). ``decimate`` is the target number of
     faces of the mesh reduction before the analysis (0: none) and
     ``decimated_from`` the number of faces before it (0 when the mesh was not
-    reduced); the ``n_faces`` result is the number analysed. ``source_details`` describes where in the source the particle
+    reduced); the ``n_faces`` result is the number analysed, and
+    ``decimation_kept`` the properties of the full mesh that the reduced one
+    keeps exactly (volume, centroid, inertia; empty if the correction failed).
+    ``source_details`` describes where in the source the particle
     comes from, e.g. its label, voxel size and meshing for a grain of a
     labelled image (:func:`pyshape.analyze_labels`); empty for mesh files.
     """
@@ -203,6 +206,7 @@ class AnalysisResult:
     smoothing: int = 0
     decimate: int = 0
     decimated_from: int = 0
+    decimation_kept: list[str] = field(default_factory=list)
 
     @property
     def form_class(self) -> Optional[str]:
@@ -230,8 +234,10 @@ class AnalysisResult:
         if self.smoothing:
             rows.append(("smoothing", f"Taubin, {self.smoothing} passes", ""))
         if self.decimated_from:
+            kept = (f"; {_join_names(self.decimation_kept)} kept" if self.decimation_kept
+                    else "")
             rows.append(("decimation", f"quadric edge collapse, {self.decimated_from} to "
-                                       f"{self.values.get('n_faces'):.0f} faces", ""))
+                                       f"{self.values.get('n_faces'):.0f} faces{kept}", ""))
         if self.reader is not None:
             rows.append(("reader", self.reader, ""))
         if self.reader_version is not None:
@@ -305,7 +311,8 @@ def check_decimate(decimate) -> int:
     """The target number of faces as an int; ValueError unless 0 (off) or at least 4."""
     from .simplify import MIN_FACES
 
-    if isinstance(decimate, bool) or not isinstance(decimate, (int, np.integer))             or (decimate != 0 and decimate < MIN_FACES):
+    if isinstance(decimate, bool) or not isinstance(decimate, (int, np.integer)) \
+            or (decimate != 0 and decimate < MIN_FACES):
         raise ValueError(f"decimate is the target number of faces: 0 (no reduction) or an "
                          f"integer of at least {MIN_FACES}")
     return int(decimate)
@@ -313,10 +320,18 @@ def check_decimate(decimate) -> int:
 
 #: Warning added to a result whose mesh was reduced before the analysis.
 DECIMATION_WARNING = (
-    "the mesh was reduced from {before} to {after} faces before the analysis: the volume "
-    "and dimensions change little, but the surface area and the descriptors that use it "
-    "(sphericities, roughness, orientation tensor) depend on the face count; compare only "
-    "results reduced in the same way")
+    "the mesh was reduced from {before} to {after} faces before the analysis: the volume, "
+    "centroid and inertia are kept and the dimensions change little, but the surface area "
+    "and the descriptors that use it (sphericities, roughness, orientation tensor) depend "
+    "on the face count; compare only results reduced in the same way")
+#: Added when the volume, centroid and inertia could not be restored after a reduction.
+DECIMATION_UNCORRECTED = ("the volume, centroid and inertia of the reduced mesh were not "
+                          "corrected: {note}")
+
+
+def _join_names(names) -> str:
+    names = list(names)
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
 
 
 def scale_nodes(nodes: np.ndarray, units: str) -> tuple[np.ndarray, float]:
@@ -628,9 +643,10 @@ def analyze_mesh(
     ``decimate`` > 0 reduces a mesh with more faces than that to about that
     many faces (:func:`pyshape.simplify_mesh`, quadric edge collapse) before
     the analysis and after any smoothing, to make dense meshes faster to
-    analyse. The result then carries a warning, because the surface area and
-    the descriptors that use it depend on the face count. 0 (default) keeps
-    every face.
+    analyse. The reduced mesh is then corrected to the volume, centroid and
+    inertia of the full one (:func:`pyshape.match_properties`). The result
+    carries a warning, because the surface area and the descriptors that use
+    it depend on the face count. 0 (default) keeps every face.
 
     For an open or non-manifold mesh, ``warnings`` gets the diagnosis of
     :func:`pyshape.diagnose_mesh` (in the units of the input): whether the
@@ -653,7 +669,8 @@ def analyze_mesh(
     if decimate and len(indices) > decimate:
         from .simplify import simplify_mesh
 
-        reduced = simplify_mesh(vertices, indices, decimate)
+        reduced = simplify_mesh(vertices, indices, decimate,
+                                preserve=("volume", "centroid", "inertia"))
         decimated_from = len(indices)
         vertices, indices = reduced.nodes, reduced.faces
     metrics = compute_metrics(vertices, indices, axes=axes, cavities=cavities,
@@ -664,10 +681,13 @@ def analyze_mesh(
         output_units=effective, output_scale=factor, cavities=cavities,
         convex_hull=convex_hull, form_classification=classification, smoothing=smoothing,
         decimate=decimate, decimated_from=decimated_from,
+        decimation_kept=list(reduced.preserved) if decimated_from else [],
     )
     if decimated_from:
         result.warnings.append(DECIMATION_WARNING.format(before=decimated_from,
                                                          after=len(indices)))
+        if reduced.correction_note:
+            result.warnings.append(DECIMATION_UNCORRECTED.format(note=reduced.correction_note))
     if not convex_hull and any(m.key == "volume" and m.error == _NOT_CLOSED for m in metrics):
         note = open_mesh_warning(raw_vertices, indices)
         if note:
