@@ -9,9 +9,16 @@ nav a:hover { border-bottom-color: #bfe1ff; }
 nav a[aria-current=page] { color: white; font-weight: 600; border-bottom-color: #e7a52b; }
 h1 { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; margin: 0; font-size: 1.7rem; }
 .brand-icon { flex: none; }
+h1 em.version { font-style: normal; font-size: .7rem; font-weight: 400; margin-left: .5rem; padding: .05rem .4rem; border: 1px solid #bfe1ff; border-radius: 1rem; color: #bfe1ff; vertical-align: middle; }
 h1 small { display: block; margin-left: 3.3rem; font-size: .75rem; font-weight: 400; color: #bfe1ff; }
 h1 small a { color: #bfe1ff; }
-h1 span { font-size: 1rem; font-weight: 400; margin-left: .7rem; }
+.brand-wrap { position: relative; }
+button.brand { display: flex; align-items: center; gap: .6rem; padding: 0; background: none; color: inherit; font: inherit; font-weight: 700; border-radius: .3rem; }
+.brand-menu { position: absolute; z-index: 20; top: calc(100% + .4rem); left: 0; display: flex; flex-direction: column; min-width: 15rem; padding: .3rem; background: white; border: 1px solid #d7e0eb; border-radius: .4rem; box-shadow: 0 6px 18px rgba(0,0,0,.25); font-size: 1rem; font-weight: 400; }
+.brand-menu[hidden] { display: none; }
+.brand-menu a { color: #17629b; padding: .45rem .7rem; text-decoration: none; border-radius: .3rem; }
+.brand-menu a:hover, .brand-menu a:focus-visible { background: #e8f1fa; }
+h1 .page { font-size: 1rem; font-weight: 400; margin-left: .7rem; }
 h2 { font-size: 1.1rem; margin: 0 0 .8rem; }
 main { max-width: 1500px; display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 1.5rem; margin: auto; padding: 1.5rem; }
 .controls, .workspace > section { background: white; padding: 1.2rem; border: 1px solid #d7e0eb; border-radius: .6rem; }
@@ -73,7 +80,7 @@ button.metric-name { background: none; color: inherit; padding: 0; border: 0; bo
 @media (max-width: 800px) {
   main { grid-template-columns: 1fr; padding: .8rem; }
   header { padding: 1rem; flex-wrap: wrap; }
-  h1 span { display: block; margin-left: 0; }
+  h1 .page { display: block; margin-left: 0; }
   canvas { height: 280px; }
 }
 /* Scan page */

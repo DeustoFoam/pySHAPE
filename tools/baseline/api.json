@@ -11,6 +11,7 @@
   "analysis.form_parameters_kong_and_fonseca": "form.form_parameters_kong_and_fonseca",
   "analysis.form_parameters_potticary_et_al": "form.form_parameters_potticary_et_al",
   "analysis.form_parameters_zingg": "form.form_parameters_zingg",
+  "analysis.geometric_ellipsoid": "ellipsoid.geometric_ellipsoid",
   "analysis.inertia_ellipsoid_from_moments": "ellipsoid.inertia_ellipsoid_from_moments",
   "analysis.load_geometry": "io.load_geometry",
   "analysis.min_bounding_sphere": "bounding.min_bounding_sphere",
@@ -31,8 +32,15 @@
   "batch.UNIT_SCALES": "analysis.UNIT_SCALES",
   "batch.analyze_file": "analysis.analyze_file",
   "batch.check_classification": "form.check_classification",
+  "batch.check_decimate": "analysis.check_decimate",
+  "batch.check_smoothing": "analysis.check_smoothing",
   "batch.make_export_path": "export.make_export_path",
   "batch.unit_label": "analysis.unit_label",
+  "io.POINT_CLOUD_EXTENSIONS": "readers.POINT_CLOUD_EXTENSIONS",
+  "io.READERS": "readers.READERS",
+  "io.VOLUME_MESH_EXTENSIONS": "readers.VOLUME_MESH_EXTENSIONS",
+  "io.point_cloud_surface": "readers.point_cloud_surface",
+  "io.read_points": "readers.read_points",
   "preprocess.surface_area": "geometry.surface_area",
   "repair.surface_area": "geometry.surface_area",
   "repair.validate_mesh": "preprocess.validate_mesh",
@@ -56,11 +64,27 @@
   "web.prepare_solid": "preprocess.prepare_solid",
   "web.scale_nodes": "analysis.scale_nodes",
   "web_scan.AXES_METHODS": "bounding.AXES_METHODS",
+  "web_scan.BLUR_SIGMA": "voxel.BLUR_SIGMA",
   "web_scan.CAVITY_MODES": "preprocess.CAVITY_MODES",
   "web_scan.FORM_CLASSIFICATIONS": "form.FORM_CLASSIFICATIONS",
   "web_scan.MESHING_DESCRIPTION": "voxel.MESHING_DESCRIPTION",
+  "web_scan.MESHING_METHODS": "voxel.MESHING_METHODS",
   "web_scan.OUTPUT_UNITS": "analysis.OUTPUT_UNITS",
-  "web_scan.UNIT_SCALES": "analysis.UNIT_SCALES"
+  "web_scan.UNIT_SCALES": "analysis.UNIT_SCALES",
+  "web_scan.meshing_description": "voxel.meshing_description",
+  "web_simplify.AXES_LABELS": "analysis.AXES_LABELS",
+  "web_simplify.FORM_CLASSIFICATIONS": "form.FORM_CLASSIFICATIONS",
+  "web_simplify.MIN_FACES": "simplify.MIN_FACES",
+  "web_simplify.OUTPUT_UNITS": "analysis.OUTPUT_UNITS",
+  "web_simplify.PRESERVABLE": "simplify.PRESERVABLE",
+  "web_simplify.UNIT_SCALES": "analysis.UNIT_SCALES",
+  "web_simplify.analyze_mesh": "analysis.analyze_mesh",
+  "web_simplify.attach_source": "analysis.attach_source",
+  "web_simplify.check_preserve": "simplify.check_preserve",
+  "web_simplify.prepare_solid": "preprocess.prepare_solid",
+  "web_simplify.simplify_mesh": "simplify.simplify_mesh",
+  "web_simplify.validate_mesh": "preprocess.validate_mesh",
+  "web_simplify.write_stl": "io.write_stl"
  },
  "cli": {
   "pyshape-batch": {
@@ -84,6 +108,10 @@
      "choices": "CSV_CHOICES",
      "default": "None"
     },
+    "--decimate": {
+     "default": "0",
+     "type": "int"
+    },
     "--keys": {},
     "--no-overwrite": {
      "action": "'store_true'"
@@ -94,6 +122,10 @@
     },
     "--recursive": {
      "action": "'store_true'"
+    },
+    "--smoothing": {
+     "default": "0",
+     "type": "int"
     },
     "--strict-stl": {
      "action": "'store_true'"
@@ -107,6 +139,10 @@
     "--units": {
      "choices": "list(UNIT_SCALES)",
      "default": "'as-is'"
+    },
+    "--workers": {
+     "default": "None",
+     "type": "int"
     },
     "folder": {
      "type": "Path"
@@ -151,6 +187,10 @@
      "choices": "list(AXES_METHODS)",
      "default": "'pca'"
     },
+    "--blur-sigma": {
+     "default": "BLUR_SIGMA",
+     "type": "float"
+    },
     "--cavities": {
      "choices": "list(CAVITY_MODES)",
      "default": "'fill'"
@@ -191,6 +231,10 @@
      "default": "None",
      "type": "float"
     },
+    "--meshing": {
+     "choices": "list(MESHING_METHODS)",
+     "default": "'mask'"
+    },
     "--min-region": {
      "default": "64",
      "type": "int"
@@ -219,6 +263,10 @@
     "--smooth": {
      "default": "1.0",
      "type": "float"
+    },
+    "--smoothing": {
+     "default": "0",
+     "type": "int"
     },
     "--split": {
      "choices": "['none', 'watershed']",
@@ -277,12 +325,14 @@
   "LabelImage",
   "LoadedGeometry",
   "MeshDiagnosis",
+  "MeshFileError",
   "Metric",
   "OrientedBox",
   "PreparedSolid",
   "RepairReport",
   "Segmentation",
   "SegmentationCancelled",
+  "Simplification",
   "Sphere",
   "VolumeSource",
   "aabb_box",
@@ -303,19 +353,21 @@
   "form_parameters_kong_and_fonseca",
   "form_parameters_potticary_et_al",
   "form_parameters_zingg",
+  "geometric_ellipsoid",
   "inertia_ellipsoid",
   "load_geometry",
   "load_labels",
   "load_scan",
   "load_stl",
+  "mesh_grey",
   "mesh_label",
   "min_bounding_sphere",
   "min_sum_edges_box",
   "min_surface_area_box",
   "min_volume_box",
-  "minimal_box",
   "oriented_box",
   "pca_box",
+  "point_cloud_surface",
   "prepare_mesh",
   "prepare_solid",
   "repair_mesh",
@@ -324,6 +376,7 @@
   "sdq",
   "segment_source",
   "segment_volume",
+  "simplify_mesh",
   "sku",
   "sphericity_krumbein",
   "sphericity_wadell",
@@ -331,6 +384,8 @@
   "ssk",
   "surface_area",
   "surface_orientation_tensor",
+  "taubin_smooth",
+  "tetra_boundary",
   "volume_centroid_inertia_tensor",
   "write_stl"
  ],
@@ -425,6 +480,30 @@
      "default": "'angelidakis'",
      "kind": "positional_or_keyword",
      "name": "form_classification"
+    },
+    {
+     "annotation": "int",
+     "default": "0",
+     "kind": "positional_or_keyword",
+     "name": "smoothing"
+    },
+    {
+     "annotation": "int",
+     "default": "0",
+     "kind": "positional_or_keyword",
+     "name": "decimate"
+    },
+    {
+     "annotation": "int",
+     "default": "0",
+     "kind": "positional_or_keyword",
+     "name": "decimated_from"
+    },
+    {
+     "annotation": "list[str]",
+     "default": "field(default_factory=list)",
+     "kind": "positional_or_keyword",
+     "name": "decimation_kept"
     }
    ],
    "returns": null
@@ -627,6 +706,18 @@
      "default": "'angelidakis'",
      "kind": "keyword_only",
      "name": "classification"
+    },
+    {
+     "annotation": "int",
+     "default": "0",
+     "kind": "keyword_only",
+     "name": "smoothing"
+    },
+    {
+     "annotation": "int",
+     "default": "0",
+     "kind": "keyword_only",
+     "name": "decimate"
     }
    ],
    "returns": "AnalysisResult"
@@ -685,6 +776,18 @@
      "default": "'angelidakis'",
      "kind": "keyword_only",
      "name": "classification"
+    },
+    {
+     "annotation": "int",
+     "default": "0",
+     "kind": "keyword_only",
+     "name": "smoothing"
+    },
+    {
+     "annotation": "int",
+     "default": "0",
+     "kind": "keyword_only",
+     "name": "decimate"
     }
    ],
    "returns": "AnalysisResult"
@@ -760,6 +863,38 @@
     }
    ],
    "returns": "AnalysisResult"
+  },
+  "analysis.check_decimate": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": null,
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "decimate"
+    }
+   ],
+   "returns": "int"
+  },
+  "analysis.check_smoothing": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": null,
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "smoothing"
+    }
+   ],
+   "returns": "int"
   },
   "analysis.compute_metrics": {
    "bases": [],
@@ -1102,6 +1237,18 @@
      "default": "'angelidakis'",
      "kind": "keyword_only",
      "name": "classification"
+    },
+    {
+     "annotation": "int",
+     "default": "0",
+     "kind": "keyword_only",
+     "name": "smoothing"
+    },
+    {
+     "annotation": "int",
+     "default": "0",
+     "kind": "keyword_only",
+     "name": "decimate"
     }
    ],
    "returns": "dict[str, object]"
@@ -1202,6 +1349,24 @@
      "default": "'angelidakis'",
      "kind": "keyword_only",
      "name": "classification"
+    },
+    {
+     "annotation": "int",
+     "default": "0",
+     "kind": "keyword_only",
+     "name": "smoothing"
+    },
+    {
+     "annotation": "int",
+     "default": "1",
+     "kind": "keyword_only",
+     "name": "workers"
+    },
+    {
+     "annotation": "int",
+     "default": "0",
+     "kind": "keyword_only",
+     "name": "decimate"
     }
    ],
    "returns": "BatchResult"
@@ -1441,7 +1606,7 @@
   "bounding.minimal_box": {
    "bases": [],
    "deprecated": null,
-   "exported": true,
+   "exported": false,
    "interface": false,
    "kind": "function",
    "params": [
@@ -1690,6 +1855,28 @@
    ],
    "returns": "Ellipsoid"
   },
+  "ellipsoid.fit_ellipsoid_geometric": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "ArrayLike",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "points"
+    },
+    {
+     "annotation": "ArrayLike | None",
+     "default": "None",
+     "kind": "positional_or_keyword",
+     "name": "weights"
+    }
+   ],
+   "returns": "Ellipsoid"
+  },
   "ellipsoid.fitted_ellipsoid": {
    "bases": [],
    "deprecated": null,
@@ -1714,6 +1901,28 @@
      "default": "'area'",
      "kind": "keyword_only",
      "name": "weighting"
+    }
+   ],
+   "returns": "Ellipsoid"
+  },
+  "ellipsoid.geometric_ellipsoid": {
+   "bases": [],
+   "deprecated": null,
+   "exported": true,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "ArrayLike",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "nodes"
+    },
+    {
+     "annotation": "ArrayLike",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "faces"
     }
    ],
    "returns": "Ellipsoid"
@@ -1773,6 +1982,28 @@
     }
    ],
    "returns": "Ellipsoid"
+  },
+  "ellipsoid.surface_samples": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "ArrayLike",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "nodes"
+    },
+    {
+     "annotation": "ArrayLike",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "faces"
+    }
+   ],
+   "returns": "tuple[np.ndarray, np.ndarray]"
   },
   "ellipsoid.vertex_areas": {
    "bases": [],
@@ -2578,6 +2809,135 @@
      "default": null,
      "kind": "positional_or_keyword",
      "name": "faces"
+    }
+   ],
+   "returns": "tuple[np.ndarray, np.ndarray]"
+  },
+  "readers.MeshFileError": {
+   "bases": [
+    "ValueError"
+   ],
+   "deprecated": null,
+   "exported": true,
+   "interface": false,
+   "kind": "class",
+   "params": [],
+   "returns": null
+  },
+  "readers.point_cloud_surface": {
+   "bases": [],
+   "deprecated": null,
+   "exported": true,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "ArrayLike",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "points"
+    }
+   ],
+   "returns": "tuple[np.ndarray, np.ndarray]"
+  },
+  "readers.read_abaqus": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "Path",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "path"
+    }
+   ],
+   "returns": null
+  },
+  "readers.read_gmsh": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "Path",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "path"
+    }
+   ],
+   "returns": null
+  },
+  "readers.read_medit": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "Path",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "path"
+    }
+   ],
+   "returns": null
+  },
+  "readers.read_points": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "Path",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "path"
+    }
+   ],
+   "returns": "np.ndarray"
+  },
+  "readers.read_tetgen": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "Path",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "path"
+    }
+   ],
+   "returns": null
+  },
+  "readers.tetra_boundary": {
+   "bases": [],
+   "deprecated": null,
+   "exported": true,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "ArrayLike",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "nodes"
+    },
+    {
+     "annotation": "ArrayLike",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "tetrahedra"
     }
    ],
    "returns": "tuple[np.ndarray, np.ndarray]"
@@ -3581,6 +3941,249 @@
    ],
    "returns": "Segmentation"
   },
+  "simplify.Simplification": {
+   "bases": [],
+   "deprecated": null,
+   "exported": true,
+   "interface": false,
+   "kind": "class",
+   "params": [
+    {
+     "annotation": "np.ndarray",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "nodes"
+    },
+    {
+     "annotation": "np.ndarray",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "faces"
+    },
+    {
+     "annotation": "int",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "faces_before"
+    },
+    {
+     "annotation": "int",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "rounds"
+    },
+    {
+     "annotation": "float",
+     "default": "0.0",
+     "kind": "positional_or_keyword",
+     "name": "max_collapse_error"
+    },
+    {
+     "annotation": "tuple",
+     "default": "()",
+     "kind": "positional_or_keyword",
+     "name": "preserved"
+    },
+    {
+     "annotation": "float",
+     "default": "0.0",
+     "kind": "positional_or_keyword",
+     "name": "correction_residual"
+    },
+    {
+     "annotation": "str",
+     "default": "''",
+     "kind": "positional_or_keyword",
+     "name": "correction_note"
+    }
+   ],
+   "returns": null
+  },
+  "simplify.Simplification.faces_after": {
+   "bases": [],
+   "deprecated": null,
+   "exported": true,
+   "interface": false,
+   "kind": "property",
+   "params": [],
+   "returns": "int"
+  },
+  "simplify.check_preserve": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": null,
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "preserve"
+    }
+   ],
+   "returns": "tuple"
+  },
+  "simplify.match_properties": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "ArrayLike",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "nodes"
+    },
+    {
+     "annotation": "ArrayLike",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "faces"
+    },
+    {
+     "annotation": "ArrayLike",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "reference_nodes"
+    },
+    {
+     "annotation": "ArrayLike",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "reference_faces"
+    },
+    {
+     "annotation": null,
+     "default": "PRESERVABLE",
+     "kind": "positional_or_keyword",
+     "name": "preserve"
+    },
+    {
+     "annotation": "float",
+     "default": "1e-10",
+     "kind": "keyword_only",
+     "name": "tolerance"
+    },
+    {
+     "annotation": "int",
+     "default": "20",
+     "kind": "keyword_only",
+     "name": "max_iterations"
+    }
+   ],
+   "returns": "tuple[np.ndarray, float]"
+  },
+  "simplify.mesh_moments": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "ArrayLike",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "nodes"
+    },
+    {
+     "annotation": "ArrayLike",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "faces"
+    }
+   ],
+   "returns": "tuple[float, np.ndarray, np.ndarray]"
+  },
+  "simplify.simplify_mesh": {
+   "bases": [],
+   "deprecated": null,
+   "exported": true,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "ArrayLike",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "nodes"
+    },
+    {
+     "annotation": "ArrayLike",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "faces"
+    },
+    {
+     "annotation": "int",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "target_faces"
+    },
+    {
+     "annotation": null,
+     "default": "()",
+     "kind": "keyword_only",
+     "name": "preserve"
+    },
+    {
+     "annotation": "Optional[float]",
+     "default": "None",
+     "kind": "keyword_only",
+     "name": "max_error"
+    },
+    {
+     "annotation": "int",
+     "default": "10000",
+     "kind": "keyword_only",
+     "name": "max_rounds"
+    }
+   ],
+   "returns": "Simplification"
+  },
+  "smoothing.taubin_smooth": {
+   "bases": [],
+   "deprecated": null,
+   "exported": true,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "ArrayLike",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "nodes"
+    },
+    {
+     "annotation": "ArrayLike",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "faces"
+    },
+    {
+     "annotation": "int",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "iterations"
+    },
+    {
+     "annotation": "float",
+     "default": "TAUBIN_LAMBDA",
+     "kind": "keyword_only",
+     "name": "lam"
+    },
+    {
+     "annotation": "float",
+     "default": "TAUBIN_MU",
+     "kind": "keyword_only",
+     "name": "mu"
+    }
+   ],
+   "returns": "np.ndarray"
+  },
   "voxel.GrainResult": {
    "bases": [],
    "deprecated": null,
@@ -3923,6 +4526,36 @@
      "default": "1",
      "kind": "keyword_only",
      "name": "workers"
+    },
+    {
+     "annotation": "str",
+     "default": "'mask'",
+     "kind": "keyword_only",
+     "name": "meshing"
+    },
+    {
+     "annotation": "float",
+     "default": "BLUR_SIGMA",
+     "kind": "keyword_only",
+     "name": "blur_sigma"
+    },
+    {
+     "annotation": null,
+     "default": "None",
+     "kind": "keyword_only",
+     "name": "scan"
+    },
+    {
+     "annotation": "Optional[dict]",
+     "default": "None",
+     "kind": "keyword_only",
+     "name": "grey_settings"
+    },
+    {
+     "annotation": "int",
+     "default": "0",
+     "kind": "keyword_only",
+     "name": "smoothing"
     }
    ],
    "returns": "list[GrainResult]"
@@ -3990,6 +4623,36 @@
      "default": "None",
      "kind": "keyword_only",
      "name": "progress"
+    },
+    {
+     "annotation": "str",
+     "default": "'mask'",
+     "kind": "keyword_only",
+     "name": "meshing"
+    },
+    {
+     "annotation": "float",
+     "default": "BLUR_SIGMA",
+     "kind": "keyword_only",
+     "name": "blur_sigma"
+    },
+    {
+     "annotation": null,
+     "default": "None",
+     "kind": "keyword_only",
+     "name": "scan"
+    },
+    {
+     "annotation": "Optional[dict]",
+     "default": "None",
+     "kind": "keyword_only",
+     "name": "grey_settings"
+    },
+    {
+     "annotation": "Optional[np.ndarray]",
+     "default": "None",
+     "kind": "keyword_only",
+     "name": "ignored"
     }
    ],
    "returns": "list[dict]"
@@ -4030,6 +4693,12 @@
      "default": null,
      "kind": "keyword_only",
      "name": "settings"
+    },
+    {
+     "annotation": "str",
+     "default": "MESHING_DESCRIPTION",
+     "kind": "keyword_only",
+     "name": "meshing"
     }
    ],
    "returns": "dict[str, object]"
@@ -4116,6 +4785,52 @@
    ],
    "returns": "int"
   },
+  "voxel.mesh_grey": {
+   "bases": [],
+   "deprecated": null,
+   "exported": true,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "np.ndarray",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "grey"
+    },
+    {
+     "annotation": "float",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "level"
+    },
+    {
+     "annotation": "VoxelSize",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "voxel_size"
+    },
+    {
+     "annotation": "Sequence[int]",
+     "default": "(0, 0, 0)",
+     "kind": "positional_or_keyword",
+     "name": "origin"
+    },
+    {
+     "annotation": "Optional[np.ndarray]",
+     "default": "None",
+     "kind": "keyword_only",
+     "name": "allowed"
+    },
+    {
+     "annotation": "Optional[float]",
+     "default": "None",
+     "kind": "keyword_only",
+     "name": "contrast"
+    }
+   ],
+   "returns": "tuple[np.ndarray, np.ndarray]"
+  },
   "voxel.mesh_label": {
    "bases": [],
    "deprecated": null,
@@ -4140,9 +4855,37 @@
      "default": "(0, 0, 0)",
      "kind": "positional_or_keyword",
      "name": "origin"
+    },
+    {
+     "annotation": "float",
+     "default": "0.0",
+     "kind": "keyword_only",
+     "name": "blur"
     }
    ],
    "returns": "tuple[np.ndarray, np.ndarray]"
+  },
+  "voxel.meshing_description": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": "str",
+     "default": "'mask'",
+     "kind": "positional_or_keyword",
+     "name": "meshing"
+    },
+    {
+     "annotation": "float",
+     "default": "BLUR_SIGMA",
+     "kind": "positional_or_keyword",
+     "name": "blur_sigma"
+    }
+   ],
+   "returns": "str"
   },
   "web.AnalysisResponse": {
    "bases": [
@@ -4750,6 +5493,78 @@
     }
    ],
    "returns": "list[Path]"
+  },
+  "web_simplify.ComparisonRow": {
+   "bases": [
+    "BaseModel"
+   ],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "class",
+   "params": [],
+   "returns": null
+  },
+  "web_simplify.SimplifyResponse": {
+   "bases": [
+    "BaseModel"
+   ],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "class",
+   "params": [],
+   "returns": null
+  },
+  "web_simplify.comparison_rows": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": null,
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "original"
+    },
+    {
+     "annotation": null,
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "reduced"
+    }
+   ],
+   "returns": "list[dict]"
+  },
+  "web_simplify.make_router": {
+   "bases": [],
+   "deprecated": null,
+   "exported": false,
+   "interface": false,
+   "kind": "function",
+   "params": [
+    {
+     "annotation": null,
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "read_upload"
+    },
+    {
+     "annotation": null,
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "preview"
+    },
+    {
+     "annotation": "dict",
+     "default": null,
+     "kind": "positional_or_keyword",
+     "name": "docs"
+    }
+   ],
+   "returns": "APIRouter"
   }
  },
  "routes": [
@@ -4758,6 +5573,7 @@
   "GET /api/health",
   "GET /batch",
   "GET /scan",
+  "GET /simplify",
   "POST /api/analyze",
   "POST /api/export"
  ]

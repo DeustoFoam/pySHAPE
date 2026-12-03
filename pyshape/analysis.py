@@ -758,7 +758,7 @@ def analyze_mesh(
         If > 0 (at least 4), a mesh with more faces than that is reduced to about
         that many faces (:func:`pyshape.simplify_mesh`, quadric edge collapse)
         before the analysis and after any smoothing, then corrected to the volume,
-        centroid and inertia of the full mesh (:func:`pyshape.match_properties`).
+        centroid and inertia of the full mesh (:func:`pyshape.simplify.match_properties`).
         The result carries a warning, because the surface area and the
         descriptors that use it depend on the face count. 0 keeps every face.
 

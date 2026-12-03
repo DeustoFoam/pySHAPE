@@ -2,7 +2,8 @@
 import numpy as np
 import pytest
 
-from pyshape import analyze_mesh, match_properties, mesh_moments, simplify_mesh
+from pyshape import analyze_mesh, simplify_mesh
+from pyshape.simplify import match_properties, mesh_moments
 from pyshape.analysis import check_decimate
 
 

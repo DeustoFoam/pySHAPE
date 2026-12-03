@@ -7,6 +7,10 @@ https://doi.org/10.5281/zenodo.24004678).
 ## Unreleased
 
 ### Added
+- The browser pages show the pySHAPE version next to the title; clicking the title opens
+  a menu with links to the pySHAPE and original SHAPE GitHub pages. The API documentation
+  link opens in a new tab so that a running analysis is never disturbed, and "extends
+  SHAPE to Python" is removed from the banner.
 - Documentation checks (#59): `tests/test_doc_snippets.py` runs the Python examples of
   the README and `docs/` (an example that needs e.g. a scan is marked
   `<!-- snippet: skip (reason) -->`); `python tools/make_reference.py --check --exact`
@@ -113,6 +117,14 @@ https://doi.org/10.5281/zenodo.24004678).
   `export_meshes` takes `meshing`, `blur_sigma`, `scan`, `grey_settings` and
   `ignored` as `analyze_labels` does, and the `/meshes` endpoint takes `meshing` and
   `blur_sigma`. Exported files remain unsmoothed.
+
+### Deprecated
+- Three internal helpers are no longer exported from `pyshape` (#70): `minimal_box`
+  (use `min_volume_box`, `min_surface_area_box`, `min_sum_edges_box` or
+  `oriented_box`), and `match_properties` and `mesh_moments` (the exact correction
+  inside `simplify_mesh`). They remain in `pyshape.bounding` and `pyshape.simplify`;
+  `pyshape.<name>` still works but emits a `DeprecationWarning` and will be removed
+  before 1.0. Results are unchanged.
 
 ### Fixed
 - `docs/cli.md` named the batch tool `batch.py` in its usage line (on Python 3.12);

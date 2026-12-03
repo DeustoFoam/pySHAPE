@@ -6,6 +6,7 @@
   <title>pySHAPE | Particle analysis</title>
   <link rel="icon" href="/static/pyshape-icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/brand.js" defer></script>
   <script src="/static/help.js" defer></script>
   <script src="/static/file-picker.js" defer></script>
   <script src="/static/charts.js" defer></script>
@@ -13,13 +14,13 @@
 </head>
 <body>
   <header>
-    <h1><img class="brand-icon" src="/static/pyshape-icon.svg" width="44" height="44" alt="">pySHAPE <span>Particle analysis</span><small>SHape Analyser for Particle Engineering · extends <a href="https://github.com/vsangelidakis/SHAPE">SHAPE</a> to Python</small></h1>
+    <h1><span class="brand-wrap"><button type="button" class="brand" aria-haspopup="true" aria-expanded="false" aria-controls="brand-menu" title="pySHAPE links"><img class="brand-icon" src="/static/pyshape-icon.svg" width="44" height="44" alt="">pySHAPE</button><span id="brand-menu" class="brand-menu" hidden><a href="https://github.com/DeustoFoam/pySHAPE" target="_blank" rel="noopener">pySHAPE on GitHub</a><a href="https://github.com/vsangelidakis/SHAPE" target="_blank" rel="noopener">Original SHAPE (MATLAB)</a></span></span><span class="page">Particle analysis</span><em class="version">v{{version}}</em><small>SHape Analyser for Particle Engineering</small></h1>
     <nav aria-label="Pages">
       <a href="/" aria-current="page">Single particle</a>
       <a href="/batch">Batch</a>
       <a href="/scan">Scan (µCT)</a>
       <a href="/simplify">Simplify</a>
-      <a href="/docs">API documentation</a>
+      <a href="/docs" target="_blank" rel="noopener">API documentation</a>
     </nav>
   </header>
   <main>

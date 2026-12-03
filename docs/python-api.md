@@ -113,7 +113,7 @@ analyze_mesh(nodes: 'ArrayLike', faces: 'ArrayLike', *, units: 'str' = 'as-is', 
 - **`convex_hull`** (bool, default False): Analyse the convex hull instead of the particle (needs SciPy).
 - **`classification`** ({"angelidakis", "zingg"}, default "angelidakis"): Scheme of the form class (`AnalysisResult.form_class`).
 - **`smoothing`** (int, default 0): Passes of Taubin smoothing (`pyshape.taubin_smooth`, 0 to 1000) applied before the analysis, e.g. to remove the terracing of a mesh built from voxels. The arrays passed in are not changed; 0 analyses the mesh as given.
-- **`decimate`** (int, default 0): If > 0 (at least 4), a mesh with more faces than that is reduced to about that many faces (`pyshape.simplify_mesh`, quadric edge collapse) before the analysis and after any smoothing, then corrected to the volume, centroid and inertia of the full mesh (`pyshape.match_properties`). The result carries a warning, because the surface area and the descriptors that use it depend on the face count. 0 keeps every face.
+- **`decimate`** (int, default 0): If > 0 (at least 4), a mesh with more faces than that is reduced to about that many faces (`pyshape.simplify_mesh`, quadric edge collapse) before the analysis and after any smoothing, then corrected to the volume, centroid and inertia of the full mesh (`pyshape.simplify.match_properties`). The result carries a warning, because the surface area and the descriptors that use it depend on the face count. 0 keeps every face.
 
 **Returns**
 
@@ -329,28 +329,6 @@ min_sum_edges_box(nodes: 'ArrayLike') -> 'OrientedBox'
 **Raises**
 
 - `ValueError`: When the points do not span three dimensions.
-- `ImportError`: If SciPy is not installed (`pyshape[analysis]`).
-
-### `minimal_box`
-
-```python
-minimal_box(nodes: 'ArrayLike', objective: 'str' = 'volume') -> 'OrientedBox'
-```
-
-*function.* Oriented bounding box minimising `objective`: volume, surface_area or sum_edges.
-
-**Parameters**
-
-- **`nodes`** ((N, 3) array_like of float): Vertex coordinates (only the vertices are used, not the faces).
-- **`objective`** ({"volume", "surface_area", "sum_edges"}, default "volume"): What the box minimises: S I L, 2 (S I + S L + I L) or S + I + L.
-
-**Returns**
-
-- (OrientedBox): Edge lengths S <= I <= L, their directions and the centre of the box.
-
-**Raises**
-
-- `ValueError`: For an unknown `objective`, coincident points, or points that do not span three dimensions.
 - `ImportError`: If SciPy is not installed (`pyshape[analysis]`).
 
 ### `aabb_box`
@@ -1317,55 +1295,6 @@ Simplification(nodes: 'np.ndarray', faces: 'np.ndarray', faces_before: 'int', ro
 - **`preserved`** (tuple of str): Properties of the original mesh that the reduced mesh keeps exactly.
 - **`correction_residual`** (float): Relative error of the preserved properties left after the correction (about 1e-12 when exact).
 - **`correction_note`** (str): Why a requested correction was not applied ("" if it was, or none was asked).
-
-### `match_properties`
-
-```python
-match_properties(nodes: 'ArrayLike', faces: 'ArrayLike', reference_nodes: 'ArrayLike', reference_faces: 'ArrayLike', preserve=('volume', 'centroid', 'inertia'), *, tolerance: 'float' = 1e-10, max_iterations: 'int' = 20) -> 'tuple[np.ndarray, float]'
-```
-
-*function.* Move the vertices of a closed mesh so that it has the volume, centroid and/or inertia of a reference mesh.
-
-**Parameters**
-
-- **`nodes`** ((N, 3) array_like of float): Vertices of the closed mesh to correct.
-- **`faces`** ((M, 3) array_like of int): Its triangles.
-- **`reference_nodes, reference_faces`** (array_like): The closed mesh whose properties are matched.
-- **`preserve`** (iterable of str, default ("volume", "centroid", "inertia")): Any of `"volume"`, `"centroid"` and `"inertia"`.
-- **`tolerance`** (float, default 1e-10): Relative error at which the Newton iterations stop.
-- **`max_iterations`** (int, default 20): Most Newton iterations.
-
-**Returns**
-
-- **`nodes`** ((N, 3) ndarray of float): The moved vertices (the faces are unchanged).
-- **`residual`** (float): The relative error left: the largest of the volume error over the volume, the centroid shift over the particle size (cube root of the volume) and the error of the second-moment tensor over volume times size squared; 0 means exact (round-off: about 1e-12).
-
-**Raises**
-
-- `ValueError`: If a mesh is not closed, if the correction would move a vertex by more than `MAX_CORRECTION` times the particle size, or if a relative error above `MAX_RESIDUAL` is left (the reduction changed the shape too much to be corrected).
-
-### `mesh_moments`
-
-```python
-mesh_moments(nodes: 'ArrayLike', faces: 'ArrayLike') -> 'tuple[float, np.ndarray, np.ndarray]'
-```
-
-*function.* Volume, centroid and second-moment tensor about the centroid of a closed mesh.
-
-**Parameters**
-
-- **`nodes`** ((N, 3) array_like of float): Vertex coordinates.
-- **`faces`** ((M, 3) array_like of int): Triangles as 0-based vertex indices.
-
-**Returns**
-
-- **`volume`** (float)
-- **`centroid`** ((3,) ndarray of float)
-- **`second_moment`** ((3, 3) ndarray of float): C about the centroid.
-
-**Raises**
-
-- `ValueError`: If the mesh encloses no volume.
 
 ## `pyshape.smoothing`
 
