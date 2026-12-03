@@ -12,14 +12,15 @@ fallback when the `Scripts` folder is not on PATH). The text below is the output
 Analyse every particle file in a folder.
 
 ```text
-usage: batch.py [-h] [--units {as-is,um,mm,cm,m,inch}]
-                [--output-units {same,m,mm,um,cm,inch}]
-                [--axes {pca,min_volume,min_surface_area,min_sum_edges,aabb,inertia_ellipsoid,fitted_ellipsoid,geometric_ellipsoid}]
-                [--keys KEYS] [--suffix SUFFIX] [--no-overwrite] [--recursive]
-                [--csv {summary,particles,both}] [--summary] [--cavities {fill,keep}]
-                [--convex-hull] [--classification {angelidakis,zingg}] [--smoothing N]
-                [--decimate N] [--workers N] [--strict-stl]
-                folder
+usage: pyshape-batch [-h] [--units {as-is,um,mm,cm,m,inch}]
+                     [--output-units {same,m,mm,um,cm,inch}]
+                     [--axes {pca,min_volume,min_surface_area,min_sum_edges,aabb,inertia_ellipsoid,fitted_ellipsoid,geometric_ellipsoid}]
+                     [--keys KEYS] [--suffix SUFFIX] [--no-overwrite] [--recursive]
+                     [--csv {summary,particles,both}] [--summary]
+                     [--cavities {fill,keep}] [--convex-hull]
+                     [--classification {angelidakis,zingg}] [--smoothing N]
+                     [--decimate N] [--workers N] [--strict-stl]
+                     folder
 
 Analyse every particle file in a folder: a summary CSV (one row per particle), one CSV
 per particle, or both, and pyshape_settings.txt.
@@ -104,19 +105,20 @@ options:
 Grains of a µCT scan or a labelled 3D image.
 
 ```text
-usage: voxel.py [-h] --voxel-size D [D ...] [--units {as-is,um,mm,cm,m,inch}]
-                [--output-units {same,m,mm,um,cm,inch}] [--crop CROP]
-                [--class NAME:LOW:HIGH] [--ignore NAME:LOW:HIGH] [--smooth SMOOTH]
-                [--min-region MIN_REGION] [--split {none,watershed}] [--h H]
-                [--memory GB] [--segment-workers N] [--save-labels]
-                [--axes {pca,min_volume,min_surface_area,min_sum_edges,aabb,inertia_ellipsoid,fitted_ellipsoid,geometric_ellipsoid}]
-                [--cavities {fill,keep}] [--convex-hull] [--meshing {mask,blur,grey}]
-                [--blur-sigma S] [--smoothing N] [--labels LABELS]
-                [--min-voxels MIN_VOXELS] [--classification {angelidakis,zingg}]
-                [--workers WORKERS] [--exclude-border] [--out OUT] [--prefix PREFIX]
-                [--keys KEYS] [--csv {summary,particles,both}] [--summary]
-                [--export-stl]
-                path
+usage: pyshape-voxel [-h] --voxel-size D [D ...] [--units {as-is,um,mm,cm,m,inch}]
+                     [--output-units {same,m,mm,um,cm,inch}] [--crop CROP]
+                     [--class NAME:LOW:HIGH] [--ignore NAME:LOW:HIGH]
+                     [--smooth SMOOTH] [--min-region MIN_REGION]
+                     [--split {none,watershed}] [--h H] [--memory GB]
+                     [--segment-workers N] [--save-labels]
+                     [--axes {pca,min_volume,min_surface_area,min_sum_edges,aabb,inertia_ellipsoid,fitted_ellipsoid,geometric_ellipsoid}]
+                     [--cavities {fill,keep}] [--convex-hull]
+                     [--meshing {mask,blur,grey}] [--blur-sigma S] [--smoothing N]
+                     [--labels LABELS] [--min-voxels MIN_VOXELS]
+                     [--classification {angelidakis,zingg}] [--workers WORKERS]
+                     [--exclude-border] [--out OUT] [--prefix PREFIX] [--keys KEYS]
+                     [--csv {summary,particles,both}] [--summary] [--export-stl]
+                     path
 
 Mesh and analyse every grain of a 3D image: a folder of TIFF slices, a TIFF file or a
 .npy file. The image is a labelled image (one integer per grain, 0 for the background)
@@ -197,7 +199,8 @@ greyscale scans (segmentation by grey-level classes):
 Start the browser interface and the HTTP API.
 
 ```text
-usage: web.py [-h] [--host HOST] [--port PORT] [--no-browser] [--work-dir WORK_DIR]
+usage: pyshape-web [-h] [--host HOST] [--port PORT] [--no-browser]
+                   [--work-dir WORK_DIR]
 
 pySHAPE local API and browser viewer
 

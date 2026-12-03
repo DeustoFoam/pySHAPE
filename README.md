@@ -222,3 +222,26 @@ with its rights holders before public branding use.
 The pySHAPE name and artwork are not those of SHAPE and do not imply
 endorsement by Newcastle University. This is a
 record of the licensing checks made, not legal advice or trademark clearance.
+
+## Sections moved to `docs/`
+
+Until version 0.3.0 this README held the whole manual. Links to its old sections land
+here; each section is now on the page below.
+
+| Former section | Now |
+| --- | --- |
+| <a id="project-layout"></a>Project layout | [architecture.md#repository-layout](docs/architecture.md#repository-layout) |
+| <a id="analyze-a-file"></a>Analyze a file | [analysis.md#analyze-a-file](docs/analysis.md#analyze-a-file) |
+| <a id="batch-analysis-of-a-folder"></a>Batch analysis of a folder | [analysis.md#batch-analysis-of-a-folder](docs/analysis.md#batch-analysis-of-a-folder) |
+| <a id="analyze-arrays-or-call-individual-functions"></a>Analyze arrays or call individual functions | [analysis.md#analyze-arrays-or-call-individual-functions](docs/analysis.md#analyze-arrays-or-call-individual-functions) |
+| <a id="get-the-surface-that-is-analysed"></a>Get the surface that is analysed | [analysis.md#get-the-surface-that-is-analysed](docs/analysis.md#get-the-surface-that-is-analysed) |
+| <a id="reading-stl-files"></a>Reading STL files | [formats.md#reading-stl-files](docs/formats.md#reading-stl-files) |
+| <a id="tetrahedral-meshes-and-point-clouds"></a>Tetrahedral meshes and point clouds | [formats.md#tetrahedral-meshes-and-point-clouds](docs/formats.md#tetrahedral-meshes-and-point-clouds) |
+| <a id="open-meshes-and-pyshape-repair"></a>Open meshes and `pyshape-repair` | [open-meshes.md](docs/open-meshes.md) |
+| <a id="from-ct-to-pyshape-scans-and-labelled-images"></a>From CT to pySHAPE: scans and labelled images | [scans.md](docs/scans.md) |
+| <a id="input-and-result-contract"></a>Input and result contract | [results.md](docs/results.md) |
+| <a id="optional-http-api-and-html-gui"></a>Optional HTTP API and HTML GUI | [http-api.md](docs/http-api.md) |
+| <a id="examples"></a>Examples | [development.md#examples](docs/development.md#examples) |
+| <a id="tests"></a>Tests | [development.md#tests](docs/development.md#tests) |
+| <a id="checking-that-existing-behaviour-is-preserved"></a>Checking that existing behaviour is preserved | [development.md#checking-that-existing-behaviour-is-preserved](docs/development.md#checking-that-existing-behaviour-is-preserved) |
+| <a id="building-and-publishing"></a>Building and publishing | [development.md#building-and-publishing](docs/development.md#building-and-publishing) |

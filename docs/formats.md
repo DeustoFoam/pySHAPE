@@ -13,6 +13,8 @@ If the parser rejects a file and trimesh is installed, trimesh is tried. The
 result then says so: every result of a file records its reader,
 
 ```python
+from pyshape import analyze_file
+
 result = analyze_file("particle.stl")
 result.reader          # "builtin-stl", "builtin-volume-mesh", "builtin-point-cloud",
                        # "trimesh" (other formats) or "trimesh-fallback"
@@ -45,6 +47,7 @@ result carries a warning: for a non-convex particle, reconstruct the surface
 with another tool first and analyse the mesh. The same steps are available
 for arrays:
 
+<!-- snippet: skip (points and tetrahedra stand for your arrays) -->
 ```python
 from pyshape import analyze_mesh, point_cloud_surface, tetra_boundary
 
