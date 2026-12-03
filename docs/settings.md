@@ -142,7 +142,7 @@ the smoothing is recorded in every result.
 `decimate=N` reduces a mesh with more than N faces to about N by quadric edge collapse,
 then corrects it to the volume, centroid and inertia of the full mesh. It is an advanced
 option, off by default (0); the Simplify page and `simplify_mesh` give the reduced mesh
-itself and compare the results (a separate guide to mesh reduction explains them).
+itself and compare the results; [Mesh reduction](simplify.md) explains them.
 
 - It pays off for dense, smooth meshes whose vertices all lie on the convex hull (e.g.
   laser scans), for which the minimal boxes are slow: reducing 600 068 faces to 10 000

@@ -21,6 +21,12 @@ https://doi.org/10.5281/zenodo.24004678).
   voxel size, meshing, minimum grain size, border grains and watershed `h`; a table by
   case (scanner STL, batch, DEM clumps, hollow particles, µCT grains, coarse meshes,
   comparison with SHAPE), with measured times of every `axes` method.
+- Guide to mesh reduction and the Simplify page (`docs/simplify.md`, #48): when a
+  reduction pays off (dense smooth meshes, not voxel meshes of convex grains), how the
+  quadric edge collapse and the exact correction of volume, centroid and inertia work,
+  what changes with the face count (the validation study, per number of faces), and how
+  to use it from Python (`simplify_mesh`, `decimate=N`), `pyshape-batch --decimate` and
+  the pages, with three pictures made by `tools/capture_screenshots.py guide`.
 
 ## 0.4.0 (2026-12-03)
 

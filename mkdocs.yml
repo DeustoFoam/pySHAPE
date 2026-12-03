@@ -88,6 +88,7 @@ nav:
       - Analysing particles: analysis.md
       - Input formats: formats.md
       - Open meshes: open-meshes.md
+      - Mesh reduction: simplify.md
       - µCT scans and labelled images: scans.md
       - Descriptor guide: descriptors.md
       - Browser interface and HTTP API: http-api.md
