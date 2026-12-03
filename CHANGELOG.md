@@ -4,6 +4,15 @@ All notable changes to pySHAPE. Versions follow the tags of the GitHub
 repository; each release is archived on Zenodo (all versions:
 https://doi.org/10.5281/zenodo.24004678).
 
+## Unreleased
+
+### Added
+- Batches on several cores: `analyze_folder(workers=N)` analyses N files at the same
+  time in separate processes, with the same results, order and files as one process;
+  `pyshape-batch --workers N` (default: all the cores but one). The settings file
+  records the number of processes. Sixteen 84 k-face meshes with the minimum-volume
+  box: 42.9 s in one process, 11.7 s in four, 8.2 s in eight (16 logical cores).
+
 ## 0.3.1 (2026-12-02)
 
 Meshing options for µCT grains and their validation study, Taubin smoothing,

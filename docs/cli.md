@@ -19,7 +19,7 @@ usage: pyshape-batch [-h] [--units {as-is,um,mm,cm,m,inch}]
                                [--recursive] [--csv {summary,particles,both}]
                                [--summary] [--cavities {fill,keep}] [--convex-hull]
                                [--classification {angelidakis,zingg}] [--smoothing N]
-                               [--strict-stl]
+                               [--workers N] [--strict-stl]
                                folder
 
 Analyse every particle file in a folder: a summary CSV (one row per particle), one CSV
@@ -57,6 +57,8 @@ options:
   --smoothing N         Taubin smoothing passes applied to each mesh before the
                         analysis, e.g. 20 for meshes built from voxel faces (default:
                         0, none); the files are not changed
+  --workers N           files analysed at the same time, in separate processes
+                        (default: all the cores but one; 1: one after another)
   --strict-stl          read STL files only with the built-in parser: a file it
                         rejects fails instead of being retried with trimesh
 ```

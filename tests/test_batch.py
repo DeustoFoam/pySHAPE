@@ -98,7 +98,8 @@ def test_unknown_key_fails_each_file(folder):
     assert all("Unknown metric" in item.error for item in batch.items if item.path.name != "broken.stl")
 
 
-@pytest.mark.parametrize("kwargs", [{"units": "km"}, {"axes": "feret"}, {"output_units": "km"}])
+@pytest.mark.parametrize("kwargs", [{"units": "km"}, {"axes": "feret"}, {"output_units": "km"},
+                                    {"workers": 0}, {"workers": 1.5}, {"workers": True}])
 def test_invalid_settings_raise_before_any_file(folder, kwargs):
     with pytest.raises(ValueError):
         analyze_folder(folder, **kwargs)
@@ -143,3 +144,31 @@ def test_unknown_classification_is_refused_before_any_file(folder):
     with pytest.raises(ValueError, match="classification 'sneed'"):
         analyze_folder(folder, classification="sneed", summary=True)
     assert not (folder / SUMMARY_NAME).exists() and not (folder / "pyshape_settings.txt").exists()
+
+
+def test_several_processes_give_the_same_results_and_files(folder, tmp_path_factory):
+    """workers > 1: same results, order, errors and CSV files as one process."""
+    from pyshape.batch import SETTINGS_NAME
+
+    other = tmp_path_factory.mktemp("parallel")
+    shutil.copytree(folder, other, dirs_exist_ok=True)
+    one = analyze_folder(folder, recursive=True, summary=True, suffix="_r")
+    seen = []
+    many = analyze_folder(other, recursive=True, summary=True, suffix="_r", workers=3,
+                          progress=lambda done, total, item: seen.append((done, total)))
+    assert seen == [(1, 4), (2, 4), (3, 4), (4, 4)]
+    assert [i.path.relative_to(other) for i in many.items] ==         [i.path.relative_to(folder) for i in one.items]
+    for a, b in zip(one.items, many.items):
+        assert a.error == b.error
+        if a.ok:
+            assert a.result.values == b.result.values
+            assert a.csv_path.read_text(encoding="utf-8") == b.csv_path.read_text(encoding="utf-8")
+    assert "broken.stl" in str(many.failed[0].path)
+    assert (folder / SUMMARY_NAME).read_text(encoding="utf-8") ==         (other / SUMMARY_NAME).read_text(encoding="utf-8")
+    assert "processes: 3" in (other / SETTINGS_NAME).read_text(encoding="utf-8")
+
+
+def test_command_line_workers(folder, capsys):
+    assert main([str(folder), "--workers", "2"]) == 1  # broken.stl fails
+    out = capsys.readouterr().out
+    assert "[1/3] a_particle.STL" in out and "Done: 2 analysed, 1 failed." in out

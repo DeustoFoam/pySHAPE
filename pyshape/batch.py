@@ -160,6 +160,56 @@ def summary_csv_text(
     return stream.getvalue()
 
 
+def _default_workers() -> int:
+    from .voxel import default_workers  # NumPy only; scikit-image is imported when used
+
+    return default_workers()
+
+
+class _FileFailed(Exception):
+    """The analysis of one file failed; the message is the recorded error."""
+
+
+def _analyse_one(path: Path, options: dict) -> tuple[Optional[AnalysisResult], Optional[str]]:
+    """Result of one file, or its error as text (run in a worker process when there are several)."""
+    try:
+        return analyze_file(path, **options), None
+    except Exception as exc:  # one bad file must not stop the batch
+        return None, f"{type(exc).__name__}: {exc}"
+
+
+def _analysed(files: list[Path], options: dict, workers: int):
+    """``(path, (result, error))`` for each file, in the order of ``files``."""
+    workers = min(workers, len(files))
+    if workers <= 1:
+        for path in files:
+            yield path, _analyse_one(path, options)
+        return
+    from concurrent.futures import ProcessPoolExecutor
+    from concurrent.futures.process import BrokenProcessPool
+
+    executor = ProcessPoolExecutor(max_workers=workers)
+    broken = False
+    try:
+        futures = [executor.submit(_analyse_one, path, options) for path in files]
+        for path, future in zip(files, futures):
+            if not broken:
+                try:
+                    yield path, future.result()
+                    continue
+                except BrokenProcessPool:  # the processes could not start or died
+                    broken = True
+                    import warnings
+
+                    warnings.warn("the worker processes stopped; the remaining files are "
+                                  "analysed one after another in this process (on Windows "
+                                  "and macOS, call analyze_folder under "
+                                  "if __name__ == '__main__':)", RuntimeWarning, stacklevel=3)
+            yield path, _analyse_one(path, options)
+    finally:
+        executor.shutdown(wait=True, cancel_futures=True)
+
+
 def analyze_folder(
     folder: str | Path,
     *,
@@ -178,6 +228,7 @@ def analyze_folder(
     convex_hull: bool = False,
     classification: str = "angelidakis",
     smoothing: int = 0,
+    workers: int = 1,
 ) -> BatchResult:
     """Analyse every supported particle file in ``folder``.
 
@@ -192,6 +243,12 @@ def analyze_folder(
     other's CSV. ``summary`` also writes ``pyshape_summary.csv`` (one row per
     particle) in ``folder``. ``progress(done, total, item)`` is called after
     each file. Per-file errors are recorded in the returned items, not raised.
+
+    ``workers`` > 1 analyses that many files at the same time, in separate
+    processes (see :func:`pyshape.voxel.default_workers` for all the cores but
+    one); the results, their order and the files written are the same as with
+    one process. On Windows and macOS, a script that uses it must call it under
+    ``if __name__ == "__main__":``, because the processes import the script.
     """
     if units not in UNIT_SCALES:
         raise ValueError(f"Unknown units '{units}'. Choose one of: {', '.join(UNIT_SCALES)}")
@@ -208,16 +265,19 @@ def analyze_folder(
     keys = None if keys is None else list(keys)
     folder = Path(folder)
     files = find_particle_files(folder, recursive=recursive)
+    if isinstance(workers, bool) or not isinstance(workers, int) or workers < 1:
+        raise ValueError("workers must be a positive integer")
     batch = BatchResult(folder)
     written: set[Path] = set()
-    for index, path in enumerate(files, 1):
+    options = dict(units=units, axes=axes, output_units=output_units, strict_stl=strict_stl,
+                   cavities=cavities, convex_hull=convex_hull, classification=classification,
+                   smoothing=smoothing)
+    for index, (path, (result, error)) in enumerate(_analysed(files, options, workers), 1):
         item = BatchItem(path)
         try:
-            item.result = analyze_file(
-                path, units=units, axes=axes, output_units=output_units, strict_stl=strict_stl,
-                cavities=cavities, convex_hull=convex_hull, classification=classification,
-                smoothing=smoothing,
-            )
+            if error is not None:
+                raise _FileFailed(error)
+            item.result = result
             if write_csv:
                 text = item.result.to_csv(keys)
                 target = make_export_path(path, suffix, avoid_overwrite)
@@ -229,6 +289,8 @@ def analyze_folder(
                     stream.write(text)
                 written.add(target)
                 item.csv_path = target
+        except _FileFailed as exc:
+            item.error = str(exc)
         except Exception as exc:  # one bad file must not stop the batch
             item.error = f"{type(exc).__name__}: {exc}"
         batch.items.append(item)
@@ -238,7 +300,8 @@ def analyze_folder(
         (folder / SETTINGS_NAME).write_text(settings_text("batch analysis", {
             "Files": {"folder": folder, "subfolders": recursive, "files": len(batch.items),
                       "analysed": len(batch.succeeded), "failed": len(batch.failed),
-                      "one CSV per particle": write_csv, "summary": bool(summary)},
+                      "one CSV per particle": write_csv, "summary": bool(summary),
+                      "processes": min(workers, max(1, len(files)))},
             "Analysis": analysis_settings(units=units, output_units=output_units, axes=axes,
                                           cavities=cavities, convex_hull=convex_hull, keys=keys,
                                           classification=classification, smoothing=smoothing),
@@ -289,6 +352,9 @@ def main(argv: Optional[list[str]] = None) -> int:
                         help="Taubin smoothing passes applied to each mesh before the analysis, "
                              "e.g. 20 for meshes built from voxel faces (default: 0, none); "
                              "the files are not changed")
+    parser.add_argument("--workers", type=int, default=None, metavar="N",
+                        help="files analysed at the same time, in separate processes "
+                             "(default: all the cores but one; 1: one after another)")
     parser.add_argument("--strict-stl", action="store_true",
                         help="read STL files only with the built-in parser: a file it "
                              "rejects fails instead of being retried with trimesh")
@@ -312,6 +378,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             strict_stl=args.strict_stl,
             cavities=args.cavities, convex_hull=args.convex_hull,
             classification=args.classification, smoothing=args.smoothing,
+            workers=args.workers or _default_workers(),
         )
     except (ValueError, NotADirectoryError) as exc:
         parser.error(str(exc))
