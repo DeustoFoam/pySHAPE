@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from pyshape import analyze_mesh, simplify_mesh
+from pyshape import analyze_mesh, match_properties, mesh_moments, simplify_mesh
 from pyshape.analysis import check_decimate
 
 
@@ -27,6 +27,22 @@ def _ellipsoid(subdivisions=4, axes=(3.0, 2.0, 1.0)):
                             np.stack([c, ca, bc], 1), np.stack([ab, bc, ca], 1)])
     v = v / np.linalg.norm(v, axis=1)[:, None] * np.asarray(axes)
     return v, f
+
+
+def _bumpy(subdivisions=4):
+    """A rough, non-ellipsoidal closed particle: an ellipsoid with bumps."""
+    v, f = _ellipsoid(subdivisions)
+    u = v / np.array([3.0, 2.0, 1.0])
+    bumps = 1 + 0.08 * np.sin(5 * u[:, 0]) * np.cos(4 * u[:, 1]) + 0.05 * np.sin(7 * u[:, 2])
+    return v * bumps[:, None], f
+
+
+def _relative_errors(nodes, faces, reference):
+    volume0, centroid0, second0 = reference
+    volume, centroid, second = mesh_moments(nodes, faces)
+    size = volume0 ** (1 / 3)
+    return (abs(volume / volume0 - 1), np.abs(centroid - centroid0).max() / size,
+            np.abs(second - second0).max() / np.abs(second0).max())
 
 
 def _check_closed_and_oriented(faces):
@@ -124,9 +140,11 @@ def test_analyze_mesh_reduces_warns_and_records():
     result = analyze_mesh(nodes, faces, decimate=1000)
     assert result.values["n_faces"] <= 1000
     assert result.decimate == 1000 and result.decimated_from == len(faces)
+    assert result.decimation_kept == ["volume", "centroid", "inertia"]
     assert any(w.startswith(f"the mesh was reduced from {len(faces)} to ") for w in result.warnings)
     rows = dict((key, value) for key, value, _ in result.metadata_rows())
     assert rows["decimation"].startswith(f"quadric edge collapse, {len(faces)} to ")
+    assert rows["decimation"].endswith("faces; volume, centroid and inertia kept")
     assert result.to_dict()["decimated_from"] == len(faces)
     # Nothing to reduce: no warning, nothing recorded.
     same = analyze_mesh(nodes, faces, decimate=10_000)
@@ -135,8 +153,123 @@ def test_analyze_mesh_reduces_warns_and_records():
     assert analyze_mesh(nodes, faces).decimate == 0
 
 
+def _several_shells(kind):
+    """A bumpy particle with a second shell: a cavity (wound either way), an
+    overlapping particle, or every third face turned."""
+    nodes, faces = _bumpy(4)
+    if kind == "flipped faces":
+        faces = faces.copy()
+        faces[::3] = faces[::3, ::-1]
+        return nodes, faces
+    second = {"cavity outward": 0.5 * nodes, "cavity inward": 0.5 * nodes,
+              "overlapping": nodes + [1.5, 0.0, 0.0]}[kind]
+    second_faces = faces[:, ::-1] if kind == "cavity inward" else faces
+    return np.vstack([nodes, second]), np.vstack([faces, second_faces + len(nodes)])
+
+
+@pytest.mark.parametrize("cavities", ["fill", "keep"])
+@pytest.mark.parametrize("kind", ["cavity outward", "cavity inward", "overlapping",
+                                  "flipped faces"])
+def test_analysis_keeps_the_properties_of_the_analysed_solid(kind, cavities):
+    """The reduction works on the prepared solid, so the kept volume, centroid and
+    inertia are those the analysis of the full mesh reports, whatever the shells."""
+    if kind == "overlapping" or (cavities == "fill" and kind != "flipped faces"):
+        pytest.importorskip("manifold3d")  # several shells united (pyshape[mesh])
+    nodes, faces = _several_shells(kind)
+    full = analyze_mesh(nodes, faces, cavities=cavities).values
+    result = analyze_mesh(nodes, faces, cavities=cavities, decimate=2000)
+    assert result.decimation_kept == ["volume", "centroid", "inertia"]
+    reduced = result.values
+    size = full["volume"] ** (1 / 3)
+    assert reduced["volume"] == pytest.approx(full["volume"], rel=1e-9)
+    for axis in "xyz":
+        assert abs(reduced[f"centroid_{axis}"] - full[f"centroid_{axis}"]) < 1e-9 * size
+    for moment in ("inertia_I1", "inertia_I2", "inertia_I3"):
+        assert reduced[moment] == pytest.approx(full[moment], rel=1e-9)
+
+
 @pytest.mark.parametrize("bad", [1, -1, 3, 2.0, True])
 def test_decimate_must_be_zero_or_a_face_count(bad):
     with pytest.raises(ValueError, match="decimate"):
         check_decimate(bad)
     assert check_decimate(0) == 0 and check_decimate(np.int64(10)) == 10
+
+
+def test_mesh_moments_of_an_ellipsoid():
+    nodes, faces = _ellipsoid(6, axes=(3.0, 2.0, 1.0))
+    volume, centroid, second = mesh_moments(nodes + [1, 2, 3], faces)
+    assert volume == pytest.approx(4 / 3 * np.pi * 6, rel=1e-3)
+    np.testing.assert_allclose(centroid, [1, 2, 3], atol=1e-9)
+    # Second moments of a solid ellipsoid: V a^2 / 5 along each axis.
+    np.testing.assert_allclose(np.diag(second), volume * np.array([9, 4, 1]) / 5, rtol=3e-3)
+    assert np.abs(second - np.diag(np.diag(second))).max() < 1e-9
+
+
+@pytest.mark.parametrize("preserve", [("volume",), ("centroid",), ("inertia",),
+                                      ("volume", "centroid", "inertia")])
+def test_preserved_properties_are_exact(preserve):
+    nodes, faces = _bumpy(5)
+    reference = mesh_moments(nodes, faces)
+    plain = simplify_mesh(nodes, faces, 1000)
+    out = simplify_mesh(nodes, faces, 1000, preserve=preserve)
+    assert out.preserved == preserve and not out.correction_note
+    assert out.correction_residual < 1e-9
+    np.testing.assert_array_equal(out.faces, plain.faces)  # same connectivity, moved vertices
+    before = dict(zip(("volume", "centroid", "inertia"), _relative_errors(plain.nodes, plain.faces, reference)))
+    after = dict(zip(("volume", "centroid", "inertia"), _relative_errors(out.nodes, out.faces, reference)))
+    for name in preserve:
+        assert after[name] < 1e-9 < before[name]
+    # The surface moves by about the error of the reduction, not more.
+    assert np.linalg.norm(out.nodes - plain.nodes, axis=1).max() < 0.05
+    _check_closed_and_oriented(out.faces)
+
+
+def test_volume_and_inertia_together_on_an_ellipsoid_are_close_but_not_exact():
+    nodes, faces = _ellipsoid(5)
+    out = simplify_mesh(nodes, faces, 500, preserve=("volume", "inertia"))
+    assert out.preserved == ("volume", "inertia")
+    assert 0 < out.correction_residual < 1e-4
+    errors = _relative_errors(out.nodes, out.faces, mesh_moments(nodes, faces))
+    assert errors[0] < 1e-4 and errors[2] < 1e-3
+
+
+def test_correction_is_skipped_for_an_open_mesh_or_a_large_change():
+    nodes, faces = _ellipsoid(3)
+    keep = nodes[faces].mean(axis=1)[:, 2] < 0.5
+    out = simplify_mesh(nodes, faces[keep], 300, preserve="volume")
+    assert out.preserved == () and out.correction_note == "the mesh is not closed"
+    nodes, faces = _bumpy(1)  # 80 faces down to 8: far too coarse to correct
+    out = simplify_mesh(nodes, faces, 8, preserve=("volume", "centroid", "inertia"))
+    assert out.preserved == () and out.correction_note.startswith(("matching", "the volume"))
+
+
+def test_match_properties_alone():
+    nodes, faces = _bumpy(4)
+    shrunk = nodes * 0.99 + [0.01, 0, 0]
+    moved, left = match_properties(shrunk, faces, nodes, faces)
+    assert left < 1e-9
+    errors = _relative_errors(moved, faces, mesh_moments(nodes, faces))
+    assert max(errors) < 1e-9  # the moments are restored ...
+    assert np.linalg.norm(moved - nodes, axis=1).max() < 0.05  # ... by a small movement
+    same, left = match_properties(nodes, faces, nodes, faces, preserve=())
+    assert left == 0 and np.array_equal(same, nodes)
+
+
+@pytest.mark.parametrize("bad", ["mass", ("volume", "area")])
+def test_invalid_preserve(bad):
+    nodes, faces = _ellipsoid(1)
+    with pytest.raises(ValueError, match="preserve"):
+        simplify_mesh(nodes, faces, 20, preserve=bad)
+
+
+def test_max_error_stops_the_reduction():
+    nodes, faces = _bumpy(5)
+    free = simplify_mesh(nodes, faces, 200)
+    limit = free.max_collapse_error / 4
+    limited = simplify_mesh(nodes, faces, 200, max_error=limit)
+    assert limited.faces_after > free.faces_after
+    assert 0 < limited.max_collapse_error <= limit
+    assert simplify_mesh(nodes, faces, 200, max_error=0).faces_after > free.faces_after
+    for bad in (-1.0, float("nan"), True, "1"):
+        with pytest.raises(ValueError, match="max_error"):
+            simplify_mesh(nodes, faces, 200, max_error=bad)

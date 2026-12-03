@@ -17,6 +17,34 @@ https://doi.org/10.5281/zenodo.24004678).
   records `decimate` and `decimated_from`, the CSV a `decimation` row, and a warning
   says that the area-based descriptors depend on the face count. Measured: 600 068 →
   10 000 faces in about 8 s, 84 360 → 5 000 in about 1 s (one process).
+- Exact properties after a reduction (#48, step 2): `simplify_mesh(...,
+  preserve=("volume", "centroid", "inertia"))` corrects the reduced mesh to the volume,
+  centroid and/or inertia tensor of the full mesh (to about 1e-12) by moving the
+  vertices along the normals by a polynomial of degree 0 to 2 in position, found by
+  Newton iterations on the exact moments (`match_properties`, `mesh_moments`). On an
+  ellipsoid, volume and inertia together are matched to about 1e-5; a correction that
+  would move the surface by more than 5 % of the particle size or leave more than 1e-4
+  is not applied, and `correction_note` says why. `max_error` refuses collapses whose
+  RMS distance to the original planes exceeds it. `decimate=N` in the analysis now keeps
+  the volume, centroid and inertia (recorded as `decimation_kept` and in the CSV
+  `decimation` row); the mesh is prepared (shells oriented, united or nested as
+  `cavities` says) before it is reduced, so that these are the properties of the
+  analysed solid also for meshes with several shells. `validation/simplify_study.py` measures the descriptors against
+  the face count: the volume within 1 % and S, I, L within 2 % down to 1000 faces
+  without the correction and 500 with it (`validation/results/simplify_faces.csv`,
+  `simplify_min_faces.json`).
+- Simplify page of the browser interface (#48, step 3, `/simplify`) and
+  `POST /api/simplify`: reduce a folder of meshes (optionally with subfolders) or
+  several files (each prepared as for the analysis, so shells are oriented and
+  overlapping or nested shells united), keep volume, centroid and inertia,
+  limit the surface error, compare every result of the full and the reduced mesh, see
+  both meshes side by side, and download the reduced meshes (STL) with a summary, the
+  comparison and the settings in a zip.
+- Reduction before the analysis as an advanced option: a field under **More options**
+  of the Single particle and Batch pages (`decimate` form field of `/api/analyze` and
+  `/api/export`; the preview shows the reduced surface; the Batch settings file records
+  it), `analyze_folder(decimate=N)` and `pyshape-batch --decimate N`. The other
+  settings stay on the Simplify page.
 - Batches on several cores: `analyze_folder(workers=N)` analyses N files at the same
   time in separate processes, with the same results, order and files as one process;
   `pyshape-batch --workers N` (default: all the cores but one). The settings file
@@ -28,6 +56,9 @@ https://doi.org/10.5281/zenodo.24004678).
   settings file records it.
 
 ### Changed
+- File and folder fields of the browser pages: the same buttons everywhere, **Choose
+  folder**, **Choose files** or **Choose file**, with the selection next to them, instead
+  of the browser's own buttons, whose text could not be changed (`static/file-picker.js`).
 - Browser pages: the settings are grouped in the same order on every page: input,
   surface, measurement, output. The Scan page gets a step 6 **Meshing** (meshing,
   smoothing, border grains and the export of the meshes) and a step 8 **Output**;

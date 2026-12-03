@@ -111,13 +111,20 @@ files is in [results.md](results.md).
 | `opacity` | Opacity of the surface in the preview (5 to 100 %, default 20 %). |
 | `surface_sides` | Light blue: outer side of the surface; dark blue: inner side; orange: cavity walls. |
 | `auto_rotate` | Rotate the preview slowly. |
-| `folder` | Folder of mesh files to analyse. |
+| `folder` | Folder of mesh files to analyse (or, on the Simplify page, to reduce). |
 | `files` | Individual mesh files to analyse. |
-| `recursive` | Also analyse mesh files in subfolders. |
+| `recursive` | Also include mesh files in subfolders. |
 | `csv_output` | Which CSV files to make: a summary, one per particle, or both. |
 | `run` | Analyse every chosen file. |
 | `stop` | Stop after the file being analysed. |
 | `download_all` | Download every result file in one zip file. |
+| `mesh_decimate` | Reduce each mesh with more faces than this before the analysis (0: off). |
+| `target_faces` | Number of faces to reduce each mesh to. |
+| `preserve` | Properties of the full mesh that the reduced mesh keeps exactly. |
+| `max_error` | Largest error allowed for a collapse, in the units of the file. |
+| `simplify_run` | Reduce every chosen file and compare the results. |
+| `download_mesh` | Download the reduced mesh of the selected file as STL. |
+| `comparison` | Every result of the full and the reduced mesh, with the error. |
 | `result_histogram` | Distribution of one result over the analysed particles. |
 | `result_cumulative` | Cumulative curve of the chosen result, by number or by volume. |
 | `classification` | Form classes of the Zingg diagram: Angelidakis et al. (2022) or Zingg (1935). |
@@ -139,3 +146,4 @@ files is in [results.md](results.md).
 | `tonon2005` | Tonon (2005). |
 | `taubin1995` | Taubin (1995). A signal processing approach to fair surface design. Proceedings of SIGGRAPH 95, 351-358. |
 | `welzl1991` | Welzl (1991). Smallest enclosing disks (balls and ellipsoids). Lecture Notes in Computer Science, 555, 359-370. <https://doi.org/10.1007/BFb0038202> |
+| `garland1997` | Garland, M. and Heckbert, P.S., 1997. Surface simplification using quadric error metrics. Proceedings of SIGGRAPH 97, 209-216. <https://doi.org/10.1145/258734.258849> |

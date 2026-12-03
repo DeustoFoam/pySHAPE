@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>pySHAPE | Simplify meshes</title>
+  <link rel="icon" href="/static/pyshape-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/help.js" defer></script>
+  <script src="/static/file-picker.js" defer></script>
+  <script src="/static/zip.js" defer></script>
+  <script src="/static/simplify.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1><img class="brand-icon" src="/static/pyshape-icon.svg" width="44" height="44" alt="">pySHAPE <span>Simplify meshes</span><small>SHape Analyser for Particle Engineering · extends <a href="https://github.com/vsangelidakis/SHAPE">SHAPE</a> to Python</small></h1>
+    <nav aria-label="Pages">
+      <a href="/">Single particle</a>
+      <a href="/batch">Batch</a>
+      <a href="/scan">Scan (µCT)</a>
+      <a href="/simplify" aria-current="page">Simplify</a>
+      <a href="/docs">API documentation</a>
+    </nav>
+  </header>
+  <main>
+    <section class="controls" aria-label="Simplification controls">
+      <form id="simplify-form">
+        <h2>Choose meshes</h2>
+        <label for="folder" data-help="folder">Folder of mesh files</label>
+        <input id="folder" type="file" webkitdirectory multiple>
+        <label for="files" data-help="files">…or individual mesh files</label>
+        <input id="files" type="file" accept=".stl,.obj,.ply,.off,.glb,.3mf,.dae,.msh,.inp,.mesh,.xyz,.pts" multiple>
+        <label class="check" data-help="recursive"><input id="recursive" type="checkbox"> Include subfolders</label>
+        <p id="selection" class="hint">No files chosen. Each file up to 32 MiB.</p>
+        <label for="units" data-help="input_units">Input units (files)</label>
+        <select id="units" name="units">
+          <option value="as-is">As-is (no conversion)</option>
+          <option value="um">Micrometres</option>
+          <option value="mm">Millimetres</option>
+          <option value="cm">Centimetres</option>
+          <option value="m">Metres</option>
+          <option value="inch">Inches</option>
+        </select>
+
+        <h2 class="step">Reduction</h2>
+        <label for="target-faces" data-help="target_faces">Target number of faces</label>
+        <input id="target-faces" type="number" min="4" step="1" value="2000">
+        <fieldset class="plain">
+          <legend data-help="preserve">Keep exactly</legend>
+          <label class="check"><input id="keep-volume" type="checkbox" checked> Volume</label>
+          <label class="check"><input id="keep-centroid" type="checkbox" checked> Centroid</label>
+          <label class="check"><input id="keep-inertia" type="checkbox" checked> Inertia (principal moments and axes)</label>
+        </fieldset>
+        <details class="more">
+          <summary>More options</summary>
+          <label for="max-error" data-help="max_error">Largest surface error (file units; empty: no limit)</label>
+          <input id="max-error" type="number" min="0" step="any" placeholder="no limit">
+        </details>
+
+        <h2 class="step">Comparison</h2>
+        <label for="axes" data-help="axes">Principal dimensions (S, I, L)</label>
+        <select id="axes" name="axes">
+          <option value="pca">PCA-aligned box (fast)</option>
+          <option value="min_volume">Minimum-volume box</option>
+          <option value="min_surface_area">Minimum-surface-area box</option>
+          <option value="min_sum_edges">Minimum-edge-sum box</option>
+          <option value="aabb">Axis-aligned box (depends on orientation)</option>
+          <option value="inertia_ellipsoid">Inertia-equivalent ellipsoid</option>
+          <option value="fitted_ellipsoid">Fitted ellipsoid (least squares)</option>
+        </select>
+        <label for="output-units" data-help="output_units">Output units</label>
+        <select id="output-units" name="output_units">
+          <option value="same">Same as input</option>
+          <option value="m">Metres</option>
+          <option value="mm">Millimetres</option>
+          <option value="um">Micrometres</option>
+          <option value="cm">Centimetres</option>
+          <option value="inch">Inches</option>
+        </select>
+        <p class="hint">The full and the reduced mesh are analysed with these settings. The zip
+          (button next to Results) holds each reduced mesh as STL, in the units of its file and
+          in the same subfolder,
+          <code>simplify_summary.csv</code>, <code>simplify_comparison.csv</code> (every result
+          of both meshes) and <code>pyshape_settings.txt</code>.</p>
+        <button id="run" type="submit" data-help="simplify_run" disabled>Simplify</button>
+        <button id="stop" type="button" class="secondary" data-help="stop" hidden>Stop after current file</button>
+      </form>
+      <p id="status" role="status" aria-live="polite">Choose one or more mesh files to begin.</p>
+    </section>
+    <section class="workspace" aria-label="Simplification results">
+      <section aria-labelledby="results-heading">
+        <div class="results-heading">
+          <h2 id="results-heading">Results</h2>
+          <button id="download-all" type="button" data-help="download_all" disabled>Download all (.zip)</button>
+        </div>
+        <progress id="progress" max="1" value="0" hidden></progress>
+        <p class="hint">Click a row to compare the meshes. Errors: reduced against full mesh.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>#</th><th>File</th><th>Faces</th><th>Kept</th><th>Volume</th><th>Area</th><th>S</th><th>I</th><th>L</th><th>Status</th></tr></thead>
+            <tbody id="files-table"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="preview-panel" aria-labelledby="compare-heading">
+        <div class="preview-heading">
+          <h2 id="compare-heading">Full and reduced mesh</h2>
+          <div class="preview-controls">
+            <label data-help="auto_rotate"><input id="rotate" type="checkbox" checked> Auto-rotate</label>
+            <label data-help="opacity">Opacity <input id="opacity" type="range" min="0.05" max="1"
+              step="0.05" value="0.6"></label>
+            <button id="download-mesh" type="button" class="small secondary" data-help="download_mesh" disabled>Reduced mesh (STL)</button>
+          </div>
+        </div>
+        <div class="pair views">
+          <figure><canvas id="view-original" aria-label="Full mesh. Drag to turn, scroll to zoom."></canvas>
+            <figcaption id="caption-original" class="hint">Full mesh</figcaption></figure>
+          <figure><canvas id="view-reduced" aria-label="Reduced mesh. Drag to turn, scroll to zoom."></canvas>
+            <figcaption id="caption-reduced" class="hint">Reduced mesh</figcaption></figure>
+        </div>
+        <p class="hint">Both views turn together. The full mesh is simplified for display when it
+          has more than 5000 faces; the reduced mesh is shown as computed.</p>
+        <h3 data-help="comparison">Results of both meshes</h3>
+        <p id="detail-info" class="hint"></p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Parameter</th><th>Full</th><th>Reduced</th><th>Unit</th><th>Error</th></tr></thead>
+            <tbody id="comparison"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

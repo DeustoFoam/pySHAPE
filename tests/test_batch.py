@@ -99,7 +99,8 @@ def test_unknown_key_fails_each_file(folder):
 
 
 @pytest.mark.parametrize("kwargs", [{"units": "km"}, {"axes": "feret"}, {"output_units": "km"},
-                                    {"workers": 0}, {"workers": 1.5}, {"workers": True}])
+                                    {"workers": 0}, {"workers": 1.5}, {"workers": True},
+                                    {"decimate": 3}, {"decimate": -1}])
 def test_invalid_settings_raise_before_any_file(folder, kwargs):
     with pytest.raises(ValueError):
         analyze_folder(folder, **kwargs)
@@ -172,3 +173,20 @@ def test_command_line_workers(folder, capsys):
     assert main([str(folder), "--workers", "2"]) == 1  # broken.stl fails
     out = capsys.readouterr().out
     assert "[1/3] a_particle.STL" in out and "Done: 2 analysed, 1 failed." in out
+
+
+def test_decimate_reduces_dense_meshes_and_is_recorded(tmp_path):
+    from pyshape.batch import SETTINGS_NAME
+    from pyshape.io import write_stl
+
+    from test_simplify import _bumpy
+
+    nodes, faces = _bumpy(4)  # 5120 faces
+    write_stl(tmp_path / "dense.stl", nodes, faces)
+    assert main([str(tmp_path), "--decimate", "600", "--csv", "both", "--workers", "1"]) == 0
+    result = analyze_folder(tmp_path, decimate=600, write_csv=False).items[0].result
+    assert result.decimated_from == 5120 and result.values["n_faces"] <= 600
+    assert result.decimation_kept == ["volume", "centroid", "inertia"]
+    settings = (tmp_path / SETTINGS_NAME).read_text(encoding="utf-8")
+    assert "reduction of the mesh: to 600 faces" in settings
+    assert "decimation" in (tmp_path / "dense.csv").read_text(encoding="utf-8")

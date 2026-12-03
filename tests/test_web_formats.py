@@ -222,7 +222,7 @@ def test_invalid_glb_is_a_client_error(client, data):
 def test_pages_accept_every_supported_extension():
     expected = list(web.WEB_EXTENSIONS)
     assert ".gltf" not in expected
-    for page in ("index.html", "batch.html"):
+    for page in ("index.html", "batch.html", "simplify.html"):
         accepts = re.findall(r'accept="([^"]+)"', (STATIC / page).read_text(encoding="utf-8"))
         assert accepts and all(a.split(",") == expected for a in accepts), page
         assert "STL file" not in (STATIC / page).read_text(encoding="utf-8")
@@ -230,3 +230,6 @@ def test_pages_accept_every_supported_extension():
     listed = re.search(r"const EXTENSIONS = \[([^\]]+)\]", script).group(1)
     assert [e.strip().strip('"') for e in listed.split(",")] == expected
     assert "stl" not in script.lower().replace('".stl"', "")
+    script = (STATIC / "simplify.js").read_text(encoding="utf-8")
+    listed = re.search(r"const EXTENSIONS = \[([^\]]+)\]", script).group(1)
+    assert [e.strip().strip('"') for e in listed.split(",")] == expected

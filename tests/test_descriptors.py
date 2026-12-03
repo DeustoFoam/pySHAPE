@@ -67,12 +67,13 @@ def _web_control_names(page):
                                         "calculate", "results", "select_all", "select_none",
                                         "suffix", "export", "auto_rotate", "opacity",
                                         "surface_sides", "cavities", "convex_hull",
-                                        "classification", "zingg_diagram", "mesh_smoothing"}),
+                                        "classification", "zingg_diagram", "mesh_smoothing",
+                                        "mesh_decimate"}),
     (_web_control_names("batch.html"), {"folder", "files", "recursive", "input_units",
                                         "output_units", "axes", "cavities", "convex_hull", "suffix", "csv_output", "run",
                                         "stop", "download_all", "result_histogram",
                                         "result_cumulative", "zingg_diagram", "classification",
-                                        "mesh_smoothing"}),
+                                        "mesh_smoothing", "mesh_decimate"}),
     (_web_control_names("scan.html"), {"scan_files", "voxel_size", "input_units", "grey_classes",
                                        "region", "smoothing", "min_region", "split", "h_maxima",
                                        "min_voxels", "segment", "output_units", "axes",
@@ -82,7 +83,11 @@ def _web_control_names(page):
                                        "result_histogram", "result_cumulative", "zingg_diagram",
                                        "classification", "download_all", "segment_workers",
                                        "meshing", "mesh_smoothing"}),
-], ids=["web-single", "web-batch", "web-scan"])
+    (_web_control_names("simplify.html"), {"folder", "recursive", "files", "input_units", "target_faces", "preserve",
+                                           "max_error", "axes", "output_units", "simplify_run",
+                                           "stop", "download_all", "auto_rotate", "opacity",
+                                           "download_mesh", "comparison"}),
+], ids=["web-single", "web-batch", "web-scan", "web-simplify"])
 def test_every_control_has_help(names, expected):
     assert names == expected
     for name in names:

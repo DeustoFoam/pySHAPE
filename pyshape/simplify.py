@@ -23,6 +23,7 @@ faces remain.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Optional
 
 import numpy as np
 from numpy.typing import ArrayLike
@@ -44,6 +45,18 @@ class Simplification:
     faces: np.ndarray
     faces_before: int
     rounds: int
+    #: Largest error of a collapse made: the root mean square distance, weighted
+    #: by area, from the collapse point to the planes of the original faces
+    #: around the collapsed edge (mesh units; 0 if nothing was collapsed).
+    max_collapse_error: float = 0.0
+    #: Properties of the original mesh that the reduced mesh keeps exactly
+    #: (see :func:`match_properties`).
+    preserved: tuple = ()
+    #: Relative error of the preserved properties left after the correction
+    #: (see :func:`match_properties`; about 1e-12 when exact).
+    correction_residual: float = 0.0
+    #: Why a requested correction was not applied ("" if it was, or none was asked).
+    correction_note: str = ""
 
     @property
     def faces_after(self) -> int:
@@ -51,7 +64,8 @@ class Simplification:
 
 
 def _plane_quadrics(points: np.ndarray, tri: np.ndarray):
-    """Area-weighted quadric (A, b, c) of each vertex from the planes of its faces."""
+    """Area-weighted quadric (A, b, c) of each vertex from the planes of its faces,
+    and the sum of the weights (the area of the faces around it)."""
     p0, p1, p2 = points[tri[:, 0]], points[tri[:, 1]], points[tri[:, 2]]
     cross = np.cross(p1 - p0, p2 - p0)
     double_area = np.linalg.norm(cross, axis=1)
@@ -64,11 +78,13 @@ def _plane_quadrics(points: np.ndarray, tri: np.ndarray):
     face_c = weight * d * d
     n = len(points)
     big_a, big_b, big_c = np.zeros((n, 3, 3)), np.zeros((n, 3)), np.zeros(n)
+    big_w = np.zeros(n)
     for corner in range(3):
         np.add.at(big_a, tri[:, corner], face_a)
         np.add.at(big_b, tri[:, corner], face_b)
         np.add.at(big_c, tri[:, corner], face_c)
-    return big_a, big_b, big_c
+        np.add.at(big_w, tri[:, corner], weight)
+    return big_a, big_b, big_c, big_w
 
 
 def _cost(a, b, c, x):
@@ -100,12 +116,20 @@ def _placement(qa, qb, qc, pa, pb):
     return point, np.maximum(cost, 0.0)
 
 
+def _closed(tri) -> bool:
+    """Every edge is shared by exactly two faces."""
+    edges = np.sort(np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]), axis=1)
+    counts = np.unique(edges, axis=0, return_counts=True)[1]
+    return bool(len(counts)) and bool((counts == 2).all())
+
+
 def _normals(points, tri):
     p0, p1, p2 = points[tri[:, 0]], points[tri[:, 1]], points[tri[:, 2]]
     return np.cross(p1 - p0, p2 - p0)
 
 
 def simplify_mesh(nodes: ArrayLike, faces: ArrayLike, target_faces: int, *,
+                  preserve=(), max_error: Optional[float] = None,
                   max_rounds: int = 10_000) -> Simplification:
     """Reduce a triangle mesh to about ``target_faces`` faces by quadric edge collapse.
 
@@ -114,6 +138,23 @@ def simplify_mesh(nodes: ArrayLike, faces: ArrayLike, target_faces: int, *,
     below it, since each collapse removes two) or when no edge can be collapsed
     without changing the topology or turning a face over. Unused vertices are
     removed. ``target_faces`` must be at least 4.
+
+    ``max_error`` (mesh units) refuses collapses whose error is larger: the
+    root mean square distance, weighted by area, from the collapse point to
+    the planes of the original faces around the edge. The reduction then stops
+    above the target when every remaining edge would exceed it.
+
+    ``preserve`` names properties of the original mesh that the reduced mesh
+    keeps exactly: any of ``"volume"``, ``"centroid"`` and ``"inertia"`` (the
+    inertia tensor about the centroid, so the principal moments and axes).
+    They are matched after the reduction by :func:`match_properties`, which
+    moves the vertices slightly along the surface normals. A closed mesh is
+    needed, and the properties are those of the mesh as given: a mesh with
+    several shells (nested, overlapping, or wound inconsistently) should first
+    be prepared with :func:`pyshape.prepare_solid`, as ``analyze_mesh`` and the
+    Simplify page do, so that they are those of the analysed solid. If the
+    correction fails, the uncorrected mesh is returned and
+    ``correction_note`` says why.
     """
     points = np.array(nodes, dtype=float)
     tri = np.array(faces, dtype=np.intp)
@@ -122,8 +163,16 @@ def simplify_mesh(nodes: ArrayLike, faces: ArrayLike, target_faces: int, *,
     if isinstance(target_faces, bool) or not isinstance(target_faces, (int, np.integer)) \
             or target_faces < MIN_FACES:
         raise ValueError(f"target_faces must be an integer of at least {MIN_FACES}")
+    preserve = check_preserve(preserve)
+    if max_error is not None:
+        if isinstance(max_error, bool) or not isinstance(max_error, (int, float, np.number)) \
+                or not np.isfinite(max_error) or max_error < 0:
+            raise ValueError("max_error must be a distance of at least 0, or None")
+        max_error = float(max_error)
     before = len(tri)
-    qa, qb, qc = _plane_quadrics(points, tri)
+    original_points, original_tri = points.copy(), tri.copy()
+    qa, qb, qc, qw = _plane_quadrics(points, tri)
+    worst = 0.0
     rounds = 0
     n = len(points)
     blocked = np.zeros(0, dtype=np.int64)  # codes of edges refused earlier
@@ -169,6 +218,16 @@ def simplify_mesh(nodes: ArrayLike, faces: ArrayLike, target_faces: int, *,
                                                  qc[mu] + qc[mv], points[mu], points[mv])
         cache_code, cache_point, cache_cost = edge_code, point, cost
         changed[:] = False
+        if max_error is not None:
+            fits = cost <= max_error * max_error * (qw[u] + qw[v])
+            if not fits.all():
+                edges, edge_code, point, cost = edges[fits], edge_code[fits], point[fits], cost[fits]
+                u, v = edges[:, 0], edges[:, 1]
+            if len(edges) == 0:
+                if len(blocked) and not retried:
+                    blocked, retried = blocked[:0], True
+                    continue
+                break
         # The cheapest edges are collapsed first. Ties (e.g. zero cost on flat
         # parts) are broken by a fixed pseudo-random number of each edge, or the
         # vertex order, which follows space, would leave few local minima; the
@@ -268,6 +327,9 @@ def simplify_mesh(nodes: ArrayLike, faces: ArrayLike, target_faces: int, *,
         if not valid.any():
             continue
         retried = False
+        done = sel[valid]
+        error = np.sqrt(cost[done] / np.maximum(qw[u[done]] + qw[v[done]], 1e-300))
+        worst = max(worst, float(error.max()))
         su, sv, new_point = su[valid], sv[valid], new_point[valid]
         # Collapse: sv into su at the new point, quadrics added.
         points[su] = new_point
@@ -275,6 +337,7 @@ def simplify_mesh(nodes: ArrayLike, faces: ArrayLike, target_faces: int, *,
         qa[su] += qa[sv]
         qb[su] += qb[sv]
         qc[su] += qc[sv]
+        qw[su] += qw[sv]
         remap = np.arange(n)
         remap[sv] = su
         tri = remap[tri]
@@ -283,4 +346,160 @@ def simplify_mesh(nodes: ArrayLike, faces: ArrayLike, target_faces: int, *,
     used = np.unique(tri)
     index = np.full(n, -1, dtype=np.intp)
     index[used] = np.arange(len(used))
-    return Simplification(points[used], index[tri], before, rounds)
+    out_points, out_tri = points[used], index[tri]
+    note, left = "", 0.0
+    if not rounds:
+        preserve = ()
+    elif preserve and not _closed(original_tri):
+        note, preserve = "the mesh is not closed", ()
+    elif preserve:
+        try:
+            out_points, left = match_properties(out_points, out_tri, original_points,
+                                                original_tri, preserve)
+        except ValueError as error:
+            note, preserve = str(error), ()
+    return Simplification(out_points, out_tri, before, rounds, worst, preserve, left, note)
+
+
+#: Properties that :func:`match_properties` can keep exactly.
+PRESERVABLE = ("volume", "centroid", "inertia")
+#: The correction is refused if it would move a vertex by more than this
+#: fraction of the particle size (the cube root of its volume).
+MAX_CORRECTION = 0.05
+#: The correction is refused if a relative error larger than this is left.
+MAX_RESIDUAL = 1e-4
+
+
+def check_preserve(preserve) -> tuple:
+    """The properties to keep, in the order of :data:`PRESERVABLE`; ValueError if unknown."""
+    if isinstance(preserve, str):
+        preserve = (preserve,)
+    names = tuple(preserve or ())
+    unknown = [name for name in names if name not in PRESERVABLE]
+    if unknown:
+        raise ValueError(f"preserve takes any of {', '.join(PRESERVABLE)}; "
+                         f"not {', '.join(map(str, unknown))}")
+    return tuple(name for name in PRESERVABLE if name in names)
+
+
+def mesh_moments(nodes: ArrayLike, faces: ArrayLike) -> tuple[float, np.ndarray, np.ndarray]:
+    """Volume, centroid and second-moment tensor about the centroid of a closed mesh.
+
+    The tensor is C = ∫ (x - c)(x - c)^T dV (unit density); the inertia
+    tensor is trace(C) I - C. Exact for a closed, consistently oriented
+    triangle mesh (sums over the tetrahedra between each face and a point);
+    the volume and C are negative for a mesh oriented inwards.
+    """
+    points = np.asarray(nodes, dtype=float)
+    tri = np.asarray(faces, dtype=np.intp)
+    origin = points.mean(axis=0)
+    a, b, c = (points[tri[:, i]] - origin for i in range(3))
+    vol = np.einsum("ij,ij->i", a, np.cross(b, c)) / 6.0
+    volume = float(vol.sum())
+    if not np.isfinite(volume) or volume == 0:
+        raise ValueError("the mesh encloses no volume")
+    s = a + b + c
+    first = (vol[:, None] * s).sum(axis=0) / 4.0
+    second = (np.einsum("n,ni,nj->ij", vol, s, s) + np.einsum("n,ni,nj->ij", vol, a, a)
+              + np.einsum("n,ni,nj->ij", vol, b, b) + np.einsum("n,ni,nj->ij", vol, c, c)) / 20.0
+    centroid = first / volume
+    return volume, origin + centroid, second - volume * np.outer(centroid, centroid)
+
+
+def _vertex_normals(points, tri):
+    cross = _normals(points, tri)
+    normal = np.zeros_like(points)
+    for corner in range(3):
+        np.add.at(normal, tri[:, corner], cross)
+    length = np.linalg.norm(normal, axis=1)
+    return np.divide(normal, length[:, None], out=np.zeros_like(normal),
+                     where=length[:, None] > 0)
+
+
+_UPPER = np.triu_indices(3)
+
+
+def match_properties(nodes: ArrayLike, faces: ArrayLike, reference_nodes: ArrayLike,
+                     reference_faces: ArrayLike, preserve=PRESERVABLE, *,
+                     tolerance: float = 1e-10, max_iterations: int = 20
+                     ) -> tuple[np.ndarray, float]:
+    """Move the vertices of a closed mesh so that it has the volume, centroid
+    and/or inertia of a reference mesh.
+
+    Returns the new vertices and the relative error left: the largest of the
+    volume error over the volume, the centroid shift over the particle size
+    (cube root of the volume) and the error of the second-moment tensor over
+    volume times size squared; 0 means exact (round-off: about 1e-12).
+
+    Each vertex moves along its normal by w(x) = a + g.(x - c) + (x - c)^T B (x - c),
+    a polynomial of degree 0, 1 and 2 in position for the volume, the centroid
+    and the inertia tensor about the centroid (1, 3 and 6 coefficients, only
+    those of the properties asked for). The coefficients are found by Newton
+    iterations on the exact moments of the mesh. The surface moves smoothly and
+    little: by about the error of the reduction.
+
+    Volume together with inertia cannot be matched exactly on an ellipsoid or
+    a sphere: there, any displacement along the normals changes the two in
+    a fixed ratio. The error is then reduced as far as possible (typically
+    by two to three orders of magnitude) and the rest is returned.
+
+    ValueError if a mesh is not closed, if the correction would move a
+    vertex by more than :data:`MAX_CORRECTION` times the particle size, or
+    if a relative error above :data:`MAX_RESIDUAL` is left (the reduction
+    changed the shape too much to be corrected).
+    """
+    preserve = check_preserve(preserve)
+    points = np.array(nodes, dtype=float)
+    tri = np.asarray(faces, dtype=np.intp)
+    if not preserve:
+        return points, 0.0
+    volume0, centroid0, second0 = mesh_moments(reference_nodes, reference_faces)
+    size = abs(volume0) ** (1.0 / 3.0)
+
+    def residual(p):
+        volume, centroid, second = mesh_moments(p, tri)
+        parts = []
+        if "volume" in preserve:
+            parts.append([(volume - volume0) / volume0])
+        if "centroid" in preserve:
+            parts.append((centroid - centroid0) / size)
+        if "inertia" in preserve:
+            parts.append((second - second0)[_UPPER] / (abs(volume0) * size * size))
+        return np.concatenate(parts)
+
+    def modes(p):
+        normal = _vertex_normals(p, tri)
+        xi = (p - centroid0) / size
+        columns = []
+        if "volume" in preserve:
+            columns.append(np.ones(len(p)))
+        if "centroid" in preserve:
+            columns.extend(xi.T)
+        if "inertia" in preserve:
+            columns.extend(xi[:, i] * xi[:, j] for i, j in zip(*_UPPER))
+        return [size * w[:, None] * normal for w in columns]
+
+    start = points.copy()
+    r = residual(points)
+    best, best_r = points, np.abs(r).max()
+    step = 1e-6
+    for _ in range(max_iterations):
+        if best_r <= tolerance:
+            break
+        basis = modes(points)
+        jacobian = np.stack([(residual(points + step * m) - r) / step for m in basis], axis=1)
+        coefficients = np.linalg.lstsq(jacobian, -r, rcond=1e-8)[0]
+        points = points + sum(k * m for k, m in zip(coefficients, basis))
+        r = residual(points)
+        if np.abs(r).max() < 0.9 * best_r:
+            best, best_r = points, np.abs(r).max()
+        elif np.abs(r).max() >= best_r:
+            break  # no further progress (e.g. volume and inertia tied, as on an ellipsoid)
+    moved = float(np.linalg.norm(best - start, axis=1).max())
+    if moved > MAX_CORRECTION * size:
+        raise ValueError(f"matching the {', '.join(preserve)} would move the surface by "
+                         f"{moved / size:.1%} of the particle size")
+    if best_r > MAX_RESIDUAL:
+        raise ValueError(f"the {', '.join(preserve)} could not be matched (a relative error "
+                         f"of {best_r:.1e} is left)")
+    return best, float(best_r)

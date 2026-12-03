@@ -1,0 +1,56 @@
+{
+  "tolerances": {
+    "volume": 0.01,
+    "axis_S": 0.02,
+    "axis_I": 0.02,
+    "axis_L": 0.02,
+    "ellipsoid_S": 0.02,
+    "ellipsoid_I": 0.02,
+    "ellipsoid_L": 0.02
+  },
+  "particles": [
+    "sphere",
+    "ellipsoid_3_2_1",
+    "bumpy_ellipsoid",
+    "voxel_ellipsoid",
+    "voxel_rough"
+  ],
+  "faces": [
+    50000,
+    20000,
+    10000,
+    5000,
+    2000,
+    1000,
+    500,
+    200
+  ],
+  "pyshape": "0.3.1",
+  "seconds": 202.1,
+  "none": {
+    "min_faces": 1000,
+    "passing": {
+      "200": false,
+      "500": false,
+      "1000": true,
+      "2000": true,
+      "5000": true,
+      "10000": true,
+      "20000": true,
+      "50000": true
+    }
+  },
+  "volume_centroid_inertia": {
+    "min_faces": 500,
+    "passing": {
+      "200": false,
+      "500": true,
+      "1000": true,
+      "2000": true,
+      "5000": true,
+      "10000": true,
+      "20000": true,
+      "50000": true
+    }
+  }
+}

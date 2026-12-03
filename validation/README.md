@@ -43,6 +43,37 @@ is compared with that of the original mesh at the same scale.
 | `results/voxel_resolution_summary.csv` | Mean, standard deviation and largest absolute error per particle, size and method |
 | `results/voxel_min_across.json` | Smallest size from which every particle meets the tolerances of `TOLERANCES` (volume 2 %, S, I, L 5 %): the basis of `MIN_VOXELS_ACROSS` |
 
+## Mesh reduction (issue #48)
+
+```bash
+python -m pip install -e ".[mesh,analysis,voxel]"
+python validation/simplify_study.py           # about 3–4 min on 5 processes
+```
+
+[`simplify_study.py`](simplify_study.py) reduces five fine meshes with
+`simplify_mesh` to 50 000 down to 200 faces, without and with the exact
+correction of volume, centroid and inertia, and compares the results with those
+of the full mesh (the error of the reduction alone): a sphere and an ellipsoid
+3:2:1 (geodesic, 81 920 faces), an ellipsoid with smooth bumps (81 920 faces),
+and the ellipsoid and the rough particle of `examples/assets/synthetic/`
+voxelised at 80 voxels across and meshed from the mask, like a grain of a scan.
+The principal dimensions are those of the PCA box and of the inertia-equivalent
+ellipsoid (the minimum-volume box takes minutes on the hull of a fine smooth
+mesh).
+
+| Output | Content |
+| --- | --- |
+| `results/simplify_faces.csv` | One row per particle, face count and correction: time, largest collapse error over the equivalent diameter, error left by the correction (or why it was not applied), relative error of volume, area and S, I, L (`axis_*`, `ellipsoid_*`), absolute error of the sphericities, convexity and C, F, E, and whether the form class matches |
+| `results/simplify_min_faces.json` | For each correction, the smallest face count from which every particle meets `TOLERANCES` (volume 1 %, S, I, L 2 %) |
+
+Result: without correction the volume falls by about 0.1 % at 5000 faces, 0.5 %
+at 1000 and 1–3.5 % at 200, and every particle meets the tolerances down to
+1000 faces; with the correction the volume and the inertia-equivalent ellipsoid
+are exact and the limit is 500 faces (the PCA box then changes by up to about
+1 %). The surface area of the voxel meshes falls by 5–9 % below 5000 faces,
+with or without the correction, because the terraces of the voxels disappear;
+that of the smooth meshes by less than 1 %.
+
 ## Cross-validation against the original MATLAB SHAPE
 
 1. `python validation/export_crosscheck.py` exports 33 particles (Platonic

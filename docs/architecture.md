@@ -91,7 +91,7 @@ can be processed; see [scans.md](scans.md).
 | `io.py` | Mesh loading: built-in ASCII/binary STL parser; other formats through trimesh. |
 | `readers.py` | Built-in readers of tetrahedral meshes and point clouds. |
 | `smoothing.py` | Taubin smoothing of a mesh (`taubin_smooth`, NumPy only), applied before the analysis when `smoothing=N`; exported STL files are not smoothed. |
-| `simplify.py` | Mesh reduction by quadric edge collapse in NumPy (`simplify_mesh`), applied before the analysis when `decimate=N`, after any smoothing. |
+| `simplify.py` | Mesh reduction by quadric edge collapse in NumPy (`simplify_mesh`), applied before the analysis when `decimate=N`, after any smoothing; exact correction of volume, centroid and inertia by a small normal displacement (`match_properties`, `mesh_moments`). |
 | `preprocess.py` | `validate_mesh`, `prepare_mesh`, `prepare_solid`: orientation of closed shells, solid union, cavities. |
 | `geometry.py` | Area, volume, centroid and inertia tensor from the closed surface. |
 | `bounding.py` | Boxes (PCA, minimum volume, surface area or edge sum, axis-aligned) and the minimal bounding sphere. |
@@ -104,7 +104,7 @@ can be processed; see [scans.md](scans.md).
 | `voxel.py` | 3D images: `VolumeSource`, `load_labels`, `mesh_label`, `analyze_labels`, `pyshape-voxel`; meshing of each grain from its mask (`mesh_label`) or from the scan's grey values (`mesh_grey`). |
 | `segment.py` | Greyscale segmentation: `GreyClass`, `segment_volume`. |
 | `descriptors.py` | The help text of every result key, control and axes method, served at `GET /api/descriptors`. |
-| `web.py`, `web_scan.py`, `static/` | The FastAPI server `pyshape-web`: the browser pages (Single particle, Batch, Scan), the HTTP API and the scan jobs. |
+| `web.py`, `web_scan.py`, `web_simplify.py`, `static/` | The FastAPI server `pyshape-web`: the browser pages (Single particle, Batch, Scan, Simplify), the HTTP API, the scan jobs and `POST /api/simplify`. |
 
 A complete list of the public functions, with their signatures, is in the
 [Python API](python-api.md).

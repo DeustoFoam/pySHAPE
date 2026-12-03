@@ -13,7 +13,7 @@ from io import StringIO
 from pathlib import Path
 from typing import Callable, Iterable, Optional
 
-from .analysis import AXES_LABELS, CAVITY_MODES, OUTPUT_UNITS, UNIT_SCALES, AnalysisResult, analyze_file, check_smoothing, unit_label
+from .analysis import AXES_LABELS, CAVITY_MODES, OUTPUT_UNITS, UNIT_SCALES, AnalysisResult, analyze_file, check_decimate, check_smoothing, unit_label
 from .export import make_export_path
 from .form import check_classification
 from .io import SUPPORTED_EXTENSIONS
@@ -50,7 +50,7 @@ def settings_text(title: str, sections: dict[str, dict[str, object]]) -> str:
 def analysis_settings(*, units: str, output_units: str, axes: str, cavities: str,
                       convex_hull: bool, keys=None,
                       classification: str = "angelidakis",
-                      smoothing: int = 0) -> dict[str, object]:
+                      smoothing: int = 0, decimate: int = 0) -> dict[str, object]:
     """The ``Analysis`` section of a settings file."""
     from .form import FORM_CLASSIFICATIONS
 
@@ -58,6 +58,8 @@ def analysis_settings(*, units: str, output_units: str, axes: str, cavities: str
             "principal dimensions (S, I, L)": axes, "pores (cavities)": cavities,
             "convex hull analysed instead": convex_hull,
             "smoothing of the mesh": f"Taubin, {smoothing} passes" if smoothing else "none",
+            "reduction of the mesh": (f"to {decimate} faces (quadric edge collapse; volume, "
+                                      f"centroid and inertia kept)" if decimate else "none"),
             "form classes (Zingg diagram)": f"{classification}: "
                                             f"{FORM_CLASSIFICATIONS[classification]}",
             "results in the CSV files": "standard selection" if keys is None else ", ".join(keys)}
@@ -229,11 +231,12 @@ def analyze_folder(
     classification: str = "angelidakis",
     smoothing: int = 0,
     workers: int = 1,
+    decimate: int = 0,
 ) -> BatchResult:
     """Analyse every supported particle file in ``folder``.
 
     ``units``, ``axes``, ``output_units``, ``strict_stl``, ``cavities``,
-    ``convex_hull``, ``classification`` and ``smoothing`` are as in
+    ``convex_hull``, ``classification``, ``smoothing`` and ``decimate`` are as in
     :func:`pyshape.analyze_file` and apply to every file; warnings (e.g. an STL
     file read by the trimesh fallback) are in each item's ``result.warnings``. With ``write_csv`` (default) each result is
     written next to its input as ``<stem><suffix>.csv`` (``keys`` selects the
@@ -262,6 +265,7 @@ def analyze_folder(
         )
     check_classification(classification)
     smoothing = check_smoothing(smoothing)
+    decimate = check_decimate(decimate)
     keys = None if keys is None else list(keys)
     folder = Path(folder)
     files = find_particle_files(folder, recursive=recursive)
@@ -271,7 +275,7 @@ def analyze_folder(
     written: set[Path] = set()
     options = dict(units=units, axes=axes, output_units=output_units, strict_stl=strict_stl,
                    cavities=cavities, convex_hull=convex_hull, classification=classification,
-                   smoothing=smoothing)
+                   smoothing=smoothing, decimate=decimate)
     for index, (path, (result, error)) in enumerate(_analysed(files, options, workers), 1):
         item = BatchItem(path)
         try:
@@ -304,7 +308,8 @@ def analyze_folder(
                       "processes": min(workers, max(1, len(files)))},
             "Analysis": analysis_settings(units=units, output_units=output_units, axes=axes,
                                           cavities=cavities, convex_hull=convex_hull, keys=keys,
-                                          classification=classification, smoothing=smoothing),
+                                          classification=classification, smoothing=smoothing,
+                                          decimate=decimate),
         }), encoding="utf-8")
     if summary and batch.succeeded:
         batch.summary_path = folder / SUMMARY_NAME
@@ -352,6 +357,11 @@ def main(argv: Optional[list[str]] = None) -> int:
                         help="Taubin smoothing passes applied to each mesh before the analysis, "
                              "e.g. 20 for meshes built from voxel faces (default: 0, none); "
                              "the files are not changed")
+    parser.add_argument("--decimate", type=int, default=0, metavar="N",
+                        help="reduce each mesh with more than N faces to about N faces before "
+                             "the analysis, keeping volume, centroid and inertia (default: 0, "
+                             "none); faster for dense smooth meshes, but the surface area then "
+                             "depends on N; the files are not changed")
     parser.add_argument("--workers", type=int, default=None, metavar="N",
                         help="files analysed at the same time, in separate processes "
                              "(default: all the cores but one; 1: one after another)")
@@ -378,7 +388,7 @@ def main(argv: Optional[list[str]] = None) -> int:
             strict_stl=args.strict_stl,
             cavities=args.cavities, convex_hull=args.convex_hull,
             classification=args.classification, smoothing=args.smoothing,
-            workers=args.workers or _default_workers(),
+            decimate=args.decimate, workers=args.workers or _default_workers(),
         )
     except (ValueError, NotADirectoryError) as exc:
         parser.error(str(exc))

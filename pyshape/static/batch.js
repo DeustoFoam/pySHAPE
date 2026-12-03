@@ -20,6 +20,12 @@ let classificationUsed = "angelidakis";  // form classes of the last run
 let smoothingUsed = 0;  // Taubin passes of the last run
 // Taubin passes from the "mesh-smoothing" field: an integer from 0 to 1000.
 const smoothingPasses = () => Math.min(1000, Math.max(0, Math.round(Number($("mesh-smoothing").value) || 0)));
+// Target faces from the "mesh-decimate" field: 0 (off) or an integer of at least 4.
+const decimateFaces = () => {
+  const value = Math.round(Number($("mesh-decimate").value) || 0);
+  return value <= 0 ? 0 : Math.max(4, value);
+};
+let decimateUsed = 0;  // target faces of the last run (0: no reduction)
 // Same as pyshape.form.FORM_CLASSIFICATIONS (checked by the tests), for the settings file.
 const FORM_CLASSIFICATIONS = {
   angelidakis: "Angelidakis et al. (2022): flatness and elongation (Eq. 5) above 0.2",
@@ -40,7 +46,7 @@ function syncOutputUnits() {
 
 function setBusy(value) {
   busy = value;
-  for (const id of ["run", "folder", "files", "recursive", "units", "output-units", "axes", "cavities", "convex-hull", "classification", "mesh-smoothing", "suffix", "csv-output"]) {
+  for (const id of ["run", "folder", "files", "recursive", "units", "output-units", "axes", "cavities", "convex-hull", "classification", "mesh-smoothing", "mesh-decimate", "suffix", "csv-output"]) {
     $(id).disabled = value;
   }
   if (!value) {
@@ -124,6 +130,7 @@ async function analyse(file) {
   data.append("convex_hull", String($("convex-hull").checked));
   data.append("classification", classificationUsed);
   data.append("smoothing", String(smoothingUsed));
+  data.append("decimate", String(decimateUsed));
   data.append("output_units", $("output-units").value);
   data.append("include_csv", "true");
   const response = await fetch("/api/analyze", { method: "POST", body: data });
@@ -154,6 +161,7 @@ $("batch-form").addEventListener("submit", async (event) => {
   stopRequested = false;
   classificationUsed = $("classification").value;
   smoothingUsed = smoothingPasses();
+  decimateUsed = decimateFaces();
   setBusy(true);
   $("progress").hidden = false;
   $("progress").max = files.length;
@@ -183,6 +191,7 @@ $("batch-form").addEventListener("submit", async (event) => {
         $("metadata").textContent = `Input: ${result.input_units} | Output: ${result.output_units}`
           + ` | Axes: ${(AXES_NAMES[result.axes_method] || result.axes_method)}${result.convex_hull ? " | Convex hull analysed" : ""}`
           + `${result.smoothing ? ` | Taubin smoothing: ${result.smoothing} passes` : ""}`
+          + `${decimateUsed ? ` | Meshes reduced to ${decimateUsed} faces` : ""}`
           + ` | Form classes: ${(FORM_CLASSIFICATIONS[result.form_classification] || "").split(":")[0] || result.form_classification}.`;
       }
     } catch (error) {
@@ -224,6 +233,7 @@ function settingsText(rows, failed) {
     `  principal dimensions (S, I, L): ${first.axes_method}`, `  pores (cavities): ${first.cavities}`,
     `  convex hull analysed instead: ${yes(first.convex_hull)}`,
     `  smoothing of the mesh: ${first.smoothing ? `Taubin, ${first.smoothing} passes` : "none"}`,
+    `  reduction of the mesh: ${decimateUsed ? `to ${decimateUsed} faces (quadric edge collapse; volume, centroid and inertia kept)` : "none"}`,
     `  form classes (Zingg diagram): ${first.form_classification}: `
       + `${FORM_CLASSIFICATIONS[first.form_classification] || ""}`,
     "  results in the CSV files: standard selection", ""].join("\n");

@@ -368,3 +368,33 @@ def test_smoothing_on_the_single_particle_and_batch_pages(client, tmp_path):
     assert "smoothing,\"Taubin, 20 passes\"" in exported or "smoothing,Taubin, 20 passes" in exported
     for bad in ("-1", "1001", "x"):
         assert client.post("/api/analyze", files=files(), data={"smoothing": bad}).status_code == 422
+
+
+def test_decimate_on_the_single_particle_and_batch_pages(client, tmp_path):
+    """The pages send ``decimate`` (an advanced option): reduced, recorded, previewed."""
+    from pyshape.io import write_stl
+
+    from test_simplify import _bumpy
+
+    nodes, faces = _bumpy(4)  # 5120 faces
+    path = tmp_path / "dense.stl"
+    write_stl(path, nodes, faces)
+    files = lambda: {"file": (path.name, path.read_bytes())}  # noqa: E731
+    value = lambda payload, key: next(m["value"] for m in payload["metrics"] if m["key"] == key)  # noqa: E731
+    plain = client.post("/api/analyze", files=files(), data={"include_preview": "true"}).json()
+    reduced = client.post("/api/analyze", files=files(),
+                          data={"decimate": "600", "include_preview": "true"}).json()
+    assert plain["decimated_from"] == 0 and reduced["decimated_from"] == 5120
+    assert reduced["decimation_kept"] == ["volume", "centroid", "inertia"]
+    assert value(reduced, "n_faces") <= 600
+    assert value(reduced, "volume") == pytest.approx(value(plain, "volume"), rel=1e-9)
+    assert reduced["preview"]["total_faces"] == value(reduced, "n_faces")
+    assert any(w.startswith("the mesh was reduced") for w in reduced["warnings"])
+    exported = client.post("/api/export", files=files(), data={"decimate": "600"}).text
+    assert "decimation," in exported
+    for bad in ("-1", "3", "x"):
+        assert client.post("/api/analyze", files=files(), data={"decimate": bad}).status_code == 422
+    for page in ("/", "/batch"):
+        html = client.get(page).text
+        more = html.index('<details class="more">')
+        assert more < html.index('id="mesh-decimate"') < html.index("</details>", more)

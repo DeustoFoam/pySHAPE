@@ -30,8 +30,10 @@ On every page the settings are grouped in the order of the work: the input
 segmentation and the meshing, with the nested shells in its step 7 Analysis),
 the measurement (principal dimensions, form classes) and the output (output
 units, CSV files). Settings that are rarely changed, the Taubin smoothing of the
-mesh and analysing the convex hull instead of the particle, are under a
-collapsed **More options**. The other two pages:
+mesh, the reduction of dense meshes to a number of faces (0: off; volume,
+centroid and inertia kept; the other settings are on the Simplify page) and
+analysing the convex hull instead of the particle, are under a
+collapsed **More options**. The other three pages:
 
 - **Single particle** (`/`): upload a mesh file, choose the input units, the
   treatment of nested shells, the Taubin smoothing of the mesh (0 passes by
@@ -69,6 +71,19 @@ collapsed **More options**. The other two pages:
   Flat, Compact, Bladed and Elongated of the chosen scheme and their counts.
   Every chart can be saved as a PNG image; the Table tab keeps the list of
   files.
+- **Simplify** (`/simplify`, issue #48): reduce a folder (optionally with
+  subfolders) or several mesh files to a target
+  number of faces by quadric edge collapse and compare them with the full
+  meshes. **Keep exactly** (volume, centroid, inertia; all three by default)
+  corrects the reduced mesh so that it keeps those properties of the full mesh;
+  **More options** sets the largest surface error of a collapse (file units).
+  Each file is sent to `POST /api/simplify`; the table shows the faces before
+  and after and the error of the volume, surface area and S, I, L. Clicking a
+  row shows the full and the reduced mesh side by side (they turn together)
+  and every result of both with its error. The reduced mesh of a file is
+  downloaded as STL, in the units of its file; the zip holds every reduced
+  mesh, `simplify_summary.csv`, `simplify_comparison.csv` and
+  `pyshape_settings.txt`.
 
 **In-app help.** On every page, hovering over a control or a result shows a
 one-line description. The **?** next to a control, or a click on a result's
@@ -84,12 +99,17 @@ key and control name, and are served as JSON by `GET /api/descriptors`.
 
 ![The Batch page after six synthetic particles were analysed](images/web-batch.png)
 
+**Simplify page**: three synthetic particles reduced from 5120 to 500 faces with
+volume, centroid and inertia kept; the ellipsoid selected, full and reduced mesh side by side.
+
+![The Simplify page after three synthetic particles were reduced to 500 faces](images/web-simplify.png)
+
 ![pySHAPE browser interface showing a generated multi-sphere particle, its solid-union preview, and grouped analysis results](images/web-viewer.png)
 
 *Browser viewer analysing a generated three-sphere demonstration mesh as one
 solid particle. The logo, mesh, and screenshot shown here were created for pySHAPE.*
 
-Both pages and the HTTP API accept the formats of the library except the text
+The pages and the HTTP API accept the formats of the library except the text
 glTF (`.gltf`), up to 32 MiB per file: STL, the native format, read by
 pySHAPE's built-in parser (see [Reading STL files](formats.md#reading-stl-files)), and OBJ, PLY, OFF, GLB, 3MF and DAE, read by trimesh (any case
 of the extension). The

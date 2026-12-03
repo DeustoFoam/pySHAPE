@@ -7,6 +7,7 @@
   <link rel="icon" href="/static/pyshape-icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/style.css">
   <script src="/static/help.js" defer></script>
+  <script src="/static/file-picker.js" defer></script>
   <script src="/static/zip.js" defer></script>
   <script src="/static/charts.js" defer></script>
   <script src="/static/batch.js" defer></script>
@@ -18,6 +19,7 @@
       <a href="/">Single particle</a>
       <a href="/batch" aria-current="page">Batch</a>
       <a href="/scan">Scan (µCT)</a>
+      <a href="/simplify">Simplify</a>
       <a href="/docs">API documentation</a>
     </nav>
   </header>
@@ -55,6 +57,10 @@
           <summary>More options</summary>
           <label for="mesh-smoothing" data-help="mesh_smoothing">Smoothing passes of the mesh (Taubin; 0: none)</label>
           <input id="mesh-smoothing" type="number" min="0" max="1000" step="1" value="0">
+          <label for="mesh-decimate" data-help="mesh_decimate">Reduce to this many faces before the analysis (0: off)</label>
+          <input id="mesh-decimate" type="number" min="0" step="1" value="0">
+          <p class="hint">For dense smooth meshes (laser scans); volume, centroid and inertia are kept. More settings,
+            the reduced mesh and a comparison: the <a href="/simplify">Simplify</a> page.</p>
           <label class="check" data-help="convex_hull"><input id="convex-hull" type="checkbox"> Analyse each particle's convex hull (not the particle itself)</label>
         </details>
 

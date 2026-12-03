@@ -137,6 +137,9 @@ class AnalysisResponse(BaseModel):
                           "the analysis (0: none).")
     decimated_from: int = Field(0, description="Number of faces before the reduction (0: the "
                                 "mesh was not reduced); `n_faces` is the number analysed.")
+    decimation_kept: list[str] = Field(default_factory=list, description="Properties of the "
+                                       "full mesh that the reduced mesh keeps exactly: volume, "
+                                       "centroid, inertia (empty if not reduced or not corrected).")
     source_details: dict[str, object] = Field(
         default_factory=dict, description="Where the particle comes from: for a grain of a "
         "labelled image or scan, its label, class, voxel size, meshing, voxel count, size in "
@@ -253,6 +256,13 @@ SMOOTHING_DOC = ("Taubin smoothing passes applied to the mesh before the analysi
                  "up to 1000), e.g. about 20 for meshes built from voxels; `preview` shows the "
                  "smoothed surface.")
 
+DECIMATE_DOC = ("Reduce a mesh with more faces than this to about this many faces before the "
+                "analysis (quadric edge collapse after any smoothing; volume, centroid and "
+                "inertia kept exactly), 0: no reduction (default). Faster for dense smooth meshes (not for voxel meshes); "
+                "the surface area and the descriptors that use it then depend on the face "
+                "count. `preview` shows the reduced surface. `/api/simplify` gives the "
+                "reduced mesh and a comparison.")
+
 API_DESCRIPTION = f"""
 Three-dimensional particle shape analysis: the same results as the pySHAPE Python
 library (`pyshape.analyze_file`), for programs written in any language.
@@ -327,11 +337,9 @@ def _glb_external_references(path: Path) -> list[str]:
     return uris
 
 
-def _analyze_upload(
-    file: UploadFile, units: str, axes: str = "pca", output_units: str = "m",
-    cavities: str = "fill", convex_hull: bool = False, classification: str = "angelidakis",
-    smoothing: int = 0,
-) -> tuple[AnalysisResult, np.ndarray, np.ndarray]:
+def _read_upload(file: UploadFile):
+    """The mesh of an uploaded file and its name (without folders); HTTP errors
+    for unsupported, empty, too large or unreadable files."""
     name = (file.filename or "").replace("\\", "/").rsplit("/", 1)[-1]
     # The reader is chosen by the extension (io.load_geometry); every mesh is
     # then prepared in the same way by analyze_mesh (prepare_mesh).
@@ -384,25 +392,39 @@ def _analyze_upload(
                 raise
             raise HTTPException(
                 422, f"Could not read the {extension} file: {type(exc).__name__}: {exc}") from exc
-        try:
-            result = analyze_mesh(
-                geometry.nodes, geometry.faces, units=units, axes=axes, output_units=output_units,
-                cavities=cavities, convex_hull=convex_hull, classification=classification,
-                smoothing=smoothing,
-            )
-        except ValueError as exc:
-            raise HTTPException(422, str(exc)) from exc
-        except ImportError as exc:
-            raise HTTPException(503, str(exc)) from exc
-        attach_source(result, geometry, name)  # file name, reader and load warnings
-        nodes, faces = scale_nodes(geometry.nodes, units)[0], geometry.faces
-        if smoothing:  # show the surface that was analysed
-            from .smoothing import taubin_smooth
+    return geometry, name
 
-            nodes = taubin_smooth(nodes, faces, smoothing)
-        if convex_hull:
-            nodes, faces = convex_hull_mesh(nodes)
-        return result, nodes, faces
+
+def _analyze_upload(
+    file: UploadFile, units: str, axes: str = "pca", output_units: str = "m",
+    cavities: str = "fill", convex_hull: bool = False, classification: str = "angelidakis",
+    smoothing: int = 0, decimate: int = 0,
+) -> tuple[AnalysisResult, np.ndarray, np.ndarray]:
+    geometry, name = _read_upload(file)
+    try:
+        result = analyze_mesh(
+            geometry.nodes, geometry.faces, units=units, axes=axes, output_units=output_units,
+            cavities=cavities, convex_hull=convex_hull, classification=classification,
+            smoothing=smoothing, decimate=decimate,
+        )
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    except ImportError as exc:
+        raise HTTPException(503, str(exc)) from exc
+    attach_source(result, geometry, name)  # file name, reader and load warnings
+    nodes, faces = scale_nodes(geometry.nodes, units)[0], geometry.faces
+    if smoothing:  # show the surface that was analysed
+        from .smoothing import taubin_smooth
+
+        nodes = taubin_smooth(nodes, faces, smoothing)
+    if result.decimated_from:  # the reduced surface, as analysed
+        from .simplify import simplify_mesh
+
+        reduced = simplify_mesh(nodes, faces, decimate, preserve=result.decimation_kept)
+        nodes, faces = reduced.nodes, reduced.faces
+    if convex_hull:
+        nodes, faces = convex_hull_mesh(nodes)
+    return result, nodes, faces
 
 
 def _cluster_vertices(nodes: np.ndarray, faces: np.ndarray, cells: int) -> tuple[np.ndarray, np.ndarray]:
@@ -492,6 +514,8 @@ def create_app() -> FastAPI:
             {"name": "analysis", "description": "Analyse an uploaded mesh file."},
             {"name": "scan", "description": "Segment and analyse the grains of a µCT scan or "
                                             "a labelled 3D image, uploaded slice by slice."},
+            {"name": "simplify", "description": "Reduce a mesh to fewer faces and compare its "
+                                                "results with those of the full mesh."},
             {"name": "help", "description": "Descriptions of the results and controls."},
             {"name": "service", "description": "Server status."},
         ],
@@ -504,7 +528,8 @@ def create_app() -> FastAPI:
         # Pages and their scripts are revalidated on every load (cheap, local), so a
         # browser never keeps running an outdated script after pySHAPE is updated.
         response = await call_next(request)
-        if request.url.path.startswith("/static/") or request.url.path in ("/", "/batch", "/scan"):
+        if request.url.path.startswith("/static/") or request.url.path in ("/", "/batch", "/scan",
+                                                                                  "/simplify"):
             response.headers.setdefault("Cache-Control", "no-cache")
         return response
 
@@ -520,8 +545,18 @@ def create_app() -> FastAPI:
     def scan() -> FileResponse:
         return FileResponse(static / "scan.html")
 
+    @application.get("/simplify", include_in_schema=False)
+    def simplify_page() -> FileResponse:
+        return FileResponse(static / "simplify.html")
+
     application.state.scan_jobs = scan_jobs
     application.include_router(make_router(scan_jobs))
+    from .web_simplify import make_router as make_simplify_router
+
+    application.include_router(make_simplify_router(
+        _read_upload, _preview, {"file": FILE_DOC, "units": UNITS_DOC, "axes": AXES_DOC,
+                                 "output_units": OUTPUT_DOC,
+                                 "classification": CLASSIFICATION_DOC}))
 
     @application.get(
         "/api/health", tags=["service"], summary="Check that the server is running",
@@ -564,12 +599,14 @@ def create_app() -> FastAPI:
         classification: str = Form("angelidakis", description=CLASSIFICATION_DOC,
                                    **_choices(FORM_CLASSIFICATIONS)),
         smoothing: int = Form(0, ge=0, le=1000, description=SMOOTHING_DOC),
+        decimate: int = Form(0, ge=0, le=10_000_000, description=DECIMATE_DOC),
     ) -> dict[str, object]:
         """Returns every result of the particle as a record with key, label, group,
         value, unit and, when unavailable, the reason, together with the units and
         method used. The records match `pyshape.analyze_file(...).to_dict()`."""
         result, nodes, faces = _analyze_upload(file, units, axes, output_units, cavities,
-                                               convex_hull, classification, smoothing)
+                                               convex_hull, classification, smoothing,
+                                               decimate)
         payload = result.to_dict()
         if include_preview:
             payload["preview"] = _preview(nodes, faces, cavities)
@@ -606,11 +643,12 @@ def create_app() -> FastAPI:
         classification: str = Form("angelidakis", description=CLASSIFICATION_DOC,
                                    **_choices(FORM_CLASSIFICATIONS)),
         smoothing: int = Form(0, ge=0, le=1000, description=SMOOTHING_DOC),
+        decimate: int = Form(0, ge=0, le=10_000_000, description=DECIMATE_DOC),
     ) -> Response:
         """Returns the selected results as a CSV file (`results.csv`), as written by
         `AnalysisResult.to_csv`. Units use plain ASCII (`mm^2`, `um`)."""
         result, _, _ = _analyze_upload(file, units, axes, output_units, cavities, convex_hull,
-                                       classification, smoothing)
+                                       classification, smoothing, decimate)
         try:
             text = result.to_csv(None if keys is None else keys.split(","))
         except ValueError as exc:
