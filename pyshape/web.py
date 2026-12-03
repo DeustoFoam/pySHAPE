@@ -51,7 +51,7 @@ if _started_as_command() and (_missing := missing_web_packages()):
 
 import numpy as np
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -536,21 +536,26 @@ def create_app() -> FastAPI:
             response.headers.setdefault("Cache-Control", "no-cache")
         return response
 
+    def _page(path) -> HTMLResponse:
+        """An HTML page with its version placeholder replaced by the package version."""
+        html = path.read_text(encoding="utf-8").replace("{{version}}", __version__)
+        return HTMLResponse(html, headers={"Cache-Control": "no-cache"})
+
     @application.get("/", include_in_schema=False)
-    def index() -> FileResponse:
-        return FileResponse(static / "index.html")
+    def index() -> HTMLResponse:
+        return _page(static / "index.html")
 
     @application.get("/batch", include_in_schema=False)
-    def batch() -> FileResponse:
-        return FileResponse(static / "batch.html")
+    def batch() -> HTMLResponse:
+        return _page(static / "batch.html")
 
     @application.get("/scan", include_in_schema=False)
-    def scan() -> FileResponse:
-        return FileResponse(static / "scan.html")
+    def scan() -> HTMLResponse:
+        return _page(static / "scan.html")
 
     @application.get("/simplify", include_in_schema=False)
-    def simplify_page() -> FileResponse:
-        return FileResponse(static / "simplify.html")
+    def simplify_page() -> HTMLResponse:
+        return _page(static / "simplify.html")
 
     application.state.scan_jobs = scan_jobs
     application.include_router(make_router(scan_jobs))

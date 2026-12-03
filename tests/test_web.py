@@ -399,3 +399,13 @@ def test_decimate_on_the_single_particle_and_batch_pages(client, tmp_path):
         html = client.get(page).text
         more = html.index('<details class="more">')
         assert more < html.index('id="mesh-decimate"') < html.index("</details>", more)
+
+
+def test_pages_show_the_package_version():
+    import pyshape
+    from fastapi.testclient import TestClient
+    from pyshape.web import create_app
+    client = TestClient(create_app())
+    for url in ("/", "/batch", "/scan", "/simplify"):
+        html = client.get(url).text
+        assert f"v{pyshape.__version__}" in html and "{{version}}" not in html

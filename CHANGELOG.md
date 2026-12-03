@@ -7,6 +7,10 @@ https://doi.org/10.5281/zenodo.24004678).
 ## Unreleased
 
 ### Added
+- The browser pages show the pySHAPE version next to the title; clicking the title opens
+  a menu with links to the pySHAPE and original SHAPE GitHub pages. The API documentation
+  link opens in a new tab so that a running analysis is never disturbed, and "extends
+  SHAPE to Python" is removed from the banner.
 - Documentation checks (#59): `tests/test_doc_snippets.py` runs the Python examples of
   the README and `docs/` (an example that needs e.g. a scan is marked
   `<!-- snippet: skip (reason) -->`); `python tools/make_reference.py --check --exact`
