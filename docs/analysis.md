@@ -71,6 +71,26 @@ pyshape-batch particles/ --units mm --output-units mm
 pyshape-batch particles/ --recursive --csv both --suffix _SHAPE --no-overwrite
 ```
 
+**Several cores.** `workers=N` (`--workers N`) analyses N files at the same time,
+in separate processes; the results, their order and the files written are the same
+as with one process, and `pyshape_settings.txt` records the number of processes.
+`pyshape-batch` uses all the cores but one by default (`--workers 1`: one file after
+another); `analyze_folder` uses one process unless `workers` is given. Sixteen
+84 000-face meshes with the minimum-volume box took 42.9 s in one process, 11.7 s in
+four and 8.2 s in eight (16 logical cores), and no less with more processes. On
+Windows and macOS the processes import the calling script again, so a script that
+passes `workers` must call `analyze_folder` under `if __name__ == "__main__":`:
+
+```python
+from pyshape import analyze_folder
+
+if __name__ == "__main__":
+    batch = analyze_folder("particles/", units="mm", axes="min_volume", workers=8)
+```
+
+If the processes cannot start or stop, pySHAPE warns and analyses the remaining
+files one after another in the calling process.
+
 By default the command writes only the summary, `pyshape_summary.csv` (one row
 per particle, the unit in each column header); `--csv particles` writes one CSV
 per particle next to its file instead, and `--csv both` both (`--summary`, from

@@ -17,12 +17,24 @@ https://doi.org/10.5281/zenodo.24004678).
   records `decimate` and `decimated_from`, the CSV a `decimation` row, and a warning
   says that the area-based descriptors depend on the face count. Measured: 600 068 →
   10 000 faces in about 8 s, 84 360 → 5 000 in about 1 s (one process).
+- Batches on several cores: `analyze_folder(workers=N)` analyses N files at the same
+  time in separate processes, with the same results, order and files as one process;
+  `pyshape-batch --workers N` (default: all the cores but one). The settings file
+  records the number of processes. Sixteen 84 k-face meshes with the minimum-volume
+  box: 42.9 s in one process, 11.7 s in four, 8.2 s in eight (16 logical cores).
 - Smoothing field on the Single particle and Batch pages (#44 follow-up): the
   `smoothing` form field of `/api/analyze` and `/api/export` applies Taubin passes
   before the analysis; the preview shows the smoothed surface, and the Batch
   settings file records it.
 
 ### Changed
+- Browser pages: the settings are grouped in the same order on every page: input,
+  surface, measurement, output. The Scan page gets a step 6 **Meshing** (meshing,
+  smoothing, border grains and the export of the meshes) and a step 8 **Output**;
+  memory and processes of the segmentation are under **Performance**, and the
+  Taubin smoothing and the convex-hull option under **More options**. "Smoothing σ" of the segmentation is
+  now "Grey-value filter σ"; "Pores inside a grain" uses the wording of the other
+  pages (nested shells, fill/keep). Element ids and the API are unchanged.
 - The Scan page's **Export the grain meshes (STL)** uses the meshing chosen for the
   analysis (mask, blurred mask or grey values) instead of always the mask:
   `export_meshes` takes `meshing`, `blur_sigma`, `scan`, `grey_settings` and

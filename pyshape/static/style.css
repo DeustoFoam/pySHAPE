@@ -27,6 +27,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 form > button { margin-top: .8rem; width: 100%; }
 form > #export-meshes { margin-top: .5rem; }
 label.check { display: flex; align-items: center; gap: .5rem; }
+details.more { margin: .7rem 0 .2rem; }
+details.more > summary { cursor: pointer; color: #17629b; font-size: .9rem; }
+details.more > summary:focus-visible { outline: 3px solid #e7a52b; outline-offset: 3px; }
 .secondary { background: white; color: #17629b; border: 1px solid #17629b; }
 .folder-row { display: flex; align-items: center; gap: .5rem; margin: .3rem 0 0 1.6rem; }
 .folder-row .path { flex: 1; font-family: ui-monospace, Consolas, monospace; font-size: .85rem; overflow-wrap: anywhere; }

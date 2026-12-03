@@ -24,13 +24,19 @@ gives the address, how to stop the server, and the command that starts it again
 The pages share one layout: the settings on the
 left, then (beside them) the preview, if any, and a **Results** section with
 the download button in its heading and the results in tabs (Table first). The
-**Scan (µCT)** page is described in [scans.md](scans.md#from-ct-to-pyshape-scans-and-labelled-images). The other two
-pages:
+**Scan (µCT)** page is described in [scans.md](scans.md#from-ct-to-pyshape-scans-and-labelled-images).
+On every page the settings are grouped in the order of the work: the input
+(file or folder, input units), the surface (nested shells; on the Scan page the
+segmentation and the meshing, with the nested shells in its step 7 Analysis),
+the measurement (principal dimensions, form classes) and the output (output
+units, CSV files). Settings that are rarely changed, the Taubin smoothing of the
+mesh and analysing the convex hull instead of the particle, are under a
+collapsed **More options**. The other two pages:
 
-- **Single particle** (`/`): upload a mesh file, choose input and output
-  units, the principal-dimensions method, the treatment of nested shells,
-  the form classes and the Taubin smoothing of the mesh (0 passes by default;
-  the preview then shows the smoothed surface), view grouped results with the particle's form class,
+- **Single particle** (`/`): upload a mesh file, choose the input units, the
+  treatment of nested shells, the Taubin smoothing of the mesh (0 passes by
+  default; the preview then shows the smoothed surface), the principal-dimensions
+  method, the form classes and the output units, view grouped results with the particle's form class,
   select descriptors, and download CSV. The **Zingg** tab places the particle
   on the Zingg diagram with the classes of both schemes (Angelidakis et al.
   2022 tinted, Zingg 1935 dashed) and can be saved as a PNG image. The interactive
@@ -43,12 +49,14 @@ pages:
   For large meshes only the preview is sampled (at most 5000 triangles);
   analysis always uses the full mesh.
 - **Batch** (`/batch`): choose a folder (optionally with subfolders) or several
-  mesh files and analyse them all with the same settings. A table shows the
+  mesh files and analyse them all with the same settings (units, nested
+  shells, Taubin smoothing, principal dimensions, form classes). A table shows the
   status of each file. Failed files are reported and skipped. Download each
   CSV from the table, or a zip with the chosen CSV files (summary only by
   default; one CSV per particle named after its mesh file, files with the same
   name in different formats getting `_1`, `_2`, ...; or both) and
-  `pyshape_settings.txt`. To write the files straight into the folder, use
+  `pyshape_settings.txt`. The page analyses one file after another; to use
+  several cores, or to write the files straight into the folder, use
   `pyshape-batch` instead. Once the files are analysed, the **Histograms** tab
   shows the distribution of any result (equivalent diameter by default; also
   volume, Wadell and Krumbein sphericity, convexity, S, I, L, flatness,
@@ -62,7 +70,7 @@ pages:
   Every chart can be saved as a PNG image; the Table tab keeps the list of
   files.
 
-**In-app help.** On both pages, hovering over a control or a result shows a
+**In-app help.** On every page, hovering over a control or a result shows a
 one-line description. The **?** next to a control, or a click on a result's
 name, opens its definition, formula, what it depends on (e.g. the bounding box)
 and its references. The texts live in `pyshape.descriptors`, keyed by metric
