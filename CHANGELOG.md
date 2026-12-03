@@ -4,7 +4,11 @@ All notable changes to pySHAPE. Versions follow the tags of the GitHub
 repository; each release is archived on Zenodo (all versions:
 https://doi.org/10.5281/zenodo.24004678).
 
-## Unreleased
+## 0.4.0 (2026-12-03)
+
+Mesh reduction with exact volume, centroid and inertia, a geometric ellipsoid fit,
+batches on several processor cores, regrouped browser settings, and the documentation
+of #59 (descriptor guide, scan tutorial, troubleshooting, checked examples).
 
 ### Added
 - The browser pages show the pySHAPE version next to the title; clicking the title opens
