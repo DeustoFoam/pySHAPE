@@ -38,18 +38,25 @@
           <option value="m">Metres</option>
           <option value="inch">Inches</option>
         </select>
-        <label for="output-units" data-help="output_units">Output units</label>
-        <select id="output-units" name="output_units">
-          <option value="same">Same as input</option>
-          <option value="m">Metres</option>
-          <option value="mm">Millimetres</option>
-          <option value="um">Micrometres</option>
-          <option value="cm">Centimetres</option>
-          <option value="inch">Inches</option>
+        <p class="hint">Units of the coordinates in the file. As-is keeps the file's units and
+          disables the output units.</p>
+
+        <h2 class="step">Surface</h2>
+        <label for="cavities" data-help="cavities">Nested shells</label>
+        <select id="cavities" name="cavities">
+          <option value="fill">All solid (fill)</option>
+          <option value="keep">Inner shells are cavities (keep)</option>
         </select>
-        <p class="hint">Input: units of the coordinates in the file. Output: unit of lengths in the
-          results (areas in its square, volumes in its cube, inertia per unit density in its fifth
-          power). As-is keeps the file's units and disables the output choice.</p>
+        <p class="hint">Keep: a shell inside another is a cavity (even-odd rule); mass
+          properties then refer to the material, form to the outer surface.</p>
+        <details class="more">
+          <summary>More options</summary>
+          <label for="mesh-smoothing" data-help="mesh_smoothing">Smoothing passes of the mesh (Taubin; 0: none)</label>
+          <input id="mesh-smoothing" type="number" min="0" max="1000" step="1" value="0">
+          <label class="check" data-help="convex_hull"><input id="convex-hull" type="checkbox"> Analyse the particle's convex hull (not the particle itself)</label>
+        </details>
+
+        <h2 class="step">Measurement</h2>
         <label for="axes" data-help="axes">Principal dimensions (S, I, L)</label>
         <select id="axes" name="axes">
           <option value="pca">PCA-aligned box (fast)</option>
@@ -64,21 +71,24 @@
           (e.g. cubes); the minimal boxes are orientation-independent but slower, the
           axis-aligned box changes when the particle is rotated.
           Ellipsoid axes are not enclosing dimensions.</p>
-        <label for="cavities" data-help="cavities">Nested shells</label>
-        <select id="cavities" name="cavities">
-          <option value="fill">All solid (fill)</option>
-          <option value="keep">Inner shells are cavities (keep)</option>
-        </select>
-        <p class="hint">Keep: a shell inside another is a cavity (even-odd rule); mass
-          properties then refer to the material, form to the outer surface.</p>
-        <label for="mesh-smoothing" data-help="mesh_smoothing">Smoothing passes of the mesh (Taubin; 0: none)</label>
-        <input id="mesh-smoothing" type="number" min="0" max="1000" step="1" value="0">
-        <label class="check" data-help="convex_hull"><input id="convex-hull" type="checkbox"> Analyse the particle's convex hull (not the particle itself)</label>
         <label for="classification" data-help="classification">Form classes (Zingg diagram)</label>
         <select id="classification">
           <option value="angelidakis">Angelidakis et al. (2022)</option>
           <option value="zingg">Zingg (1935), limits at 2/3</option>
         </select>
+
+        <h2 class="step">Output</h2>
+        <label for="output-units" data-help="output_units">Output units</label>
+        <select id="output-units" name="output_units">
+          <option value="same">Same as input</option>
+          <option value="m">Metres</option>
+          <option value="mm">Millimetres</option>
+          <option value="um">Micrometres</option>
+          <option value="cm">Centimetres</option>
+          <option value="inch">Inches</option>
+        </select>
+        <p class="hint">Unit of lengths in the results: areas in its square, volumes in its cube,
+          inertia per unit density in its fifth power.</p>
         <label for="suffix" data-help="suffix">CSV filename suffix</label>
         <input id="suffix" value="_SHAPE">
         <p class="hint">The ticked results are downloaded with the button next to Results.
