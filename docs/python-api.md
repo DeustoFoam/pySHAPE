@@ -32,6 +32,26 @@ AnalysisResult(metrics: 'list[Metric]', source_name: 'Optional[str]' = None, inp
 
 *class.* Analysis metadata and descriptors, without UI or HTTP dependencies.
 
+**Attributes**
+
+- **`metrics`** (list of Metric): The 35 results, in a fixed order; see `values` for a key -> value map.
+- **`source_name`** (str or None): File name of the input, without folders (None for arrays).
+- **`input_units`** (str): Units of the input coordinates (`"as-is"`, `"um"`, `"mm"`, `"cm"`, `"m"` or `"inch"`).
+- **`scale_factor`** (float): Metres per input unit (1 for `"as-is"`).
+- **`axes_method`** (str): How S, I, L were measured (one of `pyshape.AXES_METHODS`).
+- **`output_units`** (str): Length unit of the dimensional results, or `"as-is"`.
+- **`output_scale`** (float): Factor applied to lengths after the conversion to metres.
+- **`reader, reader_version`** (str or None): For a file, the reader that loaded it (`"builtin-stl"`, `"trimesh"` or `"trimesh-fallback"`, see `pyshape.load_geometry`) and the trimesh version when trimesh was used. None for arrays.
+- **`warnings`** (list of str): Notes about the input, e.g. an STL file read by the trimesh fallback, an open mesh, or a reduced mesh.
+- **`cavities`** (str): How nested closed shells were treated: `"fill"` or `"keep"`.
+- **`convex_hull`** (bool): Whether the convex hull was analysed instead of the particle.
+- **`source_details`** (dict): Where in the source the particle comes from, e.g. its label, voxel size and meshing for a grain of a labelled image (`pyshape.analyze_labels`); empty for mesh files.
+- **`form_classification`** (str): Scheme of `form_class`: `"angelidakis"` or `"zingg"`.
+- **`smoothing`** (int): Taubin passes applied to the mesh before the analysis (0: none).
+- **`decimate`** (int): Target number of faces of the mesh reduction before the analysis (0: none).
+- **`decimated_from`** (int): Number of faces before the reduction (0 when the mesh was not reduced); the `n_faces` result is the number analysed.
+- **`decimation_kept`** (list of str): Properties of the full mesh that the reduced one keeps exactly (volume, centroid, inertia; empty if the correction failed).
+
 ### `Metric`
 
 ```python
@@ -39,6 +59,16 @@ Metric(key: 'str', label: 'str', value: 'Optional[float]', group: 'str' = 'Gener
 ```
 
 *class.* One descriptor; unavailable values carry an explicit error.
+
+**Attributes**
+
+- **`key`** (str): Stable identifier, used in `keys` and in CSV files (see `docs/result-keys.md`).
+- **`label`** (str): Human-readable name.
+- **`value`** (float or None): The result, or None when it is unavailable (see `error`).
+- **`group`** (str): Group by what the descriptor depends on, e.g. `"Size and mass properties"`.
+- **`default_selected`** (bool): Exported when no `keys` are given.
+- **`error`** (str or None): Why the value is unavailable, e.g. an open mesh.
+- **`unit`** (str): Unit of the value (empty for dimensionless results).
 
 ### `analyze_file`
 
@@ -48,6 +78,22 @@ analyze_file(path: 'str | Path', *, units: 'str' = 'as-is', axes: 'str' = 'pca',
 
 *function.* Load and analyze a supported mesh file; no GUI or server is needed.
 
+**Parameters**
+
+- **`path`** (str or Path): The mesh file (STL, OBJ, PLY, OFF, GLB, 3MF, DAE, a tetrahedral mesh or a point cloud; see `pyshape.load_geometry`).
+- **`units, axes, output_units, cavities, convex_hull, classification, smoothing, decimate`**: As in `analyze_mesh`.
+- **`strict_stl`** (bool, default False): Raise the built-in STL parser's error instead of trying trimesh.
+
+**Returns**
+
+- (AnalysisResult): The results, with `source_name`, `reader`, `reader_version` and the load warnings of the file.
+
+**Raises**
+
+- `FileNotFoundError`: If the file does not exist.
+- `ValueError`: For an unsupported extension, an invalid mesh or an invalid setting.
+- `ImportError`: If the format, or a setting, needs an extra that is not installed.
+
 ### `analyze_mesh`
 
 ```python
@@ -55,6 +101,28 @@ analyze_mesh(nodes: 'ArrayLike', faces: 'ArrayLike', *, units: 'str' = 'as-is', 
 ```
 
 *function.* Analyze arrays; explicit physical units convert lengths to metres.
+
+**Parameters**
+
+- **`nodes`** ((N, 3) array_like of float): Vertex coordinates.
+- **`faces`** ((M, 3) array_like of int): Triangles as 0-based vertex indices.
+- **`units`** (str, default "as-is"): Units of the coordinates: `"as-is"` (results in the input units), `"um"`, `"mm"`, `"cm"`, `"m"` or `"inch"` (lengths converted to metres, then to `output_units`).
+- **`axes`** (str, default "pca"): How the principal dimensions S, I, L are measured (one of `pyshape.AXES_METHODS`); see `compute_metrics`.
+- **`output_units`** (str, default "m"): Length unit of the dimensional results: `"m"`, `"mm"`, `"um"`, `"cm"`, `"inch"` or `"same"` (as the input). Ignored for `units="as-is"`, whose results stay in input units.
+- **`cavities`** ({"fill", "keep"}, default "fill"): How nested closed shells are treated; see `compute_metrics`.
+- **`convex_hull`** (bool, default False): Analyse the convex hull instead of the particle (needs SciPy).
+- **`classification`** ({"angelidakis", "zingg"}, default "angelidakis"): Scheme of the form class (`AnalysisResult.form_class`).
+- **`smoothing`** (int, default 0): Passes of Taubin smoothing (`pyshape.taubin_smooth`, 0 to 1000) applied before the analysis, e.g. to remove the terracing of a mesh built from voxels. The arrays passed in are not changed; 0 analyses the mesh as given.
+- **`decimate`** (int, default 0): If > 0 (at least 4), a mesh with more faces than that is reduced to about that many faces (`pyshape.simplify_mesh`, quadric edge collapse) before the analysis and after any smoothing, then corrected to the volume, centroid and inertia of the full mesh (`pyshape.match_properties`). The result carries a warning, because the surface area and the descriptors that use it depend on the face count. 0 keeps every face.
+
+**Returns**
+
+- (AnalysisResult): The 35 results and how they were obtained.
+
+**Raises**
+
+- `ValueError`: For an invalid mesh (shapes, indices out of range, non-finite coordinates, no surface area) or an invalid setting.
+- `ImportError`: If a setting needs SciPy or the `mesh` extra and it is not installed.
 
 ### `compute_metrics`
 
@@ -64,13 +132,43 @@ compute_metrics(nodes: 'ArrayLike', faces: 'ArrayLike', *, axes: 'str' = 'pca', 
 
 *function.* Calculate mesh descriptors with a stable set of keys.
 
+**Parameters**
+
+- **`nodes`** ((N, 3) array_like of float): Vertex coordinates (the results are in their units).
+- **`faces`** ((M, 3) array_like of int): Triangles as 0-based vertex indices.
+- **`axes`** (str, default "pca"): How the short/intermediate/long dimensions S, I, L used by the axis-based form indices are measured: `"pca"` (principal directions of the vertices), `"min_volume"`, `"min_surface_area"` or `"min_sum_edges"` (oriented bounding box of minimum volume, surface area or S + I + L, which require SciPy; see `pyshape.bounding`), `"aabb"` (box aligned with the coordinate axes, which depends on the orientation of the particle), `"inertia_ellipsoid"` (full axes of the ellipsoid with the same volume and principal moments; needs a closed surface), `"fitted_ellipsoid"` (area-weighted algebraic least-squares ellipsoid through the surface vertices, as SHAPE) or `"geometric_ellipsoid"` (least-squares ellipsoid on the distance to the surface, always an ellipsoid; needs SciPy); see `pyshape.ellipsoid`. Ellipsoid axes are not enclosing dimensions. If they cannot be computed, S, I, L and the indices derived from them carry an error.
+- **`cavities`** ({"fill", "keep"}, default "fill"): How nested closed shells are treated (see `pyshape.prepare_solid`): `"fill"` treats every shell as solid; `"keep"` applies the even-odd rule, so that a shell inside another is a cavity. With cavities kept, the mass properties (volume, centroid, inertia) and `surface_area` refer to the material (cavity walls included), while the form descriptors (Wadell sphericity, convexity, surface orientation tensor, principal dimensions and the indices from them) refer to the outer envelope, so that internal voids do not change the particle's form. `n_cavities`, `cavity_volume` and `porosity` (cavity volume / envelope volume) are reported only with `"keep"`.
+- **`convex_hull`** (bool, default False): Analyse the convex hull of the particle instead of the particle (as SHAPE's `Convex_hull` particle type): every result then refers to the hull, whose convexity is 1. Needs SciPy.
+
+**Returns**
+
+- (list of Metric): The 35 results, in a fixed order; unavailable ones have `value=None` and an `error`.
+
+**Raises**
+
+- `ValueError`: For an unknown `axes` or `cavities`, or an invalid mesh.
+- `ImportError`: If `convex_hull` or the chosen `axes` needs SciPy and it is not installed.
+
 ### `convex_hull_mesh`
 
 ```python
 convex_hull_mesh(nodes: 'ArrayLike') -> 'tuple[np.ndarray, np.ndarray]'
 ```
 
-*function.* Vertices and outward-oriented triangles of the convex hull of ``nodes`` (SciPy).
+*function.* Vertices and outward-oriented triangles of the convex hull of `nodes` (SciPy).
+
+**Parameters**
+
+- **`nodes`** ((N, 3) array_like of float): Points; only their convex hull matters.
+
+**Returns**
+
+- **`nodes`** ((K, 3) ndarray of float): The hull vertices.
+- **`faces`** ((F, 3) ndarray of int): Outward-oriented triangles of the hull.
+
+**Raises**
+
+- `ValueError`: If the points do not span three dimensions.
 
 ## `pyshape.batch`
 
@@ -80,7 +178,29 @@ convex_hull_mesh(nodes: 'ArrayLike') -> 'tuple[np.ndarray, np.ndarray]'
 analyze_folder(folder: 'str | Path', *, units: 'str' = 'as-is', axes: 'str' = 'pca', output_units: 'str' = 'm', keys: 'Optional[Iterable[str]]' = None, suffix: 'str' = '', write_csv: 'bool' = True, avoid_overwrite: 'bool' = False, recursive: 'bool' = False, summary: 'bool' = False, progress: 'Optional[Callable[[int, int, BatchItem], None]]' = None, strict_stl: 'bool' = False, cavities: 'str' = 'fill', convex_hull: 'bool' = False, classification: 'str' = 'angelidakis', smoothing: 'int' = 0, workers: 'int' = 1, decimate: 'int' = 0) -> 'BatchResult'
 ```
 
-*function.* Analyse every supported particle file in ``folder``.
+*function.* Analyse every supported particle file in `folder`.
+
+**Parameters**
+
+- **`folder`** (str or Path): The folder with the particle files (see `find_particle_files`).
+- **`units, axes, output_units, strict_stl, cavities, convex_hull, classification, smoothing, decimate`**: As in `pyshape.analyze_file`; they apply to every file.
+- **`keys`** (iterable of str, optional): Results to write in the CSV files, as in `AnalysisResult.to_csv` (default: the standard selection).
+- **`suffix`** (str, default ""): Added to the stem of each CSV file: `<stem><suffix>.csv`.
+- **`write_csv`** (bool, default True): Write each result next to its input as `<stem><suffix>.csv`.
+- **`avoid_overwrite`** (bool, default False): Keep existing CSV files and append `_1`, `_2`, ... instead.
+- **`recursive`** (bool, default False): Also analyse the files in subfolders.
+- **`summary`** (bool, default False): Also write `pyshape_summary.csv` (one row per particle) in `folder`.
+- **`progress`** (callable, optional): `progress(done, total, item)` is called after each file.
+- **`workers`** (int, default 1): If > 1, analyse that many files at the same time, in separate processes (see `pyshape.voxel.default_workers` for all the cores but one); the results, their order and the files written are the same as with one process. On Windows and macOS, a script that uses it must call it under `if __name__ == "__main__":`, because the processes import the script.
+
+**Returns**
+
+- (BatchResult): One `BatchItem` per file, in processing order, and the path of the summary CSV if written.
+
+**Raises**
+
+- `NotADirectoryError`: If `folder` is not a folder.
+- `ValueError`: For an invalid setting (checked before any file is read).
 
 ### `find_particle_files`
 
@@ -88,7 +208,20 @@ analyze_folder(folder: 'str | Path', *, units: 'str' = 'as-is', axes: 'str' = 'p
 find_particle_files(folder: 'str | Path', *, recursive: 'bool' = False) -> 'list[Path]'
 ```
 
-*function.* Supported mesh files in ``folder`` (and subfolders if ``recursive``), sorted.
+*function.* Supported mesh files in `folder` (and subfolders if `recursive`), sorted.
+
+**Parameters**
+
+- **`folder`** (str or Path): The folder to search.
+- **`recursive`** (bool, default False): Also search subfolders.
+
+**Returns**
+
+- (list of Path): The files with a supported extension, sorted.
+
+**Raises**
+
+- `NotADirectoryError`: If `folder` is not a folder.
 
 ### `BatchItem`
 
@@ -98,6 +231,13 @@ BatchItem(path: 'Path', result: 'Optional[AnalysisResult]' = None, csv_path: 'Op
 
 *class.* Outcome for one input file: a result and CSV path, or an error.
 
+**Attributes**
+
+- **`path`** (Path): The input file.
+- **`result`** (AnalysisResult or None): Its analysis, or None if it failed.
+- **`csv_path`** (Path or None): The CSV file written for it, if any.
+- **`error`** (str or None): Why the file failed (None if it succeeded; see `ok`).
+
 ### `BatchResult`
 
 ```python
@@ -105,6 +245,12 @@ BatchResult(folder: 'Path', items: 'list[BatchItem]' = <factory>, summary_path: 
 ```
 
 *class.* All batch outcomes, in processing order, plus the summary CSV path if written.
+
+**Attributes**
+
+- **`folder`** (Path): The folder that was analysed.
+- **`items`** (list of BatchItem): One per file, in processing order; `succeeded` and `failed` split them.
+- **`summary_path`** (Path or None): `pyshape_summary.csv`, if written.
 
 ## `pyshape.bounding`
 
@@ -116,6 +262,12 @@ OrientedBox(short: ForwardRef('float'), intermediate: ForwardRef('float'), long:
 
 *class.* Box edge lengths sorted as short, intermediate, long, with directions.
 
+**Attributes**
+
+- **`short, intermediate, long`** (float): Edge lengths S <= I <= L, in the units of the vertices.
+- **`directions`** ((3, 3) ndarray of float): Rows are unit vectors parallel to the S, I and L edges.
+- **`center`** ((3,) ndarray of float): Centre of the box in the coordinates of the mesh: the midpoint of the vertex extents along the three directions.
+
 ### `min_volume_box`
 
 ```python
@@ -124,13 +276,39 @@ min_volume_box(nodes: 'ArrayLike') -> 'OrientedBox'
 
 *function.* Minimum-volume oriented bounding box from convex-hull candidates.
 
+**Parameters**
+
+- **`nodes`** ((N, 3) array_like of float): Vertex coordinates (only the vertices are used, not the faces).
+
+**Returns**
+
+- (OrientedBox): Edge lengths S <= I <= L, their directions and the centre of the box.
+
+**Raises**
+
+- `ValueError`: When the points do not span three dimensions.
+- `ImportError`: If SciPy is not installed (`pyshape[analysis]`).
+
 ### `min_surface_area_box`
 
 ```python
 min_surface_area_box(nodes: 'ArrayLike') -> 'OrientedBox'
 ```
 
-*function.* Oriented bounding box of minimum surface area (SHAPE's ``minSurfaceArea``).
+*function.* Oriented bounding box of minimum surface area (SHAPE's `minSurfaceArea`).
+
+**Parameters**
+
+- **`nodes`** ((N, 3) array_like of float): Vertex coordinates (only the vertices are used, not the faces).
+
+**Returns**
+
+- (OrientedBox): Edge lengths S <= I <= L, their directions and the centre of the box.
+
+**Raises**
+
+- `ValueError`: When the points do not span three dimensions.
+- `ImportError`: If SciPy is not installed (`pyshape[analysis]`).
 
 ### `min_sum_edges_box`
 
@@ -138,7 +316,20 @@ min_surface_area_box(nodes: 'ArrayLike') -> 'OrientedBox'
 min_sum_edges_box(nodes: 'ArrayLike') -> 'OrientedBox'
 ```
 
-*function.* Oriented bounding box of minimum S + I + L (SHAPE's ``minSumEdges``).
+*function.* Oriented bounding box of minimum S + I + L (SHAPE's `minSumEdges`).
+
+**Parameters**
+
+- **`nodes`** ((N, 3) array_like of float): Vertex coordinates (only the vertices are used, not the faces).
+
+**Returns**
+
+- (OrientedBox): Edge lengths S <= I <= L, their directions and the centre of the box.
+
+**Raises**
+
+- `ValueError`: When the points do not span three dimensions.
+- `ImportError`: If SciPy is not installed (`pyshape[analysis]`).
 
 ### `minimal_box`
 
@@ -146,7 +337,21 @@ min_sum_edges_box(nodes: 'ArrayLike') -> 'OrientedBox'
 minimal_box(nodes: 'ArrayLike', objective: 'str' = 'volume') -> 'OrientedBox'
 ```
 
-*function.* Oriented bounding box minimising ``objective``: volume, surface_area or sum_edges.
+*function.* Oriented bounding box minimising `objective`: volume, surface_area or sum_edges.
+
+**Parameters**
+
+- **`nodes`** ((N, 3) array_like of float): Vertex coordinates (only the vertices are used, not the faces).
+- **`objective`** ({"volume", "surface_area", "sum_edges"}, default "volume"): What the box minimises: S I L, 2 (S I + S L + I L) or S + I + L.
+
+**Returns**
+
+- (OrientedBox): Edge lengths S <= I <= L, their directions and the centre of the box.
+
+**Raises**
+
+- `ValueError`: For an unknown `objective`, coincident points, or points that do not span three dimensions.
+- `ImportError`: If SciPy is not installed (`pyshape[analysis]`).
 
 ### `aabb_box`
 
@@ -156,13 +361,26 @@ aabb_box(nodes: 'ArrayLike') -> 'OrientedBox'
 
 *function.* Box aligned with the coordinate axes (depends on the orientation of the particle).
 
+**Parameters**
+
+- **`nodes`** ((N, 3) array_like of float): Vertex coordinates (only the vertices are used, not the faces).
+
+**Returns**
+
+- (OrientedBox): Edge lengths S <= I <= L, their directions and the centre of the box. The directions are coordinate axes.
+
 ### `Sphere`
 
 ```python
 Sphere(center: ForwardRef('np.ndarray'), radius: ForwardRef('float'))
 ```
 
-*class.* Sphere with ``center`` (in the coordinates of the mesh) and ``radius``.
+*class.* Sphere with `center` (in the coordinates of the mesh) and `radius`.
+
+**Attributes**
+
+- **`center`** ((3,) ndarray of float): Centre, in the coordinates of the mesh.
+- **`radius`** (float): Radius, in the units of the mesh.
 
 ### `min_bounding_sphere`
 
@@ -172,13 +390,39 @@ min_bounding_sphere(nodes: 'ArrayLike', *, seed: 'int' = 0) -> 'Sphere'
 
 *function.* Smallest sphere enclosing the vertices (Welzl's algorithm, move-to-front form).
 
+**Parameters**
+
+- **`nodes`** ((N, 3) array_like of float): Vertex coordinates (only the vertices are used, not the faces).
+- **`seed`** (int, default 0): Seed of the random order of the points (does not change the result).
+
+**Returns**
+
+- (Sphere): Centre and radius; the bounding-sphere diameter is `2 * radius`.
+
+**Raises**
+
+- `ValueError`: If `nodes` is not a non-empty (N, 3) array.
+
 ### `oriented_box`
 
 ```python
 oriented_box(nodes: 'ArrayLike', method: 'str' = 'pca') -> 'OrientedBox'
 ```
 
-*function.* Dispatch to :func:`pca_box`, :func:`minimal_box` or :func:`aabb_box`.
+*function.* Dispatch to `pca_box`, `minimal_box` or `aabb_box`.
+
+**Parameters**
+
+- **`nodes`** ((N, 3) array_like of float): Vertex coordinates (only the vertices are used, not the faces).
+- **`method`** (str, default "pca"): `"pca"`, `"min_volume"`, `"min_surface_area"`, `"min_sum_edges"` or `"aabb"` (the box methods of `pyshape.AXES_METHODS`).
+
+**Returns**
+
+- (OrientedBox): Edge lengths S <= I <= L, their directions and the centre of the box.
+
+**Raises**
+
+- `ValueError`: For an unknown `method`, or as the chosen function raises.
 
 ### `pca_box`
 
@@ -188,6 +432,14 @@ pca_box(nodes: 'ArrayLike') -> 'OrientedBox'
 
 *function.* Bounding box aligned with the principal directions of the vertices.
 
+**Parameters**
+
+- **`nodes`** ((N, 3) array_like of float): Vertex coordinates (only the vertices are used, not the faces).
+
+**Returns**
+
+- (OrientedBox): Edge lengths S <= I <= L, their directions and the centre of the box.
+
 ## `pyshape.ellipsoid`
 
 ### `Ellipsoid`
@@ -196,7 +448,13 @@ pca_box(nodes: 'ArrayLike') -> 'OrientedBox'
 Ellipsoid(a: ForwardRef('float'), b: ForwardRef('float'), c: ForwardRef('float'), directions: ForwardRef('np.ndarray'), center: ForwardRef('np.ndarray'))
 ```
 
-*class.* Semi-axes ``a >= b >= c`` with unit ``directions`` (rows: S, I, L) and ``center``.
+*class.* Semi-axes `a >= b >= c` with unit `directions` (rows: S, I, L) and `center`.
+
+**Attributes**
+
+- **`a, b, c`** (float): Semi-axes, a >= b >= c, in the units of the mesh.
+- **`directions`** ((3, 3) ndarray of float): Rows are unit vectors along the S, I and L axes (c, b, a).
+- **`center`** ((3,) ndarray of float): In the coordinates of the mesh: the barycentre for `inertia_ellipsoid`, the fitted centre for `fitted_ellipsoid` and `geometric_ellipsoid`.
 
 ### `inertia_ellipsoid`
 
@@ -206,6 +464,19 @@ inertia_ellipsoid(nodes: 'ArrayLike', faces: 'ArrayLike') -> 'Ellipsoid'
 
 *function.* Inertia-equivalent ellipsoid of the solid bounded by a closed, outward-oriented surface.
 
+**Parameters**
+
+- **`nodes`** ((N, 3) array_like of float): Vertex coordinates.
+- **`faces`** ((M, 3) array_like of int): Triangles as 0-based vertex indices.
+
+**Returns**
+
+- (Ellipsoid): The uniform ellipsoid with the volume and principal moments of inertia of the solid, centred on its barycentre.
+
+**Raises**
+
+- `ValueError`: If the enclosed volume is zero, negative or not finite, or the principal moments violate the triangle inequality.
+
 ### `fitted_ellipsoid`
 
 ```python
@@ -214,6 +485,20 @@ fitted_ellipsoid(nodes: 'ArrayLike', faces: 'ArrayLike', *, weighting: 'str' = '
 
 *function.* Least-squares ellipsoid fitted to the surface vertices.
 
+**Parameters**
+
+- **`nodes`** ((N, 3) array_like of float): Vertex coordinates.
+- **`faces`** ((M, 3) array_like of int): Triangles as 0-based vertex indices.
+- **`weighting`** ({"area", "none"}, default "area"): `"area"` weights each vertex by its share of the surface area; `"none"` uses unweighted vertices, as SHAPE does.
+
+**Returns**
+
+- (Ellipsoid): The fitted ellipsoid, centred on the centre of the fitted quadric.
+
+**Raises**
+
+- `ValueError`: For an unknown `weighting`, fewer than nine vertices, points that do not determine a quadric, or a fitted quadric that is not an ellipsoid.
+
 ### `geometric_ellipsoid`
 
 ```python
@@ -221,6 +506,20 @@ geometric_ellipsoid(nodes: 'ArrayLike', faces: 'ArrayLike') -> 'Ellipsoid'
 ```
 
 *function.* Ellipsoid fitted to the surface by least squares on the radial distance.
+
+**Parameters**
+
+- **`nodes`** ((N, 3) array_like of float): Vertex coordinates.
+- **`faces`** ((M, 3) array_like of int): Triangles as 0-based vertex indices.
+
+**Returns**
+
+- (Ellipsoid): The fitted ellipsoid, centred on its fitted centre.
+
+**Raises**
+
+- `ValueError`: For coplanar or too few sample points, or when the fit does not converge to a bounded ellipsoid (e.g. a flat open surface).
+- `ImportError`: If SciPy is not installed (`pyshape[analysis]`).
 
 ## `pyshape.form`
 
@@ -232,6 +531,19 @@ convexity(volume: float, volume_convex_hull: float) -> float
 
 *function.* Convexity: the volume of the particle over the volume of its convex hull (1 for a convex particle).
 
+**Parameters**
+
+- **`volume`** (float): Volume of the particle (>= 0).
+- **`volume_convex_hull`** (float): Volume of its convex hull (> 0).
+
+**Returns**
+
+- (float)
+
+**Raises**
+
+- `ValueError`: If `volume` < 0 or `volume_convex_hull` <= 0.
+
 ### `sphericity_wadell`
 
 ```python
@@ -239,6 +551,19 @@ sphericity_wadell(volume: float, surface_area: float) -> float
 ```
 
 *function.* Wadell sphericity: the surface area of the sphere of equal volume over the particle's surface area (1 for a sphere).
+
+**Parameters**
+
+- **`volume`** (float): Volume of the particle (>= 0).
+- **`surface_area`** (float): Its surface area (> 0), in matching units.
+
+**Returns**
+
+- (float)
+
+**Raises**
+
+- `ValueError`: If `volume` < 0 or `surface_area` <= 0.
 
 ### `sphericity_krumbein`
 
@@ -248,6 +573,18 @@ sphericity_krumbein(S: float, I: float, L: float) -> float
 
 *function.* Krumbein sphericity (I * S / L**2) ** (1/3), from the principal dimensions S <= I <= L.
 
+**Parameters**
+
+- **`S, I, L`** (float): Principal dimensions, S <= I <= L.
+
+**Returns**
+
+- (float)
+
+**Raises**
+
+- `ValueError`: If a dimension is negative or L is not positive.
+
 ### `surface_orientation_tensor`
 
 ```python
@@ -255,6 +592,17 @@ surface_orientation_tensor(nodes: numpy.ndarray, faces: numpy.ndarray) -> Tuple[
 ```
 
 *function.* Surface orientation tensor and shape indices (Bagi & Orosz, 2020; Orosz, Angelidakis & Bagi, 2021, Powder Technol. 394, 312-325).
+
+**Parameters**
+
+- **`nodes`** ((N,3) float array)
+- **`faces`** ((M,3) int array (0-based). 1-based faces are auto-detected and converted.)
+
+**Returns**
+
+- **`C, F, E`** (floats): Compactness C = f3/f1, flakiness F = (f1 - f2)/f1 and elongation E = (f2 - f3)/f1 (Orosz et al., 2021, Eqs. 3-5); C + F + E = 1.
+- **`eigen_values`** ((3,) array, descending)
+- **`eigen_vectors`** ((3,3) array, columns correspond to eigen_values order)
 
 ### `form_functions_1`
 
@@ -264,6 +612,16 @@ form_functions_1(surface_area: float, volume: float, volume_convex_hull: float) 
 
 *function.* Python port of Form_functions_1.m
 
+**Parameters**
+
+- **`surface_area`** (float): Surface area of the particle.
+- **`volume`** (float): Its volume.
+- **`volume_convex_hull`** (float): Volume of its convex hull.
+
+**Returns**
+
+- **`convexity, sphericity_wadell`** (float): As `convexity` and `sphericity_wadell`.
+
 ### `form_functions_2`
 
 ```python
@@ -271,6 +629,14 @@ form_functions_2(S: float, I: float, L: float) -> Tuple[float, float, float, flo
 ```
 
 *function.* Python port of Form_functions_2.m
+
+**Parameters**
+
+- **`S, I, L`** (float): Principal dimensions, S <= I <= L.
+
+**Returns**
+
+- **`spK, flP, elP, flK, elK, SIZ, ILZ`** (float): Krumbein sphericity, flatness and elongation of Potticary et al. and of Kong and Fonseca, and the Zingg ratios S/I and I/L.
 
 ### `form_parameters_kong_and_fonseca`
 
@@ -280,6 +646,14 @@ form_parameters_kong_and_fonseca(S: float, I: float, L: float) -> Tuple[float, f
 
 *function.* Flatness (I - S) / I and elongation (L - I) / L of Kong and Fonseca (2018), as a tuple.
 
+**Parameters**
+
+- **`S, I, L`** (float): Principal dimensions, S <= I <= L.
+
+**Returns**
+
+- **`flatness, elongation`** (float)
+
 ### `form_parameters_potticary_et_al`
 
 ```python
@@ -287,6 +661,14 @@ form_parameters_potticary_et_al(S: float, I: float, L: float) -> Tuple[float, fl
 ```
 
 *function.* Flatness 2 (I - S) / (L + I + S) and elongation (L - I) / (L + I + S) of Potticary et al. (2015), as a tuple.
+
+**Parameters**
+
+- **`S, I, L`** (float): Principal dimensions, S <= I <= L.
+
+**Returns**
+
+- **`flatness, elongation`** (float)
 
 ### `form_parameters_angelidakis_et_al`
 
@@ -296,6 +678,18 @@ form_parameters_angelidakis_et_al(S: float, I: float, L: float) -> Tuple[float, 
 
 *function.* Flatness and elongation of Angelidakis et al. (2022, Powder Technol. 396, 689-695, Eq. 5; published online in 2021, the year given in SHAPE's Form_parameters_Angelidakis_et_al.m), with c, b, a = S, I, L.
 
+**Parameters**
+
+- **`S, I, L`** (float): Principal dimensions, S <= I <= L.
+
+**Returns**
+
+- **`flatness, elongation`** (float)
+
+**Raises**
+
+- `ValueError`: If a dimension is negative or L is not positive.
+
 ### `form_parameters_zingg`
 
 ```python
@@ -303,6 +697,14 @@ form_parameters_zingg(S: float, I: float, L: float) -> Tuple[float, float]
 ```
 
 *function.* Zingg ratios (S / I, I / L), i.e. (c/b, b/a), as a tuple; the axes of the Zingg diagram.
+
+**Parameters**
+
+- **`S, I, L`** (float): Principal dimensions, S <= I <= L.
+
+**Returns**
+
+- **`s_over_i, i_over_l`** (float)
 
 ## `pyshape.geometry`
 
@@ -314,6 +716,15 @@ surface_area(nodes: numpy.ndarray, faces: numpy.ndarray) -> float
 
 *function.* Compute the surface area of a 3-D triangular surface mesh.
 
+**Parameters**
+
+- **`nodes`** ((N, 3) array_like of float): Vertex coordinates.
+- **`faces`** ((M, 3) array_like of int): Triangle vertex indices (0-based). If 1-based indices are detected, they will be converted automatically.
+
+**Returns**
+
+- (float): Total surface area.
+
 ### `volume_centroid_inertia_tensor`
 
 ```python
@@ -322,6 +733,20 @@ volume_centroid_inertia_tensor(nodes: numpy.ndarray, elements: numpy.ndarray, ca
 
 *function.* Compute volume, centroid, current inertia tensor (about centroid), principal inertia tensor, and principal orientations for a tetrahedral mesh.
 
+**Parameters**
+
+- **`nodes`** ((N, 3) array_like of float): Vertex coordinates.
+- **`elements`** ((M, 4) array_like of int): Tetra connectivity (0-based). If 1-based indices are detected, they will be converted automatically.
+- **`calculate_inertia`** (bool, default True): Whether to compute inertia tensors and principal orientations.
+
+**Returns**
+
+- **`volume`** (float): Total mesh volume (sum of tetra volumes).
+- **`centroid`** ((3,) ndarray): Volume-weighted centroid of the mesh.
+- **`current_inertia_tensor`** ((3,3) ndarray): Inertia tensor about the centroid (symmetric). Off-diagonals are negative products of inertia consistent with the standard inertia tensor definition.
+- **`inertia_tensor`** ((3,3) ndarray): Diagonal matrix of principal moments (eigenvalues, ascending).
+- **`principal_orientations`** ((3,3) ndarray): Columns are the unit eigenvectors (principal axes), matching the eigenvalues order.
+
 ### `closed_surface_inertia_tensor`
 
 ```python
@@ -329,6 +754,18 @@ closed_surface_inertia_tensor(nodes: numpy.ndarray, faces: numpy.ndarray, centro
 ```
 
 *function.* Unit-density inertia tensor of the solid bounded by a closed surface.
+
+**Parameters**
+
+- **`nodes`** ((N, 3) array_like of float)
+- **`faces`** ((M, 3) array_like of int, 0-based, oriented outward)
+- **`centroid`** ((3,) array_like): Reference point, normally the volume centroid of the solid.
+
+**Returns**
+
+- **`inertia_tensor`** ((3, 3) ndarray): Inertia tensor about `centroid` (diagonal: moments; off-diagonal: negative products of inertia), per unit density (units length**5).
+- **`principal_moments`** ((3,) ndarray): Eigenvalues in ascending order.
+- **`principal_axes`** ((3, 3) ndarray): Columns are the unit eigenvectors matching `principal_moments`.
 
 ## `pyshape.io`
 
@@ -340,6 +777,17 @@ LoadedGeometry(nodes: 'np.ndarray', faces: 'np.ndarray', source_path: 'Path', so
 
 *class.* A triangle mesh and its source metadata; coordinates are not rescaled.
 
+**Attributes**
+
+- **`nodes`** ((N, 3) ndarray of float): Vertex coordinates, in the units of the file.
+- **`faces`** ((M, 3) ndarray of int): Triangles as 0-based vertex indices.
+- **`source_path`** (Path): The file that was read.
+- **`source_format`** (str): Its format (the extension without the dot).
+- **`converted_from_native`** (bool): True for every format other than STL (the triangles were obtained from another representation or by another reader).
+- **`reader`** (str or None): `"builtin-stl"`, `"builtin-volume-mesh"` (the boundary of a tetrahedral mesh), `"builtin-point-cloud"` (the convex hull of a point cloud), `"trimesh"` (the other formats) or `"trimesh-fallback"` (an STL file rejected by the built-in parser).
+- **`reader_version`** (str or None): The trimesh version when trimesh was used.
+- **`warnings`** (list of str): Notes about the file, e.g. why the fallback was used.
+
 ### `load_geometry`
 
 ```python
@@ -347,6 +795,22 @@ load_geometry(path: 'str | Path', *, strict_stl: 'bool' = False) -> 'LoadedGeome
 ```
 
 *function.* Load a supported mesh file; the reader is chosen by the extension.
+
+**Parameters**
+
+- **`path`** (str or Path): The mesh file.
+- **`strict_stl`** (bool, default False): Raise the built-in parser's error instead of falling back to trimesh.
+
+**Returns**
+
+- (LoadedGeometry): The triangle mesh, in the units of the file, and how it was read.
+
+**Raises**
+
+- `FileNotFoundError`: If the file does not exist.
+- `ValueError`: For an unsupported extension. An STL file that the parser rejects (with `strict_stl=True` or without trimesh) raises `STLParseError`, a subclass of `ValueError`.
+- `MeshFileError`: For a tetrahedral mesh or point cloud that cannot be read.
+- `ImportError`: If the format needs the `mesh` extra (or SciPy) and it is not installed.
 
 ### `load_stl`
 
@@ -356,6 +820,23 @@ load_stl(path: 'str | Path', merge_vertices: 'bool' = True, decimals: 'int' = 12
 
 *function.* Load an STL file and return (nodes, faces).
 
+**Parameters**
+
+- **`path`** (str or Path): Path to an STL file.
+- **`merge_vertices`** (bool, default True): If True, merge duplicate vertices, kept in order of first appearance.
+- **`decimals`** (int, default 12): Coordinates are rounded to this many decimals to find duplicates; the merged vertices keep their original coordinates.
+- **`strict`** (bool, default False): If True, never use trimesh: raise the parser's error instead.
+
+**Returns**
+
+- **`nodes`** ((N, 3) float64)
+- **`faces`** ((M, 3) int32)
+
+**Raises**
+
+- `STLParseError`: The file cannot be read (a subclass of ValueError).
+- `ValueError`: A coordinate is NaN or infinite (trimesh is not tried).
+
 ### `write_stl`
 
 ```python
@@ -363,6 +844,14 @@ write_stl(path: 'str | Path', nodes: 'np.ndarray', faces: 'np.ndarray', *, binar
 ```
 
 *function.* Write a triangle mesh as an STL file that the built-in parser reads back exactly.
+
+**Parameters**
+
+- **`path`** (str or Path): The file to write (overwritten if it exists).
+- **`nodes`** ((N, 3) ndarray of float): Vertex coordinates.
+- **`faces`** ((M, 3) ndarray of int): Triangles as 0-based vertex indices.
+- **`binary`** (bool, optional): With None (default) the file is binary when every coordinate is exactly representable in single precision (as for a mesh read from a binary STL file), so nothing is rounded, and ASCII with 17 significant digits otherwise. True writes binary and rounds the coordinates to single precision; False writes ASCII.
+- **`name`** (str, default "pySHAPE"): Goes in the header (binary) or after `solid` (ASCII).
 
 ## `pyshape.preprocess`
 
@@ -374,13 +863,44 @@ prepare_mesh(nodes: 'ArrayLike', faces: 'ArrayLike', *, cavities: 'str' = 'fill'
 
 *function.* Validate a triangle mesh, orient its closed shells outwards and merge them.
 
+**Parameters**
+
+- **`nodes`** ((N, 3) array_like of float): Vertex coordinates.
+- **`faces`** ((M, 3) array_like of int): Triangle vertex indices, zero- or one-based.
+- **`cavities`** ({"fill", "keep"}): How nested closed shells are treated (step 5).
+
+**Returns**
+
+- **`nodes`** ((N', 3) ndarray of float): Vertex coordinates; new arrays when several shells are merged.
+- **`faces`** ((M', 3) ndarray of int): Zero-based triangles, oriented outwards for closed meshes.
+
+**Raises**
+
+- `ValueError`: If the arrays are invalid, a closed surface is not orientable (a triangle would have to be both kept and reversed), or the union fails.
+- `ImportError`: If several closed shells are present and the `mesh` extra (trimesh and manifold3d) is not installed.
+
 ### `prepare_solid`
 
 ```python
 prepare_solid(nodes: 'ArrayLike', faces: 'ArrayLike', *, cavities: 'str' = 'fill') -> 'PreparedSolid'
 ```
 
-*function.* Prepare a mesh as :func:`prepare_mesh` does, and also return its envelope and cavities.
+*function.* Prepare a mesh as `prepare_mesh` does, and also return its envelope and cavities.
+
+**Parameters**
+
+- **`nodes`** ((N, 3) array_like of float): Vertex coordinates.
+- **`faces`** ((M, 3) array_like of int): Triangles as 0-based vertex indices.
+- **`cavities`** ({"fill", "keep"}, default "fill"): `"fill"` treats every closed shell as solid (as `prepare_mesh`); `"keep"` applies the even-odd rule described above.
+
+**Returns**
+
+- (PreparedSolid): The surface of the material, of its envelope, and the cavity walls.
+
+**Raises**
+
+- `ValueError`: For an unknown `cavities`, an invalid mesh, or (with `"keep"`) a shell that crosses a shell of different parity, e.g. a cavity breaking through the outer surface.
+- `ImportError`: If overlapping shells must be merged and the `mesh` extra (manifold3d) is not installed.
 
 ### `PreparedSolid`
 
@@ -388,7 +908,15 @@ prepare_solid(nodes: 'ArrayLike', faces: 'ArrayLike', *, cavities: 'str' = 'fill
 PreparedSolid(nodes: 'np.ndarray', faces: 'np.ndarray', envelope_nodes: 'np.ndarray', envelope_faces: 'np.ndarray', cavity_faces: 'np.ndarray', n_cavities: 'Optional[int]', cavities: 'str' = 'fill') -> None
 ```
 
-*class.* Surface of the material and of its envelope, after :func:`prepare_mesh` step 5.
+*class.* Surface of the material and of its envelope, after `prepare_mesh` step 5.
+
+**Attributes**
+
+- **`nodes, faces`** (ndarray): Surface of the material (cavity walls oriented inwards).
+- **`envelope_nodes, envelope_faces`** (ndarray): The outer surface only (cavities filled).
+- **`cavity_faces`** ((M,) ndarray of bool): Flags the faces of `faces` that are cavity walls.
+- **`n_cavities`** (int or None): Number of cavity shells; None with `cavities="fill"`, where nested shells are filled.
+- **`cavities`** (str): The mode used: `"fill"` or `"keep"`.
 
 ## `pyshape.readers`
 
@@ -408,6 +936,20 @@ point_cloud_surface(points: 'ArrayLike') -> 'tuple[np.ndarray, np.ndarray]'
 
 *function.* Vertices and outward triangles of the convex hull of a point cloud.
 
+**Parameters**
+
+- **`points`** ((N, 3) array_like of float): The points, N >= 4.
+
+**Returns**
+
+- **`nodes`** ((K, 3) ndarray of float): The hull vertices.
+- **`faces`** ((F, 3) ndarray of int): Outward-oriented triangles.
+
+**Raises**
+
+- `MeshFileError`: For fewer than four points or points without three coordinates.
+- `ImportError`: If SciPy is not installed.
+
 ### `tetra_boundary`
 
 ```python
@@ -415,6 +957,20 @@ tetra_boundary(nodes: 'ArrayLike', tetrahedra: 'ArrayLike') -> 'tuple[np.ndarray
 ```
 
 *function.* Vertices and outward triangles of the boundary of a tetrahedral mesh.
+
+**Parameters**
+
+- **`nodes`** ((N, 3) array_like of float): Node coordinates.
+- **`tetrahedra`** ((T, 4) array_like of int): Tetrahedra as 0-based node indices.
+
+**Returns**
+
+- **`nodes`** ((K, 3) ndarray of float): The boundary nodes.
+- **`faces`** ((F, 3) ndarray of int): Outward-oriented boundary triangles.
+
+**Raises**
+
+- `MeshFileError`: If there are no tetrahedra, or they have no boundary faces.
 
 ## `pyshape.repair`
 
@@ -426,6 +982,16 @@ diagnose_mesh(nodes: 'ArrayLike', faces: 'ArrayLike', *, tol: 'Optional[float]' 
 
 *function.* Describe the defects of a triangle mesh without changing it.
 
+**Parameters**
+
+- **`nodes, faces`** (array_like): Vertices (N, 3) and triangles (M, 3), as for `pyshape.analyze_mesh`.
+- **`tol`** (float, optional): Absolute distance, in the units of `nodes`, within which two boundary vertices count as a gap that stitching could close.
+- **`rel_tol`** (float): Used when `tol` is not given: the tolerance is `rel_tol` times the median edge length (default `DEFAULT_REL_TOL`).
+
+**Returns**
+
+- (MeshDiagnosis): Counts of boundary, non-manifold, degenerate and duplicate elements; `MeshDiagnosis.message` gives the warning text used by the analysis for open meshes.
+
 ### `repair_mesh`
 
 ```python
@@ -434,13 +1000,39 @@ repair_mesh(nodes: 'ArrayLike', faces: 'ArrayLike', *, tol: 'Optional[float]' = 
 
 *function.* Close small gaps and remove degenerate and duplicate triangles.
 
+**Parameters**
+
+- **`nodes, faces`** (array_like): Vertices (N, 3) and triangles (M, 3); one-based faces are recognised as in `pyshape.validate_mesh`. The inputs are not modified.
+- **`tol`** (float, optional): Absolute stitching tolerance in the units of `nodes`; `0` disables stitching.
+- **`rel_tol`** (float): Stitching tolerance as a fraction of the median edge length, used when `tol` is not given (default `DEFAULT_REL_TOL`).
+
+**Returns**
+
+- **`nodes`** ((N', 3) ndarray of float)
+- **`faces`** ((M', 3) ndarray of int): The repaired mesh (copies; equal to the validated input when nothing was changed).
+- **`report`** (RepairReport)
+
 ### `MeshDiagnosis`
 
 ```python
 MeshDiagnosis(n_vertices: 'int', n_faces: 'int', n_boundary_edges: 'int', n_nonmanifold_edges: 'int', n_boundary_vertices: 'int', n_near_boundary_vertices: 'int', n_degenerate_faces: 'int', n_duplicate_faces: 'int', n_zero_area_faces: 'int', median_edge_length: 'float', tolerance: 'float', rel_tol: 'Optional[float]') -> None
 ```
 
-*class.* What :func:`diagnose_mesh` found; nothing is changed.
+*class.* What `diagnose_mesh` found; nothing is changed.
+
+**Attributes**
+
+- **`n_vertices, n_faces`** (int): Size of the mesh.
+- **`n_boundary_edges`** (int): Edges used by one triangle only (openings).
+- **`n_nonmanifold_edges`** (int): Edges used by more than two triangles.
+- **`n_boundary_vertices`** (int): Vertices on a boundary edge.
+- **`n_near_boundary_vertices`** (int): Boundary vertices that lie within `tolerance` of another boundary vertex with which they share no edge: the vertices that `repair_mesh` would try to join.
+- **`n_degenerate_faces`** (int): Faces that repeat a vertex index.
+- **`n_duplicate_faces`** (int): Faces that use the same three vertices as an earlier face.
+- **`n_zero_area_faces`** (int): Faces with three distinct vertices but no area (counted, not removed).
+- **`median_edge_length`** (float): In the units of the input.
+- **`tolerance`** (float): The distance used, in the units of the input.
+- **`rel_tol`** (float or None): The tolerance relative to the median edge length, or None when an absolute tolerance was given.
 
 ### `RepairReport`
 
@@ -448,7 +1040,23 @@ MeshDiagnosis(n_vertices: 'int', n_faces: 'int', n_boundary_edges: 'int', n_nonm
 RepairReport(tolerance: 'float', rel_tol: 'Optional[float]', median_edge_length: 'float', n_vertices_before: 'int', n_faces_before: 'int', merged_coincident_vertices: 'int', removed_degenerate_faces: 'int', removed_duplicate_faces: 'int', stitched_vertices: 'int', max_displacement: 'float', removed_collapsed_faces: 'int', removed_unreferenced_vertices: 'int', n_vertices_after: 'int', n_faces_after: 'int', boundary_edges_before: 'int', boundary_edges_after: 'int', nonmanifold_edges_before: 'int', nonmanifold_edges_after: 'int', surface_area_before: 'float', surface_area_after: 'float', refused: 'Optional[str]' = None) -> None
 ```
 
-*class.* What :func:`repair_mesh` changed, in the order the steps are applied.
+*class.* What `repair_mesh` changed, in the order the steps are applied.
+
+**Attributes**
+
+- **`tolerance, rel_tol, median_edge_length`** (float): The stitching distance, its value relative to the median edge length (None when an absolute tolerance was given), and that length.
+- **`n_vertices_before, n_faces_before`** (int): Size of the input.
+- **`merged_coincident_vertices`** (int): Vertices merged because they had the same coordinates.
+- **`removed_degenerate_faces, removed_duplicate_faces`** (int): Faces removed because they repeated a vertex or an earlier face.
+- **`stitched_vertices`** (int): Boundary vertices moved onto another boundary vertex, by at most `max_displacement` (never more than `tolerance`).
+- **`max_displacement`** (float): Largest stitching move.
+- **`removed_collapsed_faces`** (int): Triangles that lost their area because two of their vertices were joined.
+- **`removed_unreferenced_vertices`** (int): Vertices used by no face, removed at the end.
+- **`n_vertices_after, n_faces_after`** (int): Size of the result.
+- **`boundary_edges_before, boundary_edges_after`** (int): Edges used by one triangle, before and after.
+- **`nonmanifold_edges_before, nonmanifold_edges_after`** (int): Edges used by more than two triangles, before and after.
+- **`surface_area_before, surface_area_after`** (float): Surface area, before and after.
+- **`refused`** (str or None): Why stitching was not applied (the other steps still are).
 
 ## `pyshape.roughness`
 
@@ -460,6 +1068,14 @@ sa(z: numpy.ndarray) -> float
 
 *function.* Arithmetical mean height (average absolute deviation from mean).
 
+**Parameters**
+
+- **`z`** (array_like): Elevations on an MxN grid (any shape is accepted; flattened).
+
+**Returns**
+
+- (float): Mean absolute value of (z - mean(z)).
+
 ### `sq`
 
 ```python
@@ -467,6 +1083,14 @@ sq(z: numpy.ndarray) -> float
 ```
 
 *function.* Root mean square (RMS) height of a rough surface.
+
+**Parameters**
+
+- **`z`** (array_like): Elevations on an MxN grid (any shape is accepted; flattened).
+
+**Returns**
+
+- (float): RMS of (z - mean(z)). Matches MATLAB Sq.m behaviour (population RMS).
 
 ### `sdq`
 
@@ -476,6 +1100,15 @@ sdq(z: numpy.ndarray, dx: float, dy: float) -> float
 
 *function.* Root mean square gradient of a rough surface.
 
+**Parameters**
+
+- **`z`** ((M,N) array_like): Elevation grid.
+- **`dx, dy`** (float): Grid spacings along x (columns) and y (rows), respectively.
+
+**Returns**
+
+- (float): RMS gradient magnitude.
+
 ### `sku`
 
 ```python
@@ -483,6 +1116,15 @@ sku(z: numpy.ndarray, sq_value: Optional[float] = None) -> float
 ```
 
 *function.* Kurtosis of rough surface height.
+
+**Parameters**
+
+- **`z`** (array_like): Elevations on an MxN grid.
+- **`sq_value`** (float, optional): Precomputed RMS height (Sq). If None, computed internally.
+
+**Returns**
+
+- (float): Kurtosis based on population moments, matching MATLAB Sku.m.
 
 ### `ssk`
 
@@ -492,6 +1134,15 @@ ssk(z: numpy.ndarray, sq_value: Optional[float] = None) -> float
 
 *function.* Skewness of rough surface height.
 
+**Parameters**
+
+- **`z`** (array_like): Elevations on an MxN grid.
+- **`sq_value`** (float, optional): Precomputed RMS height (Sq). If None, computed internally.
+
+**Returns**
+
+- (float): Skewness based on population moments, matching MATLAB Ssk.m.
+
 ### `roughness_functions`
 
 ```python
@@ -499,6 +1150,15 @@ roughness_functions(z: numpy.ndarray, dx: float, dy: float) -> Tuple[float, floa
 ```
 
 *function.* Convenience wrapper mirroring MATLAB Roughness_functions.m.
+
+**Parameters**
+
+- **`z`** ((M, N) array_like of float): Elevation grid.
+- **`dx, dy`** (float): Grid spacings along x (columns) and y (rows).
+
+**Returns**
+
+- **`sq, sa, sdq, sku, ssk`** (float): As `sq`, `sa`, `sdq`, `sku` and `ssk`.
 
 ## `pyshape.segment`
 
@@ -508,7 +1168,13 @@ roughness_functions(z: numpy.ndarray, dx: float, dy: float) -> Tuple[float, floa
 GreyClass(name: 'str', low: 'float', high: 'float', role: 'str' = 'particle') -> None
 ```
 
-*class.* Grains whose median grey value is in ``low <= v <= high`` belong to this class.
+*class.* Grains whose median grey value is in `low <= v <= high` belong to this class.
+
+**Attributes**
+
+- **`name`** (str): Class name (not empty).
+- **`low, high`** (float): Range of median grey values, `low <= high`.
+- **`role`** ({"particle", "ignore"}, default "particle"): `"particle"` (analysed) or `"ignore"` (dropped; below the particle threshold, the range marks voxels to ignore, e.g. a container).
 
 ### `Segmentation`
 
@@ -518,6 +1184,14 @@ Segmentation(labels: 'np.ndarray', label_classes: 'dict[int, str]', ignored: 'Op
 
 *class.* Labels of a greyscale volume and how they were obtained.
 
+**Attributes**
+
+- **`labels`** (ndarray of uint32): 0 = not a grain; the shape of the volume, in memory or as a memory map on disk.
+- **`label_classes`** (dict of int to str): Class name of each label.
+- **`ignored`** (ndarray of bool or None): Voxels to ignore (None when no ignore class marked any).
+- **`counts`** (dict of str to int): Grains kept per class and those dropped.
+- **`settings`** (dict): Every parameter, for the results and reports.
+
 ### `segment_volume`
 
 ```python
@@ -525,6 +1199,31 @@ segment_volume(volume: 'np.ndarray', classes: 'Sequence[GreyClass | dict]', *, v
 ```
 
 *function.* Label the grains of a greyscale volume (indexed z, y, x); see the module notes.
+
+**Parameters**
+
+- **`volume`** (ndarray): Grey values indexed `(z, y, x)`.
+- **`classes`** (sequence of GreyClass or dict): The grey classes (a dict has the fields of `GreyClass`).
+- **`voxel_size`** (float or (dx, dy, dz), default 1.0): Voxel spacing; only its ratios matter (the distances of the watershed are measured in voxels of anisotropic size).
+- **`smooth_sigma`** (float, default 0.0): Gaussian filter (voxels) applied first, which removes speckle from noisy scans.
+- **`min_region`** (int, default 0): Remove connected specks of solid and fill enclosed holes smaller than that (voxels).
+- **`split`** ({"none", "watershed"}, default "none"): `"watershed"` separates touching grains with a watershed of the distance map, started from its h-maxima.
+- **`h`** (float, default 2.0): Depth of the h-maxima (voxels): a larger `h` splits less.
+- **`marker_step`** (int, default 2): The maxima are searched on every `marker_step`-th voxel (2 is about twice as fast as 1); a grain left without a marker is kept whole.
+- **`min_voxels`** (int, default 1): Drop grains with fewer voxels.
+- **`refine_levels`** (bool, default True): Each grain keeps only its voxels at or above half-way between the background level (median grey value of the voxels below the threshold, without ignore ranges) and its own median, never below the threshold.
+- **`memory`** (int, optional): Budget in bytes; the volume is cut into blocks only if it does not fit.
+- **`block_shape`** (sequence of int, optional): The core of a block (for tests).
+- **`margin`** (int, optional): Overrides the margin of the blocks measured from the grains (voxels).
+- **`workers`** (int, default 1): Blocks segmented at once, in separate processes.
+
+**Returns**
+
+- (Segmentation)
+
+**Raises**
+
+- `ValueError`: For invalid classes or settings, or a volume that is not 3D.
 
 ### `segment_source`
 
@@ -534,13 +1233,44 @@ segment_source(source, classes: 'Sequence[GreyClass | dict]', *, crop=None, voxe
 
 *function.* Segment a region of a scan read block by block (see the module notes on memory).
 
+**Parameters**
+
+- **`source`** (VolumeSource or similar): Has a `shape` and `read(crop)` returning the voxels of a `(z, y, x)` tuple of slices, as `pyshape.voxel.VolumeSource`.
+- **`classes`** (sequence of GreyClass or dict): The grey classes (a dict has the fields of `GreyClass`).
+- **`voxel_size`** (float or (dx, dy, dz), default 1.0): Voxel spacing; only its ratios matter (the distances of the watershed are measured in voxels of anisotropic size).
+- **`smooth_sigma`** (float, default 0.0): Gaussian filter (voxels) applied first, which removes speckle from noisy scans.
+- **`min_region`** (int, default 0): Remove connected specks of solid and fill enclosed holes smaller than that (voxels).
+- **`split`** ({"none", "watershed"}, default "none"): `"watershed"` separates touching grains with a watershed of the distance map, started from its h-maxima.
+- **`h`** (float, default 2.0): Depth of the h-maxima (voxels): a larger `h` splits less.
+- **`marker_step`** (int, default 2): The maxima are searched on every `marker_step`-th voxel (2 is about twice as fast as 1); a grain left without a marker is kept whole.
+- **`min_voxels`** (int, default 1): Drop grains with fewer voxels.
+- **`refine_levels`** (bool, default True): Each grain keeps only its voxels at or above half-way between the background level (median grey value of the voxels below the threshold, without ignore ranges) and its own median, never below the threshold.
+- **`crop`** (tuple of slice, optional): The region (default: all).
+- **`memory`** (float, optional): Budget in bytes (default: half of the memory available now); the region is cut into blocks only if it does not fit.
+- **`block_shape`** (sequence of int, optional): The core of a block (for tests).
+- **`margin`** (int, optional): Overrides the margin measured from the grains (voxels).
+- **`allocate`** (callable, optional): `allocate(name, shape, dtype)` provides the zero-filled output arrays `"labels"` and `"ignored"` (e.g. memory maps on disk; default: in memory).
+- **`progress`** (callable, optional): `progress(stage, done, total)` is called as the work advances.
+- **`cancel`** (callable, optional): Asked between blocks; when it returns true, `SegmentationCancelled` is raised.
+- **`workers`** (int, default 1): If > 1, segment that many blocks at once in separate processes. Each process holds one block, so the memory budget is shared between them and the blocks are smaller, with more of the work in their margins.
+- **`on_plan`** (callable, optional): `on_plan(info)` is called once the blocks are planned, with the processes, the blocks, the extra work in the margins, the plan in words (`text`) and a `warning` when the blocks are mostly margin; `settings["parallel"]` keeps it.
+
+**Returns**
+
+- (Segmentation)
+
+**Raises**
+
+- `ValueError`: For invalid classes or settings (e.g. an unknown `split`, `marker_step` < 1), a volume that is not 3D or an empty region.
+- `SegmentationCancelled`: When `cancel()` returns true.
+
 ### `SegmentationCancelled`
 
 ```python
 SegmentationCancelled
 ```
 
-*class.* Raised when ``cancel()`` returns true between two blocks.
+*class.* Raised when `cancel()` returns true between two blocks.
 
 ## `pyshape.simplify`
 
@@ -550,7 +1280,24 @@ SegmentationCancelled
 simplify_mesh(nodes: 'ArrayLike', faces: 'ArrayLike', target_faces: 'int', *, preserve=(), max_error: 'Optional[float]' = None, max_rounds: 'int' = 10000) -> 'Simplification'
 ```
 
-*function.* Reduce a triangle mesh to about ``target_faces`` faces by quadric edge collapse.
+*function.* Reduce a triangle mesh to about `target_faces` faces by quadric edge collapse.
+
+**Parameters**
+
+- **`nodes`** ((N, 3) array_like of float): Vertex coordinates.
+- **`faces`** ((M, 3) array_like of int): Triangles as 0-based vertex indices.
+- **`target_faces`** (int): Number of faces to reduce to (at least 4).
+- **`preserve`** (iterable of str, default ()): Properties of the original mesh that the reduced mesh keeps exactly: any of `"volume"`, `"centroid"` and `"inertia"` (the inertia tensor about the centroid, so the principal moments and axes). They are matched after the reduction by `match_properties`, which moves the vertices slightly along the surface normals. A closed mesh is needed, and the properties are those of the mesh as given: a mesh with several shells (nested, overlapping, or wound inconsistently) should first be prepared with `pyshape.prepare_solid`, as `analyze_mesh` and the Simplify page do, so that they are those of the analysed solid. If the correction fails, the uncorrected mesh is returned and `correction_note` says why.
+- **`max_error`** (float, optional): Refuse collapses whose error is larger (mesh units): the root mean square distance, weighted by area, from the collapse point to the planes of the original faces around the edge. The reduction then stops above the target when every remaining edge would exceed it. None: no limit.
+- **`max_rounds`** (int, default 10000): Most rounds of collapses (each round collapses many independent edges).
+
+**Returns**
+
+- (Simplification): The reduced mesh and how it was reduced.
+
+**Raises**
+
+- `ValueError`: For arrays that are not (N, 3) and (M, 3), `target_faces` below 4, a negative or non-finite `max_error`, or an unknown name in `preserve`.
 
 ### `Simplification`
 
@@ -558,7 +1305,18 @@ simplify_mesh(nodes: 'ArrayLike', faces: 'ArrayLike', target_faces: 'int', *, pr
 Simplification(nodes: 'np.ndarray', faces: 'np.ndarray', faces_before: 'int', rounds: 'int', max_collapse_error: 'float' = 0.0, preserved: 'tuple' = (), correction_residual: 'float' = 0.0, correction_note: 'str' = '') -> None
 ```
 
-*class.* Outcome of :func:`simplify_mesh`: the mesh and how it was reduced.
+*class.* Outcome of `simplify_mesh`: the mesh and how it was reduced.
+
+**Attributes**
+
+- **`nodes`** ((N, 3) ndarray of float): Vertices of the reduced mesh (unused vertices removed).
+- **`faces`** ((M, 3) ndarray of int): Its triangles; `faces_after` is `len(faces)`.
+- **`faces_before`** (int): Number of faces of the input.
+- **`rounds`** (int): Rounds of collapses made.
+- **`max_collapse_error`** (float): Largest error of a collapse made, in mesh units (0 if nothing was collapsed); see `max_error` of `simplify_mesh`.
+- **`preserved`** (tuple of str): Properties of the original mesh that the reduced mesh keeps exactly.
+- **`correction_residual`** (float): Relative error of the preserved properties left after the correction (about 1e-12 when exact).
+- **`correction_note`** (str): Why a requested correction was not applied ("" if it was, or none was asked).
 
 ### `match_properties`
 
@@ -568,6 +1326,24 @@ match_properties(nodes: 'ArrayLike', faces: 'ArrayLike', reference_nodes: 'Array
 
 *function.* Move the vertices of a closed mesh so that it has the volume, centroid and/or inertia of a reference mesh.
 
+**Parameters**
+
+- **`nodes`** ((N, 3) array_like of float): Vertices of the closed mesh to correct.
+- **`faces`** ((M, 3) array_like of int): Its triangles.
+- **`reference_nodes, reference_faces`** (array_like): The closed mesh whose properties are matched.
+- **`preserve`** (iterable of str, default ("volume", "centroid", "inertia")): Any of `"volume"`, `"centroid"` and `"inertia"`.
+- **`tolerance`** (float, default 1e-10): Relative error at which the Newton iterations stop.
+- **`max_iterations`** (int, default 20): Most Newton iterations.
+
+**Returns**
+
+- **`nodes`** ((N, 3) ndarray of float): The moved vertices (the faces are unchanged).
+- **`residual`** (float): The relative error left: the largest of the volume error over the volume, the centroid shift over the particle size (cube root of the volume) and the error of the second-moment tensor over volume times size squared; 0 means exact (round-off: about 1e-12).
+
+**Raises**
+
+- `ValueError`: If a mesh is not closed, if the correction would move a vertex by more than `MAX_CORRECTION` times the particle size, or if a relative error above `MAX_RESIDUAL` is left (the reduction changed the shape too much to be corrected).
+
 ### `mesh_moments`
 
 ```python
@@ -575,6 +1351,21 @@ mesh_moments(nodes: 'ArrayLike', faces: 'ArrayLike') -> 'tuple[float, np.ndarray
 ```
 
 *function.* Volume, centroid and second-moment tensor about the centroid of a closed mesh.
+
+**Parameters**
+
+- **`nodes`** ((N, 3) array_like of float): Vertex coordinates.
+- **`faces`** ((M, 3) array_like of int): Triangles as 0-based vertex indices.
+
+**Returns**
+
+- **`volume`** (float)
+- **`centroid`** ((3,) ndarray of float)
+- **`second_moment`** ((3, 3) ndarray of float): C about the centroid.
+
+**Raises**
+
+- `ValueError`: If the mesh encloses no volume.
 
 ## `pyshape.smoothing`
 
@@ -584,7 +1375,23 @@ mesh_moments(nodes: 'ArrayLike', faces: 'ArrayLike') -> 'tuple[float, np.ndarray
 taubin_smooth(nodes: 'ArrayLike', faces: 'ArrayLike', iterations: 'int', *, lam: 'float' = 0.5, mu: 'float' = -0.53) -> 'np.ndarray'
 ```
 
-*function.* Vertices after ``iterations`` Taubin passes; the faces are unchanged.
+*function.* Vertices after `iterations` Taubin passes; the faces are unchanged.
+
+**Parameters**
+
+- **`nodes`** ((N, 3) array_like of float): Vertex coordinates (not modified).
+- **`faces`** ((M, 3) array_like of int): Triangles as 0-based vertex indices.
+- **`iterations`** (int): Number of passes, 0 or more; 0 returns a copy of `nodes`.
+- **`lam`** (float, default 0.5): Weight of the shrinking step of each pass.
+- **`mu`** (float, default -0.53): Weight of the inflating step; `0 < lam < -mu`.
+
+**Returns**
+
+- ((N, 3) ndarray of float): The smoothed vertices.
+
+**Raises**
+
+- `ValueError`: If `iterations` is negative or not `0 < lam < -mu`.
 
 ## `pyshape.voxel`
 
@@ -594,7 +1401,21 @@ taubin_smooth(nodes: 'ArrayLike', faces: 'ArrayLike', iterations: 'int', *, lam:
 load_labels(path: 'str | Path', *, voxel_size: 'Optional[VoxelSize]' = None, crop: 'Optional[Crop]' = None) -> 'LabelImage'
 ```
 
-*function.* Read a labelled image: a ``.npy`` file, a TIFF file (one or more pages) or a folder of TIFF slices (one file per slice, in natural order of their names).
+*function.* Read a labelled image: a `.npy` file, a TIFF file (one or more pages) or a folder of TIFF slices (one file per slice, in natural order of their names).
+
+**Parameters**
+
+- **`path`** (str or Path): A `.npy` file, a TIFF file (one or more pages) or a folder of TIFF slices (one file per slice, in natural order of their names).
+- **`voxel_size`** (float or (dx, dy, dz), optional): Stored with the image, in the input units.
+- **`crop`** (tuple of slice, optional): `(z, y, x)` slices; only those voxels are read (default: all).
+
+**Returns**
+
+- (LabelImage): The labels, indexed `(z, y, x)`, and where they came from.
+
+**Raises**
+
+- `ValueError`: For an unreadable or non-3D image, a greyscale image, an empty crop, or an invalid `voxel_size`.
 
 ### `analyze_labels`
 
@@ -604,13 +1425,61 @@ analyze_labels(labels: 'LabelImage | np.ndarray', voxel_size: 'Optional[VoxelSiz
 
 *function.* Mesh and analyse every grain (nonzero label) of a labelled image.
 
+**Parameters**
+
+- **`labels`** (LabelImage, Segmentation or ndarray): Integer labels indexed `(z, y, x)`; 0 is not a grain.
+- **`voxel_size`** (float or (dx, dy, dz), optional): In `units`; taken from a `LabelImage` when not given.
+- **`units, output_units, axes, cavities, convex_hull, classification`**: As in `pyshape.analyze_mesh`; they apply to every grain.
+- **`label_ids`** (iterable of int, optional): Analyse only these labels (default: all).
+- **`min_voxels`** (int, default 1): Skip grains with fewer voxels.
+- **`exclude_border`** (bool, default False): Skip grains touching the image border.
+- **`stl_dir`** (str or Path, optional): Write each grain's mesh there as `<prefix><label>.stl` (as meshed, before any `smoothing`).
+- **`prefix`** (str, default "grain_"): Start of the STL file names.
+- **`keep_meshes`** (bool, default False): Keep each grain's mesh in `GrainResult.nodes` and `faces`.
+- **`source_name`** (str, optional): Name of the source recorded in each result.
+- **`label_classes`** (dict of int to str, optional): Class name of each label.
+- **`ignored`** (ndarray of bool, optional): Voxels of ignore classes (same shape as the labels).
+- **`progress`** (callable, optional): `progress(done, total, grain)` is called after each grain.
+- **`workers`** (int, default 1): If > 1, mesh and analyse the grains in that many processes (the results and their order are the same); see `default_workers`.
+- **`meshing`** ({"mask", "blur", "grey"}, default "mask"): `"mask"` meshes the label mask; `"blur"` blurs the mask with a Gaussian of `blur_sigma` voxels first; `"grey"` meshes the greyscale `scan` at each grain's surface level (see `mesh_grey`).
+- **`blur_sigma`** (float, default 0.7): Gaussian sigma in voxels for `meshing="blur"` (> 0).
+- **`scan`** (ndarray or callable, optional): For `meshing="grey"`: an array with the shape of the labels, or a function that returns the grey values of a `(z, y, x)` tuple of slices of the labels.
+- **`grey_settings`** (dict, optional): For `meshing="grey"`: `threshold` and optionally `background`, `refine_levels` and `smooth_sigma` (the Gaussian applied to the grey values, as in the segmentation). The level is that of the segmentation: the threshold, or half-way between the background and the grain's median grey value when the segmentation refined the levels. Taken from a `Segmentation`; a labelled image from elsewhere needs at least the threshold.
+- **`smoothing`** (int, default 0): Taubin passes before the analysis, as in `pyshape.analyze_mesh`.
+
+**Returns**
+
+- (list of GrainResult): One per label, in label order.
+
+**Raises**
+
+- `ValueError`: For a missing or invalid `voxel_size`, `min_voxels` < 1, labels not in the image, or invalid meshing settings (e.g. `"grey"` without a scan or a threshold).
+
 ### `mesh_grey`
 
 ```python
 mesh_grey(grey: 'np.ndarray', level: 'float', voxel_size: 'VoxelSize', origin: 'Sequence[int]' = (0, 0, 0), *, allowed: 'Optional[np.ndarray]' = None, contrast: 'Optional[float]' = None) -> 'tuple[np.ndarray, np.ndarray]'
 ```
 
-*function.* Mesh of the grey values ``grey`` (z, y, x) at ``level`` (greyscale meshing).
+*function.* Mesh of the grey values `grey` (z, y, x) at `level` (greyscale meshing).
+
+**Parameters**
+
+- **`grey`** (ndarray): Grey values indexed `(z, y, x)`, e.g. the crop around one grain.
+- **`level`** (float): The grey value of the surface.
+- **`voxel_size`** (float or (dx, dy, dz)): Scales the vertices.
+- **`origin`** (sequence of int, default (0, 0, 0)): `(z, y, x)` index of `grey[0, 0, 0]` in the full image.
+- **`allowed`** (ndarray of bool, optional): Same shape as `grey`; limits the grain. Outside it (e.g. other grains, ignored voxels, or more than one voxel from the label) the grey value is set to at most `level - contrast`, so that the surface follows the boundary of `allowed` there; inside it the grey values are unchanged.
+- **`contrast`** (float, optional): The grain's grey value above the level; the surface then lies about half-way between voxel centres along the boundary of `allowed`. Default: the largest one.
+
+**Returns**
+
+- **`nodes`** ((N, 3) ndarray of float): Vertices as (x, y, z) coordinates scaled by `voxel_size`.
+- **`faces`** ((M, 3) ndarray of int): Outward-oriented triangles.
+
+**Raises**
+
+- `ValueError`: If `allowed` does not have the shape of `grey`.
 
 ### `mesh_label`
 
@@ -620,6 +1489,22 @@ mesh_label(mask: 'np.ndarray', voxel_size: 'VoxelSize', origin: 'Sequence[int]' 
 
 *function.* Closed, outward-oriented triangle mesh of a boolean mask indexed (z, y, x).
 
+**Parameters**
+
+- **`mask`** (ndarray of bool): The grain, indexed `(z, y, x)`.
+- **`voxel_size`** (float or (dx, dy, dz)): Scales the vertices.
+- **`origin`** (sequence of int, default (0, 0, 0)): `(z, y, x)` index of `mask[0, 0, 0]` in the full image.
+- **`blur`** (float, default 0.0): If > 0, blur the mask with a Gaussian of that sigma (in voxels) before meshing it at level 0.5.
+
+**Returns**
+
+- **`nodes`** ((N, 3) ndarray of float): Vertices as (x, y, z) coordinates scaled by `voxel_size`.
+- **`faces`** ((M, 3) ndarray of int): Outward-oriented triangles.
+
+**Raises**
+
+- `ValueError`: If `blur` is negative.
+
 ### `LabelImage`
 
 ```python
@@ -627,6 +1512,15 @@ LabelImage(labels: 'np.ndarray', voxel_size: 'Optional[tuple[float, float, float
 ```
 
 *class.* A labelled image and where it came from.
+
+**Attributes**
+
+- **`labels`** (ndarray of int): Labels indexed `(z, y, x)`; 0 is not a grain.
+- **`voxel_size`** ((dx, dy, dz) or None): In the input units, or None when it was not given.
+- **`source_path`** (Path or None): The file or folder read.
+- **`source_format`** (str): `"array"`, `"npy"`, `"tiff"` (one file, one or more pages) or `"tiff-slices"` (a folder with one file per slice).
+- **`n_files`** (int): Number of files read.
+- **`notes`** (list of str): What the files say about the voxel size, for information only: it is never taken from the files, because scanners and reconstruction programs can disagree.
 
 ### `GrainResult`
 
@@ -636,13 +1530,34 @@ GrainResult(label: 'int', n_voxels: 'int', voxels_across: 'float', touches_borde
 
 *class.* One label of a labelled image.
 
+**Attributes**
+
+- **`label`** (int): The label.
+- **`n_voxels`** (int): Its number of voxels.
+- **`voxels_across`** (float): Diameter of the sphere with the grain's voxel volume, in voxels.
+- **`touches_border`** (bool): Whether the grain touches the image border (it may be truncated).
+- **`n_parts`** (int): Separate (face-connected) parts: more than one usually means a segmentation problem.
+- **`result`** (AnalysisResult or None): The analysis of its mesh, or None when the grain was skipped or failed.
+- **`error`** (str or None): Why the grain failed.
+- **`skipped`** (str or None): Why the grain was skipped.
+- **`stl_path`** (Path or None): Its STL file, when `stl_dir` was given.
+- **`nodes, faces`** (ndarray or None): Its mesh, only with `keep_meshes=True`.
+
 ### `VolumeSource`
 
 ```python
 VolumeSource(path: 'str | Path')
 ```
 
-*class.* A 3D image on disk, read lazily: a ``.npy`` file, a TIFF file (one or more pages) or a folder of TIFF slices (one file per slice, in natural order).
+*class.* A 3D image on disk, read lazily: a `.npy` file, a TIFF file (one or more pages) or a folder of TIFF slices (one file per slice, in natural order).
+
+**Parameters**
+
+- **`path`** (str or Path): The file or folder.
+
+**Raises**
+
+- `ValueError`: For a folder without TIFF files, slices that are not 2D or differ in shape or type, an unsupported file, or an image that is not 3D.
 
 ### `load_scan`
 
@@ -650,4 +1565,17 @@ VolumeSource(path: 'str | Path')
 load_scan(path: 'str | Path', *, crop: 'Optional[Crop]' = None) -> 'np.ndarray'
 ```
 
-*function.* Read a greyscale scan (or a crop of it) in the same formats as :func:`load_labels`.
+*function.* Read a greyscale scan (or a crop of it) in the same formats as `load_labels`.
+
+**Parameters**
+
+- **`path`** (str or Path): A `.npy` file, a TIFF file (one or more pages) or a folder of TIFF slices (one file per slice, in natural order of their names).
+- **`crop`** (tuple of slice, optional): `(z, y, x)` slices; only those voxels are read (default: all).
+
+**Returns**
+
+- (ndarray): The grey values, indexed `(z, y, x)`, in the type of the file.
+
+**Raises**
+
+- `ValueError`: For an unreadable or non-3D image, or an empty crop.

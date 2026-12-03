@@ -93,6 +93,11 @@ https://doi.org/10.5281/zenodo.24004678).
   settings file records it.
 
 ### Changed
+- NumPy-style docstrings (Parameters, Attributes, Returns, Raises) for the public
+  functions and classes (#59, item 7): units, array shapes, defaults, the extra each
+  option needs and the errors raised. `docs/python-api.md` now shows these sections
+  as lists under each signature, not only the first paragraph, and turns the RST
+  markup of the docstrings into Markdown code (`tools/make_reference.py`).
 - File and folder fields of the browser pages: the same buttons everywhere, **Choose
   folder**, **Choose files** or **Choose file**, with the selection next to them, instead
   of the browser's own buttons, whose text could not be changed (`static/file-picker.js`).

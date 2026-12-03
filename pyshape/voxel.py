@@ -104,13 +104,23 @@ def _voxel_size(voxel_size: Optional[VoxelSize]) -> Optional[tuple[float, float,
 class LabelImage:
     """A labelled image and where it came from.
 
-    ``labels`` is an integer array indexed ``(z, y, x)``; ``voxel_size`` is
-    ``(dx, dy, dz)`` in the input units, or None when it was not given.
-    ``source_format`` is ``"npy"``, ``"tiff"`` (one file, one or more pages)
-    or ``"tiff-slices"`` (a folder with one file per slice). ``notes`` lists
-    what the files say about the voxel size, for information only: it is never
-    taken from the files, because scanners and reconstruction programs can
-    disagree.
+    Attributes
+    ----------
+    labels : ndarray of int
+        Labels indexed ``(z, y, x)``; 0 is not a grain.
+    voxel_size : (dx, dy, dz) or None
+        In the input units, or None when it was not given.
+    source_path : Path or None
+        The file or folder read.
+    source_format : str
+        ``"array"``, ``"npy"``, ``"tiff"`` (one file, one or more pages) or
+        ``"tiff-slices"`` (a folder with one file per slice).
+    n_files : int
+        Number of files read.
+    notes : list of str
+        What the files say about the voxel size, for information only: it is
+        never taken from the files, because scanners and reconstruction programs
+        can disagree.
     """
 
     labels: np.ndarray
@@ -242,6 +252,17 @@ class VolumeSource:
     ``shape`` is ``(z, y, x)``. :meth:`read` loads the whole volume or a crop;
     :meth:`section` and :meth:`sample` read only what a preview or a histogram
     needs, so that large scans can be inspected before choosing a region.
+
+    Parameters
+    ----------
+    path : str or Path
+        The file or folder.
+
+    Raises
+    ------
+    ValueError
+        For a folder without TIFF files, slices that are not 2D or differ in
+        shape or type, an unsupported file, or an image that is not 3D.
     """
 
     def __init__(self, path: str | Path):
@@ -348,10 +369,29 @@ def load_labels(path: str | Path, *, voxel_size: Optional[VoxelSize] = None,
     """Read a labelled image: a ``.npy`` file, a TIFF file (one or more pages) or a
     folder of TIFF slices (one file per slice, in natural order of their names).
 
-    ``voxel_size`` (one number, or ``(dx, dy, dz)``) is stored with the image;
-    it is never read from the files, whose metadata are reported in ``notes``.
-    ``crop`` is an optional ``(z, y, x)`` tuple of slices; only those slices
-    are read. A greyscale scan given by mistake is rejected.
+    The voxel size is never read from the files, whose metadata are reported in
+    ``notes``. A greyscale scan given by mistake is rejected.
+
+    Parameters
+    ----------
+    path : str or Path
+        A ``.npy`` file, a TIFF file (one or more pages) or a folder of TIFF
+        slices (one file per slice, in natural order of their names).
+    voxel_size : float or (dx, dy, dz), optional
+        Stored with the image, in the input units.
+    crop : tuple of slice, optional
+        ``(z, y, x)`` slices; only those voxels are read (default: all).
+
+    Returns
+    -------
+    LabelImage
+        The labels, indexed ``(z, y, x)``, and where they came from.
+
+    Raises
+    ------
+    ValueError
+        For an unreadable or non-3D image, a greyscale image, an empty crop, or
+        an invalid ``voxel_size``.
     """
     source = VolumeSource(path)
     labels = _as_labels(source.read(crop), source.path.name)
@@ -361,7 +401,26 @@ def load_labels(path: str | Path, *, voxel_size: Optional[VoxelSize] = None,
 
 
 def load_scan(path: str | Path, *, crop: Optional[Crop] = None) -> np.ndarray:
-    """Read a greyscale scan (or a crop of it) in the same formats as :func:`load_labels`."""
+    """Read a greyscale scan (or a crop of it) in the same formats as :func:`load_labels`.
+
+    Parameters
+    ----------
+    path : str or Path
+        A ``.npy`` file, a TIFF file (one or more pages) or a folder of TIFF
+        slices (one file per slice, in natural order of their names).
+    crop : tuple of slice, optional
+        ``(z, y, x)`` slices; only those voxels are read (default: all).
+
+    Returns
+    -------
+    ndarray
+        The grey values, indexed ``(z, y, x)``, in the type of the file.
+
+    Raises
+    ------
+    ValueError
+        For an unreadable or non-3D image, or an empty crop.
+    """
     return VolumeSource(path).read(crop)
 
 
@@ -369,12 +428,29 @@ def load_scan(path: str | Path, *, crop: Optional[Crop] = None) -> np.ndarray:
 class GrainResult:
     """One label of a labelled image.
 
-    ``result`` is the analysis of its mesh, or None when the grain was skipped
-    (``skipped`` gives the reason) or failed (``error``). ``voxels_across`` is
-    the diameter of the sphere with the grain's voxel volume, in voxels.
-    ``n_parts`` counts its separate (face-connected) parts: more than one
-    usually means a segmentation problem. ``nodes``/``faces`` hold the mesh
-    only with ``keep_meshes=True``.
+    Attributes
+    ----------
+    label : int
+        The label.
+    n_voxels : int
+        Its number of voxels.
+    voxels_across : float
+        Diameter of the sphere with the grain's voxel volume, in voxels.
+    touches_border : bool
+        Whether the grain touches the image border (it may be truncated).
+    n_parts : int
+        Separate (face-connected) parts: more than one usually means a
+        segmentation problem.
+    result : AnalysisResult or None
+        The analysis of its mesh, or None when the grain was skipped or failed.
+    error : str or None
+        Why the grain failed.
+    skipped : str or None
+        Why the grain was skipped.
+    stl_path : Path or None
+        Its STL file, when ``stl_dir`` was given.
+    nodes, faces : ndarray or None
+        Its mesh, only with ``keep_meshes=True``.
     """
 
     label: int
@@ -437,11 +513,32 @@ def mesh_label(mask: np.ndarray, voxel_size: VoxelSize, origin: Sequence[int] = 
                *, blur: float = 0.0) -> tuple[np.ndarray, np.ndarray]:
     """Closed, outward-oriented triangle mesh of a boolean mask indexed (z, y, x).
 
-    ``origin`` is the (z, y, x) index of ``mask[0, 0, 0]`` in the full image;
-    vertices are returned as (x, y, z) coordinates scaled by ``voxel_size``
-    (dx, dy, dz). The mask is padded, so the surface is closed also where the
-    grain touches the edge of the crop. ``blur`` > 0 blurs the mask with a
-    Gaussian of that sigma (in voxels) before meshing it at level 0.5.
+    The mask is padded, so the surface is closed also where the grain touches
+    the edge of the crop.
+
+    Parameters
+    ----------
+    mask : ndarray of bool
+        The grain, indexed ``(z, y, x)``.
+    voxel_size : float or (dx, dy, dz)
+        Scales the vertices.
+    origin : sequence of int, default (0, 0, 0)
+        ``(z, y, x)`` index of ``mask[0, 0, 0]`` in the full image.
+    blur : float, default 0.0
+        If > 0, blur the mask with a Gaussian of that sigma (in voxels) before
+        meshing it at level 0.5.
+
+    Returns
+    -------
+    nodes : (N, 3) ndarray of float
+        Vertices as (x, y, z) coordinates scaled by ``voxel_size``.
+    faces : (M, 3) ndarray of int
+        Outward-oriented triangles.
+
+    Raises
+    ------
+    ValueError
+        If ``blur`` is negative.
     """
     if blur < 0:
         raise ValueError("blur is a Gaussian sigma in voxels: 0 or more")
@@ -459,13 +556,39 @@ def mesh_grey(grey: np.ndarray, level: float, voxel_size: VoxelSize,
     """Mesh of the grey values ``grey`` (z, y, x) at ``level`` (greyscale meshing).
 
     Where the grain faces a pore, the surface then lies where the grey values
-    cross the level, with sub-voxel accuracy. ``allowed`` (boolean, same
-    shape) limits the grain: outside it (e.g. other grains, ignored voxels,
-    or more than one voxel from the label) the grey value is set to at most
-    ``level - contrast``, so that the surface follows the boundary of
-    ``allowed`` there, about half-way between voxel centres when ``contrast``
-    is the grain's grey value above the level (its default is the largest
-    one); inside ``allowed`` the grey values are unchanged.
+    cross the level, with sub-voxel accuracy.
+
+    Parameters
+    ----------
+    grey : ndarray
+        Grey values indexed ``(z, y, x)``, e.g. the crop around one grain.
+    level : float
+        The grey value of the surface.
+    voxel_size : float or (dx, dy, dz)
+        Scales the vertices.
+    origin : sequence of int, default (0, 0, 0)
+        ``(z, y, x)`` index of ``grey[0, 0, 0]`` in the full image.
+    allowed : ndarray of bool, optional
+        Same shape as ``grey``; limits the grain. Outside it (e.g. other grains,
+        ignored voxels, or more than one voxel from the label) the grey value is
+        set to at most ``level - contrast``, so that the surface follows the
+        boundary of ``allowed`` there; inside it the grey values are unchanged.
+    contrast : float, optional
+        The grain's grey value above the level; the surface then lies about
+        half-way between voxel centres along the boundary of ``allowed``.
+        Default: the largest one.
+
+    Returns
+    -------
+    nodes : (N, 3) ndarray of float
+        Vertices as (x, y, z) coordinates scaled by ``voxel_size``.
+    faces : (M, 3) ndarray of int
+        Outward-oriented triangles.
+
+    Raises
+    ------
+    ValueError
+        If ``allowed`` does not have the shape of ``grey``.
     """
     field = np.asarray(grey, dtype=np.float32) - np.float32(level)
     if allowed is not None:
@@ -637,39 +760,78 @@ def analyze_labels(
 ) -> list[GrainResult]:
     """Mesh and analyse every grain (nonzero label) of a labelled image.
 
-    ``voxel_size`` is ``(dx, dy, dz)`` or one number, in ``units`` (taken
-    from a :class:`LabelImage` when not given); ``units``, ``output_units``,
-    ``axes``, ``cavities`` and ``convex_hull`` are as in
-    :func:`pyshape.analyze_mesh` and apply to every grain. ``label_ids``
-    restricts the analysis to some labels. Grains with fewer than
-    ``min_voxels`` voxels, and with ``exclude_border`` those touching the
-    image border (which may be truncated), are skipped; otherwise a border
-    grain gets a warning. ``stl_dir`` writes each grain's mesh as
-    ``<prefix><label>.stl`` there. Errors of one grain are recorded, not
-    raised. ``progress(done, total, grain)`` is called after each grain.
-    ``workers`` > 1 meshes and analyses the grains in that many processes
-    (the results and their order are the same); see :func:`default_workers`.
+    Errors of one grain are recorded in its :class:`GrainResult`, not raised. A
+    grain touching the image border (which may be truncated) gets a warning
+    unless ``exclude_border`` skips it. ``labels`` may also be a
+    :class:`pyshape.segment.Segmentation`; its ``label_classes`` and ``ignored``
+    are then used, as when given explicitly: each grain records its class, and a
+    grain next to ignored voxels gets a warning, because it may be cut by what
+    was ignored.
 
-    ``labels`` may also be a :class:`pyshape.segment.Segmentation`; its
-    ``label_classes`` (label -> class name) and ``ignored`` (voxels of ignore
-    classes) are then used, as when given explicitly: each grain records its
-    class, and a grain next to ignored voxels gets a warning, because it may
-    be cut by what was ignored.
+    Parameters
+    ----------
+    labels : LabelImage, Segmentation or ndarray
+        Integer labels indexed ``(z, y, x)``; 0 is not a grain.
+    voxel_size : float or (dx, dy, dz), optional
+        In ``units``; taken from a :class:`LabelImage` when not given.
+    units, output_units, axes, cavities, convex_hull, classification
+        As in :func:`pyshape.analyze_mesh`; they apply to every grain.
+    label_ids : iterable of int, optional
+        Analyse only these labels (default: all).
+    min_voxels : int, default 1
+        Skip grains with fewer voxels.
+    exclude_border : bool, default False
+        Skip grains touching the image border.
+    stl_dir : str or Path, optional
+        Write each grain's mesh there as ``<prefix><label>.stl`` (as meshed,
+        before any ``smoothing``).
+    prefix : str, default "grain_"
+        Start of the STL file names.
+    keep_meshes : bool, default False
+        Keep each grain's mesh in ``GrainResult.nodes`` and ``faces``.
+    source_name : str, optional
+        Name of the source recorded in each result.
+    label_classes : dict of int to str, optional
+        Class name of each label.
+    ignored : ndarray of bool, optional
+        Voxels of ignore classes (same shape as the labels).
+    progress : callable, optional
+        ``progress(done, total, grain)`` is called after each grain.
+    workers : int, default 1
+        If > 1, mesh and analyse the grains in that many processes (the results
+        and their order are the same); see :func:`default_workers`.
+    meshing : {"mask", "blur", "grey"}, default "mask"
+        ``"mask"`` meshes the label mask; ``"blur"`` blurs the mask with a
+        Gaussian of ``blur_sigma`` voxels first; ``"grey"`` meshes the greyscale
+        ``scan`` at each grain's surface level (see :func:`mesh_grey`).
+    blur_sigma : float, default 0.7
+        Gaussian sigma in voxels for ``meshing="blur"`` (> 0).
+    scan : ndarray or callable, optional
+        For ``meshing="grey"``: an array with the shape of the labels, or a
+        function that returns the grey values of a ``(z, y, x)`` tuple of slices
+        of the labels.
+    grey_settings : dict, optional
+        For ``meshing="grey"``: ``threshold`` and optionally ``background``,
+        ``refine_levels`` and ``smooth_sigma`` (the Gaussian applied to the grey
+        values, as in the segmentation). The level is that of the segmentation:
+        the threshold, or half-way between the background and the grain's median
+        grey value when the segmentation refined the levels. Taken from a
+        :class:`~pyshape.segment.Segmentation`; a labelled image from elsewhere
+        needs at least the threshold.
+    smoothing : int, default 0
+        Taubin passes before the analysis, as in :func:`pyshape.analyze_mesh`.
 
-    Meshing (issue #44): ``meshing="mask"`` (default) meshes the label mask;
-    ``"blur"`` blurs the mask with a Gaussian of ``blur_sigma`` voxels first;
-    ``"grey"`` meshes the greyscale ``scan`` at each grain's surface level
-    (see :func:`mesh_grey`). ``scan`` is an array with the shape of the labels,
-    or a function that returns the grey values of a ``(z, y, x)`` tuple of
-    slices of the labels. The level is that of the segmentation: the threshold,
-    or half-way between the background and the grain's median grey value when
-    the segmentation refined the levels. ``grey_settings`` gives ``threshold``
-    and optionally ``background``, ``refine_levels`` and ``smooth_sigma`` (the
-    Gaussian applied to the grey values, as in the segmentation); they are
-    taken from a :class:`~pyshape.segment.Segmentation`, and a labelled image
-    from elsewhere needs at least the threshold. ``smoothing`` is passed to
-    :func:`pyshape.analyze_mesh` (Taubin passes before the analysis); exported
-    STL files keep the mesh as meshed.
+    Returns
+    -------
+    list of GrainResult
+        One per label, in label order.
+
+    Raises
+    ------
+    ValueError
+        For a missing or invalid ``voxel_size``, ``min_voxels`` < 1, labels not
+        in the image, or invalid meshing settings (e.g. ``"grey"`` without a
+        scan or a threshold).
     """
     ndimage = _require("scipy.ndimage")
     skimage = _require("skimage")

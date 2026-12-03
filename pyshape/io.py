@@ -64,12 +64,28 @@ class _NonFiniteSTL(ValueError):
 class LoadedGeometry:
     """A triangle mesh and its source metadata; coordinates are not rescaled.
 
-    ``reader`` is ``"builtin-stl"``, ``"builtin-volume-mesh"`` (the boundary
-    of a tetrahedral mesh), ``"builtin-point-cloud"`` (the convex hull of a
-    point cloud), ``"trimesh"`` (the other formats) or ``"trimesh-fallback"``
-    (an STL file rejected by the built-in parser);
-    ``reader_version`` is the trimesh version when trimesh was used, and
-    ``warnings`` explains a fallback.
+    Attributes
+    ----------
+    nodes : (N, 3) ndarray of float
+        Vertex coordinates, in the units of the file.
+    faces : (M, 3) ndarray of int
+        Triangles as 0-based vertex indices.
+    source_path : Path
+        The file that was read.
+    source_format : str
+        Its format (the extension without the dot).
+    converted_from_native : bool
+        True for every format other than STL (the triangles were obtained from
+        another representation or by another reader).
+    reader : str or None
+        ``"builtin-stl"``, ``"builtin-volume-mesh"`` (the boundary of a
+        tetrahedral mesh), ``"builtin-point-cloud"`` (the convex hull of a point
+        cloud), ``"trimesh"`` (the other formats) or ``"trimesh-fallback"`` (an
+        STL file rejected by the built-in parser).
+    reader_version : str or None
+        The trimesh version when trimesh was used.
+    warnings : list of str
+        Notes about the file, e.g. why the fallback was used.
     """
 
     nodes: np.ndarray
@@ -87,14 +103,38 @@ def load_geometry(path: str | Path, *, strict_stl: bool = False) -> LoadedGeomet
 
     ``.stl`` is read by the built-in parser. If the parser rejects the file and
     trimesh is installed, trimesh is tried and the geometry records
-    ``reader="trimesh-fallback"`` and a warning naming the parser's reason;
-    ``strict_stl=True`` disables this fallback and raises the parser's error.
+    ``reader="trimesh-fallback"`` and a warning naming the parser's reason.
     Tetrahedral meshes (Gmsh ``.msh``, Abaqus ``.inp``, TetGen ``.ele`` with
     its ``.node`` file, medit ``.mesh``) give the boundary of their
     tetrahedra; point clouds (``.xyz``, ``.pts``) give the convex hull of
     their points, with a warning that concavities are lost (needs SciPy).
     The trimesh formats need the ``mesh`` extra (trimesh), and some of them
     further format-specific packages. Loader errors propagate to the caller.
+
+    Parameters
+    ----------
+    path : str or Path
+        The mesh file.
+    strict_stl : bool, default False
+        Raise the built-in parser's error instead of falling back to trimesh.
+
+    Returns
+    -------
+    LoadedGeometry
+        The triangle mesh, in the units of the file, and how it was read.
+
+    Raises
+    ------
+    FileNotFoundError
+        If the file does not exist.
+    ValueError
+        For an unsupported extension. An STL file that the parser rejects (with
+        ``strict_stl=True`` or without trimesh) raises ``STLParseError``, a
+        subclass of ``ValueError``.
+    MeshFileError
+        For a tetrahedral mesh or point cloud that cannot be read.
+    ImportError
+        If the format needs the ``mesh`` extra (or SciPy) and it is not installed.
     """
     p = Path(path)
     if not p.is_file():
@@ -353,12 +393,24 @@ def write_stl(
 ) -> None:
     """Write a triangle mesh as an STL file that the built-in parser reads back exactly.
 
-    With ``binary=None`` (default) the file is binary when every coordinate is
-    exactly representable in single precision (as for a mesh read from a
-    binary STL file), so nothing is rounded, and ASCII with 17 significant
-    digits otherwise. ``binary=True`` rounds the coordinates to single
-    precision. Facet normals are computed from the winding. ``name`` goes in
-    the header (binary) or after ``solid`` (ASCII).
+    Facet normals are computed from the winding.
+
+    Parameters
+    ----------
+    path : str or Path
+        The file to write (overwritten if it exists).
+    nodes : (N, 3) ndarray of float
+        Vertex coordinates.
+    faces : (M, 3) ndarray of int
+        Triangles as 0-based vertex indices.
+    binary : bool, optional
+        With None (default) the file is binary when every coordinate is exactly
+        representable in single precision (as for a mesh read from a binary STL
+        file), so nothing is rounded, and ASCII with 17 significant digits
+        otherwise. True writes binary and rounds the coordinates to single
+        precision; False writes ASCII.
+    name : str, default "pySHAPE"
+        Goes in the header (binary) or after ``solid`` (ASCII).
     """
     vertices = np.asarray(nodes, dtype=np.float64)
     tri = vertices[np.asarray(faces, dtype=np.intp)]
