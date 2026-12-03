@@ -72,7 +72,7 @@ function folderChosen(files, dir = null) {
   $("selection").textContent = range ? `${range}.` : "No .tif or .tiff files in that folder.";
   const name = dir ? dir.name : (chosen[0]?.webkitRelativePath || "").split("/")[0];
   chosenLabel = name ? `folder ${name}: ${range}` : range;
-  if (dir) $("folder-name").textContent = `${dir.name} (${chosen.length} TIFF slices)`;
+  $("folder-name").textContent = name ? `${name} (${chosen.length} TIFF slices)` : "No folder chosen";
   $("load").disabled = !chosen.length;
   showWorkFolder();
 }
