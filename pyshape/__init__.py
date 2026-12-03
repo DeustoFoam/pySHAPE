@@ -8,7 +8,7 @@ from .analysis import (
 from .batch import BatchItem, BatchResult, analyze_folder, find_particle_files
 from .bounding import (
 	AXES_METHODS, OrientedBox, Sphere, aabb_box, min_bounding_sphere, min_sum_edges_box,
-	min_surface_area_box, min_volume_box, minimal_box, oriented_box, pca_box,
+	min_surface_area_box, min_volume_box, oriented_box, pca_box,
 )
 from .ellipsoid import (
     ELLIPSOID_METHODS, Ellipsoid, fitted_ellipsoid, geometric_ellipsoid, inertia_ellipsoid,
@@ -27,7 +27,7 @@ from .form import (
 	form_parameters_zingg,
 )
 from .io import LoadedGeometry, load_geometry, load_stl, write_stl
-from .simplify import Simplification, match_properties, mesh_moments, simplify_mesh
+from .simplify import Simplification, simplify_mesh
 from .smoothing import taubin_smooth
 from .readers import MeshFileError, point_cloud_surface, tetra_boundary
 from .preprocess import CAVITY_MODES, PreparedSolid, prepare_mesh, prepare_solid
@@ -60,7 +60,6 @@ __all__ = [
 	"min_volume_box",
 	"min_surface_area_box",
 	"min_sum_edges_box",
-	"minimal_box",
 	"aabb_box",
 	"Sphere",
 	"min_bounding_sphere",
@@ -90,8 +89,6 @@ __all__ = [
 	"tetra_boundary",
 	"simplify_mesh",
 	"Simplification",
-	"match_properties",
-	"mesh_moments",
 	"taubin_smooth",
 	"write_stl",
 	"diagnose_mesh",
@@ -118,3 +115,25 @@ __all__ = [
 	"SegmentationCancelled",
 	"load_scan",
 ]
+
+# Internal helpers that used to be exported. They still work as pyshape.<name>,
+# with a DeprecationWarning; import them from their own module instead.
+_DEMOTED = {
+	"minimal_box": "bounding",
+	"match_properties": "simplify",
+	"mesh_moments": "simplify",
+}
+
+
+def __getattr__(name):
+	module = _DEMOTED.get(name)
+	if module is None:
+		raise AttributeError(f"module 'pyshape' has no attribute {name!r}")
+	import importlib
+	import warnings
+	warnings.warn(
+		f"pyshape.{name} is internal and is no longer exported from pyshape; "
+		f"import it from pyshape.{module} instead.",
+		DeprecationWarning, stacklevel=2,
+	)
+	return getattr(importlib.import_module(f"{__name__}.{module}"), name)

@@ -104,6 +104,14 @@ https://doi.org/10.5281/zenodo.24004678).
   `ignored` as `analyze_labels` does, and the `/meshes` endpoint takes `meshing` and
   `blur_sigma`. Exported files remain unsmoothed.
 
+### Deprecated
+- Three internal helpers are no longer exported from `pyshape` (#70): `minimal_box`
+  (use `min_volume_box`, `min_surface_area_box`, `min_sum_edges_box` or
+  `oriented_box`), and `match_properties` and `mesh_moments` (the exact correction
+  inside `simplify_mesh`). They remain in `pyshape.bounding` and `pyshape.simplify`;
+  `pyshape.<name>` still works but emits a `DeprecationWarning` and will be removed
+  before 1.0. Results are unchanged.
+
 ### Fixed
 - `docs/cli.md` named the batch tool `batch.py` in its usage line (on Python 3.12);
   the generated help now always shows the command names. Two examples in

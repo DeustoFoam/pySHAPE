@@ -103,7 +103,17 @@ python tools/audit.py tests
 
 This runs `python -m pytest -q tests` and then `check`, and prints one verdict. Use it before committing, and after any AI-assisted change.
 
-The test suite also contains `tests/test_audit.py`, which runs `check`, so `pytest` and the GitHub CI fail on a breaking change too.
+The test suite also contains `tests/test_audit.py`, which runs `check`, so `pytest` fails on a breaking change too.
+
+### In CI
+
+The "audit" job of `.github/workflows/tests.yml` runs `python tools/audit.py check` on Python 3.12 with `.[mesh,analysis,web,dev]` installed, so every reference case is compared and none is skipped. A pull request that changes existing behaviour fails this job. When the change is intended:
+
+1. run `python tools/audit.py snapshot --yes` locally, with the same extras installed;
+2. record the reason in `CHANGELOG.md`;
+3. commit `tools/baseline/` in the same pull request.
+
+New functions, options and results (`ADDED`) do not fail the job, but take a snapshot anyway when convenient. Otherwise they pile up in every later `check` and hide the findings that matter.
 
 ### `snapshot`: record a new baseline after an intended change
 

@@ -35,6 +35,19 @@ jobs:
           cd /tmp
           /tmp/pyshape-core/bin/python -c 'import pyshape; assert pyshape.analyze_mesh([[0,0,0],[1,0,0],[0,1,0]], [[0,1,2]]).values["surface_area"] == 0.5'
 
+  audit:
+    # Changes to the public API or to the results of the reference meshes must be
+    # intended: they fail here until tools/baseline/ is updated with
+    # `python tools/audit.py snapshot` (see docs/audit.md).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install ".[mesh,analysis,web,dev]"
+      - run: python tools/audit.py check
+
   docs:
     # The generated reference pages (docs/cli.md, python-api.md, ...) must match the
     # code exactly. argparse and inspect print slightly differently between Python

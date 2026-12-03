@@ -656,7 +656,7 @@ def analyze_mesh(
     many faces (:func:`pyshape.simplify_mesh`, quadric edge collapse) before
     the analysis and after any smoothing, to make dense meshes faster to
     analyse. The reduced mesh is then corrected to the volume, centroid and
-    inertia of the full one (:func:`pyshape.match_properties`). The result
+    inertia of the full one (:func:`pyshape.simplify.match_properties`). The result
     carries a warning, because the surface area and the descriptors that use
     it depend on the face count. 0 (default) keeps every face.
 

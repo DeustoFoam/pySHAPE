@@ -72,6 +72,12 @@ python tools/audit.py tests   # unit tests + comparison with the baseline
 python tools/audit.py list    # inventory of functions, classes and methods
 ```
 
+CI's "audit" job runs `python tools/audit.py check` and fails on any breaking
+change. If the change is intended (a fixed result, a renamed parameter, a name
+removed from `pyshape.__all__`), run `python tools/audit.py snapshot --yes`,
+say why in `CHANGELOG.md`, and commit `tools/baseline/` in the same pull request,
+so the diff of the baseline shows reviewers exactly what changed.
+
 ## Building and publishing
 
 The package version is defined once, in `pyshape/__init__.py` (`__version__`). To build wheel and source archives:

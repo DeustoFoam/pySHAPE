@@ -140,14 +140,6 @@ min_sum_edges_box(nodes: 'ArrayLike') -> 'OrientedBox'
 
 *function.* Oriented bounding box of minimum S + I + L (SHAPE's ``minSumEdges``).
 
-### `minimal_box`
-
-```python
-minimal_box(nodes: 'ArrayLike', objective: 'str' = 'volume') -> 'OrientedBox'
-```
-
-*function.* Oriented bounding box minimising ``objective``: volume, surface_area or sum_edges.
-
 ### `aabb_box`
 
 ```python
@@ -559,22 +551,6 @@ Simplification(nodes: 'np.ndarray', faces: 'np.ndarray', faces_before: 'int', ro
 ```
 
 *class.* Outcome of :func:`simplify_mesh`: the mesh and how it was reduced.
-
-### `match_properties`
-
-```python
-match_properties(nodes: 'ArrayLike', faces: 'ArrayLike', reference_nodes: 'ArrayLike', reference_faces: 'ArrayLike', preserve=('volume', 'centroid', 'inertia'), *, tolerance: 'float' = 1e-10, max_iterations: 'int' = 20) -> 'tuple[np.ndarray, float]'
-```
-
-*function.* Move the vertices of a closed mesh so that it has the volume, centroid and/or inertia of a reference mesh.
-
-### `mesh_moments`
-
-```python
-mesh_moments(nodes: 'ArrayLike', faces: 'ArrayLike') -> 'tuple[float, np.ndarray, np.ndarray]'
-```
-
-*function.* Volume, centroid and second-moment tensor about the centroid of a closed mesh.
 
 ## `pyshape.smoothing`
 
