@@ -1584,7 +1584,7 @@ curl<span class="w"> </span>-F<span class="w"> </span><span class="s2">"file=@pa
 <li><code>POST /api/export</code>: multipart <code>file</code>, optional <code>units</code>, <code>output_units</code>,
   <code>axes</code>, <code>cavities</code> and comma-separated <code>keys</code>. Returns CSV.</li>
 <li><code>GET /api/health</code>: readiness response.</li>
-<li><code>/docs</code>: generated interactive API documentation.</li>
+<li><code>/docs</code>: generated interactive API documentation (also under the pySHAPE title of every page, "HTTP API of this server"; the pages' <strong>Documentation</strong> link opens this site, in the version of the installed pySHAPE).</li>
 <li>Invalid data/selection (including an unknown <code>cavities</code> value) returns 422, unsupported extensions (including
   <code>.gltf</code>, and <code>.glb</code> files with external buffers or images) 415, and uploads exceeding the
   file-size limit 413. A missing dependency (trimesh for non-STL formats, or
