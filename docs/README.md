@@ -24,8 +24,10 @@ result = analyze_file("particle.stl", units="mm")
 print(result.values["volume"], result.values["zingg_SI"], result.values["zingg_IL"])
 ```
 
-[Installation](installation.md) explains the extras and the portable zip for Windows;
-the [scan tutorial](tutorial-scan.md) walks through the grains of a µCT scan.
+[Installation](installation.md) explains the extras and the portable zip for Windows.
+Two tutorials walk through the browser interface: [particles](tutorial-particles.md)
+(one file, then a folder) and a [µCT scan](tutorial-scan.md) (from the slices to the
+grains), and [Choosing the settings](settings.md) says which settings to use.
 The source code, issues and releases are on
 [GitHub](https://github.com/DeustoFoam/pySHAPE); this site has one version of the
 documentation per release (menu at the top).
@@ -35,6 +37,7 @@ documentation per release (menu at the top).
 | Page | Content |
 | --- | --- |
 | [Installation](installation.md) | Python, the virtual environment, the extras, the browser interface, the portable zip. |
+| [Tutorial: particles in the browser](tutorial-particles.md) | One particle on the Single particle page and a folder on the Batch page: settings, results, preview, charts and CSV files, one picture per step. |
 | [Analysing particles](analysis.md) | One file, a folder (batch), arrays, and the analysed surface. |
 | [Choosing the settings](settings.md) | Which units, `axes`, `cavities`, smoothing, mesh reduction and scan settings to use, case by case. |
 | [Input formats](formats.md) | STL, other mesh formats, tetrahedral meshes and point clouds. |
