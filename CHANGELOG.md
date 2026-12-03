@@ -27,6 +27,16 @@ https://doi.org/10.5281/zenodo.24004678).
   what changes with the face count (the validation study, per number of faces), and how
   to use it from Python (`simplify_mesh`, `decimate=N`), `pyshape-batch --decimate` and
   the pages, with three pictures made by `tools/capture_screenshots.py guide`.
+- Tutorial for the Single particle and Batch pages (`docs/tutorial-particles.md`): one
+  particle (settings, results table, preview, Zingg diagram, CSV file, and S, I, L of a
+  box by four methods) and the folder of synthetic particles (table with the warnings of
+  the open meshes, histograms with D10/D50/D90, Zingg diagram, zip of results), one
+  picture per step, made by `tools/capture_screenshots.py particles` (which prints every
+  value the tutorial quotes; pictures stored with 256 colours, about 400 KiB in all).
+
+### Fixed
+- Single particle page: the hint of the Zingg diagram still gave the orientation before
+  #47 ("I/L across, S/I up"); it now says S/I across, I/L up, as the diagram draws it.
 
 ## 0.4.0 (2026-12-03)
 

@@ -9,7 +9,9 @@ Starts a local pySHAPE server on port 8767, drives the four pages in a headless 
 and writes web-single.png, web-batch.png, web-scan.png, web-scan-charts.png and
 web-simplify.png. ``tutorial`` writes the steps of docs/tutorial-scan.md
 (tutorial-scan-1-load.png ... tutorial-scan-8-charts.png) and prints the texts the page
-shows at each step, from which the numbers of the tutorial are taken. ``guide`` writes
+shows at each step, from which the numbers of the tutorial are taken; ``particles`` does
+the same for docs/tutorial-particles.md (the Single particle and Batch pages,
+tutorial-particles-1-load.png ... tutorial-particles-9-zingg.png). ``guide`` writes
 the pictures of docs/simplify.md (guide-simplify-settings.png, guide-simplify-results.png,
 guide-simplify-comparison.png) and prints the values the Simplify page shows.
 """
@@ -158,8 +160,11 @@ def _box(page, selector):
     return box["x"] + scroll[0], box["y"] + scroll[1], box["width"], box["height"]
 
 
-def crop(page, name, *selectors, until=None, pad=8):
-    """Screenshot of the union of the elements (or from the first one down to ``until``)."""
+def crop(page, name, *selectors, until=None, pad=8, palette=False):
+    """Screenshot of the union of the elements (or from the first one down to ``until``).
+
+    ``palette`` stores it with 256 colours (needs Pillow), about a third of the size for
+    pictures of the interface."""
     boxes = [_box(page, s) for s in selectors]
     left = min(b[0] for b in boxes) - pad
     top = min(b[1] for b in boxes) - pad
@@ -168,6 +173,11 @@ def crop(page, name, *selectors, until=None, pad=8):
     page.screenshot(path=str(OUT / name), full_page=True,
                     clip={"x": max(left, 0), "y": max(top, 0), "width": right - left,
                           "height": bottom - top})
+    if palette:
+        from PIL import Image
+        image = Image.open(OUT / name).convert("RGB")
+        image.quantize(colors=256, method=Image.Quantize.MEDIANCUT,
+                       dither=Image.Dither.NONE).save(OUT / name, optimize=True)
 
 
 def step_heading(number):
@@ -324,13 +334,150 @@ def simplify_guide(browser):
     # The comparison down to the size and mass properties (rows 1-14 of the table).
     crop(page, "guide-simplify-comparison.png", "h3[data-help='comparison']", "#detail-info",
          until="#comparison tr:nth-child(15)")
+def particles(browser):
+    """docs/tutorial-particles.md: the Single particle and Batch pages, step by step."""
+    import zipfile
+    page = browser.new_page(viewport={"width": 1300, "height": 1100}, device_scale_factor=1.25,
+                            locale="en-US", accept_downloads=True)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    show = lambda label, value: print(f"[{label}] {value}")  # noqa: E731
+    heading = lambda form, name: f"#{form} h2:text-is('{name}')"  # noqa: E731
+    synthetic = ASSETS / "synthetic"
+
+    def rows(selector):
+        for row in page.locator(selector).all():
+            cells = row.locator("td, th").all_inner_texts()
+            yield " | ".join(" ".join(c.split()) for c in cells)
+
+    def analyse_single(name, axes):
+        page.set_input_files("#file", str(synthetic / name))
+        page.select_option("#axes", axes)
+        page.click("#analyze")
+        page.wait_for_function("/Analysis complete|unavailable|rror/.test("
+                               "document.getElementById('status').textContent)", timeout=120_000)
+        page.wait_for_timeout(500)
+        return {r.split(" | ")[1]: r.split(" | ")[2:] for r in rows("#results tr:not(.group)")}
+
+    # Single particle page. 1. Load: a file and its units.
+    page.goto(BASE + "/")
+    page.set_input_files("#file", str(synthetic / "rough_particle.stl"))
+    page.select_option("#units", "mm")
+    crop(page, "tutorial-particles-1-load.png", heading("analyze-form", "Load geometry"),
+         until=heading("analyze-form", "Surface"), palette=True)
+    # 2. Settings: surface, measurement, output.
+    page.click("#analyze-form details.more summary")
+    page.select_option("#axes", "geometric_ellipsoid")
+    page.select_option("#output-units", "mm")
+    show("output units", page.input_value("#output-units"))
+    crop(page, "tutorial-particles-2-settings.png", heading("analyze-form", "Surface"), "#analyze", palette=True)
+    # 3. Analyse and read the table.
+    page.click("#analyze")
+    page.wait_for_selector("#status:has-text('Analysis complete')", timeout=120_000)
+    page.uncheck("#rotate")
+    page.wait_for_timeout(500)
+    show("status", text(page, "#status"))
+    show("metadata", text(page, "#metadata"))
+    show("preview info", text(page, "#preview-info"))
+    for row in rows("#results tr"):
+        show("row", row)
+    page.evaluate("window.scrollTo(0, 0)")
+    crop(page, "tutorial-particles-3-results.png", "#results-heading", "#result-panel-table",
+         until="#results th[data-group^='Form, surface']", palette=True)
+    # 4. The preview.
+    crop(page, "tutorial-particles-4-preview.png", ".preview-panel", palette=True)
+    # 5. The Zingg diagram.
+    page.click("#result-tab-zingg")
+    page.wait_for_timeout(500)
+    show("zingg readout", text(page, "#result-zingg-readout"))
+    crop(page, "tutorial-particles-5-zingg.png", "#result-panel-zingg", palette=True)
+    # Download: a few results only.
+    page.click("#result-tab-table")
+    page.click("#select-none")
+    for key in ("volume", "surface_area", "sphericity_wadell", "axis_S", "axis_I", "axis_L",
+                "zingg_SI", "zingg_IL"):
+        page.check(f"#results input[value='{key}']")
+    with page.expect_download() as info:
+        page.click("#download")
+    download = info.value
+    show("csv name", download.suggested_filename)
+    show("csv", pathlib_text(download.path()))
+    # The same cuboid, S, I, L by three methods.
+    for axes in ("pca", "min_volume", "geometric_ellipsoid", "fitted_ellipsoid"):
+        values = analyse_single("cuboid_4_2_1.stl", axes)
+        show(f"cuboid {axes}", {k: values[k] for k in values if k.startswith(("Short", "Intermediate", "Long", "Zingg"))})
+        show(f"cuboid {axes} status", text(page, "#status"))
+    page.close()
+
+    # Batch page. 6. A folder.
+    page = browser.new_page(viewport={"width": 1300, "height": 1100}, device_scale_factor=1.25,
+                            locale="en-US", accept_downloads=True)
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(BASE + "/batch")
+    page.set_input_files("#folder", str(synthetic))
+    page.select_option("#cavities", "keep")
+    page.select_option("#axes", "min_volume")
+    page.select_option("#csv-output", "both")
+    show("selection", text(page, "#selection"))
+    show("csv options", page.locator("#csv-output option").all_inner_texts())
+    crop(page, "tutorial-particles-6-folder.png", heading("batch-form", "Choose particles"),
+         until=heading("batch-form", "Surface"), palette=True)
+    # 7. Run, and the table of files.
+    page.click("#run")
+    page.wait_for_selector("#status:has-text('Finished')", timeout=300_000)
+    page.wait_for_timeout(500)
+    show("status", text(page, "#status"))
+    show("metadata", text(page, "#metadata"))
+    for row in rows("#files-table tr"):
+        show("file", row)
+    page.evaluate("window.scrollTo(0, 0)")
+    crop(page, "tutorial-particles-7-table.png", "#results-heading", "#result-panel-table", palette=True)
+    # 8. Histograms and cumulative curve.
+    page.click("#result-tab-histogram")
+    show("metrics", page.locator("#result-metric option").all_inner_texts())
+    show("weights", page.locator("#result-weight option").all_inner_texts())
+    page.select_option("#result-metric", label="Sphericity (Wadell)")
+    page.wait_for_timeout(800)
+    show("histogram readout", text(page, "#result-histogram-readout"))
+    show("cumulative readout", text(page, "#result-cumulative-readout"))
+    for row in rows("#result-histogram-stats tr"):
+        show("histogram stats", row)
+    crop(page, "tutorial-particles-8-histogram.png", "#result-tabs", "#result-panel-histogram", palette=True)
+    # 9. Zingg diagram with the classes.
+    page.click("#result-tab-zingg")
+    page.wait_for_timeout(800)
+    show("zingg readout", text(page, "#result-zingg-readout"))
+    for row in rows("#result-zingg-stats tr"):
+        show("zingg stats", row)
+    crop(page, "tutorial-particles-9-zingg.png", "#result-panel-zingg", palette=True)
+    # Download the zip.
+    with page.expect_download() as info:
+        page.click("#download-all")
+    download = info.value
+    show("zip name", download.suggested_filename)
+    with zipfile.ZipFile(download.path()) as archive:
+        show("zip files", archive.namelist())
+        show("settings", archive.read("pyshape_settings.txt").decode())
+        summary = archive.read("pyshape_summary.csv").decode()
+        show("summary header", summary.splitlines()[0])
+        show("summary rows", len(summary.splitlines()) - 1)
+        import csv
+        for record in csv.DictReader(summary.splitlines()):
+            picked = {key: value for key, value in record.items()
+                      if key.split(" [")[0] in ("source_file", "volume", "sphericity_wadell",
+                                                "zingg_SI", "zingg_IL", "form_class")}
+            show("summary", picked)
     page.close()
     if errors:
         raise RuntimeError("; ".join(errors))
 
 
+def pathlib_text(path):
+    return Path(path).read_text(encoding="utf-8")
+
+
 STEPS = {"single": single, "batch": batch, "scan": scan, "simplify": simplify,
-         "tutorial": tutorial, "guide": simplify_guide}
+         "tutorial": tutorial, "guide": simplify_guide, "particles": particles}
 
 with sync_playwright() as p:
     browser = launch(p)
