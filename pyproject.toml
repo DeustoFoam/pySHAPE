@@ -37,7 +37,9 @@ voxel = ["scikit-image>=0.21", "tifffile>=2023.1", "scipy>=1.7"]
 dev = ["pytest>=7", "httpx>=0.24", "build>=1", "networkx>=3"]
 
 [project.urls]
+Documentation = "https://deustofoam.github.io/pySHAPE/"
 Repository = "https://github.com/DeustoFoam/pySHAPE"
+Changelog = "https://deustofoam.github.io/pySHAPE/latest/changelog/"
 "Original SHAPE" = "https://github.com/vsangelidakis/SHAPE"
 
 [project.scripts]

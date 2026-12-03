@@ -409,3 +409,16 @@ def test_pages_show_the_package_version():
     for url in ("/", "/batch", "/scan", "/simplify"):
         html = client.get(url).text
         assert f"v{pyshape.__version__}" in html and "{{version}}" not in html
+
+
+@pytest.mark.parametrize("path", ["/", "/batch", "/scan", "/simplify"])
+def test_pages_link_the_documentation_of_this_version(client, path):
+    from pyshape import __version__
+    from pyshape.web import docs_url
+    major, minor = __version__.split(".")[:2]
+    assert docs_url() == f"https://deustofoam.github.io/pySHAPE/{major}.{minor}/"
+    assert docs_url("bad") == "https://deustofoam.github.io/pySHAPE/"
+    page = client.get(path).text
+    assert f'href="{docs_url()}"' in page and ">Documentation</a>" in page
+    assert "{{" not in page                                  # every placeholder replaced
+    assert 'href="/docs"' in page                            # the HTTP API, in the title menu

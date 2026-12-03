@@ -151,7 +151,7 @@ curl -F "file=@particle.stl" -F "units=mm" \
 - `POST /api/export`: multipart `file`, optional `units`, `output_units`,
   `axes`, `cavities` and comma-separated `keys`. Returns CSV.
 - `GET /api/health`: readiness response.
-- `/docs`: generated interactive API documentation.
+- `/docs`: generated interactive API documentation (also under the pySHAPE title of every page, "HTTP API of this server"; the pages' **Documentation** link opens this site, in the version of the installed pySHAPE).
 - Invalid data/selection (including an unknown `cavities` value) returns 422, unsupported extensions (including
   `.gltf`, and `.glb` files with external buffers or images) 415, and uploads exceeding the
   file-size limit 413. A missing dependency (trimesh for non-STL formats, or
