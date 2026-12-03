@@ -472,15 +472,16 @@ CONTROLS: dict[str, dict[str, object]] = {
         "shown below for information). Leave Z empty when the voxels are cubic."),
     "keep_stl": _entry(
         "Keep the surface mesh of each analysed grain as an STL file.",
-        "The mesh analysed for the grain (marching cubes on its voxels), as a binary STL named "
+        "The mesh of the grain with the meshing chosen in step 6 (voxel mask, blurred mask or "
+        "grey values), before any Taubin smoothing, as a binary STL named "
         "after the grain (grain_0001.stl). Coordinates are in the unit of the voxel size, in "
         "the frame of the segmented region, so the grains keep their places when opened together. "
         "The files are written to the working folder, or added to the zip, and can be "
         "analysed again on the Single particle and Batch pages."),
     "export_meshes": _entry(
         "Write the mesh of every segmented grain as an STL file, without analysing it.",
-        "The same meshes as the analysis would use, with the meshing chosen in the analysis "
-        "settings (voxel mask, blurred mask or grey values; without the Taubin smoothing, "
+        "The same meshes as the analysis would use, with the meshing chosen in step 6 "
+        "(voxel mask, blurred mask or grey values; without the Taubin smoothing, "
         "which is applied only when analysing), named after the grain (grain_0001.stl), in the unit of the voxel size and the frame "
         "of the segmented region. Grains with fewer voxels than the minimum, and with "
         "“Leave out grains cut by the region border” those touching it, are left out. The "

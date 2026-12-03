@@ -18,6 +18,13 @@ https://doi.org/10.5281/zenodo.24004678).
   settings file records it.
 
 ### Changed
+- Browser pages: the settings are grouped in the same order on every page: input,
+  surface, measurement, output. The Scan page gets a step 6 **Meshing** (meshing,
+  smoothing, border grains and the export of the meshes) and a step 8 **Output**;
+  memory and processes of the segmentation are under **Performance**, and the
+  Taubin smoothing and the convex-hull option under **More options**. "Smoothing σ" of the segmentation is
+  now "Grey-value filter σ"; "Pores inside a grain" uses the wording of the other
+  pages (nested shells, fill/keep). Element ids and the API are unchanged.
 - The Scan page's **Export the grain meshes (STL)** uses the meshing chosen for the
   analysis (mask, blurred mask or grey values) instead of always the mask:
   `export_meshes` takes `meshing`, `blur_sigma`, `scan`, `grey_settings` and

@@ -108,6 +108,7 @@ def scan(browser):
     page.wait_for_function("/grains in .* s/.test(document.getElementById('status').textContent)",
                            timeout=300_000)
     page.check("#show-grains")
+    page.evaluate("window.scrollTo(0, 0)")  # clicking Segment scrolled the settings into view
     page.wait_for_timeout(1500)
     page.screenshot(path=str(OUT / "web-scan.png"))
     page.select_option("#axes", "min_volume")

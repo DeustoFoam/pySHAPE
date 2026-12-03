@@ -18,7 +18,7 @@ outlines, and then every grain is analysed. The picture shows the synthetic scan
 `examples/assets/synthetic_scan/` after segmentation: three grains found, the dense
 inclusion and the container wall left out.
 
-![The Scan page after segmenting the synthetic scan: preview with a grain outlined, histogram with the class ranges, and the segmentation settings](images/web-scan.png)
+![The Scan page after segmenting the synthetic scan: preview with a grain outlined and the classes overlaid, next to the first steps of the settings (scan, voxel size, grey-level classes)](images/web-scan.png)
 
 After the analysis, the results are a table and two charts: histograms and the Zingg
 diagram of the form classes.
@@ -89,7 +89,10 @@ In the browser, the **Scan (µCT)** page of `pyshape-web` does the same
 interactively: choose the folder of slices (sent one by one to the local server
 and deleted when the page is closed), browse Z, Y and X sections, read the grey
 value under the pointer, set the classes on the histogram, choose the region,
-segment, check the grain outlines on the sections, and analyse. The histogram
+segment, check the grain outlines on the sections, choose the meshing, and
+analyse. The steps are numbered on the page: 1 scan, 2 voxel size, 3 classes,
+4 region, 5 segmentation (memory and processes under **Performance**),
+6 meshing (with the export of the meshes), 7 analysis, 8 output. The histogram
 of grey values covers the whole range of the scan (one bin per grey value for an
 8-bit scan); 8- and 16-bit, signed 16-bit and 32-bit float scans are read as
 they are. Next to the table of grains, the **Histograms** and **Zingg** tabs
@@ -166,8 +169,8 @@ labelled; three options reduce the terracing:
 | Option | What it does |
 | --- | --- |
 | `meshing="grey"` (`--meshing grey`, Scan page) | Meshes the scan's grey values at each grain's surface level, within one voxel of the label; at contacts with other grains the surface follows the labels. Needs a scan segmented by pySHAPE (or `scan=` and `grey_settings=`). |
-| `meshing="blur"` (`--meshing blur`) | Blurs the label mask by a Gaussian of `blur_sigma` (0.7) voxels before meshing it. |
-| `smoothing=N` (`--smoothing N`) | N passes of Taubin smoothing of the mesh before the analysis; also for any mesh (`analyze_file`, `pyshape-batch`). Exported STL files are not smoothed. |
+| `meshing="blur"` (`--meshing blur`, Scan page) | Blurs the label mask by a Gaussian of `blur_sigma` (0.7) voxels before meshing it. |
+| `smoothing=N` (`--smoothing N`, **More options** on every page) | N passes of Taubin smoothing of the mesh before the analysis; also for any mesh (`analyze_file`, `pyshape-batch`). Exported STL files are not smoothed. |
 
 The validation study (`validation/voxel_study.py`, issue #43) voxelised a
 sphere, a 3:2:1 ellipsoid, a 4:2:1 cuboid and an irregular particle at 10 to
@@ -211,7 +214,7 @@ The meshing and the smoothing are recorded in each result, the CSV files and
 never mixed up unnoticed.
 
 On the Scan page, **Export the grain meshes (STL)** writes the meshes with the
-meshing chosen in the analysis settings, as **Keep each grain's mesh (STL)**
+meshing chosen in step 6 (Meshing), as **Keep each grain's mesh (STL)**
 does; neither applies the smoothing, which is used only in the analysis. The
 Single particle and Batch pages have the smoothing field too, for meshes made
 from voxels elsewhere.
