@@ -7,6 +7,16 @@ https://doi.org/10.5281/zenodo.24004678).
 ## Unreleased
 
 ### Added
+- Mesh reduction before the analysis (#48, step 1): `simplify_mesh(nodes, faces,
+  target_faces)` reduces a triangle mesh by quadric edge collapse (Garland and Heckbert
+  1997) in NumPy only, collapsing many independent edges per round; it keeps closed
+  meshes closed and consistently oriented, keeps open-boundary and non-manifold edges,
+  refuses collapses that change the topology or turn a face over, and gives the same
+  mesh for the same input. `analyze_mesh(..., decimate=N)` and `analyze_file(...,
+  decimate=N)` reduce a mesh with more than N faces after any smoothing; the result
+  records `decimate` and `decimated_from`, the CSV a `decimation` row, and a warning
+  says that the area-based descriptors depend on the face count. Measured: 600 068 →
+  10 000 faces in about 8 s, 84 360 → 5 000 in about 1 s (one process).
 - Batches on several cores: `analyze_folder(workers=N)` analyses N files at the same
   time in separate processes, with the same results, order and files as one process;
   `pyshape-batch --workers N` (default: all the cores but one). The settings file

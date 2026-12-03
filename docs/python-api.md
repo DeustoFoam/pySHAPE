@@ -27,7 +27,7 @@ tuple of 2: `inertia_ellipsoid`, `fitted_ellipsoid`
 ### `AnalysisResult`
 
 ```python
-AnalysisResult(metrics: 'list[Metric]', source_name: 'Optional[str]' = None, input_units: 'str' = 'as-is', scale_factor: 'float' = 1.0, axes_method: 'str' = 'pca', output_units: 'str' = 'm', output_scale: 'float' = 1.0, reader: 'Optional[str]' = None, reader_version: 'Optional[str]' = None, warnings: 'list[str]' = <factory>, cavities: 'str' = 'fill', convex_hull: 'bool' = False, source_details: 'dict[str, object]' = <factory>, form_classification: 'str' = 'angelidakis', smoothing: 'int' = 0) -> None
+AnalysisResult(metrics: 'list[Metric]', source_name: 'Optional[str]' = None, input_units: 'str' = 'as-is', scale_factor: 'float' = 1.0, axes_method: 'str' = 'pca', output_units: 'str' = 'm', output_scale: 'float' = 1.0, reader: 'Optional[str]' = None, reader_version: 'Optional[str]' = None, warnings: 'list[str]' = <factory>, cavities: 'str' = 'fill', convex_hull: 'bool' = False, source_details: 'dict[str, object]' = <factory>, form_classification: 'str' = 'angelidakis', smoothing: 'int' = 0, decimate: 'int' = 0, decimated_from: 'int' = 0) -> None
 ```
 
 *class.* Analysis metadata and descriptors, without UI or HTTP dependencies.
@@ -43,7 +43,7 @@ Metric(key: 'str', label: 'str', value: 'Optional[float]', group: 'str' = 'Gener
 ### `analyze_file`
 
 ```python
-analyze_file(path: 'str | Path', *, units: 'str' = 'as-is', axes: 'str' = 'pca', output_units: 'str' = 'm', strict_stl: 'bool' = False, cavities: 'str' = 'fill', convex_hull: 'bool' = False, classification: 'str' = 'angelidakis', smoothing: 'int' = 0) -> 'AnalysisResult'
+analyze_file(path: 'str | Path', *, units: 'str' = 'as-is', axes: 'str' = 'pca', output_units: 'str' = 'm', strict_stl: 'bool' = False, cavities: 'str' = 'fill', convex_hull: 'bool' = False, classification: 'str' = 'angelidakis', smoothing: 'int' = 0, decimate: 'int' = 0) -> 'AnalysisResult'
 ```
 
 *function.* Load and analyze a supported mesh file; no GUI or server is needed.
@@ -51,7 +51,7 @@ analyze_file(path: 'str | Path', *, units: 'str' = 'as-is', axes: 'str' = 'pca',
 ### `analyze_mesh`
 
 ```python
-analyze_mesh(nodes: 'ArrayLike', faces: 'ArrayLike', *, units: 'str' = 'as-is', axes: 'str' = 'pca', output_units: 'str' = 'm', cavities: 'str' = 'fill', convex_hull: 'bool' = False, classification: 'str' = 'angelidakis', smoothing: 'int' = 0) -> 'AnalysisResult'
+analyze_mesh(nodes: 'ArrayLike', faces: 'ArrayLike', *, units: 'str' = 'as-is', axes: 'str' = 'pca', output_units: 'str' = 'm', cavities: 'str' = 'fill', convex_hull: 'bool' = False, classification: 'str' = 'angelidakis', smoothing: 'int' = 0, decimate: 'int' = 0) -> 'AnalysisResult'
 ```
 
 *function.* Analyze arrays; explicit physical units convert lengths to metres.
@@ -533,6 +533,24 @@ SegmentationCancelled
 ```
 
 *class.* Raised when ``cancel()`` returns true between two blocks.
+
+## `pyshape.simplify`
+
+### `simplify_mesh`
+
+```python
+simplify_mesh(nodes: 'ArrayLike', faces: 'ArrayLike', target_faces: 'int', *, max_rounds: 'int' = 10000) -> 'Simplification'
+```
+
+*function.* Reduce a triangle mesh to about ``target_faces`` faces by quadric edge collapse.
+
+### `Simplification`
+
+```python
+Simplification(nodes: 'np.ndarray', faces: 'np.ndarray', faces_before: 'int', rounds: 'int') -> None
+```
+
+*class.* Outcome of :func:`simplify_mesh`: the mesh and how it was reduced.
 
 ## `pyshape.smoothing`
 

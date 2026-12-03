@@ -25,6 +25,7 @@ from .form import (
 	form_parameters_zingg,
 )
 from .io import LoadedGeometry, load_geometry, load_stl, write_stl
+from .simplify import Simplification, simplify_mesh
 from .smoothing import taubin_smooth
 from .readers import MeshFileError, point_cloud_surface, tetra_boundary
 from .preprocess import CAVITY_MODES, PreparedSolid, prepare_mesh, prepare_solid
@@ -84,6 +85,8 @@ __all__ = [
 	"MeshFileError",
 	"point_cloud_surface",
 	"tetra_boundary",
+	"simplify_mesh",
+	"Simplification",
 	"taubin_smooth",
 	"write_stl",
 	"diagnose_mesh",
