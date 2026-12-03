@@ -7,6 +7,13 @@ https://doi.org/10.5281/zenodo.24004678).
 ## Unreleased
 
 ### Added
+- Documentation checks (#59): `tests/test_doc_snippets.py` runs the Python examples of
+  the README and `docs/` (an example that needs e.g. a scan is marked
+  `<!-- snippet: skip (reason) -->`); `python tools/make_reference.py --check --exact`
+  compares every generated page byte by byte and prints the difference, run by a new
+  "docs" CI job on Python 3.12. A pull-request template (docs, reference pages,
+  changelog), a bug-report template and `CONTRIBUTING.md`. The README lists its former
+  sections with their old anchors, so links to them land on a pointer to the new page.
 - Geometric ellipsoid fit, `axes="geometric_ellipsoid"` (Python, `--axes`, the
   Single particle, Batch, Scan and Simplify pages, the HTTP API) and `geometric_ellipsoid(nodes,
   faces)`: S, I, L from the ellipsoid (centre, orientation, three positive semi-axes)
@@ -84,6 +91,9 @@ https://doi.org/10.5281/zenodo.24004678).
   `blur_sigma`. Exported files remain unsmoothed.
 
 ### Fixed
+- `docs/cli.md` named the batch tool `batch.py` in its usage line (on Python 3.12);
+  the generated help now always shows the command names. Two examples in
+  `docs/formats.md` and `docs/open-meshes.md` lacked their import.
 - Single particle page: when S, I, L are unavailable (e.g. the fitted ellipsoid needs at
   least nine vertices, so it fails on a cuboid or tetrahedron of 8 or 4), the Zingg
   diagram drew the particle at S/I = I/L = 0 and classed it as bladed, because the

@@ -52,8 +52,12 @@ assets, the audit baseline and the numbered examples (each run as a script).
 `tests/test_charts_js.py` runs the chart code (D10/D50/D90 on known
 distributions, form classes) in headless Chrome, Chromium or Edge. Tests that
 need an optional extra (SciPy, manifold3d, FastAPI, scikit-image) or a browser
-are skipped without it. CI runs the suite and builds the distribution, then
-checks that the installed wheel imports and analyses without UI dependencies.
+are skipped without it. `tests/test_doc_snippets.py` runs the Python examples of the
+README and of `docs/` (each page's examples in order, in a folder holding a
+`particle.stl` and a `particles/` folder); an example that cannot run there, e.g.
+because it needs a scan, is preceded by `<!-- snippet: skip (reason) -->`. CI runs
+the suite and builds the distribution, then checks that the installed wheel imports
+and analyses without UI dependencies.
 
 ### Checking that existing behaviour is preserved
 
@@ -117,3 +121,18 @@ route, run, with the `web` extra installed:
 ```bash
 python tools/make_reference.py
 ```
+
+The tests check that `result-keys.md` is current and that no public name, option or
+endpoint is missing from the others. CI's "docs" job, on Python 3.12, checks every page
+byte by byte (argparse and signatures print slightly differently on other versions), so
+generate the pages with Python 3.12, or copy them from the job's diff:
+
+```bash
+python tools/make_reference.py --check --exact
+```
+
+## Pull requests
+
+[CONTRIBUTING.md](../CONTRIBUTING.md) sums up what a pull request needs; the pull-request
+template lists it as checkboxes: docs updated, reference pages regenerated, a changelog
+entry.

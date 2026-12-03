@@ -54,6 +54,7 @@ For difficult scans (low contrast, strong noise, grains with large contacts,
 touching grains of different density), segment with a dedicated program such as
 spam, 3D Slicer or Fiji with MorphoLibJ and give pySHAPE the labelled image.
 
+<!-- snippet: skip (needs a scan in scan_slices/) -->
 ```python
 from pyshape import GreyClass, VolumeSource, analyze_labels, segment_volume
 

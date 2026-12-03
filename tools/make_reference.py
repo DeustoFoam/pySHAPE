@@ -2,6 +2,7 @@
 
     python tools/make_reference.py            # rewrite every page
     python tools/make_reference.py --check    # exit 1 if a page is out of date
+    python tools/make_reference.py --check --exact   # the same, comparing every page
 
 Pages:
 
@@ -16,10 +17,14 @@ Pages:
 
 The pages are generated, so they cannot disagree with the code. ``tests/test_docs.py``
 fails when ``result-keys.md`` is out of date and when a public name, command-line option
-or endpoint is missing from the others.
+or endpoint is missing from the others. ``--check --exact`` compares every page byte by
+byte; argparse and ``inspect`` print slightly differently between Python versions, so
+it is run in CI on one version only (Python 3.12, the "docs" job of
+``.github/workflows/tests.yml``), the one the committed pages are generated with.
 """
 from __future__ import annotations
 
+import difflib
 import inspect
 import os
 import subprocess
@@ -125,10 +130,13 @@ def cli() -> str:
         "[open-meshes.md](open-meshes.md), [scans.md](scans.md) and [http-api.md](http-api.md).", "",
     ]
     for command, module, summary in CLI_TOOLS:
-        run = subprocess.run([sys.executable, "-W", "ignore", "-m", module, "--help"],
+        # Run the module as __main__ with argv[0] set to the command, so that argparse
+        # prints the command's name (not e.g. batch.py) on every Python version.
+        code = (f"import runpy, sys; sys.argv = [{command!r}, '--help']; "
+                f"runpy.run_module({module!r}, run_name='__main__')")
+        run = subprocess.run([sys.executable, "-W", "ignore", "-c", code],
                              capture_output=True, text=True, env=env, cwd=ROOT)
         text = run.stdout.strip() or f"(not available: {run.stderr.strip().splitlines()[-1:]})"
-        text = text.replace(f"python -m {module}", command)
         out += [f"## `{command}`", "", summary, "", "```text", text, "```", ""]
     return "\n".join(out).rstrip() + "\n"
 
@@ -161,10 +169,11 @@ EXACT = {"result-keys.md"}
 
 def main(argv: list[str]) -> int:
     check = "--check" in argv
+    exact = "--exact" in argv
     status = 0
     for name, build in PAGES.items():
         target = DOCS / name
-        if check and name not in EXACT:
+        if check and not exact and name not in EXACT:
             continue
         try:
             text = build()
@@ -175,6 +184,10 @@ def main(argv: list[str]) -> int:
             current = target.read_text(encoding="utf-8") if target.exists() else ""
             if current != text:
                 print(f"{target} is out of date; run: python tools/make_reference.py")
+                diff = list(difflib.unified_diff(current.splitlines(), text.splitlines(),
+                                                 f"docs/{name} (committed)",
+                                                 f"docs/{name} (generated)", lineterm=""))
+                print("\n".join(diff[:200] + (["..."] if len(diff) > 200 else [])))
                 status = 1
         else:
             target.write_text(text, encoding="utf-8")

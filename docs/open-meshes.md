@@ -7,6 +7,8 @@ the result carries a warning saying whether the openings look like small gaps
 left by export or rounding, or like holes:
 
 ```python
+from pyshape import analyze_file
+
 result = analyze_file("particle.stl")
 result.warnings
 # ['Open surface: 96 boundary edges. All 96 boundary vertices lie within 0.000144
