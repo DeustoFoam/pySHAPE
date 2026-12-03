@@ -95,7 +95,7 @@ sphere), one section through the meshes:
 | `grey` | −1.4 % | −0.4 % | 0.995 |
 
 The exact sphere has sphericity 1. The errors at other resolutions, and for a non-ideal
-scan, are in the voxel study of [`validation/`](../validation/README.md).
+scan, are in the voxel study of [`validation/`](https://github.com/DeustoFoam/pySHAPE/blob/main/validation/README.md).
 
 ## Principal dimensions: ellipsoids
 

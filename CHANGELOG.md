@@ -9,6 +9,13 @@ https://doi.org/10.5281/zenodo.24004678).
 ### Fixed
 - Reading `.3mf` files failed with "No module named 'lxml'" because the `mesh` and `web`
   extras did not install `lxml`, which trimesh needs for 3MF.
+### Added
+- Documentation site (#59): `docs/` is published at
+  <https://deustofoam.github.io/pySHAPE/> with MkDocs Material, one version per release
+  (mike): `main` as "dev", each release tag as "X.Y" and "latest". Pull requests build it
+  in strict mode (`.github/workflows/docs.yml`). New pages: Installation (moved from the
+  README, which keeps a short version), Citation, Changelog. Links from `docs/` to other
+  files of the repository are GitHub URLs, checked by `tests/test_docs.py`.
 
 ## 0.4.0 (2026-12-03)
 

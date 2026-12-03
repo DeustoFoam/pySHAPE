@@ -2,7 +2,7 @@
 
 ## Examples
 
-[`examples/README.md`](../examples/README.md) lists eight short scripts that each
+[`examples/README.md`](https://github.com/DeustoFoam/pySHAPE/blob/main/examples/README.md) lists eight short scripts that each
 show one complete task with the library, to read in order, with the extras
 each needs. They run on the data in `examples/assets/` and are run by the
 tests (`tests/test_examples.py`):
@@ -32,7 +32,7 @@ dimensionless coordinates) for tests and for trying the interfaces: sphere,
 ellipsoid, cuboid, subdivided cube, regular tetrahedron, torus, rough
 particle, two overlapping spheres, two open surfaces (one with a hole, one
 with small gaps along a seam), and four solids with cavities. `python examples/make_synthetic_assets.py` regenerates them; their
-[README](../examples/assets/synthetic/README.md) says what each is for.
+[README](https://github.com/DeustoFoam/pySHAPE/blob/main/examples/assets/synthetic/README.md) says what each is for.
 
 ## Tests
 
@@ -117,7 +117,7 @@ places below; the tests named fail when one is forgotten.
 | A public function | export it in `pyshape/__init__.py` (`__all__`) and give it a docstring; run `python tools/make_reference.py` | `tests/test_docs.py` (every public name is in [python-api.md](python-api.md) and has a description), `tests/test_exports.py` |
 
 Result keys, command-line options and API names are a public interface: renaming or removing
-one is a breaking change and belongs in the [changelog](../CHANGELOG.md).
+one is a breaking change and belongs in the [changelog](changelog.md).
 
 ## Regenerating the reference pages
 
@@ -141,7 +141,7 @@ python tools/make_reference.py --check --exact
 
 ## Pull requests
 
-[CONTRIBUTING.md](../CONTRIBUTING.md) sums up what a pull request needs; the pull-request
+[CONTRIBUTING.md](https://github.com/DeustoFoam/pySHAPE/blob/main/CONTRIBUTING.md) sums up what a pull request needs; the pull-request
 template lists it as checkboxes: docs updated, reference pages regenerated, a changelog
 entry.
 ## Figures of the descriptor guide
@@ -155,3 +155,25 @@ a descriptor, an axes method or the meshing of voxels, run it (it needs matplotl
 python -m pip install matplotlib
 python tools/make_figures.py
 ```
+
+## The documentation site
+
+`docs/` is published at <https://deustofoam.github.io/pySHAPE/> with
+[MkDocs Material](https://squidfunk.github.io/mkdocs-material/) (`mkdocs.yml`, the page
+order in its `nav`). To see it while writing:
+
+```bash
+python -m pip install -r requirements-docs.txt
+mkdocs serve          # http://127.0.0.1:8000/pySHAPE/, rebuilt on every change
+```
+
+A relative link must stay inside `docs/` (checked by `tests/test_docs.py`); link a file
+elsewhere in the repository by its GitHub URL. A new page goes into the `nav` of
+`mkdocs.yml` and the table of `docs/README.md`, the home page of the site. The workflow
+`.github/workflows/docs.yml` builds the site for every pull request in strict mode (a
+broken link, anchor or image fails it) and deploys it with
+[mike](https://github.com/jimporter/mike), one version per release, on the `gh-pages`
+branch: `main` as **dev**; a tag `vX.Y.Z` as **X.Y**, which becomes **latest**, the
+version the site opens on. A version can also be deployed by hand (Actions > Docs > Run
+workflow), e.g. a release whose tag predates the site.
+

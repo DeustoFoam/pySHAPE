@@ -1,0 +1,105 @@
+# The documentation site: https://deustofoam.github.io/pySHAPE/
+# Build locally:  python -m pip install -r requirements-docs.txt
+#                 mkdocs serve          # http://127.0.0.1:8000, rebuilt on every change
+# Versions (one per release, with mike) are deployed by .github/workflows/docs.yml.
+site_name: pySHAPE
+site_description: Size and shape of particles from 3D meshes, point clouds and µCT scans
+site_url: https://deustofoam.github.io/pySHAPE/
+repo_url: https://github.com/DeustoFoam/pySHAPE
+repo_name: DeustoFoam/pySHAPE
+edit_uri: edit/main/docs/
+copyright: pySHAPE is free software under the GPL-3.0; it extends SHAPE (Angelidakis, Nadimi and Utili, 2021).
+
+docs_dir: docs
+strict: true
+
+theme:
+  name: material
+  logo: images/pyshape-icon.svg
+  favicon: images/pyshape-icon.svg
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - toc.follow
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+    - content.action.edit
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue grey
+      accent: indigo
+      toggle:
+        icon: material/weather-night
+        name: Dark theme
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue grey
+      accent: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Light theme
+
+extra:
+  version:
+    provider: mike
+    default: latest
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/DeustoFoam/pySHAPE
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
+
+nav:
+  - Home: README.md
+  - Get started:
+      - Installation: installation.md
+      - "Tutorial: a µCT scan": tutorial-scan.md
+      - Troubleshooting: troubleshooting.md
+  - Guides:
+      - Analysing particles: analysis.md
+      - Input formats: formats.md
+      - Open meshes: open-meshes.md
+      - µCT scans and labelled images: scans.md
+      - Descriptor guide: descriptors.md
+      - Browser interface and HTTP API: http-api.md
+      - Input and result contract: results.md
+      - Validation: validation.md
+  - Reference:
+      - Result keys: result-keys.md
+      - Python API: python-api.md
+      - Command-line tools: cli.md
+      - HTTP endpoints: http-endpoints.md
+  - Development:
+      - Architecture: architecture.md
+      - Development: development.md
+  - About:
+      - Citation: citation.md
+      - Changelog: changelog.md

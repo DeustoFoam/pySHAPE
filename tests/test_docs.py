@@ -65,3 +65,15 @@ def test_relative_links_resolve(page):
         assert dest.exists(), f"{page.name}: {target}"
         if anchor and dest.suffix == ".md":
             assert anchor in _anchors(dest), f"{page.name}: {target}"
+
+
+@pytest.mark.parametrize("page", sorted(DOCS.glob("*.md")), ids=lambda p: p.name)
+def test_links_stay_in_the_site(page):
+    """docs/ is published as a site (mkdocs.yml): a relative link must stay inside docs/;
+    a file elsewhere in the repository is linked by its GitHub URL."""
+    text = re.sub(r"```.*?```", "", page.read_text(encoding="utf-8"), flags=re.S)
+    for target in re.findall(r"\]\(([^)\s]+)\)", text):
+        if re.match(r"[a-z]+:", target) or target.startswith("#"):
+            continue
+        dest = (page.parent / target.partition("#")[0]).resolve()
+        assert DOCS.resolve() in dest.parents, f"{page.name}: {target} is outside docs/"
