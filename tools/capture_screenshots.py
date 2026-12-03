@@ -9,7 +9,9 @@ Starts a local pySHAPE server on port 8767, drives the four pages in a headless 
 and writes web-single.png, web-batch.png, web-scan.png, web-scan-charts.png and
 web-simplify.png. ``tutorial`` writes the steps of docs/tutorial-scan.md
 (tutorial-scan-1-load.png ... tutorial-scan-8-charts.png) and prints the texts the page
-shows at each step, from which the numbers of the tutorial are taken.
+shows at each step, from which the numbers of the tutorial are taken. ``guide`` writes
+the pictures of docs/simplify.md (guide-simplify-settings.png, guide-simplify-results.png,
+guide-simplify-comparison.png) and prints the values the Simplify page shows.
 """
 from __future__ import annotations
 
@@ -292,8 +294,43 @@ def tutorial(browser):
         raise RuntimeError("; ".join(errors))
 
 
+def simplify_guide(browser):
+    """docs/simplify.md: the settings, the results and the comparison of the Simplify page."""
+    page = browser.new_page(viewport={"width": 1300, "height": 1100}, device_scale_factor=1.25,
+                            locale="en-US")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    show = lambda label, value: print(f"[{label}] {value}")  # noqa: E731
+    page.goto(BASE + "/simplify")
+    names = ["rough_particle", "ellipsoid_3_2_1", "torus_3_1"]
+    page.set_input_files("#files", [str(ASSETS / "synthetic" / f"{n}.stl") for n in names])
+    set_value(page, "#target-faces", 500)
+    page.click("#simplify-form details.more summary")  # show the largest surface error
+    page.wait_for_timeout(300)
+    crop(page, "guide-simplify-settings.png", "#simplify-form h2.step", "#run")
+    page.click("#run")
+    page.wait_for_selector("#status:has-text('files simplified')", timeout=120_000)
+    show("status", text(page, "#status"))
+    for row in page.locator("#files-table tr").all():
+        show("row", " | ".join(" ".join(c.split()) for c in row.locator("td, th").all_inner_texts()))
+    page.click("#files-table tr:first-child")
+    page.uncheck("#rotate")
+    page.wait_for_timeout(800)
+    show("detail", text(page, "#detail-info"))
+    for row in page.locator("#comparison tr").all():
+        show("compare", " | ".join(" ".join(c.split()) for c in row.locator("td, th").all_inner_texts()))
+    page.evaluate("window.scrollTo(0, 0)")
+    crop(page, "guide-simplify-results.png", "#results-heading", ".pair.views")
+    # The comparison down to the size and mass properties (rows 1-14 of the table).
+    crop(page, "guide-simplify-comparison.png", "h3[data-help='comparison']", "#detail-info",
+         until="#comparison tr:nth-child(15)")
+    page.close()
+    if errors:
+        raise RuntimeError("; ".join(errors))
+
+
 STEPS = {"single": single, "batch": batch, "scan": scan, "simplify": simplify,
-         "tutorial": tutorial}
+         "tutorial": tutorial, "guide": simplify_guide}
 
 with sync_playwright() as p:
     browser = launch(p)

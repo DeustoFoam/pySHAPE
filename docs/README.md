@@ -41,6 +41,7 @@ documentation per release (menu at the top).
 | [Open meshes and `pyshape-repair`](open-meshes.md) | The diagnosis of gaps and holes, and the repair command. |
 | [Tutorial: a µCT scan, step by step](tutorial-scan.md) | The synthetic scan on the Scan page, from the slices to the form classes, one picture per step. |
 | [µCT scans and labelled images](scans.md) | Segmentation of a scan, grains, the Scan page and `pyshape-voxel`. |
+| [Mesh reduction and the Simplify page](simplify.md) | When and how to reduce dense meshes, keeping volume, centroid and inertia; what changes with the face count. |
 | [Input and result contract](results.md) | Units, the input conditions, what each output file contains. |
 | [Descriptor guide](descriptors.md) | Boxes, the Zingg diagram and form classes, C, F, E, meshing of voxels and ellipsoids, in figures. |
 | [Browser interface and HTTP API](http-api.md) | The local server, its pages and how to call it from other programs. |

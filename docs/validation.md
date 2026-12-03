@@ -70,6 +70,7 @@ The figure is drawn from `validation/results/voxel_resolution.csv` by
 
 ## Reducing meshes
 
+How to reduce meshes is explained in [Mesh reduction and the Simplify page](simplify.md).
 `validation/simplify_study.py` (issue #48) reduced five fine meshes (a sphere,
 a 3:2:1 ellipsoid and an ellipsoid with bumps, all with 81 920 faces, and two
 voxel meshes of 80 voxels across) with `simplify_mesh` to 50 000 down to 200

@@ -104,6 +104,8 @@ volume, centroid and inertia kept; the ellipsoid selected, full and reduced mesh
 
 ![The Simplify page after three synthetic particles were reduced to 500 faces](images/web-simplify.png)
 
+When to reduce a mesh, and what it changes: [Mesh reduction and the Simplify page](simplify.md).
+
 ![pySHAPE browser interface showing a generated multi-sphere particle, its solid-union preview, and grouped analysis results](images/web-viewer.png)
 
 *Browser viewer analysing a generated three-sphere demonstration mesh as one
