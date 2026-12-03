@@ -173,31 +173,13 @@ labelled; three options reduce the terracing:
 | `meshing="blur"` (`--meshing blur`, Scan page) | Blurs the label mask by a Gaussian of `blur_sigma` (0.7) voxels before meshing it. |
 | `smoothing=N` (`--smoothing N`, **More options** on every page) | N passes of Taubin smoothing of the mesh before the analysis; also for any mesh (`analyze_file`, `pyshape-batch`). Exported STL files are not smoothed. |
 
-The validation study (`validation/voxel_study.py`, issue #43) voxelised a
-sphere, a 3:2:1 ellipsoid, a 4:2:1 cuboid and an irregular particle at 10 to
-100 voxels across (equivalent diameter), at random orientations and
-sub-voxel offsets, and compared each meshing with the original mesh
-(`validation/results/`). Errors in the worst of 4 particles × 5 repeats,
-at 30 and 100 voxels across (volume and area relative; Wadell sphericity and
-C absolute):
+The validation study (`validation/voxel_study.py`, issue #43) measured each
+meshing against the original mesh at 10 to 100 voxels across (equivalent
+diameter): its errors, a convergence plot and the size from which each meshing
+is reliable are in [validation.md](validation.md#meshing-voxels). A grain
+smaller than that size gets a warning (`MIN_VOXELS_ACROSS_BY_MESHING`).
 
-| Meshing | Volume | Surface area | Wadell sphericity | C | Reliable from |
-| --- | --- | --- | --- | --- | --- |
-| mask (default) | 0.5 % / 0.0 % | +9 % / +9 % | −0.08 / −0.08 | 0.22 / 0.16 | 50 voxels |
-| mask, 20 Taubin passes | 0.3 % / 0.0 % | 2.7 % / 0.8 % | 0.02 / 0.005 | 0.03 / 0.05 | 30 voxels |
-| blur (σ = 0.7) | 1.3 % / 0.1 % | 3.9 % / 1.3 % | 0.02 / 0.01 | 0.04 / 0.06 | 30 voxels |
-| grey (ideal scan) | 0.6 % / 0.1 % | 2.9 % / 0.6 % | 0.02 / 0.004 | 0.015 / 0.009 | 20 voxels |
-
-"Reliable from" is the size from which the volume was within 2 % and S, I, L
-(PCA and minimum-volume boxes) within 5 % for every case; flat particles set
-it, as their short side is a fraction of the equivalent diameter. A grain
-smaller than that gets a warning (`MIN_VOXELS_ACROSS_BY_MESHING`). The form
-class was right in every case. The grey meshing here used an ideal scan (the
-fraction of each voxel inside the particle); in a real scan, blur and noise
-add their own error, and the Gaussian filter of the segmentation moves the
-surface of a convex grain inwards by about σ²/R voxels.
-
-**Which meshing to choose.** From the study above:
+**Which meshing to choose.** From the [validation study](validation.md#meshing-voxels):
 
 - **A scan segmented by pySHAPE** (Scan page, `pyshape-voxel --class`): use
   `meshing="grey"`. It is the most accurate option, and reliable from about 20

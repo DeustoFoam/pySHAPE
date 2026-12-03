@@ -13,6 +13,8 @@ below explain how to use it and how it is built.
 | [µCT scans and labelled images](scans.md) | Segmentation of a scan, grains, the Scan page and `pyshape-voxel`. |
 | [Input and result contract](results.md) | Units, the input conditions, what each output file contains. |
 | [Browser interface and HTTP API](http-api.md) | The local server, its pages and how to call it from other programs. |
+| [Troubleshooting](troubleshooting.md) | Installation problems, Python 3.15, `UnicodeEncodeError`, open meshes, memory of large scans. |
+| [Validation](validation.md) | Exact solutions, the comparison with SHAPE, and the accuracy of voxel meshing and mesh reduction. |
 
 ## Reference (generated from the code)
 
@@ -31,4 +33,5 @@ below explain how to use it and how it is built.
 | [Development](development.md) | Examples, tests, releases, and where a change goes. |
 | [Code audit](audit.md) | `tools/audit.py` and the baseline. |
 
-Validation against exact solutions and the original SHAPE: [`validation/`](../validation/README.md).
+The scripts that reproduce the validation are in [`validation/`](../validation/README.md); the
+results are summarised in [Validation](validation.md).
