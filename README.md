@@ -34,7 +34,8 @@ The Python package provides tools for 3D particle geometry and form analysis. It
 - STL loading with a built-in ASCII/binary parser (no extra package), trimesh
   as a recorded fallback, and other formats through trimesh
 - An installable, headless Python library with JSON-compatible analysis results
-- Batch analysis of a folder (`analyze_folder`, `pyshape-batch`)
+- Batch analysis of a folder (`analyze_folder`, `pyshape-batch`), on several
+  cores (`workers=N`, `--workers N`)
 - Grains of µCT scans and labelled 3D images (`voxel` extra): grey-level
   classes (several densities, classes to ignore), noise rule, watershed
   separation, meshing and analysis of every grain (`pyshape-voxel`, the Scan page
