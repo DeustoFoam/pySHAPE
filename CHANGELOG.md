@@ -8,7 +8,7 @@ https://doi.org/10.5281/zenodo.24004678).
 
 ### Added
 - Geometric ellipsoid fit, `axes="geometric_ellipsoid"` (Python, `--axes`, the
-  Single particle, Batch and Scan pages, the HTTP API) and `geometric_ellipsoid(nodes,
+  Single particle, Batch, Scan and Simplify pages, the HTTP API) and `geometric_ellipsoid(nodes,
   faces)`: S, I, L from the ellipsoid (centre, orientation, three positive semi-axes)
   that minimises the area-weighted mean square distance from the surface, measured
   along the line through its centre. Unlike the algebraic fit (`fitted_ellipsoid`, as
