@@ -84,6 +84,7 @@ nav:
       - "Tutorial: a µCT scan": tutorial-scan.md
       - Troubleshooting: troubleshooting.md
   - Guides:
+      - Choosing the settings: settings.md
       - Analysing particles: analysis.md
       - Input formats: formats.md
       - Open meshes: open-meshes.md

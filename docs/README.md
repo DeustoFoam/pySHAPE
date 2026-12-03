@@ -36,6 +36,7 @@ documentation per release (menu at the top).
 | --- | --- |
 | [Installation](installation.md) | Python, the virtual environment, the extras, the browser interface, the portable zip. |
 | [Analysing particles](analysis.md) | One file, a folder (batch), arrays, and the analysed surface. |
+| [Choosing the settings](settings.md) | Which units, `axes`, `cavities`, smoothing, mesh reduction and scan settings to use, case by case. |
 | [Input formats](formats.md) | STL, other mesh formats, tetrahedral meshes and point clouds. |
 | [Open meshes and `pyshape-repair`](open-meshes.md) | The diagnosis of gaps and holes, and the repair command. |
 | [Tutorial: a µCT scan, step by step](tutorial-scan.md) | The synthetic scan on the Scan page, from the slices to the form classes, one picture per step. |

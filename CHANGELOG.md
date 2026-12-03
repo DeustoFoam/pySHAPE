@@ -16,6 +16,11 @@ https://doi.org/10.5281/zenodo.24004678).
   in strict mode (`.github/workflows/docs.yml`). New pages: Installation (moved from the
   README, which keeps a short version), Citation, Changelog. Links from `docs/` to other
   files of the repository are GitHub URLs, checked by `tests/test_docs.py`.
+- Settings guide (`docs/settings.md`): which units, `axes`, `cavities`,
+  `convex_hull`, `classification`, `smoothing` and `decimate` to use, and for scans the
+  voxel size, meshing, minimum grain size, border grains and watershed `h`; a table by
+  case (scanner STL, batch, DEM clumps, hollow particles, µCT grains, coarse meshes,
+  comparison with SHAPE), with measured times of every `axes` method.
 
 ## 0.4.0 (2026-12-03)
 
