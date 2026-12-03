@@ -9,7 +9,8 @@ Pages:
 - ``docs/result-keys.md``: results, controls and references, from ``pyshape.descriptors``
   (compared byte by byte);
 - ``docs/python-api.md``: the public functions and classes (``pyshape.__all__``) with
-  their signatures and the first paragraph of their docstrings (signatures print
+  their signatures, the first paragraph of their docstrings and their NumPy-style
+  sections (Parameters, Attributes, Returns, Raises) as lists (signatures print
   differently between Python versions, so the test checks the names only);
 - ``docs/cli.md``: the ``--help`` of the four command-line tools (needs the ``web`` extra);
 - ``docs/http-endpoints.md``: every HTTP endpoint with its summary, from the FastAPI
@@ -27,6 +28,7 @@ from __future__ import annotations
 import difflib
 import inspect
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -82,9 +84,67 @@ def result_keys() -> str:
     return "\n".join(out) + "\n"
 
 
+def _markdown(text: str) -> str:
+    """RST inline markup of the docstrings as Markdown: roles and ``literals`` as code.
+
+    ``:func:`~pyshape.voxel.default_workers``` (with ``~``) shows the last name only.
+    """
+    def role(match: re.Match) -> str:
+        target = match.group(2)
+        return f"`{target.split('.')[-1]}`" if match.group(1) else f"`{target}`"
+
+    text = re.sub(r":[a-z]+:`(~?)([^`]+)`", role, text)
+    return text.replace("``", "`")
+
+
 def _first_paragraph(obj: object) -> str:
     doc = inspect.getdoc(obj) or ""
-    return " ".join(doc.split("\n\n")[0].split())
+    return _markdown(" ".join(doc.split("\n\n")[0].split()))
+
+
+SECTIONS = ("Parameters", "Attributes", "Returns", "Raises")
+
+
+def _sections(obj: object) -> list[str]:
+    """The NumPy-style sections of a docstring as Markdown lists.
+
+    Each entry ``name : type`` (or a bare type, in Returns and Raises) followed by
+    indented lines becomes ``- **name** (type): description``.
+    """
+    lines = (inspect.getdoc(obj) or "").splitlines()
+
+    def heading(k: int) -> bool:  # a title underlined with dashes (any section)
+        return k + 1 < len(lines) and bool(lines[k].strip()) \
+            and set(lines[k + 1].strip()) == {"-"}
+
+    out: list[str] = []
+    i = 0
+    while i < len(lines):
+        title = lines[i].strip()
+        if title in SECTIONS and heading(i):
+            entries: list[tuple[str, list[str]]] = []
+            i += 2
+            while i < len(lines) and not heading(i):
+                line = lines[i]
+                if line.strip() and not line.startswith(" "):
+                    entries.append((line.strip(), []))
+                elif line.strip() and entries:
+                    entries[-1][1].append(line.strip())
+                i += 1
+            items = []
+            for head, body in entries:
+                name, _, kind = head.partition(" : ")
+                if title in ("Returns", "Raises") and not kind:
+                    label = f"`{name}`" if title == "Raises" else f"({_markdown(name)})"
+                else:
+                    label = f"**`{name}`**" + (f" ({_markdown(kind)})" if kind else "")
+                text = _markdown(" ".join(body))
+                items.append(f"- {label}" + (f": {text}" if text else ""))
+            if items:
+                out += [f"**{title}**", "", *items, ""]
+            continue
+        i += 1
+    return out
 
 
 def python_api() -> str:
@@ -116,7 +176,8 @@ def python_api() -> str:
                 signature = ""
             kind = "class" if inspect.isclass(obj) else "function"
             out += [f"### `{name}`", "", f"```python\n{name}{signature}\n```", "",
-                    f"*{kind}.* " + (_first_paragraph(obj) or "(no description)"), ""]
+                    f"*{kind}.* " + (_first_paragraph(obj) or "(no description)"), "",
+                    *_sections(obj)]
     return "\n".join(out).rstrip() + "\n"
 
 

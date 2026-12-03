@@ -158,12 +158,22 @@ def prepare_mesh(
 class PreparedSolid:
     """Surface of the material and of its envelope, after :func:`prepare_mesh` step 5.
 
-    ``nodes``/``faces`` bound the material (cavity walls oriented inwards);
-    ``envelope_nodes``/``envelope_faces`` are the outer surface only (cavities
-    filled). ``cavity_faces`` flags the faces of ``faces`` that are cavity
-    walls. ``n_cavities`` counts the cavity shells (``None`` with
-    ``cavities="fill"``, where nested shells are filled). For an open mesh or a
-    single shell, material and envelope are the same surface.
+    For an open mesh or a single shell, material and envelope are the same
+    surface.
+
+    Attributes
+    ----------
+    nodes, faces : ndarray
+        Surface of the material (cavity walls oriented inwards).
+    envelope_nodes, envelope_faces : ndarray
+        The outer surface only (cavities filled).
+    cavity_faces : (M,) ndarray of bool
+        Flags the faces of ``faces`` that are cavity walls.
+    n_cavities : int or None
+        Number of cavity shells; None with ``cavities="fill"``, where nested
+        shells are filled.
+    cavities : str
+        The mode used: ``"fill"`` or ``"keep"``.
     """
 
     nodes: np.ndarray
@@ -184,10 +194,33 @@ def prepare_solid(nodes: ArrayLike, faces: ArrayLike, *, cavities: str = "fill")
     (outer surfaces and islands), odd depths are cavities. Shells of the same
     depth that may overlap are merged by a Boolean union (Manifold); properly
     nested levels are combined without Boolean operations, so a single solid
-    with separate cavities needs no extra package. A shell that crosses a shell
-    of different parity (e.g. a cavity breaking through the outer surface) is
-    rejected with a ``ValueError``. The result does not depend on how the shells
-    are wound in the input.
+    with separate cavities needs no extra package. The result does not depend
+    on how the shells are wound in the input.
+
+    Parameters
+    ----------
+    nodes : (N, 3) array_like of float
+        Vertex coordinates.
+    faces : (M, 3) array_like of int
+        Triangles as 0-based vertex indices.
+    cavities : {"fill", "keep"}, default "fill"
+        ``"fill"`` treats every closed shell as solid (as :func:`prepare_mesh`);
+        ``"keep"`` applies the even-odd rule described above.
+
+    Returns
+    -------
+    PreparedSolid
+        The surface of the material, of its envelope, and the cavity walls.
+
+    Raises
+    ------
+    ValueError
+        For an unknown ``cavities``, an invalid mesh, or (with ``"keep"``) a
+        shell that crosses a shell of different parity, e.g. a cavity breaking
+        through the outer surface.
+    ImportError
+        If overlapping shells must be merged and the ``mesh`` extra (manifold3d)
+        is not installed.
     """
     if cavities not in CAVITY_MODES:
         raise ValueError(f"Unknown cavities mode '{cavities}'. Choose one of: {', '.join(CAVITY_MODES)}")

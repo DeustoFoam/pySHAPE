@@ -133,7 +133,17 @@ def ssk(z: np.ndarray, sq_value: Optional[float] = None) -> float:
 def roughness_functions(z: np.ndarray, dx: float, dy: float) -> Tuple[float, float, float, float, float]:
     """Convenience wrapper mirroring MATLAB Roughness_functions.m.
 
-    Returns (sq, sa, sdq, sku, ssk).
+    Parameters
+    ----------
+    z : (M, N) array_like of float
+        Elevation grid.
+    dx, dy : float
+        Grid spacings along x (columns) and y (rows).
+
+    Returns
+    -------
+    sq, sa, sdq, sku, ssk : float
+        As :func:`sq`, :func:`sa`, :func:`sdq`, :func:`sku` and :func:`ssk`.
     """
     sq_val = sq(z)
     sa_val = sa(z)

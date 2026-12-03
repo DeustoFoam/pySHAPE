@@ -76,9 +76,19 @@ GRADIENT_TOLERANCE = 1e-7
 class Ellipsoid(NamedTuple):
     """Semi-axes ``a >= b >= c`` with unit ``directions`` (rows: S, I, L) and ``center``.
 
-    ``center`` is in the coordinates of the mesh: the barycentre for
-    :func:`inertia_ellipsoid`, the fitted centre for :func:`fitted_ellipsoid`
-    and :func:`geometric_ellipsoid`.
+    The full axes are the properties ``short`` (S = 2c), ``intermediate``
+    (I = 2b) and ``long`` (L = 2a); ``volume`` is 4/3 pi a b c.
+
+    Attributes
+    ----------
+    a, b, c : float
+        Semi-axes, a >= b >= c, in the units of the mesh.
+    directions : (3, 3) ndarray of float
+        Rows are unit vectors along the S, I and L axes (c, b, a).
+    center : (3,) ndarray of float
+        In the coordinates of the mesh: the barycentre for
+        :func:`inertia_ellipsoid`, the fitted centre for :func:`fitted_ellipsoid`
+        and :func:`geometric_ellipsoid`.
     """
 
     a: float
@@ -140,6 +150,25 @@ def inertia_ellipsoid(nodes: ArrayLike, faces: ArrayLike) -> Ellipsoid:
 
     Use :func:`pyshape.prepare_mesh` first for meshes whose shells may be
     reversed or overlapping.
+
+    Parameters
+    ----------
+    nodes : (N, 3) array_like of float
+        Vertex coordinates.
+    faces : (M, 3) array_like of int
+        Triangles as 0-based vertex indices.
+
+    Returns
+    -------
+    Ellipsoid
+        The uniform ellipsoid with the volume and principal moments of inertia of
+        the solid, centred on its barycentre.
+
+    Raises
+    ------
+    ValueError
+        If the enclosed volume is zero, negative or not finite, or the principal
+        moments violate the triangle inequality.
     """
     from .geometry import closed_surface_inertia_tensor
 
@@ -236,8 +265,29 @@ def fit_ellipsoid(points: ArrayLike, weights: ArrayLike | None = None) -> Ellips
 def fitted_ellipsoid(nodes: ArrayLike, faces: ArrayLike, *, weighting: str = "area") -> Ellipsoid:
     """Least-squares ellipsoid fitted to the surface vertices.
 
-    ``weighting="area"`` (default) weights each vertex by its share of the
-    surface area; ``weighting="none"`` uses unweighted vertices as SHAPE does.
+    The algebraic fit of SHAPE (constraint A + B + C = 3); see the module notes
+    for its limits on angular, elongated or flat particles.
+
+    Parameters
+    ----------
+    nodes : (N, 3) array_like of float
+        Vertex coordinates.
+    faces : (M, 3) array_like of int
+        Triangles as 0-based vertex indices.
+    weighting : {"area", "none"}, default "area"
+        ``"area"`` weights each vertex by its share of the surface area;
+        ``"none"`` uses unweighted vertices, as SHAPE does.
+
+    Returns
+    -------
+    Ellipsoid
+        The fitted ellipsoid, centred on the centre of the fitted quadric.
+
+    Raises
+    ------
+    ValueError
+        For an unknown ``weighting``, fewer than nine vertices, points that do
+        not determine a quadric, or a fitted quadric that is not an ellipsoid.
     """
     if weighting == "area":
         weights = vertex_areas(nodes, faces)
@@ -395,6 +445,26 @@ def geometric_ellipsoid(nodes: ArrayLike, faces: ArrayLike) -> Ellipsoid:
     The surface is sampled by :func:`surface_samples` and fitted by
     :func:`fit_ellipsoid_geometric`; the result is always an ellipsoid, and
     hardly depends on the meshing. Needs SciPy.
+
+    Parameters
+    ----------
+    nodes : (N, 3) array_like of float
+        Vertex coordinates.
+    faces : (M, 3) array_like of int
+        Triangles as 0-based vertex indices.
+
+    Returns
+    -------
+    Ellipsoid
+        The fitted ellipsoid, centred on its fitted centre.
+
+    Raises
+    ------
+    ValueError
+        For coplanar or too few sample points, or when the fit does not converge
+        to a bounded ellipsoid (e.g. a flat open surface).
+    ImportError
+        If SciPy is not installed (``pyshape[analysis]``).
     """
     samples, weights = surface_samples(nodes, faces)
     return fit_ellipsoid_geometric(samples, weights)

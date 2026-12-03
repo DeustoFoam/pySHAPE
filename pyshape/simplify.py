@@ -39,7 +39,30 @@ SELECTION_PASSES = 3
 
 @dataclass
 class Simplification:
-    """Outcome of :func:`simplify_mesh`: the mesh and how it was reduced."""
+    """Outcome of :func:`simplify_mesh`: the mesh and how it was reduced.
+
+    Attributes
+    ----------
+    nodes : (N, 3) ndarray of float
+        Vertices of the reduced mesh (unused vertices removed).
+    faces : (M, 3) ndarray of int
+        Its triangles; ``faces_after`` is ``len(faces)``.
+    faces_before : int
+        Number of faces of the input.
+    rounds : int
+        Rounds of collapses made.
+    max_collapse_error : float
+        Largest error of a collapse made, in mesh units (0 if nothing was
+        collapsed); see ``max_error`` of :func:`simplify_mesh`.
+    preserved : tuple of str
+        Properties of the original mesh that the reduced mesh keeps exactly.
+    correction_residual : float
+        Relative error of the preserved properties left after the correction
+        (about 1e-12 when exact).
+    correction_note : str
+        Why a requested correction was not applied ("" if it was, or none was
+        asked).
+    """
 
     nodes: np.ndarray
     faces: np.ndarray
@@ -137,24 +160,46 @@ def simplify_mesh(nodes: ArrayLike, faces: ArrayLike, target_faces: int, *,
     them, are kept. The reduction stops at the target (it may end a few faces
     below it, since each collapse removes two) or when no edge can be collapsed
     without changing the topology or turning a face over. Unused vertices are
-    removed. ``target_faces`` must be at least 4.
+    removed.
 
-    ``max_error`` (mesh units) refuses collapses whose error is larger: the
-    root mean square distance, weighted by area, from the collapse point to
-    the planes of the original faces around the edge. The reduction then stops
-    above the target when every remaining edge would exceed it.
+    Parameters
+    ----------
+    nodes : (N, 3) array_like of float
+        Vertex coordinates.
+    faces : (M, 3) array_like of int
+        Triangles as 0-based vertex indices.
+    target_faces : int
+        Number of faces to reduce to (at least 4).
+    preserve : iterable of str, default ()
+        Properties of the original mesh that the reduced mesh keeps exactly: any
+        of ``"volume"``, ``"centroid"`` and ``"inertia"`` (the inertia tensor
+        about the centroid, so the principal moments and axes). They are matched
+        after the reduction by :func:`match_properties`, which moves the vertices
+        slightly along the surface normals. A closed mesh is needed, and the
+        properties are those of the mesh as given: a mesh with several shells
+        (nested, overlapping, or wound inconsistently) should first be prepared
+        with :func:`pyshape.prepare_solid`, as ``analyze_mesh`` and the Simplify
+        page do, so that they are those of the analysed solid. If the correction
+        fails, the uncorrected mesh is returned and ``correction_note`` says why.
+    max_error : float, optional
+        Refuse collapses whose error is larger (mesh units): the root mean
+        square distance, weighted by area, from the collapse point to the planes
+        of the original faces around the edge. The reduction then stops above the
+        target when every remaining edge would exceed it. None: no limit.
+    max_rounds : int, default 10000
+        Most rounds of collapses (each round collapses many independent edges).
 
-    ``preserve`` names properties of the original mesh that the reduced mesh
-    keeps exactly: any of ``"volume"``, ``"centroid"`` and ``"inertia"`` (the
-    inertia tensor about the centroid, so the principal moments and axes).
-    They are matched after the reduction by :func:`match_properties`, which
-    moves the vertices slightly along the surface normals. A closed mesh is
-    needed, and the properties are those of the mesh as given: a mesh with
-    several shells (nested, overlapping, or wound inconsistently) should first
-    be prepared with :func:`pyshape.prepare_solid`, as ``analyze_mesh`` and the
-    Simplify page do, so that they are those of the analysed solid. If the
-    correction fails, the uncorrected mesh is returned and
-    ``correction_note`` says why.
+    Returns
+    -------
+    Simplification
+        The reduced mesh and how it was reduced.
+
+    Raises
+    ------
+    ValueError
+        For arrays that are not (N, 3) and (M, 3), ``target_faces`` below 4,
+        a negative or non-finite ``max_error``, or an unknown name in
+        ``preserve``.
     """
     points = np.array(nodes, dtype=float)
     tri = np.array(faces, dtype=np.intp)
@@ -389,6 +434,25 @@ def mesh_moments(nodes: ArrayLike, faces: ArrayLike) -> tuple[float, np.ndarray,
     tensor is trace(C) I - C. Exact for a closed, consistently oriented
     triangle mesh (sums over the tetrahedra between each face and a point);
     the volume and C are negative for a mesh oriented inwards.
+
+    Parameters
+    ----------
+    nodes : (N, 3) array_like of float
+        Vertex coordinates.
+    faces : (M, 3) array_like of int
+        Triangles as 0-based vertex indices.
+
+    Returns
+    -------
+    volume : float
+    centroid : (3,) ndarray of float
+    second_moment : (3, 3) ndarray of float
+        C about the centroid.
+
+    Raises
+    ------
+    ValueError
+        If the mesh encloses no volume.
     """
     points = np.asarray(nodes, dtype=float)
     tri = np.asarray(faces, dtype=np.intp)
@@ -426,11 +490,6 @@ def match_properties(nodes: ArrayLike, faces: ArrayLike, reference_nodes: ArrayL
     """Move the vertices of a closed mesh so that it has the volume, centroid
     and/or inertia of a reference mesh.
 
-    Returns the new vertices and the relative error left: the largest of the
-    volume error over the volume, the centroid shift over the particle size
-    (cube root of the volume) and the error of the second-moment tensor over
-    volume times size squared; 0 means exact (round-off: about 1e-12).
-
     Each vertex moves along its normal by w(x) = a + g.(x - c) + (x - c)^T B (x - c),
     a polynomial of degree 0, 1 and 2 in position for the volume, the centroid
     and the inertia tensor about the centroid (1, 3 and 6 coefficients, only
@@ -443,10 +502,38 @@ def match_properties(nodes: ArrayLike, faces: ArrayLike, reference_nodes: ArrayL
     a fixed ratio. The error is then reduced as far as possible (typically
     by two to three orders of magnitude) and the rest is returned.
 
-    ValueError if a mesh is not closed, if the correction would move a
-    vertex by more than :data:`MAX_CORRECTION` times the particle size, or
-    if a relative error above :data:`MAX_RESIDUAL` is left (the reduction
-    changed the shape too much to be corrected).
+    Parameters
+    ----------
+    nodes : (N, 3) array_like of float
+        Vertices of the closed mesh to correct.
+    faces : (M, 3) array_like of int
+        Its triangles.
+    reference_nodes, reference_faces : array_like
+        The closed mesh whose properties are matched.
+    preserve : iterable of str, default ("volume", "centroid", "inertia")
+        Any of ``"volume"``, ``"centroid"`` and ``"inertia"``.
+    tolerance : float, default 1e-10
+        Relative error at which the Newton iterations stop.
+    max_iterations : int, default 20
+        Most Newton iterations.
+
+    Returns
+    -------
+    nodes : (N, 3) ndarray of float
+        The moved vertices (the faces are unchanged).
+    residual : float
+        The relative error left: the largest of the volume error over the
+        volume, the centroid shift over the particle size (cube root of the
+        volume) and the error of the second-moment tensor over volume times size
+        squared; 0 means exact (round-off: about 1e-12).
+
+    Raises
+    ------
+    ValueError
+        If a mesh is not closed, if the correction would move a vertex by more
+        than :data:`MAX_CORRECTION` times the particle size, or if a relative
+        error above :data:`MAX_RESIDUAL` is left (the reduction changed the shape
+        too much to be corrected).
     """
     preserve = check_preserve(preserve)
     points = np.array(nodes, dtype=float)

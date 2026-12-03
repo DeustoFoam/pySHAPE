@@ -141,7 +141,25 @@ def apply_output_units(
 
 @dataclass
 class Metric:
-    """One descriptor; unavailable values carry an explicit error."""
+    """One descriptor; unavailable values carry an explicit error.
+
+    Attributes
+    ----------
+    key : str
+        Stable identifier, used in ``keys`` and in CSV files (see ``docs/result-keys.md``).
+    label : str
+        Human-readable name.
+    value : float or None
+        The result, or None when it is unavailable (see ``error``).
+    group : str
+        Group by what the descriptor depends on, e.g. ``"Size and mass properties"``.
+    default_selected : bool
+        Exported when no ``keys`` are given.
+    error : str or None
+        Why the value is unavailable, e.g. an open mesh.
+    unit : str
+        Unit of the value (empty for dimensionless results).
+    """
 
     key: str
     label: str
@@ -172,23 +190,50 @@ class Metric:
 class AnalysisResult:
     """Analysis metadata and descriptors, without UI or HTTP dependencies.
 
-    For a file, ``reader`` names the reader that loaded it (``"builtin-stl"``,
-    ``"trimesh"`` or ``"trimesh-fallback"``, see :func:`pyshape.load_geometry`),
-    ``reader_version`` the trimesh version when trimesh was used, and
-    ``warnings`` lists notes about the input, e.g. an STL file read by the
-    trimesh fallback. All three are empty for arrays. ``cavities`` records how
-    nested closed shells were treated (``"fill"`` or ``"keep"``), and
-    ``convex_hull`` whether the convex hull was analysed instead of the
-    particle, and ``smoothing`` the number of Taubin passes applied to the
-    mesh before the analysis (0: none). ``decimate`` is the target number of
-    faces of the mesh reduction before the analysis (0: none) and
-    ``decimated_from`` the number of faces before it (0 when the mesh was not
-    reduced); the ``n_faces`` result is the number analysed, and
-    ``decimation_kept`` the properties of the full mesh that the reduced one
-    keeps exactly (volume, centroid, inertia; empty if the correction failed).
-    ``source_details`` describes where in the source the particle
-    comes from, e.g. its label, voxel size and meshing for a grain of a
-    labelled image (:func:`pyshape.analyze_labels`); empty for mesh files.
+    Attributes
+    ----------
+    metrics : list of Metric
+        The 35 results, in a fixed order; see :attr:`values` for a key -> value map.
+    source_name : str or None
+        File name of the input, without folders (None for arrays).
+    input_units : str
+        Units of the input coordinates (``"as-is"``, ``"um"``, ``"mm"``, ``"cm"``,
+        ``"m"`` or ``"inch"``).
+    scale_factor : float
+        Metres per input unit (1 for ``"as-is"``).
+    axes_method : str
+        How S, I, L were measured (one of :data:`pyshape.AXES_METHODS`).
+    output_units : str
+        Length unit of the dimensional results, or ``"as-is"``.
+    output_scale : float
+        Factor applied to lengths after the conversion to metres.
+    reader, reader_version : str or None
+        For a file, the reader that loaded it (``"builtin-stl"``, ``"trimesh"``
+        or ``"trimesh-fallback"``, see :func:`pyshape.load_geometry`) and the
+        trimesh version when trimesh was used. None for arrays.
+    warnings : list of str
+        Notes about the input, e.g. an STL file read by the trimesh fallback, an
+        open mesh, or a reduced mesh.
+    cavities : str
+        How nested closed shells were treated: ``"fill"`` or ``"keep"``.
+    convex_hull : bool
+        Whether the convex hull was analysed instead of the particle.
+    source_details : dict
+        Where in the source the particle comes from, e.g. its label, voxel size
+        and meshing for a grain of a labelled image (:func:`pyshape.analyze_labels`);
+        empty for mesh files.
+    form_classification : str
+        Scheme of :attr:`form_class`: ``"angelidakis"`` or ``"zingg"``.
+    smoothing : int
+        Taubin passes applied to the mesh before the analysis (0: none).
+    decimate : int
+        Target number of faces of the mesh reduction before the analysis (0: none).
+    decimated_from : int
+        Number of faces before the reduction (0 when the mesh was not reduced);
+        the ``n_faces`` result is the number analysed.
+    decimation_kept : list of str
+        Properties of the full mesh that the reduced one keeps exactly (volume,
+        centroid, inertia; empty if the correction failed).
     """
 
     metrics: list[Metric]
@@ -387,6 +432,23 @@ def convex_hull_mesh(nodes: ArrayLike) -> tuple[np.ndarray, np.ndarray]:
     """Vertices and outward-oriented triangles of the convex hull of ``nodes`` (SciPy).
 
     Coplanar hull facets are triangulated; only hull vertices are kept.
+
+    Parameters
+    ----------
+    nodes : (N, 3) array_like of float
+        Points; only their convex hull matters.
+
+    Returns
+    -------
+    nodes : (K, 3) ndarray of float
+        The hull vertices.
+    faces : (F, 3) ndarray of int
+        Outward-oriented triangles of the hull.
+
+    Raises
+    ------
+    ValueError
+        If the points do not span three dimensions.
     """
     from scipy.spatial import ConvexHull, QhullError
 
@@ -422,36 +484,56 @@ def compute_metrics(
     SciPy makes only convexity unavailable with the default PCA axes. The 35
     metrics are grouped by what they depend on (:func:`result_groups`).
 
-    ``convex_hull=True`` analyses the convex hull of the particle instead of
-    the particle (as SHAPE's ``Convex_hull`` particle type): every result then
-    refers to the hull, whose convexity is 1. It needs SciPy.
+    Parameters
+    ----------
+    nodes : (N, 3) array_like of float
+        Vertex coordinates (the results are in their units).
+    faces : (M, 3) array_like of int
+        Triangles as 0-based vertex indices.
+    axes : str, default "pca"
+        How the short/intermediate/long dimensions S, I, L used by the
+        axis-based form indices are measured: ``"pca"`` (principal directions of
+        the vertices), ``"min_volume"``, ``"min_surface_area"`` or
+        ``"min_sum_edges"`` (oriented bounding box of minimum volume, surface area
+        or S + I + L, which require SciPy; see :mod:`pyshape.bounding`),
+        ``"aabb"`` (box aligned with the coordinate axes, which depends on the
+        orientation of the particle), ``"inertia_ellipsoid"`` (full axes of the
+        ellipsoid with the same volume and principal moments; needs a closed
+        surface), ``"fitted_ellipsoid"`` (area-weighted algebraic least-squares
+        ellipsoid through the surface vertices, as SHAPE) or
+        ``"geometric_ellipsoid"`` (least-squares ellipsoid on the distance to the
+        surface, always an ellipsoid; needs SciPy); see :mod:`pyshape.ellipsoid`.
+        Ellipsoid axes are not enclosing dimensions. If they cannot be computed,
+        S, I, L and the indices derived from them carry an error.
+    cavities : {"fill", "keep"}, default "fill"
+        How nested closed shells are treated (see :func:`pyshape.prepare_solid`):
+        ``"fill"`` treats every shell as solid; ``"keep"`` applies the even-odd
+        rule, so that a shell inside another is a cavity. With cavities kept, the
+        mass properties (volume, centroid, inertia) and ``surface_area`` refer to
+        the material (cavity walls included), while the form descriptors (Wadell
+        sphericity, convexity, surface orientation tensor, principal dimensions
+        and the indices from them) refer to the outer envelope, so that internal
+        voids do not change the particle's form. ``n_cavities``,
+        ``cavity_volume`` and ``porosity`` (cavity volume / envelope volume) are
+        reported only with ``"keep"``.
+    convex_hull : bool, default False
+        Analyse the convex hull of the particle instead of the particle (as
+        SHAPE's ``Convex_hull`` particle type): every result then refers to the
+        hull, whose convexity is 1. Needs SciPy.
 
-    ``axes`` selects how the short/intermediate/long dimensions S, I, L used by
-    the axis-based form indices are measured: ``"pca"`` (principal directions
-    of the vertices; default), ``"min_volume"``, ``"min_surface_area"`` or
-    ``"min_sum_edges"`` (oriented bounding box of minimum volume, surface area
-    or S + I + L, which require SciPy; see :mod:`pyshape.bounding`),
-    ``"aabb"`` (box aligned with the coordinate axes, which depends on the
-    orientation of the particle),
-    ``"inertia_ellipsoid"`` (full axes of the ellipsoid with the same volume
-    and principal moments; needs a closed surface), ``"fitted_ellipsoid"``
-    (area-weighted algebraic least-squares ellipsoid through the surface
-    vertices, as SHAPE) or ``"geometric_ellipsoid"`` (least-squares ellipsoid
-    on the distance to the surface, always an ellipsoid; needs SciPy); see
-    :mod:`pyshape.ellipsoid`. Ellipsoid axes are not enclosing dimensions. If
-    they cannot be computed, S, I, L and the indices derived from them carry
-    an error.
+    Returns
+    -------
+    list of Metric
+        The 35 results, in a fixed order; unavailable ones have ``value=None``
+        and an ``error``.
 
-    ``cavities`` sets how nested closed shells are treated (see
-    :func:`pyshape.prepare_solid`): ``"fill"`` (default) treats every shell as
-    solid; ``"keep"`` applies the even-odd rule, so that a shell inside another
-    is a cavity. With cavities kept, the mass properties (volume, centroid,
-    inertia) and ``surface_area`` refer to the material (cavity walls
-    included), while the form descriptors (Wadell sphericity, convexity,
-    surface orientation tensor, principal dimensions and the indices from
-    them) refer to the outer envelope, so that internal voids do not change
-    the particle's form. ``n_cavities``, ``cavity_volume`` and ``porosity``
-    (cavity volume / envelope volume) are reported only with ``"keep"``.
+    Raises
+    ------
+    ValueError
+        For an unknown ``axes`` or ``cavities``, or an invalid mesh.
+    ImportError
+        If ``convex_hull`` or the chosen ``axes`` needs SciPy and it is not
+        installed.
     """
     if axes not in AXES_METHODS:
         raise ValueError(f"Unknown axes method '{axes}'. Choose one of: {', '.join(AXES_METHODS)}")
@@ -639,31 +721,59 @@ def analyze_mesh(
 ) -> AnalysisResult:
     """Analyze arrays; explicit physical units convert lengths to metres.
 
-    ``axes`` selects the principal dimensions, ``cavities`` (``"fill"``,
-    default, or ``"keep"``) how nested shells are treated and
-    ``convex_hull=True`` analyses the convex hull instead of the particle; see
-    :func:`compute_metrics`.
-    ``output_units`` (``"m"`` by default, or ``"mm"``, ``"um"``, ``"cm"``,
-    ``"inch"``, ``"same"``) sets the length unit of the dimensional results;
-    it is ignored for ``units="as-is"``, whose results stay in input units.
-
-    ``smoothing`` > 0 applies that many passes of Taubin smoothing
-    (:func:`pyshape.taubin_smooth`) to the mesh before the analysis, e.g.
-    to remove the terracing of a mesh built from voxels; the arrays passed in
-    are not changed. 0 (default) analyses the mesh as given.
-
-    ``decimate`` > 0 reduces a mesh with more faces than that to about that
-    many faces (:func:`pyshape.simplify_mesh`, quadric edge collapse) before
-    the analysis and after any smoothing, to make dense meshes faster to
-    analyse. The reduced mesh is then corrected to the volume, centroid and
-    inertia of the full one (:func:`pyshape.simplify.match_properties`). The result
-    carries a warning, because the surface area and the descriptors that use
-    it depend on the face count. 0 (default) keeps every face.
-
     For an open or non-manifold mesh, ``warnings`` gets the diagnosis of
     :func:`pyshape.diagnose_mesh` (in the units of the input): whether the
     openings look like small gaps, which ``pyshape-repair`` can close, or like
     holes. The mesh itself is analysed as given.
+
+    Parameters
+    ----------
+    nodes : (N, 3) array_like of float
+        Vertex coordinates.
+    faces : (M, 3) array_like of int
+        Triangles as 0-based vertex indices.
+    units : str, default "as-is"
+        Units of the coordinates: ``"as-is"`` (results in the input units),
+        ``"um"``, ``"mm"``, ``"cm"``, ``"m"`` or ``"inch"`` (lengths converted to
+        metres, then to ``output_units``).
+    axes : str, default "pca"
+        How the principal dimensions S, I, L are measured (one of
+        :data:`pyshape.AXES_METHODS`); see :func:`compute_metrics`.
+    output_units : str, default "m"
+        Length unit of the dimensional results: ``"m"``, ``"mm"``, ``"um"``,
+        ``"cm"``, ``"inch"`` or ``"same"`` (as the input). Ignored for
+        ``units="as-is"``, whose results stay in input units.
+    cavities : {"fill", "keep"}, default "fill"
+        How nested closed shells are treated; see :func:`compute_metrics`.
+    convex_hull : bool, default False
+        Analyse the convex hull instead of the particle (needs SciPy).
+    classification : {"angelidakis", "zingg"}, default "angelidakis"
+        Scheme of the form class (:attr:`AnalysisResult.form_class`).
+    smoothing : int, default 0
+        Passes of Taubin smoothing (:func:`pyshape.taubin_smooth`, 0 to 1000)
+        applied before the analysis, e.g. to remove the terracing of a mesh built
+        from voxels. The arrays passed in are not changed; 0 analyses the mesh as
+        given.
+    decimate : int, default 0
+        If > 0 (at least 4), a mesh with more faces than that is reduced to about
+        that many faces (:func:`pyshape.simplify_mesh`, quadric edge collapse)
+        before the analysis and after any smoothing, then corrected to the volume,
+        centroid and inertia of the full mesh (:func:`pyshape.simplify.match_properties`).
+        The result carries a warning, because the surface area and the
+        descriptors that use it depend on the face count. 0 keeps every face.
+
+    Returns
+    -------
+    AnalysisResult
+        The 35 results and how they were obtained.
+
+    Raises
+    ------
+    ValueError
+        For an invalid mesh (shapes, indices out of range, non-finite
+        coordinates, no surface area) or an invalid setting.
+    ImportError
+        If a setting needs SciPy or the ``mesh`` extra and it is not installed.
     """
     from .form import check_classification
 
@@ -723,6 +833,31 @@ def analyze_file(
     the parser rejects a file, unless ``strict_stl=True``. The result records
     the reader, and a fallback adds a warning. Every mesh is then prepared in
     the same way (:func:`pyshape.prepare_mesh`).
+
+    Parameters
+    ----------
+    path : str or Path
+        The mesh file (STL, OBJ, PLY, OFF, GLB, 3MF, DAE, a tetrahedral mesh or a
+        point cloud; see :func:`pyshape.load_geometry`).
+    units, axes, output_units, cavities, convex_hull, classification, smoothing, decimate
+        As in :func:`analyze_mesh`.
+    strict_stl : bool, default False
+        Raise the built-in STL parser's error instead of trying trimesh.
+
+    Returns
+    -------
+    AnalysisResult
+        The results, with ``source_name``, ``reader``, ``reader_version`` and the
+        load warnings of the file.
+
+    Raises
+    ------
+    FileNotFoundError
+        If the file does not exist.
+    ValueError
+        For an unsupported extension, an invalid mesh or an invalid setting.
+    ImportError
+        If the format, or a setting, needs an extra that is not installed.
     """
     geometry = load_geometry(path, strict_stl=strict_stl)
     result = analyze_mesh(

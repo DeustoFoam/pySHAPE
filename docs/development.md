@@ -142,3 +142,14 @@ python tools/make_reference.py --check --exact
 [CONTRIBUTING.md](../CONTRIBUTING.md) sums up what a pull request needs; the pull-request
 template lists it as checkboxes: docs updated, reference pages regenerated, a changelog
 entry.
+## Figures of the descriptor guide
+
+The figures of the [descriptor guide](descriptors.md) are drawn from synthetic particles by
+`tools/make_figures.py`, which also prints every number the guide quotes. After a change to
+a descriptor, an axes method or the meshing of voxels, run it (it needs matplotlib, and the
+`analysis` and `voxel` extras) and update the numbers in the guide:
+
+```bash
+python -m pip install matplotlib
+python tools/make_figures.py
+```

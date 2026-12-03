@@ -55,13 +55,33 @@ _REPAIR_TOOLS = "MeshLab, PyMeshFix or Blender's 3D-Print toolbox"
 class MeshDiagnosis:
     """What :func:`diagnose_mesh` found; nothing is changed.
 
-    ``n_near_boundary_vertices`` counts the boundary vertices (on an edge used
-    by one triangle) that lie within ``tolerance`` of another boundary vertex
-    with which they share no edge: the vertices that :func:`repair_mesh` would
-    try to join. ``rel_tol`` is ``None`` when an absolute tolerance was given.
-    Degenerate faces repeat a vertex index; duplicate faces use the same three
-    vertices as an earlier face; zero-area faces have three distinct vertices
-    but no area (they are counted, not removed).
+    Attributes
+    ----------
+    n_vertices, n_faces : int
+        Size of the mesh.
+    n_boundary_edges : int
+        Edges used by one triangle only (openings).
+    n_nonmanifold_edges : int
+        Edges used by more than two triangles.
+    n_boundary_vertices : int
+        Vertices on a boundary edge.
+    n_near_boundary_vertices : int
+        Boundary vertices that lie within ``tolerance`` of another boundary
+        vertex with which they share no edge: the vertices that
+        :func:`repair_mesh` would try to join.
+    n_degenerate_faces : int
+        Faces that repeat a vertex index.
+    n_duplicate_faces : int
+        Faces that use the same three vertices as an earlier face.
+    n_zero_area_faces : int
+        Faces with three distinct vertices but no area (counted, not removed).
+    median_edge_length : float
+        In the units of the input.
+    tolerance : float
+        The distance used, in the units of the input.
+    rel_tol : float or None
+        The tolerance relative to the median edge length, or None when an
+        absolute tolerance was given.
     """
 
     n_vertices: int
@@ -285,12 +305,38 @@ def open_mesh_warning(nodes: ArrayLike, faces: ArrayLike) -> Optional[str]:
 class RepairReport:
     """What :func:`repair_mesh` changed, in the order the steps are applied.
 
-    Distances are in the units of the input coordinates. ``stitched_vertices``
-    counts the boundary vertices moved onto another boundary vertex, by at most
-    ``max_displacement`` (never more than ``tolerance``).
-    ``removed_collapsed_faces`` are triangles that lost their area because two
-    of their vertices were joined. ``refused`` gives the reason when stitching
-    was not applied (the other steps still are).
+    Distances are in the units of the input coordinates.
+
+    Attributes
+    ----------
+    tolerance, rel_tol, median_edge_length : float
+        The stitching distance, its value relative to the median edge length
+        (None when an absolute tolerance was given), and that length.
+    n_vertices_before, n_faces_before : int
+        Size of the input.
+    merged_coincident_vertices : int
+        Vertices merged because they had the same coordinates.
+    removed_degenerate_faces, removed_duplicate_faces : int
+        Faces removed because they repeated a vertex or an earlier face.
+    stitched_vertices : int
+        Boundary vertices moved onto another boundary vertex, by at most
+        ``max_displacement`` (never more than ``tolerance``).
+    max_displacement : float
+        Largest stitching move.
+    removed_collapsed_faces : int
+        Triangles that lost their area because two of their vertices were joined.
+    removed_unreferenced_vertices : int
+        Vertices used by no face, removed at the end.
+    n_vertices_after, n_faces_after : int
+        Size of the result.
+    boundary_edges_before, boundary_edges_after : int
+        Edges used by one triangle, before and after.
+    nonmanifold_edges_before, nonmanifold_edges_after : int
+        Edges used by more than two triangles, before and after.
+    surface_area_before, surface_area_after : float
+        Surface area, before and after.
+    refused : str or None
+        Why stitching was not applied (the other steps still are).
     """
 
     tolerance: float

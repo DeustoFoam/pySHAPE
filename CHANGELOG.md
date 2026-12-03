@@ -32,6 +32,11 @@ https://doi.org/10.5281/zenodo.24004678).
   material, grains found, results compared with the exact labels).
   `tools/capture_screenshots.py tutorial` makes the pictures by driving the page and
   prints those values.
+- Descriptor guide (`docs/descriptors.md`, #59): PCA and minimum-volume boxes, the
+  non-unique PCA box of a cube, the Zingg diagram with both classifications, the surface
+  orientation tensor (C, F, E), the meshing of voxels (mask, blur, grey) and the three
+  ellipsoids, in six figures drawn from synthetic particles by `tools/make_figures.py`
+  (needs matplotlib, not a dependency), which also prints every number quoted.
 - Geometric ellipsoid fit, `axes="geometric_ellipsoid"` (Python, `--axes`, the
   Single particle, Batch, Scan and Simplify pages, the HTTP API) and `geometric_ellipsoid(nodes,
   faces)`: S, I, L from the ellipsoid (centre, orientation, three positive semi-axes)
@@ -92,6 +97,11 @@ https://doi.org/10.5281/zenodo.24004678).
   settings file records it.
 
 ### Changed
+- NumPy-style docstrings (Parameters, Attributes, Returns, Raises) for the public
+  functions and classes (#59, item 7): units, array shapes, defaults, the extra each
+  option needs and the errors raised. `docs/python-api.md` now shows these sections
+  as lists under each signature, not only the first paragraph, and turns the RST
+  markup of the docstrings into Markdown code (`tools/make_reference.py`).
 - File and folder fields of the browser pages: the same buttons everywhere, **Choose
   folder**, **Choose files** or **Choose file**, with the selection next to them, instead
   of the browser's own buttons, whose text could not be changed (`static/file-picker.js`).
