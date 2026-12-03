@@ -600,6 +600,8 @@
       
         
       
+        
+      
     
     
     
@@ -744,6 +746,34 @@
     
   
     Open meshes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../simplify/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mesh reduction
   
 
     
@@ -2498,6 +2528,12 @@ https://doi.org/10.5281/zenodo.24004678).</p>
   voxel size, meshing, minimum grain size, border grains and watershed <code>h</code>; a table by
   case (scanner STL, batch, DEM clumps, hollow particles, µCT grains, coarse meshes,
   comparison with SHAPE), with measured times of every <code>axes</code> method.</li>
+<li>Guide to mesh reduction and the Simplify page (<code>docs/simplify.md</code>, #48): when a
+  reduction pays off (dense smooth meshes, not voxel meshes of convex grains), how the
+  quadric edge collapse and the exact correction of volume, centroid and inertia work,
+  what changes with the face count (the validation study, per number of faces), and how
+  to use it from Python (<code>simplify_mesh</code>, <code>decimate=N</code>), <code>pyshape-batch --decimate</code> and
+  the pages, with three pictures made by <code>tools/capture_screenshots.py guide</code>.</li>
 </ul>
 <h2 id="040-2026-12-03">0.4.0 (2026-12-03)<a class="headerlink" href="#040-2026-12-03" title="Permanent link">&para;</a></h2>
 <p>Mesh reduction with exact volume, centroid and inertia, a geometric ellipsoid fit,

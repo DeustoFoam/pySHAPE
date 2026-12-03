@@ -604,6 +604,8 @@
       
         
       
+        
+      
     
     
     
@@ -842,6 +844,34 @@
     
   
     Open meshes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../simplify/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mesh reduction
   
 
     
@@ -1543,7 +1573,7 @@ Both return an <code>AnalysisResult</code> containing 35 metric records, always 
 same keys (unavailable values are <code>None</code>, with the reason). No window or
 server is started. Both take <code>axes=</code> (how S, I, L are measured),
 <code>cavities=</code> (<code>"fill"</code> or <code>"keep"</code>, see <a href="../results/">results.md</a>) and
-<code>convex_hull=True</code> (analyse the convex hull instead of the particle), and <code>smoothing=N</code> (N passes of Taubin smoothing before the analysis, for terraced meshes built from voxels; see <a href="../scans/#from-ct-to-pyshape-scans-and-labelled-images">scans.md</a>), and <code>decimate=N</code> (reduce a mesh with more than N faces to about N by quadric edge collapse before the analysis, <code>simplify_mesh</code>, then correct it to the volume, centroid and inertia of the full mesh; faster for dense smooth meshes, e.g. laser scans, whose vertices all lie on the convex hull, but not for voxel meshes of convex grains; but the surface area and the descriptors that use it then depend on N, so the result carries a warning). <code>simplify_mesh(nodes, faces, N, preserve=..., max_error=...)</code> gives the reduced mesh itself, e.g. for DEM; the Simplify page of the browser interface does the same for files and compares the results. <code>load_geometry(path)</code> is also public when you need the
+<code>convex_hull=True</code> (analyse the convex hull instead of the particle), and <code>smoothing=N</code> (N passes of Taubin smoothing before the analysis, for terraced meshes built from voxels; see <a href="../scans/#from-ct-to-pyshape-scans-and-labelled-images">scans.md</a>), and <code>decimate=N</code> (reduce a mesh with more than N faces to about N by quadric edge collapse before the analysis, <code>simplify_mesh</code>, then correct it to the volume, centroid and inertia of the full mesh; faster for dense smooth meshes, e.g. laser scans, whose vertices all lie on the convex hull, but not for voxel meshes of convex grains; but the surface area and the descriptors that use it then depend on N, so the result carries a warning). <code>simplify_mesh(nodes, faces, N, preserve=..., max_error=...)</code> gives the reduced mesh itself, e.g. for DEM; the Simplify page of the browser interface does the same for files and compares the results (see <a href="../simplify/">Mesh reduction and the Simplify page</a>). <code>load_geometry(path)</code> is also public when you need the
 mesh arrays and source metadata.</p>
 <p><strong>Units.</strong> Each metric's <code>unit</code> is written for reading: <code>mm</code>, <code>mm²</code>, <code>mm³</code>,
 <code>mm⁵</code> (principal moments of inertia, per unit density), <code>µm</code>; empty for

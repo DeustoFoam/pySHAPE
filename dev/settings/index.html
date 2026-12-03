@@ -604,6 +604,8 @@
       
         
       
+        
+      
     
     
     
@@ -908,6 +910,34 @@
     
   
     Open meshes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../simplify/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mesh reduction
   
 
     
@@ -1913,7 +1943,7 @@ the smoothing is recorded in every result.</p>
 <p><code>decimate=N</code> reduces a mesh with more than N faces to about N by quadric edge collapse,
 then corrects it to the volume, centroid and inertia of the full mesh. It is an advanced
 option, off by default (0); the Simplify page and <code>simplify_mesh</code> give the reduced mesh
-itself and compare the results (a separate guide to mesh reduction explains them).</p>
+itself and compare the results; <a href="../simplify/">Mesh reduction</a> explains them.</p>
 <ul>
 <li>It pays off for dense, smooth meshes whose vertices all lie on the convex hull (e.g.
   laser scans), for which the minimal boxes are slow: reducing 600 068 faces to 10 000

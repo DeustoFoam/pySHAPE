@@ -604,6 +604,8 @@
       
         
       
+        
+      
     
     
     
@@ -751,6 +753,34 @@
     
   
     Open meshes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../simplify/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mesh reduction
   
 
     
@@ -1669,7 +1699,8 @@ filter of the segmentation moves the surface of a convex grain inwards by about
 <p>The figure is drawn from <code>validation/results/voxel_resolution.csv</code> by
 <code>python validation/plot_voxel_resolution.py</code> (needs matplotlib).</p>
 <h2 id="reducing-meshes">Reducing meshes<a class="headerlink" href="#reducing-meshes" title="Permanent link">&para;</a></h2>
-<p><code>validation/simplify_study.py</code> (issue #48) reduced five fine meshes (a sphere,
+<p>How to reduce meshes is explained in <a href="../simplify/">Mesh reduction and the Simplify page</a>.
+<code>validation/simplify_study.py</code> (issue #48) reduced five fine meshes (a sphere,
 a 3:2:1 ellipsoid and an ellipsoid with bumps, all with 81 920 faces, and two
 voxel meshes of 80 voxels across) with <code>simplify_mesh</code> to 50 000 down to 200
 faces, without and with the exact correction of volume, centroid and inertia:</p>
