@@ -1,0 +1,3360 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Size and shape of particles from 3D meshes, point clouds and µCT scans">
+      
+      
+      
+        <link rel="canonical" href="https://deustofoam.github.io/pySHAPE/0.4/changelog/">
+      
+      
+        <link rel="prev" href="../citation/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../images/pyshape-icon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Changelog - pySHAPE</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#changelog" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="pySHAPE" class="md-header__button md-logo" aria-label="pySHAPE" data-md-component="logo">
+      
+  <img src="../images/pyshape-icon.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            pySHAPE
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Changelog
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="indigo"  aria-label="Dark theme"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark theme" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="indigo"  aria-label="Light theme"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light theme" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/DeustoFoam/pySHAPE" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    DeustoFoam/pySHAPE
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../installation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Get started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../settings/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../result-keys/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../architecture/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Development
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../citation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  About
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="pySHAPE" class="md-nav__button md-logo" aria-label="pySHAPE" data-md-component="logo">
+      
+  <img src="../images/pyshape-icon.svg" alt="logo">
+
+    </a>
+    pySHAPE
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/DeustoFoam/pySHAPE" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    DeustoFoam/pySHAPE
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Get started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Get started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial-particles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial: particles in the browser
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial: a µCT scan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../settings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Choosing the settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../analysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Analysing particles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../formats/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Input formats
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../open-meshes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Open meshes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../simplify/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mesh reduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scans/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    µCT scans and labelled images
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../descriptors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Descriptor guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../http-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Browser interface and HTTP API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Input and result contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../result-keys/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Result keys
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../python-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Command-line tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../http-endpoints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP endpoints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    About
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../citation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Citation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#unreleased" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unreleased
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Unreleased">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#added" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#040-2026-12-03" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.4.0 (2026-12-03)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.4.0 (2026-12-03)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deprecated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deprecated
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#removed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Removed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#031-2026-12-02" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.3.1 (2026-12-02)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.3.1 (2026-12-02)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#030-2026-12-02" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.3.0 (2026-12-02)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.3.0 (2026-12-02)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#removed_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Removed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#new" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#development" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Development
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#022-2026-11-30" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.2.2 (2026-11-30)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.2.2 (2026-11-30)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#new_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#development_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Development
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#021-2026-11-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.2.1 (2026-11-27)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.2.1 (2026-11-27)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#new_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#development_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Development
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#020-2026-11-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.2.0 (2026-11-27)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.2.0 (2026-11-27)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#new_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#014-2026-11-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.1.4 (2026-11-27)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.1.4 (2026-11-27)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#new_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#development_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Development
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#013-2026-11-24" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.1.3 (2026-11-24)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.1.3 (2026-11-24)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#changed_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#012-2026-11-24" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.1.2 (2026-11-24)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.1.2 (2026-11-24)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#new_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#breaking-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Breaking changes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#documentation_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#011-2026-11-06" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.1.1 (2026-11-06)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#010" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.1.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#unreleased" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unreleased
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Unreleased">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#added" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#040-2026-12-03" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.4.0 (2026-12-03)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.4.0 (2026-12-03)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deprecated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deprecated
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#removed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Removed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#031-2026-12-02" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.3.1 (2026-12-02)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.3.1 (2026-12-02)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#030-2026-12-02" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.3.0 (2026-12-02)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.3.0 (2026-12-02)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#removed_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Removed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#new" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#development" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Development
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#022-2026-11-30" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.2.2 (2026-11-30)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.2.2 (2026-11-30)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#new_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#development_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Development
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#021-2026-11-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.2.1 (2026-11-27)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.2.1 (2026-11-27)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#new_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#development_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Development
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#020-2026-11-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.2.0 (2026-11-27)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.2.0 (2026-11-27)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#new_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#014-2026-11-27" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.1.4 (2026-11-27)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.1.4 (2026-11-27)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#new_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#development_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Development
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#013-2026-11-24" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.1.3 (2026-11-24)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.1.3 (2026-11-24)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#changed_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#012-2026-11-24" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.1.2 (2026-11-24)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.1.2 (2026-11-24)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#new_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        New
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#breaking-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Breaking changes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#documentation_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#011-2026-11-06" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.1.1 (2026-11-06)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#010" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.1.0
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/DeustoFoam/pySHAPE/edit/main/docs/changelog.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<!-- The site includes the repository's CHANGELOG.md below. -->
+<h1 id="changelog">Changelog<a class="headerlink" href="#changelog" title="Permanent link">&para;</a></h1>
+<p>All notable changes to pySHAPE. Versions follow the tags of the GitHub
+repository; each release is archived on Zenodo (all versions:
+https://doi.org/10.5281/zenodo.24004678).</p>
+<h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
+<h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Reading <code>.3mf</code> files failed with "No module named 'lxml'" because the <code>mesh</code> and <code>web</code>
+  extras did not install <code>lxml</code>, which trimesh needs for 3MF.</li>
+</ul>
+<h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Documentation site (#59): <code>docs/</code> is published at
+  <a href="https://deustofoam.github.io/pySHAPE/">https://deustofoam.github.io/pySHAPE/</a> with MkDocs Material, one version per release
+  (mike): <code>main</code> as "dev", each release tag as "X.Y" and "latest". Pull requests build it
+  in strict mode (<code>.github/workflows/docs.yml</code>). New pages: Installation (moved from the
+  README, which keeps a short version), Citation, Changelog. Links from <code>docs/</code> to other
+  files of the repository are GitHub URLs, checked by <code>tests/test_docs.py</code>.</li>
+<li>Settings guide (<code>docs/settings.md</code>): which units, <code>axes</code>, <code>cavities</code>,
+  <code>convex_hull</code>, <code>classification</code>, <code>smoothing</code> and <code>decimate</code> to use, and for scans the
+  voxel size, meshing, minimum grain size, border grains and watershed <code>h</code>; a table by
+  case (scanner STL, batch, DEM clumps, hollow particles, µCT grains, coarse meshes,
+  comparison with SHAPE), with measured times of every <code>axes</code> method.</li>
+<li>Guide to mesh reduction and the Simplify page (<code>docs/simplify.md</code>, #48): when a
+  reduction pays off (dense smooth meshes, not voxel meshes of convex grains), how the
+  quadric edge collapse and the exact correction of volume, centroid and inertia work,
+  what changes with the face count (the validation study, per number of faces), and how
+  to use it from Python (<code>simplify_mesh</code>, <code>decimate=N</code>), <code>pyshape-batch --decimate</code> and
+  the pages, with three pictures made by <code>tools/capture_screenshots.py guide</code>.</li>
+<li>Tutorial for the Single particle and Batch pages (<code>docs/tutorial-particles.md</code>): one
+  particle (settings, results table, preview, Zingg diagram, CSV file, and S, I, L of a
+  box by four methods) and the folder of synthetic particles (table with the warnings of
+  the open meshes, histograms with D10/D50/D90, Zingg diagram, zip of results), one
+  picture per step, made by <code>tools/capture_screenshots.py particles</code> (which prints every
+  value the tutorial quotes; pictures stored with 256 colours, about 400 KiB in all).</li>
+</ul>
+<h3 id="fixed_1">Fixed<a class="headerlink" href="#fixed_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Single particle page: the hint of the Zingg diagram still gave the orientation before
+  #47 ("I/L across, S/I up"); it now says S/I across, I/L up, as the diagram draws it.</li>
+</ul>
+<h2 id="040-2026-12-03">0.4.0 (2026-12-03)<a class="headerlink" href="#040-2026-12-03" title="Permanent link">&para;</a></h2>
+<p>Mesh reduction with exact volume, centroid and inertia, a geometric ellipsoid fit,
+batches on several processor cores, regrouped browser settings, and the documentation
+of #59 (descriptor guide, scan tutorial, troubleshooting, checked examples).</p>
+<h3 id="added_1">Added<a class="headerlink" href="#added_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The browser pages show the pySHAPE version next to the title; clicking the title opens
+  a menu with links to the pySHAPE and original SHAPE GitHub pages. The API documentation
+  link opens in a new tab so that a running analysis is never disturbed, and "extends
+  SHAPE to Python" is removed from the banner.</li>
+<li>Documentation checks (#59): <code>tests/test_doc_snippets.py</code> runs the Python examples of
+  the README and <code>docs/</code> (an example that needs e.g. a scan is marked
+  <code>&lt;!-- snippet: skip (reason) --&gt;</code>); <code>python tools/make_reference.py --check --exact</code>
+  compares every generated page byte by byte and prints the difference, run by a new
+  "docs" CI job on Python 3.12. A pull-request template (docs, reference pages,
+  changelog), a bug-report template and <code>CONTRIBUTING.md</code>. The README lists its former
+  sections with their old anchors, so links to them land on a pointer to the new page.</li>
+<li>Documentation (#59): <code>docs/troubleshooting.md</code> (installation with
+  <code>externally-managed-environment</code>, commands not on PATH, Python 3.15 without
+  <code>manifold3d</code>, <code>UnicodeEncodeError</code> on Windows, open meshes, memory of large scans)
+  and <code>docs/validation.md</code>, which summarises the validation (exact solutions, the
+  comparison with SHAPE, voxel meshing, mesh reduction) with a convergence plot of the
+  voxel study drawn by <code>validation/plot_voxel_resolution.py</code> (needs matplotlib). The
+  table of the voxel study moved from <code>docs/scans.md</code> to the validation page, so its
+  numbers are in one place.</li>
+<li>Scan tutorial (<code>docs/tutorial-scan.md</code>, #59): the synthetic scan of
+  <code>examples/assets/synthetic_scan/</code> on the Scan page, from loading the slices to the
+  charts, with one picture per step and the values the page shows (grey values of each
+  material, grains found, results compared with the exact labels).
+  <code>tools/capture_screenshots.py tutorial</code> makes the pictures by driving the page and
+  prints those values.</li>
+<li>Descriptor guide (<code>docs/descriptors.md</code>, #59): PCA and minimum-volume boxes, the
+  non-unique PCA box of a cube, the Zingg diagram with both classifications, the surface
+  orientation tensor (C, F, E), the meshing of voxels (mask, blur, grey) and the three
+  ellipsoids, in six figures drawn from synthetic particles by <code>tools/make_figures.py</code>
+  (needs matplotlib, not a dependency), which also prints every number quoted.</li>
+<li>Geometric ellipsoid fit, <code>axes="geometric_ellipsoid"</code> (Python, <code>--axes</code>, the
+  Single particle, Batch, Scan and Simplify pages, the HTTP API) and <code>geometric_ellipsoid(nodes,
+  faces)</code>: S, I, L from the ellipsoid (centre, orientation, three positive semi-axes)
+  that minimises the area-weighted mean square distance from the surface, measured
+  along the line through its centre. Unlike the algebraic fit (<code>fitted_ellipsoid</code>, as
+  SHAPE), it always gives an ellipsoid, works on meshes of fewer than nine vertices,
+  and hardly depends on the meshing: the surface is sampled evenly over every triangle,
+  so a 10 × 1 × 1 box of 8 vertices and its subdivisions all give a long semi-axis of
+  6.52, where the algebraic fit gives 25 to 14 depending on the subdivision, or a
+  hyperboloid (S, I, L unavailable) on elongated or flat particles such as cylinders.
+  Needs SciPy (<code>pyshape[analysis]</code>); typically 20–200 ms per particle.</li>
+<li>Mesh reduction before the analysis (#48, step 1): <code>simplify_mesh(nodes, faces,
+  target_faces)</code> reduces a triangle mesh by quadric edge collapse (Garland and Heckbert
+  1997) in NumPy only, collapsing many independent edges per round; it keeps closed
+  meshes closed and consistently oriented, keeps open-boundary and non-manifold edges,
+  refuses collapses that change the topology or turn a face over, and gives the same
+  mesh for the same input. <code>analyze_mesh(..., decimate=N)</code> and <code>analyze_file(...,
+  decimate=N)</code> reduce a mesh with more than N faces after any smoothing; the result
+  records <code>decimate</code> and <code>decimated_from</code>, the CSV a <code>decimation</code> row, and a warning
+  says that the area-based descriptors depend on the face count. Measured: 600 068 →
+  10 000 faces in about 8 s, 84 360 → 5 000 in about 1 s (one process).</li>
+<li>Exact properties after a reduction (#48, step 2): <code>simplify_mesh(...,
+  preserve=("volume", "centroid", "inertia"))</code> corrects the reduced mesh to the volume,
+  centroid and/or inertia tensor of the full mesh (to about 1e-12) by moving the
+  vertices along the normals by a polynomial of degree 0 to 2 in position, found by
+  Newton iterations on the exact moments (<code>match_properties</code>, <code>mesh_moments</code>). On an
+  ellipsoid, volume and inertia together are matched to about 1e-5; a correction that
+  would move the surface by more than 5 % of the particle size or leave more than 1e-4
+  is not applied, and <code>correction_note</code> says why. <code>max_error</code> refuses collapses whose
+  RMS distance to the original planes exceeds it. <code>decimate=N</code> in the analysis now keeps
+  the volume, centroid and inertia (recorded as <code>decimation_kept</code> and in the CSV
+  <code>decimation</code> row); the mesh is prepared (shells oriented, united or nested as
+  <code>cavities</code> says) before it is reduced, so that these are the properties of the
+  analysed solid also for meshes with several shells. <code>validation/simplify_study.py</code> measures the descriptors against
+  the face count: the volume within 1 % and S, I, L within 2 % down to 1000 faces
+  without the correction and 500 with it (<code>validation/results/simplify_faces.csv</code>,
+  <code>simplify_min_faces.json</code>).</li>
+<li>Simplify page of the browser interface (#48, step 3, <code>/simplify</code>) and
+  <code>POST /api/simplify</code>: reduce a folder of meshes (optionally with subfolders) or
+  several files (each prepared as for the analysis, so shells are oriented and
+  overlapping or nested shells united), keep volume, centroid and inertia,
+  limit the surface error, compare every result of the full and the reduced mesh, see
+  both meshes side by side, and download the reduced meshes (STL) with a summary, the
+  comparison and the settings in a zip.</li>
+<li>Reduction before the analysis as an advanced option: a field under <strong>More options</strong>
+  of the Single particle and Batch pages (<code>decimate</code> form field of <code>/api/analyze</code> and
+  <code>/api/export</code>; the preview shows the reduced surface; the Batch settings file records
+  it), <code>analyze_folder(decimate=N)</code> and <code>pyshape-batch --decimate N</code>. The other
+  settings stay on the Simplify page.</li>
+<li>Batches on several cores: <code>analyze_folder(workers=N)</code> analyses N files at the same
+  time in separate processes, with the same results, order and files as one process;
+  <code>pyshape-batch --workers N</code> (default: all the cores but one). The settings file
+  records the number of processes. Sixteen 84 k-face meshes with the minimum-volume
+  box: 42.9 s in one process, 11.7 s in four, 8.2 s in eight (16 logical cores).</li>
+<li>Smoothing field on the Single particle and Batch pages (#44 follow-up): the
+  <code>smoothing</code> form field of <code>/api/analyze</code> and <code>/api/export</code> applies Taubin passes
+  before the analysis; the preview shows the smoothed surface, and the Batch
+  settings file records it.</li>
+</ul>
+<h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
+<ul>
+<li>NumPy-style docstrings (Parameters, Attributes, Returns, Raises) for the public
+  functions and classes (#59, item 7): units, array shapes, defaults, the extra each
+  option needs and the errors raised. <code>docs/python-api.md</code> now shows these sections
+  as lists under each signature, not only the first paragraph, and turns the RST
+  markup of the docstrings into Markdown code (<code>tools/make_reference.py</code>).</li>
+<li>File and folder fields of the browser pages: the same buttons everywhere, <strong>Choose
+  folder</strong>, <strong>Choose files</strong> or <strong>Choose file</strong>, with the selection next to them, instead
+  of the browser's own buttons, whose text could not be changed (<code>static/file-picker.js</code>).</li>
+<li>Browser pages: the settings are grouped in the same order on every page: input,
+  surface, measurement, output. The Scan page gets a step 6 <strong>Meshing</strong> (meshing,
+  smoothing, border grains and the export of the meshes) and a step 8 <strong>Output</strong>;
+  memory and processes of the segmentation are under <strong>Performance</strong>, and the
+  Taubin smoothing and the convex-hull option under <strong>More options</strong>. "Smoothing σ" of the segmentation is
+  now "Grey-value filter σ"; "Pores inside a grain" uses the wording of the other
+  pages (nested shells, fill/keep). Element ids and the API are unchanged.</li>
+<li>The Scan page's <strong>Export the grain meshes (STL)</strong> uses the meshing chosen for the
+  analysis (mask, blurred mask or grey values) instead of always the mask:
+  <code>export_meshes</code> takes <code>meshing</code>, <code>blur_sigma</code>, <code>scan</code>, <code>grey_settings</code> and
+  <code>ignored</code> as <code>analyze_labels</code> does, and the <code>/meshes</code> endpoint takes <code>meshing</code> and
+  <code>blur_sigma</code>. Exported files remain unsmoothed.</li>
+</ul>
+<h3 id="deprecated">Deprecated<a class="headerlink" href="#deprecated" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Three internal helpers are no longer exported from <code>pyshape</code> (#70): <code>minimal_box</code>
+  (use <code>min_volume_box</code>, <code>min_surface_area_box</code>, <code>min_sum_edges_box</code> or
+  <code>oriented_box</code>), and <code>match_properties</code> and <code>mesh_moments</code> (the exact correction
+  inside <code>simplify_mesh</code>). They remain in <code>pyshape.bounding</code> and <code>pyshape.simplify</code>;
+  <code>pyshape.&lt;name&gt;</code> still works but emits a <code>DeprecationWarning</code> and will be removed
+  before 1.0. Results are unchanged.</li>
+</ul>
+<h3 id="removed">Removed<a class="headerlink" href="#removed" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The code audit (#78): <code>tools/audit.py</code>, its baseline <code>tools/baseline/</code>,
+  <code>tests/test_audit.py</code> and <code>docs/audit.md</code>. The unit tests already assert the results
+  against exact, SHAPE or reference values, and the generated reference pages, checked
+  in CI, show any change to a signature, default, export, command-line option or HTTP
+  route as a diff. New <code>tests/test_csv_layout.py</code> pins the rows of a file's CSV and the
+  header of the batch summary, which only the audit checked. <code>docs/development.md</code> now
+  holds the "deprecate before removing" rule. Development tooling only: the package
+  and its results are unchanged.</li>
+</ul>
+<h3 id="fixed_2">Fixed<a class="headerlink" href="#fixed_2" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Fitted ellipsoid (algebraic, <code>axes="fitted_ellipsoid"</code>): on a coarsely meshed
+  cylinder the fitted quadric was an ellipsoid only by rounding, with semi-axes of
+  about 1e7 times the particle, so S/I came out as 0 and the particle was drawn at
+  (0, 0) on the Zingg diagram. A fit with a semi-axis over 10 times the largest
+  distance from the centroid of the vertices to a vertex, or a centre beyond it, is now
+  reported as unavailable ("degenerate"); exaggerated but finite fits (up to about 8
+  times, for a 20 × 2 × 1 box) are unchanged.</li>
+<li><code>docs/cli.md</code> named the batch tool <code>batch.py</code> in its usage line (on Python 3.12);
+  the generated help now always shows the command names. Two examples in
+  <code>docs/formats.md</code> and <code>docs/open-meshes.md</code> lacked their import.</li>
+<li>Single particle page: when S, I, L are unavailable (e.g. the fitted ellipsoid needs at
+  least nine vertices, so it fails on a cuboid or tetrahedron of 8 or 4), the Zingg
+  diagram drew the particle at S/I = I/L = 0 and classed it as bladed, because the
+  null values were read as 0; it now says "No principal dimensions S, I, L." (the Batch
+  and Scan charts already left such particles out).</li>
+</ul>
+<h2 id="031-2026-12-02">0.3.1 (2026-12-02)<a class="headerlink" href="#031-2026-12-02" title="Permanent link">&para;</a></h2>
+<p>Meshing options for µCT grains and their validation study, Taubin smoothing,
+tetrahedral meshes and point clouds as inputs, and the documentation in <code>docs/</code>.</p>
+<h3 id="added_2">Added<a class="headerlink" href="#added_2" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Documentation in <code>docs/</code> (#55): the README is now short and the detail moved into
+  pages for each task, an architecture page with diagrams, a development guide
+  ("where a change goes"), screenshots of the browser interface
+  (<code>tools/capture_screenshots.py</code>), and four reference pages generated from the code
+  by <code>tools/make_reference.py</code> (result keys, Python API, command-line tools, HTTP
+  endpoints). <code>tests/test_docs.py</code> checks that the generated pages are current and that
+  every relative link resolves. Docstrings added to six form functions.</li>
+<li>Tetrahedral meshes and point clouds as inputs, as in the original SHAPE
+  (#49), with built-in readers and no new dependency: Gmsh <code>.msh</code> (ASCII 2
+  and 4.1), Abaqus <code>.inp</code>, TetGen <code>.ele</code>/<code>.node</code> and medit <code>.mesh</code> give the
+  boundary of their tetrahedra (<code>tetra_boundary</code>); <code>.xyz</code> and <code>.pts</code> point
+  clouds give the convex hull of their points (<code>point_cloud_surface</code>, needs
+  SciPy), with a warning that concavities are lost. Readers
+  <code>builtin-volume-mesh</code> and <code>builtin-point-cloud</code>; <code>pyshape-batch</code> and the
+  browser interface accept the new files (TetGen in the library and batch
+  only).</li>
+<li>Taubin smoothing of the mesh before the analysis (#44): <code>smoothing=</code> (number
+  of passes, 0 by default) in <code>analyze_mesh</code>, <code>analyze_file</code>, <code>analyze_folder</code>
+  and <code>analyze_labels</code>, <code>--smoothing</code> in <code>pyshape-batch</code> and <code>pyshape-voxel</code>,
+  and a field on the Scan page; <code>taubin_smooth</code> (NumPy only). Exported STL
+  files are not smoothed. Recorded as <code>AnalysisResult.smoothing</code>, a CSV row
+  and in the settings files.</li>
+<li>Meshing options for grains of 3D images (#44): <code>analyze_labels(...,
+  meshing="mask" | "blur" | "grey")</code>, <code>pyshape-voxel --meshing</code>, and a choice
+  on the Scan page. <code>blur</code> meshes the label mask blurred by a Gaussian
+  (<code>blur_sigma</code>, 0.7 voxels); <code>grey</code> meshes the scan's grey values at each
+  grain's surface level within one voxel of the label, following the label
+  boundary at contacts with other grains (<code>mesh_grey</code>; needs a scan segmented
+  by pySHAPE, or <code>scan=</code> and <code>grey_settings=</code>). The default stays <code>mask</code>.</li>
+<li>Validation study of voxel meshing (#43): <code>validation/voxel_study.py</code>, with
+  its results in <code>validation/results/voxel_resolution*.csv</code> and
+  <code>voxel_min_across.json</code>.</li>
+</ul>
+<h3 id="changed_1">Changed<a class="headerlink" href="#changed_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The warning for grains too small to be measured reliably now comes from the
+  validation study (#43): from 50 voxels across with the default mask meshing
+  (it was 10), 30 with <code>blur</code> and 20 with <code>grey</code>
+  (<code>MIN_VOXELS_ACROSS_BY_MESHING</code>). More grains of existing scans get the
+  warning; their results are unchanged.</li>
+<li>Zingg diagram (Batch and Scan pages, single particle) in the orientation of
+  Angelidakis et al. (2022, Fig. 6): S/I (c/b) across and I/L (b/a) up, so
+  flat particles are top left and elongated ones bottom right, as in the paper
+  that defines the default form classes. Point readouts, the chart's text
+  description and the help texts follow; the classes themselves are unchanged.</li>
+</ul>
+<h3 id="fixed_3">Fixed<a class="headerlink" href="#fixed_3" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Zingg diagram (Batch and Scan pages, single particle): the class names and
+  counts are drawn over the points, with a wider halo, so that points no longer
+  cover them (e.g. "Compact" in the top-right corner).</li>
+<li><code>examples/assets/synthetic_scan/README.md</code>: the light class starts at 17 501
+  (half-way between the pores and the light grains, as in examples 06 and 07),
+  not 20 000, which cut the outer voxel layer off the light grains.</li>
+</ul>
+<h2 id="030-2026-12-02">0.3.0 (2026-12-02)<a class="headerlink" href="#030-2026-12-02" title="Permanent link">&para;</a></h2>
+<p>Grains of µCT scans and labelled 3D images, from the scan to the descriptors; form
+classes and result charts; the desktop interface removed.</p>
+<h3 id="removed_1">Removed<a class="headerlink" href="#removed_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The desktop (Tkinter) interface (#12): <code>pyshape/gui.py</code>, its helpers
+  <code>pyshape/gui_core.py</code>, the <code>pyshape-gui</code> command, the <code>gui</code> extra
+  (Matplotlib was used only there) and <code>examples/gui_shape_viewer.py</code>. The
+  browser interface (<code>pyshape-web</code>) does everything it did, plus batch
+  analysis, the Scan page and the result charts, and also runs locally and
+  offline. pySHAPE is now used as a Python module (with the command-line tools)
+  or through the browser interface and its HTTP API. Version 0.2.2
+  (https://doi.org/10.5281/zenodo.24680471), the last one with the desktop
+  interface, stays available and citable. Only the desktop interface opened
+  text glTF (<code>.gltf</code>) files; the browser pages accept <code>.glb</code> only, because a
+  <code>.gltf</code> file usually refers to separate files. The Python module and
+  <code>pyshape-batch</code> still read <code>.gltf</code>. The help texts of its two controls of
+  its own (Load, Avoid overwrite) are gone; the note that the mesh is never
+  repaired is now in the help of the file control.</li>
+</ul>
+<h3 id="new">New<a class="headerlink" href="#new" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Grains of µCT scans and labelled 3D images (#1), with the new optional extra
+  <code>voxel</code> (scikit-image, tifffile):</li>
+<li><code>pyshape.load_labels</code>, <code>VolumeSource</code> (folder of TIFF slices, multi-page
+    TIFF or <code>.npy</code>, read lazily: sections, samples, regions) and
+    <code>analyze_labels</code>: each label is meshed by marching cubes of its voxels
+    (<code>mesh_label</code>), scaled by the voxel size (XY and Z) and analysed; per-grain
+    <code>GrainResult</code> with voxel count, size in voxels and flags.</li>
+<li><code>pyshape.segment_volume</code> / <code>GreyClass</code> / <code>Segmentation</code>: grey-level
+    classes (particle or ignore; several densities), Gaussian smoothing, a
+    connectivity rule against noise, watershed separation of touching grains,
+    class per grain from its interior median and per-grain surface level.</li>
+<li><code>pyshape-voxel</code>: one CSV per grain, summary, optional STL per grain with a
+    JSON report and the labelled image.</li>
+<li>Scan (µCT) page of the browser interface: slices uploaded one by one into a
+    temporary job on the local server; Z/Y/X sections, grey value under the
+    pointer, histogram, classes, region, segmentation preview with grain
+    outlines, analysis and downloads (HTTP API under <code>/api/scan</code>).
+    Optionally keeps each grain's mesh as STL; results are written to a working
+    folder (default: <code>pySHAPE</code> inside the scan folder; Edge and Chrome) or
+    downloaded as a zip. The grain meshes can also be exported right after the
+    segmentation, before any analysis (<code>export_meshes</code>, <code>POST /api/scan/jobs/{id}/meshes</code>);
+    <code>pyshape_settings.txt</code> goes with them and with the results: scan, region,
+    voxel size, classes, segmentation and meshing settings, counts.</li>
+<li>Result charts on the Batch and Scan pages: next to the results table, a
+  <strong>Histograms</strong> tab (distribution of any result, equivalent diameter by
+  default, with n, mean, SD, median, minimum and maximum; stacked by grain class
+  on the Scan page) and a <strong>Zingg</strong> tab (I/L against S/I with the four form
+  classes and their counts). Plain canvas in the new <code>charts.js</code>, no libraries.</li>
+<li>Scan page: the histogram of grey values covers the whole range of the
+  sample, in bins of whole grey values for integer scans (one per value for
+  8-bit scans); values that are not numbers are skipped. 8- and 16-bit,
+  signed 16-bit and float scans are supported; an 8-bit scan that is smooth or
+  little noisy, or a signed one, is no longer taken for a labelled image (Scan
+  page, <code>load_labels</code>, <code>pyshape-voxel</code>): the check also counts the regions of
+  equal value (one per grain in a labelled image, many specks per grey value in
+  a scan) and rejects negative values.</li>
+<li>Whole scans within a memory budget: a region that does not fit is segmented
+  in blocks (<code>segment_source</code>, <code>plan_blocks</code>; <code>memory</code>/<code>--memory</code>/<em>Memory
+  limit</em>), with a margin sized from the grains, each grain written by the block
+  holding its centroid, blocks redone with a wider margin when a grain reaches
+  the margin, and the background level of <code>refine_levels</code> from a pass over the
+  whole region. Labels and the ignored mask can be memory maps on disk; the
+  Scan page and <code>pyshape-voxel</code> keep them there. Labelled images are copied to
+  disk a few slices at a time. The Scan page shows the progress per block with
+  the time left and has a Stop button (<code>POST /api/scan/jobs/{id}/stop</code>); the
+  free disk space is checked before segmenting.</li>
+<li>CSV outputs: <code>pyshape-batch</code>, <code>pyshape-voxel</code>, the Batch page and the Scan page
+  write the summary only by default; <code>--csv particles|both</code> (and the <em>CSV files</em>
+  choice on the pages) add one CSV per particle (<code>--summary</code> means <code>both</code>).
+  Every batch and scan run writes <code>pyshape_settings.txt</code> (units, method of the
+  principal dimensions, cavities, convex hull, results selected, pySHAPE
+  version, date; and the scan, segmentation and blocks for <code>pyshape-voxel</code>).
+  The per-particle CSV also records <code>input_units</code>, <code>output_units</code>,
+  <code>axes_method</code>, <code>cavities</code> and <code>pyshape_version</code>, and the principal dimensions
+  <code>axis_S</code>, <code>axis_I</code>, <code>axis_L</code> are now default results (summary columns
+  included). <code>pyshape-voxel</code> passes <code>--min-voxels</code> to the segmentation too, as
+  the Scan page does.</li>
+<li>Form classes on the Zingg diagram (#38): each particle is flat, compact,
+  bladed or elongated after Angelidakis et al. (2022; flatness or elongation
+  above 0.2) by default, or Zingg (1935; S/I and I/L below 2/3) with
+  <code>classification="zingg"</code> (<code>--classification</code> for <code>pyshape-batch</code> and
+  <code>pyshape-voxel</code>, <em>Form classes</em> on the three pages, <code>classification</code> in the
+  HTTP API). New <code>pyshape.form.form_class</code> and <code>FORM_CLASSIFICATIONS</code>,
+  <code>AnalysisResult.form_class</code>. The per-particle CSV gains <code>form_classification</code>
+  and <code>form_class</code> rows, the summary a <code>form_class [&lt;scheme&gt;]</code> column, and the
+  scheme is recorded in <code>pyshape_settings.txt</code>. An unknown scheme is refused
+  before any file is analysed.</li>
+<li>Charts (#38): the <strong>Zingg</strong> tab tints the regions of the chosen scheme, with a
+  choice between the two schemes; the <strong>Histograms</strong> tab adds the cumulative
+  curve of the selected result with D10, D50 and D90, by number or by volume,
+  also in its table (in place of the median); each chart has a PNG button. The
+  Single particle page has a <strong>Zingg</strong> panel with the particle on the diagram and
+  its class in both schemes. Help texts name the classes Flat, Compact, Bladed
+  and Elongated.</li>
+<li><code>load_scan</code>, <code>segment_source</code> and <code>SegmentationCancelled</code> are exported from
+  <code>pyshape</code> (#1), next to <code>segment_volume</code>; examples 06 and 07 use them from there.</li>
+<li>A grain cut by the edge of its block's margin is segmented again in a box of
+  its own instead of the whole block being redone with a wider margin; the
+  settings record <code>grains_repaired</code> and <code>widest_repair_margin</code> (in place of
+  <code>blocks_redone</code> and <code>widest_margin</code>). The whole sand scan (42 GB, 4 processes)
+  took 306 s instead of 406 s, where one block had been redone.</li>
+<li>Segmentation in parallel processes: blocks are segmented at once
+  (<code>segment_source(..., workers=N)</code>, <code>segment_volume</code>, <code>pyshape-voxel
+  --segment-workers N</code>, <em>Processes</em> on the Scan page; default 1). The split into
+  blocks stays automatic: each process holds its own block, so the memory budget
+  is shared and the blocks are smaller. The labels are the same as in one
+  process with the same blocks. The plan (processes, blocks, extra work in the
+  margins; <code>on_plan</code>) is printed by <code>pyshape-voxel</code>, shown with the progress of
+  the Scan page and recorded in the settings (<code>parallel</code>), with a warning when
+  the blocks are mostly margin. The README and the help of the Scan page say how
+  to choose the processes and the memory. <code>pyshape-voxel --workers</code> still sets
+  the processes of the grain analysis only.</li>
+<li>Scan page: when scikit-image, tifffile or SciPy is missing, the error names
+  each missing package, the server's Python and the command that installs them.</li>
+<li>Grains analysed in parallel processes: <code>analyze_labels(..., workers=)</code>,
+  <code>pyshape-voxel --workers</code> (default: all cores but one), and the Scan page;
+  identical results, and the analysis falls back to one process if the workers
+  cannot start.</li>
+<li>The Scan page's temporary files go to <code>.pyshape-temp</code> in the current folder,
+  or to <code>pyshape-web --work-dir</code> (<code>PYSHAPE_WORK_DIR</code>), instead of the system's
+  temporary folder.</li>
+<li>Distance map of the watershed (<code>segment.distance_map</code>) with the values of
+  SciPy's and about a third of its temporary memory, and the watershed of
+  scikit-image run on padded arrays built once (identical labels; the public
+  function is used if its internals differ): the segmentation peak drops from
+  about 56 to 28 bytes per voxel with the watershed (22 without), so blocks can
+  be about twice as large for the same memory.</li>
+<li><code>examples/assets/synthetic_scan/</code>: a synthetic 16-bit scan of known grains
+  with its exact labels (<code>examples/make_synthetic_scan.py</code>).</li>
+<li><code>AnalysisResult.source_details</code>: where a particle comes from (for grains:
+  label, class, voxel size, meshing, voxel count, <code>voxels_across</code>, border and
+  ignored-voxel flags), as CSV rows after <code>source_file</code> and as summary columns.</li>
+<li>Examples (#39): eight short, commented scripts in <code>examples/</code>, to read in
+  order (<code>examples/README.md</code>): one particle, units and the principal-dimension
+  methods, a folder and its summary, cavities and the convex hull, a labelled
+  image, segmenting a scan, a whole scan in blocks, and the results in code
+  (D10/D50/D90). They run on the committed data, and <code>tests/test_examples.py</code>
+  runs them all.</li>
+<li>The same results layout on the three pages of the browser interface: a
+  Results section with the download button in its heading, then tabs (Table and
+  Zingg on the Single particle page, which showed them one after the other;
+  Table, Histograms and Zingg on the Batch and Scan pages). The main buttons
+  read "Analyse the particle", "Analyse all particles", "Analyse all grains".</li>
+<li><code>Metric.unit_ascii</code> (#42): the unit in ASCII (<code>mm^3</code>, <code>mm^5</code>, <code>um</code>), as in
+  the CSV files, for printing on any console. <code>Metric.unit</code> stays Unicode
+  (<code>mm³</code>, <code>mm⁵</code>, <code>µm</code>); the CSV files keep ASCII units. README: printing
+  <code>metric.unit</code> on Windows with the output redirected (cp1252, no <code>⁵</code>) needs
+  UTF-8 mode (<code>python -X utf8</code>, <code>PYTHONUTF8=1</code>).</li>
+<li>Starting <code>pyshape-web</code> (#12): the interface opens in the browser once the
+  server is ready (<code>--no-browser</code> to turn it off; not on Linux without a
+  graphical session). Without <code>--port</code>, port 8000 is used, or the first free
+  port after it; a port given with <code>--port</code> that is in use stops the start with
+  a message. The start-up message gives the address, how to stop the server and
+  the command that starts it again (<code>python -m pyshape.web</code> when <code>pyshape-web</code>
+  is not on PATH).
+  When a package of the <code>web</code> extra (fastapi, uvicorn, python-multipart) is
+  missing, <code>pyshape-web</code> names it and the command that installs it into the
+  Python that ran it, instead of a traceback.</li>
+<li>Portable Windows zip (#12): the official embeddable Python for Windows with
+  pySHAPE and its <code>web</code>, <code>analysis</code>, <code>mesh</code> and <code>voxel</code> extras, and a
+  <code>start.bat</code> that starts the browser interface; no installation, pip or
+  internet needed. Built (<code>tools/portable/build.py</code>), smoke-tested (start,
+  pages, one analysis, the Scan page's packages) and attached to each published
+  release by <code>.github/workflows/portable.yml</code>.</li>
+</ul>
+<h3 id="development">Development<a class="headerlink" href="#development" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>zip.js</code> shared by the Batch and Scan pages; the tab bar of the results
+  (<code>resultCharts.tabs</code> in <code>charts.js</code>) shared by all three pages.</li>
+<li>The noise rule (<code>min_region</code>) calls scikit-image with <code>max_size</code> from version
+  0.26 on (<code>min_size</code>/<code>area_threshold</code> before). With scikit-image 0.26, even the
+  old arguments removed specks and filled holes of exactly <code>min_region</code> voxels;
+  they are kept again, as with earlier versions, and there are no deprecation
+  warnings. On the dry sand scan this keeps 221 specks of exactly 50 voxels in
+  the container wall that 0.26 had dropped.</li>
+</ul>
+<h2 id="022-2026-11-30">0.2.2 (2026-11-30)<a class="headerlink" href="#022-2026-11-30" title="Permanent link">&para;</a></h2>
+<p>Features of the original SHAPE that were missing (checked against
+github.com/vsangelidakis/SHAPE).</p>
+<h3 id="new_1">New<a class="headerlink" href="#new_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Principal dimensions from three more boxes: <code>axes="min_surface_area"</code> and
+  <code>axes="min_sum_edges"</code> (oriented boxes of minimum surface area or minimum
+  S + I + L, SHAPE's <code>minSurfaceArea</code> and <code>minSumEdges</code>; require SciPy) and
+  <code>axes="aabb"</code> (box aligned with the coordinate axes, SHAPE's AABB; depends
+  on the orientation of the particle). In the library, <code>pyshape-batch --axes</code>,
+  the HTTP API and both interfaces. New <code>pyshape.minimal_box</code>,
+  <code>min_surface_area_box</code>, <code>min_sum_edges_box</code>, <code>aabb_box</code>;
+  <code>OrientedBox.surface_area</code> and <code>.sum_edges</code>.</li>
+<li><code>bounding_sphere_diameter</code>: diameter of the minimal bounding sphere
+  (SHAPE's <code>Minimal_bounding_sphere</code>), exact, with Welzl's algorithm, in the
+  group "Size and mass properties" (not exported by default). Available for
+  open meshes too. New <code>pyshape.min_bounding_sphere</code> / <code>Sphere</code>. Results now
+  have 35 metrics.</li>
+<li>Convex hull analysed as a particle (SHAPE's <code>Convex_hull</code> particle type):
+  <code>convex_hull=True</code> in <code>analyze_mesh</code>, <code>analyze_file</code>, <code>analyze_folder</code>,
+  <code>pyshape-batch --convex-hull</code>, the HTTP API (field <code>convex_hull</code>) and a
+  check box in both interfaces, whose previews then show the hull. Requires
+  SciPy. The result records it (<code>convex_hull</code>), and CSV files gain the row
+  <code>analysed,convex_hull</code>. New <code>pyshape.convex_hull_mesh</code>.</li>
+</ul>
+<h3 id="fixed_4">Fixed<a class="headerlink" href="#fixed_4" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Desktop preview: the coordinates are in the length unit of the results
+  (named in the title) instead of metres; they follow the output units.</li>
+</ul>
+<h3 id="development_1">Development<a class="headerlink" href="#development_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>tools/audit.py</code>: reference cases for the new box methods and the convex
+  hull.</li>
+</ul>
+<h2 id="021-2026-11-27">0.2.1 (2026-11-27)<a class="headerlink" href="#021-2026-11-27" title="Permanent link">&para;</a></h2>
+<h3 id="new_2">New<a class="headerlink" href="#new_2" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Mesh diagnosis and repair (#3). The analysis is unchanged and never repairs
+  a mesh. For an open or non-manifold mesh, the result <code>warnings</code> (and so the
+  CSV files, the batch summary and both interfaces) say whether the openings
+  look like small gaps left by export or rounding (boundary vertices within a
+  tolerance of another boundary vertex) or like holes. New
+  <code>pyshape.diagnose_mesh</code> / <code>MeshDiagnosis</code>.</li>
+<li><code>pyshape-repair</code> command and <code>pyshape.repair_mesh</code> / <code>RepairReport</code>: merge
+  coincident vertices, remove degenerate and duplicate triangles, and stitch
+  boundary vertices within a tolerance (default 1e-3 x the median edge
+  length; only boundary vertices move, by at most the tolerance; no chaining;
+  refused if it would create non-manifold edges). Holes are not filled. The
+  repaired mesh is written to a new file with a JSON report (every step, the
+  largest displacement, area before and after, pySHAPE version, SHA-256 of
+  the input).</li>
+<li><code>pyshape.write_stl</code>: binary STL when lossless, otherwise ASCII with 17
+  significant digits.</li>
+<li><code>examples/assets/synthetic/sphere_with_gaps.stl</code>: a sphere whose
+  hemispheres do not share their seam vertices (gaps of 1e-6).</li>
+</ul>
+<h3 id="changed_2">Changed<a class="headerlink" href="#changed_2" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Convexity: the convex hull is built from coordinates relative to the vertex
+  mean, so its precision no longer depends on how far the particle is from
+  the coordinate origin (#32; about 2e-12 relative at 1e6 particle sizes
+  before, round-off now). Values near the origin are unchanged.</li>
+</ul>
+<h3 id="documentation">Documentation<a class="headerlink" href="#documentation" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Where the boxes and ellipsoids of the principal dimensions are centred
+  (#32): box centre, barycentre (inertia-equivalent ellipsoid) or fitted
+  centre (fitted ellipsoid); never the coordinate origin. Docstrings, help
+  texts and README. New tests check that every result is invariant under
+  translation and that the centres move with the particle.</li>
+</ul>
+<h3 id="development_2">Development<a class="headerlink" href="#development_2" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>tools/audit.py</code>: reference cases for the open synthetic files
+  (<code>open_ellipsoid</code>, <code>sphere_with_gaps</code>), including their warnings.</li>
+</ul>
+<h2 id="020-2026-11-27">0.2.0 (2026-11-27)<a class="headerlink" href="#020-2026-11-27" title="Permanent link">&para;</a></h2>
+<h3 id="new_3">New<a class="headerlink" href="#new_3" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Internal cavities (#2): <code>cavities="keep"</code> (library, <code>pyshape-batch
+  --cavities</code>, HTTP API and both interfaces) treats nested closed shells by the
+  even-odd rule, so a shell inside another is a cavity. Mass properties and
+  <code>surface_area</code> refer to the material, form descriptors to the outer envelope.
+  New results <code>surface_area_outer</code>, <code>n_cavities</code>, <code>cavity_volume</code> and
+  <code>porosity</code> (the last three unavailable with the default <code>cavities="fill"</code>,
+  which keeps the previous behaviour). New <code>pyshape.prepare_solid</code> /
+  <code>PreparedSolid</code>; <code>prepare_mesh(..., cavities=...)</code>. Cavity walls are orange
+  in the previews.</li>
+<li><code>examples/assets/synthetic/</code>: a fixed collection of synthetic test
+  particles (generated by <code>examples/make_synthetic_assets.py</code>), used by the
+  tests and the audit.</li>
+<li>Preview (desktop and browser): each triangle is coloured by the side facing
+  the viewer, light blue for the outer side and darker blue for the inner
+  side (orange is kept for nested shells), so that
+  the inside of the surface showing through openings or depth-sorting gaps is
+  not mistaken for the outside. An opacity control (5 to 100 %, default 20 %)
+  makes the surface transparent, so that cavity walls and the inner side show
+  through. The X, Y, Z axes are veiled by the translucent surface where they
+  are inside or behind the particle (browser: depth-sorted together with the
+  triangles; desktop: drawn beneath the mesh). Display only; results are
+  unchanged.</li>
+<li>Help texts (<code>pyshape.descriptors</code>, <code>/api/descriptors</code>) say what each result
+  refers to when cavities are kept (material or outer surface), and cover the
+  new results, the "Nested shells" control, the four principal-dimension
+  methods, the preview colours and opacity, and the new result groups.</li>
+</ul>
+<h3 id="changed_3">Changed<a class="headerlink" href="#changed_3" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Browser preview: dragging is grab-and-turn (the surface under the pointer
+  follows it).</li>
+<li><code>tools/audit.py</code>: new reference cases for the synthetic files with cavities
+  (<code>cavities="keep"</code>); PCA degeneracy is judged on the outer envelope, on
+  which the PCA box is measured.</li>
+<li>Tests that need manifold3d (solid unions with <code>cavities="fill"</code>) are skipped
+  without it, and unavailable values are compared without <code>pytest.approx</code>
+  (newer pytest rejects <code>None</code>).</li>
+</ul>
+<h3 id="fixed_5">Fixed<a class="headerlink" href="#fixed_5" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Browser preview: the camera is right-handed; before, the particle was drawn
+  as its mirror image.</li>
+</ul>
+<h2 id="014-2026-11-27">0.1.4 (2026-11-27)<a class="headerlink" href="#014-2026-11-27" title="Permanent link">&para;</a></h2>
+<h3 id="new_4">New<a class="headerlink" href="#new_4" title="Permanent link">&para;</a></h3>
+<ul>
+<li>
+<p>Principal dimensions from an equivalent ellipsoid (#6):
+  <code>axes="inertia_ellipsoid"</code> (ellipsoid with the particle's volume and
+  principal moments of inertia) and <code>axes="fitted_ellipsoid"</code> (area-weighted
+  least-squares ellipsoid through the surface vertices, checked to be an
+  ellipsoid), in the library, <code>pyshape-batch --axes</code>, the HTTP API and both
+  interfaces. New module <code>pyshape.ellipsoid</code> (<code>inertia_ellipsoid</code>,
+  <code>fitted_ellipsoid</code>, <code>fit_ellipsoid</code>, <code>Ellipsoid</code>). Defaults are unchanged.</p>
+</li>
+<li>
+<p>In-app help in the desktop viewer and on both browser pages: hovering over
+  a result or a control shows a one-line description; the "?" buttons (and,
+  in the browser, a click on a result's name) open the definition, formula,
+  what it depends on and the references. The texts are in the new module
+  <code>pyshape.descriptors</code>, keyed by metric key and control name, and are served
+  by <code>GET /api/descriptors</code>. The table of metric keys in <code>/docs</code> gains a
+  description column. Results are unchanged.</p>
+</li>
+<li>
+<p>The browser interface (single-particle and batch pages) and the HTTP API
+  accept the formats of the library except the text glTF (<code>.gltf</code>): STL
+  (native, no extra package) and OBJ, PLY, OFF, GLB, 3MF and DAE (read by
+  trimesh), with any case of the extension. A <code>.glb</code> must embed its buffers
+  and images; DAE also needs <code>pycollada</code>. Results for STL files are
+  unchanged.</p>
+</li>
+<li>
+<p>Every result of a file records its reader: <code>reader</code> is <code>builtin-stl</code>,
+  <code>trimesh</code> (formats other than STL) or <code>trimesh-fallback</code>, with
+  <code>reader_version</code> (the trimesh version when trimesh was used) and <code>warnings</code>.
+  They are in the JSON results and the HTTP API, in CSV files (rows <code>reader</code>,
+  <code>reader_version</code>, <code>warning</code> after <code>source_file</code>), in the batch summary
+  (columns <code>reader</code>, <code>warnings</code>) and in both interfaces.</p>
+</li>
+<li><code>strict_stl=True</code> (<code>load_geometry</code>, <code>analyze_file</code>, <code>analyze_folder</code>) and
+  <code>pyshape-batch --strict-stl</code> read STL files only with the built-in parser.</li>
+</ul>
+<h3 id="changed_4">Changed<a class="headerlink" href="#changed_4" title="Permanent link">&para;</a></h3>
+<ul>
+<li>trimesh 5.0 or later is required (extras <code>mesh</code>, <code>gui</code>, <code>web</code>): it refuses
+  references of uploaded files to files outside their folder.</li>
+<li>STL files are always read by the built-in parser, also when trimesh is
+  installed (before, trimesh read them whenever it was installed). If the
+  parser rejects a file and trimesh is installed, trimesh is tried and the
+  result carries a warning with the parser's reason. Results for well-formed
+  STL files are unchanged: merged vertices are now kept in order of first
+  appearance, as trimesh did. Without trimesh, the vertex order changes from
+  sorted to first appearance, which can change the PCA box of shapes whose
+  principal directions are not unique.</li>
+<li>The STL parser gives the exact reason for a rejected file (e.g. a triangle
+  count that does not match the file size), reads ASCII files with 8-bit
+  (e.g. Latin-1) names, and rejects NaN or infinite coordinates in binary files
+  too.</li>
+<li>CSV exports of files have the new metadata rows, and the batch summary the
+  new columns, described above.</li>
+<li>Results are grouped by what they depend on (#7): "Mesh", "Size and mass
+  properties", "Form, surface-based (independent of the box)" (Wadell
+  sphericity, convexity, surface orientation tensor), "Principal dimensions
+  (<box>)" (S, I, L) and "Form from S, I, L (<box>)" (Krumbein sphericity,
+  Zingg ratios, Potticary, Kong &amp; Fonseca and Angelidakis indices). Keys,
+  values and units are unchanged; the order of the metrics, and therefore of
+  the CSV rows and batch-summary columns, follows the groups (convexity now
+  comes after Wadell sphericity). The eigenvalues are labelled
+  "Eigenvalue f1 (surface orientation tensor)" etc.
+  <code>pyshape.analysis.result_groups(axes)</code> gives the group names in order.</li>
+<li>The desktop viewer labels the axes control "Principal dimensions (S, I, L)",
+  as the browser interface does (it was "Principal axes").</li>
+<li>The flatness/elongation indices of Angelidakis et al. are cited as 2022
+  (Powder Technology 396, 689-695; published online in 2021).</li>
+</ul>
+<h3 id="development_3">Development<a class="headerlink" href="#development_3" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>tools/audit.py</code> (see <code>docs/audit.md</code>): inventory of every function, class
+  and method (location, exported, documented, tested, deprecated) and a check
+  of the public interface, CLI options, HTTP routes and the results of
+  reference meshes against a recorded baseline (<code>tools/baseline/</code>).
+  <code>python tools/audit.py tests</code> runs the unit tests and the check;
+  <code>tests/test_audit.py</code> runs the check in pytest and CI.</li>
+<li><code>networkx</code> is part of the <code>dev</code> extra (validation meshes in the tests).</li>
+</ul>
+<h2 id="013-2026-11-24">0.1.3 (2026-11-24)<a class="headerlink" href="#013-2026-11-24" title="Permanent link">&para;</a></h2>
+<h3 id="changed_5">Changed<a class="headerlink" href="#changed_5" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Mesh preparation (<code>validate_mesh</code>, <code>prepare_mesh</code>: validation, orientation of
+  closed shells, solid union) moved from <code>pyshape.analysis</code> to the new module
+  <code>pyshape.preprocess</code>. The old imports still work (<code>from pyshape import
+  prepare_mesh</code>, <code>pyshape.analysis.prepare_mesh</code>,
+  <code>pyshape.analysis.validate_mesh</code>). No change in results.</li>
+</ul>
+<h2 id="012-2026-11-24">0.1.2 (2026-11-24)<a class="headerlink" href="#012-2026-11-24" title="Permanent link">&para;</a></h2>
+<h3 id="new_5">New<a class="headerlink" href="#new_5" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Batch analysis of a folder of particles: <code>analyze_folder()</code> in the Python
+  module and the <code>pyshape-batch</code> command write one CSV file per particle, named
+  after its input file, with an optional summary table (<code>pyshape_summary.csv</code>).
+  Files that cannot be analysed are reported and skipped.</li>
+<li>Batch page in the browser interface (<code>/batch</code>), separate from the
+  single-particle page: choose a folder (optionally with subfolders) or several
+  files, follow the progress per file, and download the CSV files one by one or
+  as a zip archive with an optional summary.</li>
+<li><code>POST /api/analyze</code> accepts <code>include_csv=true</code> and then also returns the CSV
+  text.</li>
+<li>Complete API documentation at <code>/docs</code>: overview with examples, the list of
+  metric keys, descriptions and allowed values of every field, response
+  schemas, CSV download and error responses.</li>
+<li><code>prepare_mesh</code> is public (<code>from pyshape import prepare_mesh</code>) and documented:
+  it returns the surface that is actually analysed, after orientation of the
+  closed shells and solid union.</li>
+<li>Explicit units: every result carries its unit, and the new <code>output_units</code>
+  option (library, HTTP API and both interfaces) gives dimensional results in
+  m (default, as before), mm, µm, cm, inch or the input units.</li>
+</ul>
+<h3 id="breaking-changes">Breaking changes<a class="headerlink" href="#breaking-changes" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The surface-orientation-tensor elongation is renamed from <code>orientation_R</code>
+  ("rodness") to <code>orientation_E</code>, as in Orosz et al. (2021); values are
+  unchanged. Readers of CSV or JSON exports that use <code>orientation_R</code> must
+  be updated.</li>
+<li>CSV exports have a third column, <code>unit</code>.</li>
+<li><code>units="auto"</code> (size-based guess of the input units) has been removed and is
+  rejected with a list of the valid units; the desktop interface now starts
+  with <code>as-is</code>, as the browser interface does.</li>
+</ul>
+<h3 id="documentation_1">Documentation<a class="headerlink" href="#documentation_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Orosz, Angelidakis and Bagi (2021) cited for the indices of the surface
+  orientation tensor.</li>
+<li>Sadegh Nadimi added as author; author affiliations updated.</li>
+</ul>
+<h2 id="011-2026-11-06">0.1.1 (2026-11-06)<a class="headerlink" href="#011-2026-11-06" title="Permanent link">&para;</a></h2>
+<p>See the GitHub release: https://github.com/DeustoFoam/pySHAPE/releases/tag/v0.1.1</p>
+<h2 id="010">0.1.0<a class="headerlink" href="#010" title="Permanent link">&para;</a></h2>
+<p>First release.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../citation/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Citation">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Citation
+              </div>
+            </div>
+          </a>
+        
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      pySHAPE is free software under the GPL-3.0; it extends SHAPE (Angelidakis, Nadimi and Utili, 2021).
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/DeustoFoam/pySHAPE" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.footer", "navigation.indexes", "toc.follow", "search.highlight", "search.suggest", "content.code.copy", "content.action.edit"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

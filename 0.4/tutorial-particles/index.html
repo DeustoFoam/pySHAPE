@@ -1,0 +1,2300 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Size and shape of particles from 3D meshes, point clouds and µCT scans">
+      
+      
+      
+        <link rel="canonical" href="https://deustofoam.github.io/pySHAPE/0.4/tutorial-particles/">
+      
+      
+        <link rel="prev" href="../installation/">
+      
+      
+        <link rel="next" href="../tutorial-scan/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../images/pyshape-icon.svg">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Tutorial: particles in the browser - pySHAPE</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#tutorial-particles-in-the-browser-one-file-and-a-folder" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="pySHAPE" class="md-header__button md-logo" aria-label="pySHAPE" data-md-component="logo">
+      
+  <img src="../images/pyshape-icon.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            pySHAPE
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Tutorial: particles in the browser
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="indigo"  aria-label="Dark theme"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark theme" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="indigo"  aria-label="Light theme"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light theme" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/DeustoFoam/pySHAPE" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    DeustoFoam/pySHAPE
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../installation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Get started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../settings/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../result-keys/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../architecture/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Development
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../citation/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  About
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="pySHAPE" class="md-nav__button md-logo" aria-label="pySHAPE" data-md-component="logo">
+      
+  <img src="../images/pyshape-icon.svg" alt="logo">
+
+    </a>
+    pySHAPE
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/DeustoFoam/pySHAPE" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    DeustoFoam/pySHAPE
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Get started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Get started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial: particles in the browser
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial: particles in the browser
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#one-particle-the-single-particle-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One particle: the Single particle page
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="One particle: the Single particle page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-load-the-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Load the file
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-choose-the-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Choose the settings
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-analyse-and-read-the-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Analyse and read the results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-look-at-the-particle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Look at the particle
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-the-zingg-diagram" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. The Zingg diagram
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-download-the-csv-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Download the CSV file
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-folder-the-batch-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A folder: the Batch page
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="A folder: the Batch page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#7-choose-the-folder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Choose the folder
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#8-analyse-all-particles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Analyse all particles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#9-histograms-and-cumulative-curves" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Histograms and cumulative curves
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#10-the-zingg-diagram-of-the-folder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. The Zingg diagram of the folder
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#11-download-all-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Download all results
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-same-without-the-browser" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The same without the browser
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial-scan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial: a µCT scan
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../settings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Choosing the settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../analysis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Analysing particles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../formats/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Input formats
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../open-meshes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Open meshes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../simplify/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Mesh reduction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scans/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    µCT scans and labelled images
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../descriptors/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Descriptor guide
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../http-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Browser interface and HTTP API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Input and result contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Validation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../result-keys/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Result keys
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../python-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Python API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Command-line tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../http-endpoints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP endpoints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    About
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../citation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Citation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#one-particle-the-single-particle-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One particle: the Single particle page
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="One particle: the Single particle page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-load-the-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Load the file
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-choose-the-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Choose the settings
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-analyse-and-read-the-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Analyse and read the results
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-look-at-the-particle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Look at the particle
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-the-zingg-diagram" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. The Zingg diagram
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-download-the-csv-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Download the CSV file
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-folder-the-batch-page" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A folder: the Batch page
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="A folder: the Batch page">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#7-choose-the-folder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Choose the folder
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#8-analyse-all-particles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Analyse all particles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#9-histograms-and-cumulative-curves" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Histograms and cumulative curves
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#10-the-zingg-diagram-of-the-folder" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. The Zingg diagram of the folder
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#11-download-all-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. Download all results
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-same-without-the-browser" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The same without the browser
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/DeustoFoam/pySHAPE/edit/main/docs/tutorial-particles.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="tutorial-particles-in-the-browser-one-file-and-a-folder">Tutorial: particles in the browser, one file and a folder<a class="headerlink" href="#tutorial-particles-in-the-browser-one-file-and-a-folder" title="Permanent link">&para;</a></h1>
+<p>This tutorial uses the <strong>Single particle</strong> and <strong>Batch</strong> pages of <code>pyshape-web</code> on the
+synthetic particles of
+<a href="https://github.com/DeustoFoam/pySHAPE/tree/main/examples/assets/synthetic"><code>examples/assets/synthetic/</code></a>:
+first one particle, its results, preview, Zingg diagram and CSV file; then the whole
+folder, its table, histograms and Zingg diagram, and the zip of results. Every value
+below is what the pages show for these files; the pictures are made by
+<code>tools/capture_screenshots.py particles</code>, which drives the pages the same way and
+prints these values. A scan of many grains has its own
+<a href="../tutorial-scan/">tutorial</a>.</p>
+<p>You need the <code>web</code> extra, and the <code>analysis</code> extra (SciPy) for the minimum-volume box and
+the geometric ellipsoid fit used below:</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"pyshape[web,analysis]"</span>
+pyshape-web<span class="w">            </span><span class="c1"># starts the local server and opens the pages in the browser</span>
+</code></pre></div>
+<p>The pages run on your computer: the files are sent to the local server only. Every
+setting and result has a <strong>?</strong> next to it, or a name you can click, for its
+description; the same texts are in <a href="../result-keys/">Result keys</a>.</p>
+<h2 id="one-particle-the-single-particle-page">One particle: the Single particle page<a class="headerlink" href="#one-particle-the-single-particle-page" title="Permanent link">&para;</a></h2>
+<h3 id="1-load-the-file">1. Load the file<a class="headerlink" href="#1-load-the-file" title="Permanent link">&para;</a></h3>
+<p>Under <strong>Load geometry</strong>, click <strong>Choose file</strong> and choose <code>rough_particle.stl</code>, an
+irregular, non-convex particle of 5 120 triangles. STL files carry no unit: set
+<strong>Input units</strong> to the unit of the coordinates in the file. This tutorial pretends that
+the file is in <strong>millimetres</strong>.</p>
+<p><img alt="Step 1: rough_particle.stl chosen, input units in millimetres" src="../images/tutorial-particles-1-load.png" /></p>
+<p>Other formats (OBJ, PLY, OFF, GLB, 3MF, DAE), tetrahedral meshes and point clouds are
+read too; see <a href="../formats/">Input formats</a>.</p>
+<h3 id="2-choose-the-settings">2. Choose the settings<a class="headerlink" href="#2-choose-the-settings" title="Permanent link">&para;</a></h3>
+<p>The settings are grouped in the order they are used:</p>
+<ul>
+<li><strong>Surface</strong>: <em>Nested shells</em> says whether a shell inside another is a cavity (<em>keep</em>)
+  or solid (<em>fill</em>, the default, as for the spheres of a clump). <em>More options</em> holds the
+  smoothing of the mesh (Taubin passes, 0: none), the reduction of a dense mesh before
+  the analysis, and the analysis of the convex hull instead of the particle. Leave them
+  as they are.</li>
+<li><strong>Measurement</strong>: <em>Principal dimensions</em> chooses how the short, intermediate and long
+  dimensions S ≤ I ≤ L are measured: a box (PCA-aligned, of minimum volume, surface or
+  edge sum, or aligned with the axes) or an equivalent ellipsoid. Choose <strong>Fitted
+  ellipsoid (geometric, always an ellipsoid)</strong>. <em>Form classes</em> chooses the classes of the
+  Zingg diagram; keep Angelidakis et al. (2022).</li>
+<li><strong>Output</strong>: <em>Output units</em> <strong>Millimetres</strong>, and the suffix of the CSV file name
+  (<code>_SHAPE</code>).</li>
+</ul>
+<p><img alt="Step 2: the Surface, Measurement and Output settings, with the geometric ellipsoid fit" src="../images/tutorial-particles-2-settings.png" /></p>
+<p>How the methods for S, I, L differ, with pictures, is in the
+<a href="../descriptors/">Descriptor guide</a>; which one to choose depends on what the results are
+compared with (see <a href="#3-analyse-and-read-the-results">step 3</a>).</p>
+<h3 id="3-analyse-and-read-the-results">3. Analyse and read the results<a class="headerlink" href="#3-analyse-and-read-the-results" title="Permanent link">&para;</a></h3>
+<p>Click <strong>Analyse the particle</strong>. The status line reports</p>
+<blockquote>
+<p>Analysis complete. 3 parameters unavailable; see results.</p>
+</blockquote>
+<p>and the line under <strong>Results</strong> records how they were computed:</p>
+<blockquote>
+<p>rough_particle.stl | Input: mm | Output: mm | Axes: geometric ellipsoid fit. Results in
+mm (area: mm², volume: mm³, inertia: mm⁵). Read by: built-in STL parser. Form class:
+elongated (Angelidakis et al. 2022).</p>
+</blockquote>
+<p><img alt="Step 3: the top of the results table, grouped by what the results depend on" src="../images/tutorial-particles-3-results.png" /></p>
+<p>The table groups the results by what they depend on: the <strong>Mesh</strong> (2 562 vertices,
+5 120 faces), <strong>Size and mass properties</strong> (surface area 15.2764 mm², volume
+4.78955 mm³, centroid, principal moments of inertia, diameter of the minimal bounding
+sphere), <strong>Form, surface-based</strong> (Wadell sphericity 0.899485, convexity 0.994055, and the
+surface orientation tensor C 0.263083, F 0.359296, E 0.377621), then the <strong>Principal
+dimensions</strong> of the chosen method and the <strong>Form</strong> indices computed from them:</p>
+<table>
+<thead>
+<tr>
+<th>Result</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Short axis S (geometric ellipsoid)</td>
+<td>1.41312 mm</td>
+</tr>
+<tr>
+<td>Intermediate axis I</td>
+<td>2.00307 mm</td>
+</tr>
+<tr>
+<td>Long axis L</td>
+<td>3.25903 mm</td>
+</tr>
+<tr>
+<td>Sphericity (Krumbein)</td>
+<td>0.643526</td>
+</tr>
+<tr>
+<td>Flatness, elongation (Angelidakis et al.)</td>
+<td>0.163131, 0.231957</td>
+</tr>
+<tr>
+<td>Zingg ratios S/I, I/L</td>
+<td>0.705477, 0.614621</td>
+</tr>
+</tbody>
+</table>
+<p>The 3 unavailable results are the number of cavities, the cavity volume and the porosity:
+they are computed only with <em>Nested shells: keep</em>. An unavailable result always says why
+(here "cavities are filled (cavities='fill')"); it is never replaced by a number.</p>
+<p><strong>The method for S, I, L matters.</strong> The same steps on <code>cuboid_4_2_1.stl</code>, a box of
+4 × 2 × 1 with 8 vertices, give:</p>
+<table>
+<thead>
+<tr>
+<th>Principal dimensions</th>
+<th>S</th>
+<th>I</th>
+<th>L</th>
+<th>S/I</th>
+<th>I/L</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PCA-aligned box</td>
+<td>1</td>
+<td>2</td>
+<td>4</td>
+<td>0.5</td>
+<td>0.5</td>
+</tr>
+<tr>
+<td>Minimum-volume box</td>
+<td>1</td>
+<td>2</td>
+<td>4</td>
+<td>0.5</td>
+<td>0.5</td>
+</tr>
+<tr>
+<td>Fitted ellipsoid (geometric)</td>
+<td>1.33788</td>
+<td>2.62975</td>
+<td>5.03286</td>
+<td>0.508749</td>
+<td>0.522517</td>
+</tr>
+<tr>
+<td>Fitted ellipsoid (algebraic, as SHAPE)</td>
+<td>unavailable</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>The boxes give the edges of the box. The ellipsoid's axes are not enclosing dimensions:
+they are longer than the edges here, while their ratios stay close to those of the box.
+The algebraic fit needs at least nine vertices, so its 15 results that depend on S, I, L
+are unavailable ("ellipsoid fit failed: an ellipsoid fit needs at least nine points with
+positive weight"). Compare particles only with results from the same method.</p>
+<h3 id="4-look-at-the-particle">4. Look at the particle<a class="headerlink" href="#4-look-at-the-particle" title="Permanent link">&para;</a></h3>
+<p>The <strong>Geometry preview</strong> shows the analysed surface: drag to turn it, scroll to zoom,
+<em>Auto-rotate</em> and <em>Opacity</em> above it. The outside and the inside of the surface have
+different colours, so an open mesh shows its inner side through the opening, and
+cavity walls (with <em>keep</em>) a third colour.</p>
+<p><img alt="Step 4: the preview of rough_particle.stl with its axes" src="../images/tutorial-particles-4-preview.png" /></p>
+<p>Large meshes are thinned for display only: here "Showing 4984 of 5120 faces"; the
+results always use the full mesh.</p>
+<h3 id="5-the-zingg-diagram">5. The Zingg diagram<a class="headerlink" href="#5-the-zingg-diagram" title="Permanent link">&para;</a></h3>
+<p>The <strong>Zingg</strong> tab places the particle by S/I (across) and I/L (up). The solid lines and
+tinted regions are the form classes of Angelidakis et al. (2022), the dashed lines those
+of Zingg (1935), whose limits are at 2/3:</p>
+<p><img alt="Step 5: rough_particle.stl on the Zingg diagram, in the elongated region" src="../images/tutorial-particles-5-zingg.png" /></p>
+<blockquote>
+<p>S/I 0.705, I/L 0.615: elongated by Angelidakis et al. (2022) (solid lines, tinted
+regions), elongated by Zingg (1935) (dashed lines).</p>
+</blockquote>
+<p><strong>PNG</strong> saves the diagram as an image.</p>
+<h3 id="6-download-the-csv-file">6. Download the CSV file<a class="headerlink" href="#6-download-the-csv-file" title="Permanent link">&para;</a></h3>
+<p>The ticked results are exported. <strong>Select none</strong>, then tick the volume, the surface
+area, the Wadell sphericity, S, I, L and the two Zingg ratios, and click <strong>Download
+selected CSV</strong>. The file, <code>rough_particle_SHAPE.csv</code>, records the settings first, then
+the results with their units:</p>
+<div class="highlight"><pre><span></span><code>parameter,value,unit
+source_file,rough_particle.stl,
+reader,builtin-stl,
+input_units,mm,
+output_units,mm,
+axes_method,geometric_ellipsoid,
+cavities,fill,
+pyshape_version,0.3.1,
+form_classification,angelidakis,
+form_class,elongated,
+surface_area,15.276374670091261,mm^2
+volume,4.789552385679438,mm^3
+sphericity_wadell,0.8994846884004234,
+axis_S,1.4131169681726452,mm
+axis_I,2.00306501717349,mm
+axis_L,3.259026309839953,mm
+zingg_SI,0.7054773340141919,
+zingg_IL,0.6146206954898313,
+</code></pre></div>
+<p>The CSV files keep every digit; the table rounds to six. Units in CSV files are written
+in ASCII (<code>mm^3</code>). What each file contains is described in the
+<a href="../results/">Input and result contract</a>.</p>
+<h2 id="a-folder-the-batch-page">A folder: the Batch page<a class="headerlink" href="#a-folder-the-batch-page" title="Permanent link">&para;</a></h2>
+<h3 id="7-choose-the-folder">7. Choose the folder<a class="headerlink" href="#7-choose-the-folder" title="Permanent link">&para;</a></h3>
+<p>Open the <strong>Batch</strong> page. Under <strong>Choose particles</strong>, click <strong>Choose folder</strong> and choose
+<code>examples/assets/synthetic</code> (or choose single files with <strong>Choose files</strong>). The page
+counts the mesh files:</p>
+<blockquote>
+<p>14 mesh files to analyse; 1 other file ignored (subfolders are off).</p>
+</blockquote>
+<p>The other file is the folder's README. These particles have no unit, so keep <strong>Input
+units</strong> <em>As-is</em>: the results are then in the units of the files.</p>
+<p><img alt="Step 7: the folder of synthetic particles chosen: 14 mesh files to analyse" src="../images/tutorial-particles-6-folder.png" /></p>
+<p>The other settings work as on the Single particle page and apply to every file. Four of
+these particles are solids with cavities, so set <em>Nested shells</em> to <strong>Inner shells are
+cavities (keep)</strong>; set <em>Principal dimensions</em> to <strong>Minimum-volume box</strong>, and <em>CSV files</em>
+to <strong>Both</strong> (the summary, one row per particle, and one CSV per particle).</p>
+<h3 id="8-analyse-all-particles">8. Analyse all particles<a class="headerlink" href="#8-analyse-all-particles" title="Permanent link">&para;</a></h3>
+<p>Click <strong>Analyse all particles</strong>. The files are analysed one after the other, each row of
+the table showing its status, and the status line ends with</p>
+<blockquote>
+<p>Finished: 14 analysed, 0 failed. Download the zip, or single CSVs from the table.</p>
+</blockquote>
+<p><img alt="Step 8: the table of files, with two warnings for the open meshes" src="../images/tutorial-particles-7-table.png" /></p>
+<p>Two rows carry a warning, with 11 results unavailable each, because their surfaces are
+open and have no volume:</p>
+<ul>
+<li><code>open_ellipsoid.stl</code>: "Open surface: 40 boundary edges. No boundary vertex lies within
+  0.00022 (0.001 x the median edge length) of another: the openings are holes rather
+  than export gaps"; pySHAPE does not fill holes.</li>
+<li><code>sphere_with_gaps.stl</code>: "Open surface: 96 boundary edges. All 96 boundary vertices lie
+  within 0.000144 (0.001 x the median edge length) of another boundary vertex: the
+  openings are probably gaps left by export or rounding, which pyshape-repair can close".</li>
+</ul>
+<p>What to do with them is explained in <a href="../open-meshes/">Open meshes</a>. A file that cannot
+be read at all is marked <em>failed</em> and the others go on. The <strong>CSV</strong> column downloads
+the CSV of one particle.</p>
+<h3 id="9-histograms-and-cumulative-curves">9. Histograms and cumulative curves<a class="headerlink" href="#9-histograms-and-cumulative-curves" title="Permanent link">&para;</a></h3>
+<p>The <strong>Histograms</strong> tab draws the distribution of any result over the particles. Choose
+<em>Result</em> <strong>Sphericity (Wadell)</strong>:</p>
+<p><img alt="Step 9: histogram and cumulative curve of the Wadell sphericity, with D10, D50 and D90" src="../images/tutorial-particles-8-histogram.png" /></p>
+<blockquote>
+<p>4 bins of 0.1; 2 particles without this result left out.</p>
+</blockquote>
+<p>The two open meshes have no volume, hence no Wadell sphericity. The cumulative curve
+gives the share of the particles below each value, <em>by number</em> or <em>by volume</em> (as a sieve
+analysis), with D10, D50 and D90:</p>
+<table>
+<thead>
+<tr>
+<th>n</th>
+<th>Mean</th>
+<th>SD</th>
+<th>Min</th>
+<th>D10</th>
+<th>D50</th>
+<th>D90</th>
+<th>Max</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12</td>
+<td>0.8544</td>
+<td>0.1385</td>
+<td>0.6174</td>
+<td>0.655</td>
+<td>0.8741</td>
+<td>0.9992</td>
+<td>0.9998</td>
+</tr>
+</tbody>
+</table>
+<p>The lowest value, 0.6174, is the torus; the highest are the spheres.</p>
+<h3 id="10-the-zingg-diagram-of-the-folder">10. The Zingg diagram of the folder<a class="headerlink" href="#10-the-zingg-diagram-of-the-folder" title="Permanent link">&para;</a></h3>
+<p>The <strong>Zingg</strong> tab places every particle, with the number in each class. <em>Form classes</em>
+switches between the classifications without analysing again (the CSV files keep the
+one chosen before the analysis):</p>
+<p><img alt="Step 10: the 14 particles on the Zingg diagram, with the number of particles per class" src="../images/tutorial-particles-9-zingg.png" /></p>
+<table>
+<thead>
+<tr>
+<th>Form class</th>
+<th>Number</th>
+<th>Share</th>
+<th>Particles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flat</td>
+<td>2</td>
+<td>14 %</td>
+<td><code>ellipsoid_3_2_1</code>, <code>torus_3_1</code></td>
+</tr>
+<tr>
+<td>Compact</td>
+<td>10</td>
+<td>71 %</td>
+<td>the spheres, cubes and tetrahedron, <code>two_spheres_overlapping</code>, <code>open_ellipsoid</code></td>
+</tr>
+<tr>
+<td>Bladed</td>
+<td>1</td>
+<td>7 %</td>
+<td><code>cuboid_4_2_1</code></td>
+</tr>
+<tr>
+<td>Elongated</td>
+<td>1</td>
+<td>7 %</td>
+<td><code>rough_particle</code></td>
+</tr>
+</tbody>
+</table>
+<p>Most compact particles lie on top of each other in the corner at S/I = I/L = 1: the
+cubes and the regular tetrahedron exactly, the spheres within 0.001. Hover over a point,
+or focus the chart and use the arrow keys, for the particle, its ratios and its class.
+The open meshes appear here, since their box needs no volume. With the minimum-volume
+box, <code>rough_particle</code> is at S/I 0.737, I/L 0.590 (with the geometric ellipsoid of step 3,
+0.705, 0.615).</p>
+<h3 id="11-download-all-results">11. Download all results<a class="headerlink" href="#11-download-all-results" title="Permanent link">&para;</a></h3>
+<p><strong>Download all results (.zip)</strong> next to <em>Results</em> saves <code>synthetic_results.zip</code>, which
+holds one CSV per particle (<code>cube_subdivided.csv</code>, …, named after the mesh files),
+<code>pyshape_summary.csv</code> (one row per particle; its last columns are the form class, the
+reader and the warnings), and <code>pyshape_settings.txt</code>, which records how the results were
+computed:</p>
+<div class="highlight"><pre><span></span><code>Analysis
+  input units: as-is
+  output units: as-is
+  principal dimensions (S, I, L): min_volume
+  pores (cavities): keep
+  convex hull analysed instead: no
+  smoothing of the mesh: none
+  reduction of the mesh: none
+  form classes (Zingg diagram): angelidakis: Angelidakis et al. (2022): flatness and elongation (Eq. 5) above 0.2
+  results in the CSV files: standard selection
+</code></pre></div>
+<h2 id="the-same-without-the-browser">The same without the browser<a class="headerlink" href="#the-same-without-the-browser" title="Permanent link">&para;</a></h2>
+<p>The command <code>pyshape-batch</code> writes the same files into the folder (here a copy of the
+synthetic particles in <code>particles/</code>):</p>
+<div class="highlight"><pre><span></span><code>pyshape-batch<span class="w"> </span>particles<span class="w"> </span>--cavities<span class="w"> </span>keep<span class="w"> </span>--axes<span class="w"> </span>min_volume<span class="w"> </span>--csv<span class="w"> </span>both
+</code></pre></div>
+<p>and so does Python:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">pyshape</span><span class="w"> </span><span class="kn">import</span> <span class="n">analyze_folder</span>
+
+<span class="n">batch</span> <span class="o">=</span> <span class="n">analyze_folder</span><span class="p">(</span><span class="s2">"particles/"</span><span class="p">,</span> <span class="n">cavities</span><span class="o">=</span><span class="s2">"keep"</span><span class="p">,</span> <span class="n">axes</span><span class="o">=</span><span class="s2">"min_volume"</span><span class="p">,</span> <span class="n">summary</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">batch</span><span class="o">.</span><span class="n">summary_path</span><span class="p">)</span>  <span class="c1"># particles/pyshape_summary.csv</span>
+<span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">batch</span><span class="o">.</span><span class="n">items</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">item</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">form_class</span><span class="p">,</span> <span class="n">item</span><span class="o">.</span><span class="n">result</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="s2">"zingg_SI"</span><span class="p">])</span>
+</code></pre></div>
+<p>The options are listed in <a href="../cli/">Command-line tools</a> and the functions in
+<a href="../analysis/">Analysing particles</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../installation/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Installation">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Installation
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../tutorial-scan/" class="md-footer__link md-footer__link--next" aria-label="Next: Tutorial: a µCT scan">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Tutorial: a µCT scan
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      pySHAPE is free software under the GPL-3.0; it extends SHAPE (Angelidakis, Nadimi and Utili, 2021).
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/DeustoFoam/pySHAPE" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "navigation.footer", "navigation.indexes", "toc.follow", "search.highlight", "search.suggest", "content.code.copy", "content.action.edit"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
