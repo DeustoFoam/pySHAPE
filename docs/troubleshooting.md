@@ -16,7 +16,7 @@ python3 -m venv .venv          # may need: sudo apt install python3-full
 python -m pip install ".[web,mesh,analysis]"
 ```
 
-See [Requirements and installation](../README.md#requirements-and-installation).
+See [Requirements and installation](installation.md).
 
 **`pyshape-web` (or another command) is not found; pip warned that its
 `Scripts` folder "is not on PATH".** The commands are shortcuts that pip puts
@@ -41,7 +41,7 @@ and prints the line that installs it into the Python that ran it.
 
 **Without installing Python (Windows).** Each
 [release](https://github.com/DeustoFoam/pySHAPE/releases) has a portable zip
-with Python and every extra; see the [README](../README.md#run-the-browser-interface).
+with Python and every extra; see the [README](installation.md#run-the-browser-interface).
 
 ## Python 3.15 and particles of several shells
 

@@ -203,7 +203,7 @@ does; neither applies the smoothing, which is used only in the analysis. The
 Single particle and Batch pages have the smoothing field too, for meshes made
 from voxels elsewhere.
 
-Examples: [05_labelled_image.py](../examples/05_labelled_image.py) (labelled image),
-[06_segment_a_scan.py](../examples/06_segment_a_scan.py) (greyscale scan) and
-[07_whole_scan_in_blocks.py](../examples/07_whole_scan_in_blocks.py) (blocks, labels
+Examples: [05_labelled_image.py](https://github.com/DeustoFoam/pySHAPE/blob/main/examples/05_labelled_image.py) (labelled image),
+[06_segment_a_scan.py](https://github.com/DeustoFoam/pySHAPE/blob/main/examples/06_segment_a_scan.py) (greyscale scan) and
+[07_whole_scan_in_blocks.py](https://github.com/DeustoFoam/pySHAPE/blob/main/examples/07_whole_scan_in_blocks.py) (blocks, labels
 on disk, parallel analysis), all on the synthetic scan.

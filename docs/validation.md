@@ -3,7 +3,7 @@
 pySHAPE is checked against exact solutions, against the original MATLAB SHAPE
 on the same meshes, and for its own approximations (meshing voxels, reducing
 meshes). This page summarises the results; the scripts, how to run them and
-the full tables are in [`validation/`](../validation/README.md), and every
+the full tables are in [`validation/`](https://github.com/DeustoFoam/pySHAPE/blob/main/validation/README.md), and every
 number below comes from the committed files in `validation/results/`.
 
 ## Exact solutions
@@ -31,7 +31,7 @@ SHAPE in MATLAB on the same meshes:
   computed from it by up to 3.8 %.
 
 The steps (export, the MATLAB script, the comparison) are in
-[`validation/README.md`](../validation/README.md#cross-validation-against-the-original-matlab-shape).
+[`validation/README.md`](https://github.com/DeustoFoam/pySHAPE/blob/main/validation/README.md#cross-validation-against-the-original-matlab-shape).
 
 ## Meshing voxels
 
@@ -91,4 +91,4 @@ The committed results of the exact-solution benchmarks and of the comparison
 with SHAPE were produced with pySHAPE 0.1.0 (Python 3.12, NumPy 2.5, SciPy
 1.18) and SHAPE in MATLAB R2024b on Windows 11; the voxel study with pySHAPE
 0.3.0. Each script records what it needs to be rerun in
-[`validation/README.md`](../validation/README.md).
+[`validation/README.md`](https://github.com/DeustoFoam/pySHAPE/blob/main/validation/README.md).

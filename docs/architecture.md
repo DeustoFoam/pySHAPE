@@ -1,7 +1,7 @@
 # Architecture
 
 pySHAPE is a Python package, `pyshape/`, with one required dependency (NumPy). Everything
-else is an optional extra (see [installation](../README.md#requirements-and-installation)).
+else is an optional extra (see [installation](installation.md)).
 Every interface (the Python library, the command-line tools and the browser interface) calls
 the same headless core, `pyshape.analysis`, so that they give the same numbers.
 

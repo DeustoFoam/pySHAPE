@@ -6,7 +6,7 @@ The public functions and classes, importable from `pyshape` (the names in
 `pyshape.__all__`), grouped by the module that defines them. Signatures and
 descriptions come from the code; the results they return are described in
 [result-keys.md](result-keys.md) and [results.md](results.md). Worked examples are
-in [analysis.md](analysis.md) and in [`examples/`](../examples/README.md).
+in [analysis.md](analysis.md) and in [`examples/`](https://github.com/DeustoFoam/pySHAPE/blob/main/examples/README.md).
 
 ## Constants
 

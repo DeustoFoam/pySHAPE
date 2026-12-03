@@ -1,6 +1,6 @@
 # Analysing particles
 
-Runnable, commented versions of what follows are in [`examples/`](../examples/README.md):
+Runnable, commented versions of what follows are in [`examples/`](https://github.com/DeustoFoam/pySHAPE/blob/main/examples/README.md):
 eight short scripts, from one particle to a segmented µCT scan, to read in order.
 
 ## Analyze a file
@@ -45,10 +45,10 @@ for metric in result.metrics:
     print(metric.label, metric.text, metric.unit_ascii)  # e.g. "... 0.0123 mm^5"
 ```
 
-Examples: [01_single_particle.py](../examples/01_single_particle.py),
-[02_units_and_boxes.py](../examples/02_units_and_boxes.py),
-[04_cavities_and_convex_hull.py](../examples/04_cavities_and_convex_hull.py) and,
-for working with `AnalysisResult`, [08_results_in_code.py](../examples/08_results_in_code.py).
+Examples: [01_single_particle.py](https://github.com/DeustoFoam/pySHAPE/blob/main/examples/01_single_particle.py),
+[02_units_and_boxes.py](https://github.com/DeustoFoam/pySHAPE/blob/main/examples/02_units_and_boxes.py),
+[04_cavities_and_convex_hull.py](https://github.com/DeustoFoam/pySHAPE/blob/main/examples/04_cavities_and_convex_hull.py) and,
+for working with `AnalysisResult`, [08_results_in_code.py](https://github.com/DeustoFoam/pySHAPE/blob/main/examples/08_results_in_code.py).
 
 ## Batch analysis of a folder
 
@@ -131,7 +131,7 @@ and `strict_stl` (`--strict-stl`, see
 `item.result.warnings` and printed by the command.
 Every format `analyze_file` reads is included. Inputs with the same name
 (`a.stl` and `a.obj`) never overwrite each other's CSV.
-Example: [03_batch_folder.py](../examples/03_batch_folder.py).
+Example: [03_batch_folder.py](https://github.com/DeustoFoam/pySHAPE/blob/main/examples/03_batch_folder.py).
 
 ## Analyze arrays or call individual functions
 

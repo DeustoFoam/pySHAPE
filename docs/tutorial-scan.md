@@ -1,7 +1,7 @@
 # Tutorial: the grains of a µCT scan, step by step
 
 This tutorial takes the synthetic scan of
-[`examples/assets/synthetic_scan/`](../examples/assets/synthetic_scan/README.md) through
+[`examples/assets/synthetic_scan/`](https://github.com/DeustoFoam/pySHAPE/blob/main/examples/assets/synthetic_scan/README.md) through
 the **Scan (µCT)** page of `pyshape-web`, from the slices to the form classes of its
 grains. The scan is small (110 × 90 × 80 voxels) and its answer is known: two light
 spheres that touch, one heavy sphere, a dense inclusion ("oxide") to leave out, and a
@@ -198,6 +198,6 @@ pyshape-voxel examples/assets/synthetic_scan/scan_slices --voxel-size 6.2 --unit
     --min-region 27 --h 2 --min-voxels 50 --meshing grey --summary
 ```
 
-In Python, see [`examples/06_segment_a_scan.py`](../examples/06_segment_a_scan.py), and
-[`examples/07_whole_scan_in_blocks.py`](../examples/07_whole_scan_in_blocks.py) for a
+In Python, see [`examples/06_segment_a_scan.py`](https://github.com/DeustoFoam/pySHAPE/blob/main/examples/06_segment_a_scan.py), and
+[`examples/07_whole_scan_in_blocks.py`](https://github.com/DeustoFoam/pySHAPE/blob/main/examples/07_whole_scan_in_blocks.py) for a
 scan larger than the memory.
