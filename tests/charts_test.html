@@ -66,6 +66,10 @@ try {
     [{ key: "zingg_IL", value: 0.9 }, { key: "zingg_SI", value: 0.3 }]);
   check("particle readout", /flat by Angelidakis.*flat by Zingg/.test(document.getElementById("readout").textContent), true);
   check("particle save", typeof z.save, "function");
+  // A failed ellipsoid fit gives null S/I and I/L: no point (Number(null) would be 0, 0).
+  resultCharts.particleZingg(document.getElementById("zingg"), document.getElementById("readout"),
+    [{ key: "zingg_IL", value: null, error: "ellipsoid fit failed" }, { key: "zingg_SI", value: null }]);
+  check("particle without S, I, L", document.getElementById("readout").textContent, "");
 
   // The tab bar shared by the three pages.
   const el = (id) => document.getElementById(id);

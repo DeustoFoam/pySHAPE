@@ -72,6 +72,13 @@ https://doi.org/10.5281/zenodo.24004678).
   `ignored` as `analyze_labels` does, and the `/meshes` endpoint takes `meshing` and
   `blur_sigma`. Exported files remain unsmoothed.
 
+### Fixed
+- Single particle page: when S, I, L are unavailable (e.g. the fitted ellipsoid needs at
+  least nine vertices, so it fails on a cuboid or tetrahedron of 8 or 4), the Zingg
+  diagram drew the particle at S/I = I/L = 0 and classed it as bladed, because the
+  null values were read as 0; it now says "No principal dimensions S, I, L." (the Batch
+  and Scan charts already left such particles out).
+
 ## 0.3.1 (2026-12-02)
 
 Meshing options for µCT grains and their validation study, Taubin smoothing,
