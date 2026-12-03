@@ -31,6 +31,12 @@ https://doi.org/10.5281/zenodo.24004678).
   picture per step, made by `tools/capture_screenshots.py particles` (which prints every
   value the tutorial quotes; pictures stored with 256 colours, about 400 KiB in all).
 
+### Changed
+- Browser pages: the **Documentation** link of the navigation opens the documentation
+  site in the version of the installed pySHAPE (`https://deustofoam.github.io/pySHAPE/X.Y/`)
+  instead of the interactive API reference, which moves to the menu under the pySHAPE
+  title ("HTTP API of this server").
+
 ### Fixed
 - Reading `.3mf` files failed with "No module named 'lxml'" because the `mesh` and `web`
   extras did not install `lxml`, which trimesh needs for 3MF.

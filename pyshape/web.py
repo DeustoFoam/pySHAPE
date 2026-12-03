@@ -5,6 +5,7 @@ import argparse
 import importlib.util
 import json
 import os
+import re
 import shutil
 import socket
 import struct
@@ -494,6 +495,15 @@ def _preview(nodes: np.ndarray, faces: np.ndarray, cavities: str = "fill") -> di
     }
 
 
+DOCS_SITE = "https://deustofoam.github.io/pySHAPE/"
+
+
+def docs_url(version: str = __version__) -> str:
+    """The documentation of this version on the site: ``.../X.Y/`` (one per release)."""
+    match = re.match(r"(\d+)\.(\d+)", version)
+    return f"{DOCS_SITE}{match.group(1)}.{match.group(2)}/" if match else DOCS_SITE
+
+
 def create_app() -> FastAPI:
     """Create an ASGI app; no server is started when importing this module."""
     from contextlib import asynccontextmanager
@@ -537,8 +547,10 @@ def create_app() -> FastAPI:
         return response
 
     def _page(path) -> HTMLResponse:
-        """An HTML page with its version placeholder replaced by the package version."""
-        html = path.read_text(encoding="utf-8").replace("{{version}}", __version__)
+        """An HTML page with its placeholders replaced: the package version, and the link to
+        the documentation site of this version (X.Y, as deployed for every release)."""
+        html = (path.read_text(encoding="utf-8").replace("{{version}}", __version__)
+                .replace("{{docs_url}}", docs_url()))
         return HTMLResponse(html, headers={"Cache-Control": "no-cache"})
 
     @application.get("/", include_in_schema=False)
