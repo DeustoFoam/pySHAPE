@@ -10,7 +10,9 @@ from .bounding import (
 	AXES_METHODS, OrientedBox, Sphere, aabb_box, min_bounding_sphere, min_sum_edges_box,
 	min_surface_area_box, min_volume_box, minimal_box, oriented_box, pca_box,
 )
-from .ellipsoid import ELLIPSOID_METHODS, Ellipsoid, fitted_ellipsoid, inertia_ellipsoid
+from .ellipsoid import (
+    ELLIPSOID_METHODS, Ellipsoid, fitted_ellipsoid, geometric_ellipsoid, inertia_ellipsoid,
+)
 from .geometry import closed_surface_inertia_tensor, surface_area, volume_centroid_inertia_tensor
 from .form import (
 	convexity,
@@ -68,6 +70,7 @@ __all__ = [
 	"Ellipsoid",
 	"inertia_ellipsoid",
 	"fitted_ellipsoid",
+	"geometric_ellipsoid",
 	"surface_area",
 	"volume_centroid_inertia_tensor",
 	"closed_surface_inertia_tensor",

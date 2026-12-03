@@ -9,7 +9,7 @@ import numpy as np
 from numpy.typing import ArrayLike
 
 from .bounding import AXES_METHODS, MINIMAL_BOX_OBJECTIVES, min_bounding_sphere, oriented_box
-from .ellipsoid import fitted_ellipsoid, inertia_ellipsoid_from_moments
+from .ellipsoid import fitted_ellipsoid, geometric_ellipsoid, inertia_ellipsoid_from_moments
 from .export import csv_text
 from .form import (
     form_parameters_kong_and_fonseca,
@@ -39,14 +39,16 @@ AXES_SOURCES = {"pca": "PCA box", "min_volume": "minimum-volume box",
                 "min_sum_edges": "minimum-edge-sum box",
                 "aabb": "axis-aligned box",
                 "inertia_ellipsoid": "inertia-equivalent ellipsoid",
-                "fitted_ellipsoid": "fitted ellipsoid"}
+                "fitted_ellipsoid": "fitted ellipsoid",
+                "geometric_ellipsoid": "geometric ellipsoid fit"}
 AXES_LABELS = {method: (short, f"Principal dimensions ({AXES_SOURCES[method]})")
                for method, short in (("pca", "PCA"), ("min_volume", "min. volume box"),
                                      ("min_surface_area", "min. area box"),
                                      ("min_sum_edges", "min. edge-sum box"),
                                      ("aabb", "axis-aligned box"),
                                      ("inertia_ellipsoid", "inertia ellipsoid"),
-                                     ("fitted_ellipsoid", "fitted ellipsoid"))}
+                                     ("fitted_ellipsoid", "fitted ellipsoid"),
+                                     ("geometric_ellipsoid", "geometric ellipsoid"))}
 
 
 def result_groups(axes: str = "pca") -> list[str]:
@@ -432,8 +434,10 @@ def compute_metrics(
     ``"aabb"`` (box aligned with the coordinate axes, which depends on the
     orientation of the particle),
     ``"inertia_ellipsoid"`` (full axes of the ellipsoid with the same volume
-    and principal moments; needs a closed surface) or ``"fitted_ellipsoid"``
-    (area-weighted least-squares ellipsoid through the surface vertices); see
+    and principal moments; needs a closed surface), ``"fitted_ellipsoid"``
+    (area-weighted algebraic least-squares ellipsoid through the surface
+    vertices, as SHAPE) or ``"geometric_ellipsoid"`` (least-squares ellipsoid
+    on the distance to the surface, always an ellipsoid; needs SciPy); see
     :mod:`pyshape.ellipsoid`. Ellipsoid axes are not enclosing dimensions. If
     they cannot be computed, S, I, L and the indices derived from them carry
     an error.
@@ -576,6 +580,14 @@ def compute_metrics(
     elif axes == "fitted_ellipsoid":
         try:
             dims = fitted_ellipsoid(env_nodes, env_faces)
+        except ValueError as exc:
+            dims_error = f"ellipsoid fit failed: {exc}"
+    elif axes == "geometric_ellipsoid":
+        try:
+            dims = geometric_ellipsoid(env_nodes, env_faces)
+        except ImportError as exc:
+            raise ImportError("axes='geometric_ellipsoid' requires scipy; install with: "
+                              "pip install 'pyshape[analysis]'") from exc
         except ValueError as exc:
             dims_error = f"ellipsoid fit failed: {exc}"
     else:

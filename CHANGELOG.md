@@ -7,6 +7,17 @@ https://doi.org/10.5281/zenodo.24004678).
 ## Unreleased
 
 ### Added
+- Geometric ellipsoid fit, `axes="geometric_ellipsoid"` (Python, `--axes`, the
+  Single particle, Batch and Scan pages, the HTTP API) and `geometric_ellipsoid(nodes,
+  faces)`: S, I, L from the ellipsoid (centre, orientation, three positive semi-axes)
+  that minimises the area-weighted mean square distance from the surface, measured
+  along the line through its centre. Unlike the algebraic fit (`fitted_ellipsoid`, as
+  SHAPE), it always gives an ellipsoid, works on meshes of fewer than nine vertices,
+  and hardly depends on the meshing: the surface is sampled evenly over every triangle,
+  so a 10 × 1 × 1 box of 8 vertices and its subdivisions all give a long semi-axis of
+  6.52, where the algebraic fit gives 25 to 14 depending on the subdivision, or a
+  hyperboloid (S, I, L unavailable) on elongated or flat particles such as cylinders.
+  Needs SciPy (`pyshape[analysis]`); typically 20–200 ms per particle.
 - Mesh reduction before the analysis (#48, step 1): `simplify_mesh(nodes, faces,
   target_faces)` reduces a triangle mesh by quadric edge collapse (Garland and Heckbert
   1997) in NumPy only, collapsing many independent edges per round; it keeps closed
