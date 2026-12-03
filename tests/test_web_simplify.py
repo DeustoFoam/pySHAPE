@@ -80,9 +80,13 @@ def test_without_correction_and_with_a_limit(client, bumpy_stl):
     assert plain["preserve"] == [] and plain["preserved"] == []
     assert "preview_original" not in plain or plain["preview_original"] is None
     assert plain["stl_base64"] is None
+    # On this mesh few collapses exceed a quarter of the largest error, so the
+    # limit must be tighter to stop the reduction well above the target.
+    limit = plain["max_collapse_error"] / 20
     limited = _post(client, bumpy_stl, target_faces=500, preserve="volume",
-                    max_error=plain["max_collapse_error"] / 4).json()
+                    max_error=limit).json()
     assert limited["faces_after"] > plain["faces_after"]
+    assert 0 < limited["max_collapse_error"] <= limit and limited["max_error"] == limit
     assert limited["preserved"] == ["volume"]
 
 
