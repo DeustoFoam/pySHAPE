@@ -26,7 +26,30 @@ def taubin_smooth(nodes: ArrayLike, faces: ArrayLike, iterations: int, *,
 
     The neighbours of a vertex are those it shares an edge with (uniform
     weights). Vertices on an edge used by one triangle only (an open
-    boundary) are not moved. ``iterations=0`` returns a copy of ``nodes``.
+    boundary) are not moved. NumPy only.
+
+    Parameters
+    ----------
+    nodes : (N, 3) array_like of float
+        Vertex coordinates (not modified).
+    faces : (M, 3) array_like of int
+        Triangles as 0-based vertex indices.
+    iterations : int
+        Number of passes, 0 or more; 0 returns a copy of ``nodes``.
+    lam : float, default 0.5
+        Weight of the shrinking step of each pass.
+    mu : float, default -0.53
+        Weight of the inflating step; ``0 < lam < -mu``.
+
+    Returns
+    -------
+    (N, 3) ndarray of float
+        The smoothed vertices.
+
+    Raises
+    ------
+    ValueError
+        If ``iterations`` is negative or not ``0 < lam < -mu``.
     """
     points = np.array(nodes, dtype=float)
     tri = np.asarray(faces, dtype=np.intp)

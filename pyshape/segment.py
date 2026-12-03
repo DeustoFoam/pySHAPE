@@ -85,8 +85,15 @@ class SegmentationCancelled(RuntimeError):
 class GreyClass:
     """Grains whose median grey value is in ``low <= v <= high`` belong to this class.
 
-    ``role`` is ``"particle"`` (analysed) or ``"ignore"`` (dropped; below the
-    particle threshold, the range marks voxels to ignore, e.g. a container).
+    Attributes
+    ----------
+    name : str
+        Class name (not empty).
+    low, high : float
+        Range of median grey values, ``low <= high``.
+    role : {"particle", "ignore"}, default "particle"
+        ``"particle"`` (analysed) or ``"ignore"`` (dropped; below the particle
+        threshold, the range marks voxels to ignore, e.g. a container).
     """
 
     name: str
@@ -108,11 +115,19 @@ class GreyClass:
 class Segmentation:
     """Labels of a greyscale volume and how they were obtained.
 
-    ``labels`` (uint32, 0 = not a grain) has the shape of the volume, in
-    memory or as a memory map on disk; ``label_classes`` maps each label to
-    its class name; ``ignored`` marks voxels to ignore (None when no ignore
-    class marked any). ``counts`` gives the grains kept per class and those
-    dropped, and ``settings`` every parameter, for the results and reports.
+    Attributes
+    ----------
+    labels : ndarray of uint32
+        0 = not a grain; the shape of the volume, in memory or as a memory map
+        on disk.
+    label_classes : dict of int to str
+        Class name of each label.
+    ignored : ndarray of bool or None
+        Voxels to ignore (None when no ignore class marked any).
+    counts : dict of str to int
+        Grains kept per class and those dropped.
+    settings : dict
+        Every parameter, for the results and reports.
     """
 
     labels: np.ndarray
@@ -757,22 +772,56 @@ def segment_volume(
 ) -> Segmentation:
     """Label the grains of a greyscale volume (indexed z, y, x); see the module notes.
 
-    ``smooth_sigma`` (voxels) applies a Gaussian filter first, which removes
-    speckle from noisy scans. ``min_region`` (voxels) removes connected
-    specks of solid and fills enclosed holes smaller than that. ``split=
-    "watershed"`` separates touching grains with a watershed of the
-    (anisotropic) distance map, started from its h-maxima: a larger ``h``
-    (voxels) splits less. The maxima are searched on every ``marker_step``-th
-    voxel (2 by default, about twice as fast as 1); a grain left without a
-    marker is kept whole. Grains with fewer than ``min_voxels`` voxels are
-    dropped. With ``refine_levels`` (default), each grain keeps only its
-    voxels at or above half-way between the background level (median grey
-    value of the voxels below the threshold, without ignore ranges) and its
-    own median, never below the threshold.
+    The volume is processed in one block unless ``memory`` or ``block_shape``
+    asks for blocks; see :func:`segment_source`, which reads a scan block by
+    block.
 
-    The volume is processed in one block unless ``memory`` (a budget in
-    bytes) or ``block_shape`` (the core of a block, for tests) asks for
-    blocks; see :func:`segment_source`, which reads a scan block by block.
+    Parameters
+    ----------
+    volume : ndarray
+        Grey values indexed ``(z, y, x)``.
+    classes : sequence of GreyClass or dict
+        The grey classes (a dict has the fields of :class:`GreyClass`).
+    voxel_size : float or (dx, dy, dz), default 1.0
+        Voxel spacing; only its ratios matter (the distances of the watershed
+        are measured in voxels of anisotropic size).
+    smooth_sigma : float, default 0.0
+        Gaussian filter (voxels) applied first, which removes speckle from noisy
+        scans.
+    min_region : int, default 0
+        Remove connected specks of solid and fill enclosed holes smaller than
+        that (voxels).
+    split : {"none", "watershed"}, default "none"
+        ``"watershed"`` separates touching grains with a watershed of the
+        distance map, started from its h-maxima.
+    h : float, default 2.0
+        Depth of the h-maxima (voxels): a larger ``h`` splits less.
+    marker_step : int, default 2
+        The maxima are searched on every ``marker_step``-th voxel (2 is about
+        twice as fast as 1); a grain left without a marker is kept whole.
+    min_voxels : int, default 1
+        Drop grains with fewer voxels.
+    refine_levels : bool, default True
+        Each grain keeps only its voxels at or above half-way between the
+        background level (median grey value of the voxels below the threshold,
+        without ignore ranges) and its own median, never below the threshold.
+    memory : int, optional
+        Budget in bytes; the volume is cut into blocks only if it does not fit.
+    block_shape : sequence of int, optional
+        The core of a block (for tests).
+    margin : int, optional
+        Overrides the margin of the blocks measured from the grains (voxels).
+    workers : int, default 1
+        Blocks segmented at once, in separate processes.
+
+    Returns
+    -------
+    Segmentation
+
+    Raises
+    ------
+    ValueError
+        For invalid classes or settings, or a volume that is not 3D.
     """
     return segment_source(
         _ArraySource(np.asarray(volume) if not isinstance(volume, np.ndarray) else volume),
@@ -796,24 +845,78 @@ def segment_source(
 ) -> Segmentation:
     """Segment a region of a scan read block by block (see the module notes on memory).
 
-    ``workers`` > 1 (default 1) segments that many blocks at once in separate
-    processes. Each process holds one block, so the memory budget is shared between
-    them and the blocks are smaller, with more of the work in their margins; the
-    labels are those of one process with the same blocks. ``on_plan(info)`` is
-    called once the blocks are planned, with the processes, the blocks, the extra
-    work in the margins, the plan in words (``text``) and a ``warning`` when the
-    blocks are mostly margin; ``settings["parallel"]`` keeps it.
+    The labels are those of one process with the same blocks, whatever
+    ``workers``.
 
-    ``source`` has a ``shape`` and ``read(crop)`` returning the voxels of a
-    ``(z, y, x)`` tuple of slices, as :class:`pyshape.voxel.VolumeSource`;
-    ``crop`` selects the region (default: all). ``memory`` is the budget in
-    bytes (default: half of the memory available now); the region is cut into
-    blocks only if it does not fit. ``margin`` (voxels) overrides the margin
-    measured from the grains. ``allocate(name, shape, dtype)`` provides the
-    zero-filled output arrays ``"labels"`` and ``"ignored"`` (e.g. memory maps
-    on disk; default: in memory). ``progress(stage, done, total)`` is called
-    as the work advances, and ``cancel()`` is asked between blocks: when it
-    returns true, :class:`SegmentationCancelled` is raised.
+    Parameters
+    ----------
+    source : VolumeSource or similar
+        Has a ``shape`` and ``read(crop)`` returning the voxels of a
+        ``(z, y, x)`` tuple of slices, as :class:`pyshape.voxel.VolumeSource`.
+    classes : sequence of GreyClass or dict
+        The grey classes (a dict has the fields of :class:`GreyClass`).
+    voxel_size : float or (dx, dy, dz), default 1.0
+        Voxel spacing; only its ratios matter (the distances of the watershed
+        are measured in voxels of anisotropic size).
+    smooth_sigma : float, default 0.0
+        Gaussian filter (voxels) applied first, which removes speckle from noisy
+        scans.
+    min_region : int, default 0
+        Remove connected specks of solid and fill enclosed holes smaller than
+        that (voxels).
+    split : {"none", "watershed"}, default "none"
+        ``"watershed"`` separates touching grains with a watershed of the
+        distance map, started from its h-maxima.
+    h : float, default 2.0
+        Depth of the h-maxima (voxels): a larger ``h`` splits less.
+    marker_step : int, default 2
+        The maxima are searched on every ``marker_step``-th voxel (2 is about
+        twice as fast as 1); a grain left without a marker is kept whole.
+    min_voxels : int, default 1
+        Drop grains with fewer voxels.
+    refine_levels : bool, default True
+        Each grain keeps only its voxels at or above half-way between the
+        background level (median grey value of the voxels below the threshold,
+        without ignore ranges) and its own median, never below the threshold.
+    crop : tuple of slice, optional
+        The region (default: all).
+    memory : float, optional
+        Budget in bytes (default: half of the memory available now); the region
+        is cut into blocks only if it does not fit.
+    block_shape : sequence of int, optional
+        The core of a block (for tests).
+    margin : int, optional
+        Overrides the margin measured from the grains (voxels).
+    allocate : callable, optional
+        ``allocate(name, shape, dtype)`` provides the zero-filled output arrays
+        ``"labels"`` and ``"ignored"`` (e.g. memory maps on disk; default: in
+        memory).
+    progress : callable, optional
+        ``progress(stage, done, total)`` is called as the work advances.
+    cancel : callable, optional
+        Asked between blocks; when it returns true, :class:`SegmentationCancelled`
+        is raised.
+    workers : int, default 1
+        If > 1, segment that many blocks at once in separate processes. Each
+        process holds one block, so the memory budget is shared between them and
+        the blocks are smaller, with more of the work in their margins.
+    on_plan : callable, optional
+        ``on_plan(info)`` is called once the blocks are planned, with the
+        processes, the blocks, the extra work in the margins, the plan in words
+        (``text``) and a ``warning`` when the blocks are mostly margin;
+        ``settings["parallel"]`` keeps it.
+
+    Returns
+    -------
+    Segmentation
+
+    Raises
+    ------
+    ValueError
+        For invalid classes or settings (e.g. an unknown ``split``,
+        ``marker_step`` < 1), a volume that is not 3D or an empty region.
+    SegmentationCancelled
+        When ``cancel()`` returns true.
     """
     _require("scipy.ndimage")  # a clear message before any work, if SciPy is missing
     classes = check_classes(classes)

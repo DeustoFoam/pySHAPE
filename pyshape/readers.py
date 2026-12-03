@@ -45,6 +45,25 @@ def tetra_boundary(nodes: ArrayLike, tetrahedra: ArrayLike) -> tuple[np.ndarray,
     triangles point out of the material. Nodes not on the boundary are
     dropped, so vertex-based results (e.g. the PCA axes) match those of the
     same particle given as a surface mesh.
+
+    Parameters
+    ----------
+    nodes : (N, 3) array_like of float
+        Node coordinates.
+    tetrahedra : (T, 4) array_like of int
+        Tetrahedra as 0-based node indices.
+
+    Returns
+    -------
+    nodes : (K, 3) ndarray of float
+        The boundary nodes.
+    faces : (F, 3) ndarray of int
+        Outward-oriented boundary triangles.
+
+    Raises
+    ------
+    MeshFileError
+        If there are no tetrahedra, or they have no boundary faces.
     """
     points = np.asarray(nodes, dtype=float)
     tets = np.array(tetrahedra, dtype=np.intp)[:, :4]
@@ -72,6 +91,25 @@ def point_cloud_surface(points: ArrayLike) -> tuple[np.ndarray, np.ndarray]:
     surface SHAPE builds with its Delaunay option. Concavities are not
     represented: for a non-convex particle, reconstruct the surface with
     another tool and analyse the mesh. Needs SciPy (``pyshape[analysis]``).
+
+    Parameters
+    ----------
+    points : (N, 3) array_like of float
+        The points, N >= 4.
+
+    Returns
+    -------
+    nodes : (K, 3) ndarray of float
+        The hull vertices.
+    faces : (F, 3) ndarray of int
+        Outward-oriented triangles.
+
+    Raises
+    ------
+    MeshFileError
+        For fewer than four points or points without three coordinates.
+    ImportError
+        If SciPy is not installed.
     """
     from .analysis import convex_hull_mesh
 

@@ -2,7 +2,24 @@ import numpy as np
 from typing import Tuple
 
 def convexity(volume: float, volume_convex_hull: float) -> float:
-    """Convexity: the volume of the particle over the volume of its convex hull (1 for a convex particle)."""
+    """Convexity: the volume of the particle over the volume of its convex hull (1 for a convex particle).
+
+    Parameters
+    ----------
+    volume : float
+        Volume of the particle (>= 0).
+    volume_convex_hull : float
+        Volume of its convex hull (> 0).
+
+    Returns
+    -------
+    float
+
+    Raises
+    ------
+    ValueError
+        If ``volume`` < 0 or ``volume_convex_hull`` <= 0.
+    """
     if volume_convex_hull <= 0:
         raise ValueError("volume_convex_hull must be > 0")
     if volume < 0:
@@ -11,7 +28,24 @@ def convexity(volume: float, volume_convex_hull: float) -> float:
 
 
 def sphericity_wadell(volume: float, surface_area: float) -> float:
-    """Wadell sphericity: the surface area of the sphere of equal volume over the particle's surface area (1 for a sphere)."""
+    """Wadell sphericity: the surface area of the sphere of equal volume over the particle's surface area (1 for a sphere).
+
+    Parameters
+    ----------
+    volume : float
+        Volume of the particle (>= 0).
+    surface_area : float
+        Its surface area (> 0), in matching units.
+
+    Returns
+    -------
+    float
+
+    Raises
+    ------
+    ValueError
+        If ``volume`` < 0 or ``surface_area`` <= 0.
+    """
     if volume < 0:
         raise ValueError("volume must be >= 0")
     if surface_area <= 0:
@@ -21,7 +55,22 @@ def sphericity_wadell(volume: float, surface_area: float) -> float:
 
 
 def sphericity_krumbein(S: float, I: float, L: float) -> float:
-    """Krumbein sphericity (I * S / L**2) ** (1/3), from the principal dimensions S <= I <= L."""
+    """Krumbein sphericity (I * S / L**2) ** (1/3), from the principal dimensions S <= I <= L.
+
+    Parameters
+    ----------
+    S, I, L : float
+        Principal dimensions, S <= I <= L.
+
+    Returns
+    -------
+    float
+
+    Raises
+    ------
+    ValueError
+        If a dimension is negative or L is not positive.
+    """
     if L <= 0 or I < 0 or S < 0:
         raise ValueError("dimensions must be non-negative and L > 0")
     return float(((I * S) / (L * L)) ** (1.0 / 3.0))
@@ -101,9 +150,19 @@ def form_functions_1(surface_area: float, volume: float, volume_convex_hull: flo
     """
     Python port of Form_functions_1.m
 
+    Parameters
+    ----------
+    surface_area : float
+        Surface area of the particle.
+    volume : float
+        Its volume.
+    volume_convex_hull : float
+        Volume of its convex hull.
+
     Returns
     -------
-    convexity, sphericity_wadell
+    convexity, sphericity_wadell : float
+        As :func:`convexity` and :func:`sphericity_wadell`.
     """
     con = convexity(volume, volume_convex_hull)
     spW = sphericity_wadell(volume, surface_area)
@@ -114,9 +173,16 @@ def form_functions_2(S: float, I: float, L: float) -> Tuple[float, float, float,
     """
     Python port of Form_functions_2.m
 
+    Parameters
+    ----------
+    S, I, L : float
+        Principal dimensions, S <= I <= L.
+
     Returns
     -------
-    spK, flP, elP, flK, elK, SIZ, ILZ
+    spK, flP, elP, flK, elK, SIZ, ILZ : float
+        Krumbein sphericity, flatness and elongation of Potticary et al. and of
+        Kong and Fonseca, and the Zingg ratios S/I and I/L.
     """
     spK = sphericity_krumbein(S, I, L)
     flP, elP = form_parameters_potticary_et_al(S, I, L)
@@ -126,14 +192,34 @@ def form_functions_2(S: float, I: float, L: float) -> Tuple[float, float, float,
 
 
 def form_parameters_kong_and_fonseca(S: float, I: float, L: float) -> Tuple[float, float]:
-    """Flatness (I - S) / I and elongation (L - I) / L of Kong and Fonseca (2018), as a tuple."""
+    """Flatness (I - S) / I and elongation (L - I) / L of Kong and Fonseca (2018), as a tuple.
+
+    Parameters
+    ----------
+    S, I, L : float
+        Principal dimensions, S <= I <= L.
+
+    Returns
+    -------
+    flatness, elongation : float
+    """
     flatness = (I - S) / I if I != 0 else 0.0
     elongation = (L - I) / L if L != 0 else 0.0
     return float(flatness), float(elongation)
 
 
 def form_parameters_potticary_et_al(S: float, I: float, L: float) -> Tuple[float, float]:
-    """Flatness 2 (I - S) / (L + I + S) and elongation (L - I) / (L + I + S) of Potticary et al. (2015), as a tuple."""
+    """Flatness 2 (I - S) / (L + I + S) and elongation (L - I) / (L + I + S) of Potticary et al. (2015), as a tuple.
+
+    Parameters
+    ----------
+    S, I, L : float
+        Principal dimensions, S <= I <= L.
+
+    Returns
+    -------
+    flatness, elongation : float
+    """
     denom = (L + I + S)
     if denom == 0:
         return 0.0, 0.0
@@ -150,6 +236,20 @@ def form_parameters_angelidakis_et_al(S: float, I: float, L: float) -> Tuple[flo
     Both lie in [0, 1] and flatness + elongation = (L - S) / (L + S), so the
     feasible chart domain is the triangle below flatness + elongation = 1.
     A sphere (S = I = L) maps to the origin.
+
+    Parameters
+    ----------
+    S, I, L : float
+        Principal dimensions, S <= I <= L.
+
+    Returns
+    -------
+    flatness, elongation : float
+
+    Raises
+    ------
+    ValueError
+        If a dimension is negative or L is not positive.
     """
     if L <= 0 or I < 0 or S < 0:
         raise ValueError("dimensions must be non-negative and L > 0")
@@ -213,7 +313,17 @@ def form_class(S: float, I: float, L: float, classification: str = "angelidakis"
 
 
 def form_parameters_zingg(S: float, I: float, L: float) -> Tuple[float, float]:
-    """Zingg ratios (S / I, I / L), i.e. (c/b, b/a), as a tuple; the axes of the Zingg diagram."""
+    """Zingg ratios (S / I, I / L), i.e. (c/b, b/a), as a tuple; the axes of the Zingg diagram.
+
+    Parameters
+    ----------
+    S, I, L : float
+        Principal dimensions, S <= I <= L.
+
+    Returns
+    -------
+    s_over_i, i_over_l : float
+    """
     c_over_b = S / I if I != 0 else 0.0
     b_over_a = I / L if L != 0 else 0.0
     return float(c_over_b), float(b_over_a)

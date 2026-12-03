@@ -63,10 +63,17 @@ REFINEMENT_STARTS = 10
 class OrientedBox(NamedTuple):
     """Box edge lengths sorted as short, intermediate, long, with directions.
 
-    ``directions`` rows are unit vectors parallel to the S, I and L edges, and
-    ``center`` is the centre of the box in the coordinates of the mesh: the
-    midpoint of the vertex extents along the three directions. The box moves
-    with the particle; nothing depends on the coordinate origin.
+    The box moves with the particle; nothing depends on the coordinate origin.
+
+    Attributes
+    ----------
+    short, intermediate, long : float
+        Edge lengths S <= I <= L, in the units of the vertices.
+    directions : (3, 3) ndarray of float
+        Rows are unit vectors parallel to the S, I and L edges.
+    center : (3,) ndarray of float
+        Centre of the box in the coordinates of the mesh: the midpoint of the
+        vertex extents along the three directions.
     """
 
     short: float
@@ -92,7 +99,15 @@ class OrientedBox(NamedTuple):
 
 
 class Sphere(NamedTuple):
-    """Sphere with ``center`` (in the coordinates of the mesh) and ``radius``."""
+    """Sphere with ``center`` (in the coordinates of the mesh) and ``radius``.
+
+    Attributes
+    ----------
+    center : (3,) ndarray of float
+        Centre, in the coordinates of the mesh.
+    radius : float
+        Radius, in the units of the mesh.
+    """
 
     center: np.ndarray
     radius: float
@@ -109,7 +124,22 @@ def _sorted_box(spans: np.ndarray, directions: np.ndarray, center: np.ndarray) -
 
 
 def pca_box(nodes: ArrayLike) -> OrientedBox:
-    """Bounding box aligned with the principal directions of the vertices."""
+    """Bounding box aligned with the principal directions of the vertices.
+
+    The directions are not unique when the covariance of the vertices has
+    repeated eigenvalues (e.g. cubes, regular tetrahedra): the box then depends
+    on the orientation of the mesh. NumPy only.
+
+    Parameters
+    ----------
+    nodes : (N, 3) array_like of float
+        Vertex coordinates (only the vertices are used, not the faces).
+
+    Returns
+    -------
+    OrientedBox
+        Edge lengths S <= I <= L, their directions and the centre of the box.
+    """
     points = np.asarray(nodes, dtype=float)
     mean = points.mean(axis=0)
     centered = points - mean
@@ -121,7 +151,18 @@ def pca_box(nodes: ArrayLike) -> OrientedBox:
 
 
 def aabb_box(nodes: ArrayLike) -> OrientedBox:
-    """Box aligned with the coordinate axes (depends on the orientation of the particle)."""
+    """Box aligned with the coordinate axes (depends on the orientation of the particle).
+
+    Parameters
+    ----------
+    nodes : (N, 3) array_like of float
+        Vertex coordinates (only the vertices are used, not the faces).
+
+    Returns
+    -------
+    OrientedBox
+        Edge lengths S <= I <= L, their directions and the centre of the box. The directions are coordinate axes.
+    """
     points = np.asarray(nodes, dtype=float)
     lo, hi = points.min(axis=0), points.max(axis=0)
     return _sorted_box(hi - lo, np.eye(3), (lo + hi) / 2)
@@ -151,17 +192,70 @@ def min_volume_box(nodes: ArrayLike) -> OrientedBox:
 
     See the module docstring for the search strategy and its guarantees.
     Raises ``ValueError`` when the points do not span three dimensions.
+
+    Parameters
+    ----------
+    nodes : (N, 3) array_like of float
+        Vertex coordinates (only the vertices are used, not the faces).
+
+    Returns
+    -------
+    OrientedBox
+        Edge lengths S <= I <= L, their directions and the centre of the box.
+
+    Raises
+    ------
+    ValueError
+        When the points do not span three dimensions.
+    ImportError
+        If SciPy is not installed (``pyshape[analysis]``).
     """
     return minimal_box(nodes, "volume")
 
 
 def min_surface_area_box(nodes: ArrayLike) -> OrientedBox:
-    """Oriented bounding box of minimum surface area (SHAPE's ``minSurfaceArea``)."""
+    """Oriented bounding box of minimum surface area (SHAPE's ``minSurfaceArea``).
+
+    Parameters
+    ----------
+    nodes : (N, 3) array_like of float
+        Vertex coordinates (only the vertices are used, not the faces).
+
+    Returns
+    -------
+    OrientedBox
+        Edge lengths S <= I <= L, their directions and the centre of the box.
+
+    Raises
+    ------
+    ValueError
+        When the points do not span three dimensions.
+    ImportError
+        If SciPy is not installed (``pyshape[analysis]``).
+    """
     return minimal_box(nodes, "surface_area")
 
 
 def min_sum_edges_box(nodes: ArrayLike) -> OrientedBox:
-    """Oriented bounding box of minimum S + I + L (SHAPE's ``minSumEdges``)."""
+    """Oriented bounding box of minimum S + I + L (SHAPE's ``minSumEdges``).
+
+    Parameters
+    ----------
+    nodes : (N, 3) array_like of float
+        Vertex coordinates (only the vertices are used, not the faces).
+
+    Returns
+    -------
+    OrientedBox
+        Edge lengths S <= I <= L, their directions and the centre of the box.
+
+    Raises
+    ------
+    ValueError
+        When the points do not span three dimensions.
+    ImportError
+        If SciPy is not installed (``pyshape[analysis]``).
+    """
     return minimal_box(nodes, "sum_edges")
 
 
@@ -179,6 +273,26 @@ def minimal_box(nodes: ArrayLike, objective: str = "volume") -> OrientedBox:
 
     See the module docstring for the search strategy and its guarantees.
     Raises ``ValueError`` when the points do not span three dimensions.
+
+    Parameters
+    ----------
+    nodes : (N, 3) array_like of float
+        Vertex coordinates (only the vertices are used, not the faces).
+    objective : {"volume", "surface_area", "sum_edges"}, default "volume"
+        What the box minimises: S I L, 2 (S I + S L + I L) or S + I + L.
+
+    Returns
+    -------
+    OrientedBox
+        Edge lengths S <= I <= L, their directions and the centre of the box.
+
+    Raises
+    ------
+    ValueError
+        For an unknown ``objective``, coincident points, or points that do not
+        span three dimensions.
+    ImportError
+        If SciPy is not installed (``pyshape[analysis]``).
     """
     from scipy.spatial import ConvexHull, QhullError
 
@@ -351,7 +465,26 @@ def minimal_box(nodes: ArrayLike, objective: str = "volume") -> OrientedBox:
 
 
 def oriented_box(nodes: ArrayLike, method: str = "pca") -> OrientedBox:
-    """Dispatch to :func:`pca_box`, :func:`minimal_box` or :func:`aabb_box`."""
+    """Dispatch to :func:`pca_box`, :func:`minimal_box` or :func:`aabb_box`.
+
+    Parameters
+    ----------
+    nodes : (N, 3) array_like of float
+        Vertex coordinates (only the vertices are used, not the faces).
+    method : str, default "pca"
+        ``"pca"``, ``"min_volume"``, ``"min_surface_area"``, ``"min_sum_edges"``
+        or ``"aabb"`` (the box methods of :data:`pyshape.AXES_METHODS`).
+
+    Returns
+    -------
+    OrientedBox
+        Edge lengths S <= I <= L, their directions and the centre of the box.
+
+    Raises
+    ------
+    ValueError
+        For an unknown ``method``, or as the chosen function raises.
+    """
     if method == "pca":
         return pca_box(nodes)
     if method == "aabb":
@@ -381,6 +514,23 @@ def min_bounding_sphere(nodes: ArrayLike, *, seed: int = 0) -> Sphere:
     Only the vertices of the convex hull are used when SciPy is installed. The
     result is unique; ``seed`` only fixes the (random) order of the points,
     which sets the expected linear running time.
+
+    Parameters
+    ----------
+    nodes : (N, 3) array_like of float
+        Vertex coordinates (only the vertices are used, not the faces).
+    seed : int, default 0
+        Seed of the random order of the points (does not change the result).
+
+    Returns
+    -------
+    Sphere
+        Centre and radius; the bounding-sphere diameter is ``2 * radius``.
+
+    Raises
+    ------
+    ValueError
+        If ``nodes`` is not a non-empty (N, 3) array.
     """
     points = np.asarray(nodes, dtype=float)
     if points.ndim != 2 or points.shape[1] != 3 or not len(points):

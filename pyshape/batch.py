@@ -67,7 +67,19 @@ def analysis_settings(*, units: str, output_units: str, axes: str, cavities: str
 
 @dataclass
 class BatchItem:
-    """Outcome for one input file: a result and CSV path, or an error."""
+    """Outcome for one input file: a result and CSV path, or an error.
+
+    Attributes
+    ----------
+    path : Path
+        The input file.
+    result : AnalysisResult or None
+        Its analysis, or None if it failed.
+    csv_path : Path or None
+        The CSV file written for it, if any.
+    error : str or None
+        Why the file failed (None if it succeeded; see ``ok``).
+    """
 
     path: Path
     result: Optional[AnalysisResult] = None
@@ -81,7 +93,17 @@ class BatchItem:
 
 @dataclass
 class BatchResult:
-    """All batch outcomes, in processing order, plus the summary CSV path if written."""
+    """All batch outcomes, in processing order, plus the summary CSV path if written.
+
+    Attributes
+    ----------
+    folder : Path
+        The folder that was analysed.
+    items : list of BatchItem
+        One per file, in processing order; ``succeeded`` and ``failed`` split them.
+    summary_path : Path or None
+        ``pyshape_summary.csv``, if written.
+    """
 
     folder: Path
     items: list[BatchItem] = field(default_factory=list)
@@ -97,7 +119,25 @@ class BatchResult:
 
 
 def find_particle_files(folder: str | Path, *, recursive: bool = False) -> list[Path]:
-    """Supported mesh files in ``folder`` (and subfolders if ``recursive``), sorted."""
+    """Supported mesh files in ``folder`` (and subfolders if ``recursive``), sorted.
+
+    Parameters
+    ----------
+    folder : str or Path
+        The folder to search.
+    recursive : bool, default False
+        Also search subfolders.
+
+    Returns
+    -------
+    list of Path
+        The files with a supported extension, sorted.
+
+    Raises
+    ------
+    NotADirectoryError
+        If ``folder`` is not a folder.
+    """
     folder = Path(folder)
     if not folder.is_dir():
         raise NotADirectoryError(f"Folder not found: {folder}")
@@ -235,23 +275,51 @@ def analyze_folder(
 ) -> BatchResult:
     """Analyse every supported particle file in ``folder``.
 
-    ``units``, ``axes``, ``output_units``, ``strict_stl``, ``cavities``,
-    ``convex_hull``, ``classification``, ``smoothing`` and ``decimate`` are as in
-    :func:`pyshape.analyze_file` and apply to every file; warnings (e.g. an STL
-    file read by the trimesh fallback) are in each item's ``result.warnings``. With ``write_csv`` (default) each result is
-    written next to its input as ``<stem><suffix>.csv`` (``keys`` selects the
-    metrics, as in :meth:`AnalysisResult.to_csv`). Existing CSVs are
-    overwritten unless ``avoid_overwrite``, which appends ``_1``, ``_2``, ...
-    Inputs that share a stem (``a.stl`` and ``a.obj``) never overwrite each
-    other's CSV. ``summary`` also writes ``pyshape_summary.csv`` (one row per
-    particle) in ``folder``. ``progress(done, total, item)`` is called after
-    each file. Per-file errors are recorded in the returned items, not raised.
+    Per-file errors are recorded in the returned items, not raised; warnings
+    (e.g. an STL file read by the trimesh fallback) are in each item's
+    ``result.warnings``. Inputs that share a stem (``a.stl`` and ``a.obj``)
+    never overwrite each other's CSV.
 
-    ``workers`` > 1 analyses that many files at the same time, in separate
-    processes (see :func:`pyshape.voxel.default_workers` for all the cores but
-    one); the results, their order and the files written are the same as with
-    one process. On Windows and macOS, a script that uses it must call it under
-    ``if __name__ == "__main__":``, because the processes import the script.
+    Parameters
+    ----------
+    folder : str or Path
+        The folder with the particle files (see :func:`find_particle_files`).
+    units, axes, output_units, strict_stl, cavities, convex_hull, classification, smoothing, decimate
+        As in :func:`pyshape.analyze_file`; they apply to every file.
+    keys : iterable of str, optional
+        Results to write in the CSV files, as in :meth:`AnalysisResult.to_csv`
+        (default: the standard selection).
+    suffix : str, default ""
+        Added to the stem of each CSV file: ``<stem><suffix>.csv``.
+    write_csv : bool, default True
+        Write each result next to its input as ``<stem><suffix>.csv``.
+    avoid_overwrite : bool, default False
+        Keep existing CSV files and append ``_1``, ``_2``, ... instead.
+    recursive : bool, default False
+        Also analyse the files in subfolders.
+    summary : bool, default False
+        Also write ``pyshape_summary.csv`` (one row per particle) in ``folder``.
+    progress : callable, optional
+        ``progress(done, total, item)`` is called after each file.
+    workers : int, default 1
+        If > 1, analyse that many files at the same time, in separate processes
+        (see :func:`pyshape.voxel.default_workers` for all the cores but one);
+        the results, their order and the files written are the same as with one
+        process. On Windows and macOS, a script that uses it must call it under
+        ``if __name__ == "__main__":``, because the processes import the script.
+
+    Returns
+    -------
+    BatchResult
+        One :class:`BatchItem` per file, in processing order, and the path of the
+        summary CSV if written.
+
+    Raises
+    ------
+    NotADirectoryError
+        If ``folder`` is not a folder.
+    ValueError
+        For an invalid setting (checked before any file is read).
     """
     if units not in UNIT_SCALES:
         raise ValueError(f"Unknown units '{units}'. Choose one of: {', '.join(UNIT_SCALES)}")
