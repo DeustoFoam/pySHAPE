@@ -127,6 +127,13 @@ https://doi.org/10.5281/zenodo.24004678).
   before 1.0. Results are unchanged.
 
 ### Fixed
+- Fitted ellipsoid (algebraic, `axes="fitted_ellipsoid"`): on a coarsely meshed
+  cylinder the fitted quadric was an ellipsoid only by rounding, with semi-axes of
+  about 1e7 times the particle, so S/I came out as 0 and the particle was drawn at
+  (0, 0) on the Zingg diagram. A fit with a semi-axis over 10 times the largest
+  distance from the centroid of the vertices to a vertex, or a centre beyond it, is now
+  reported as unavailable ("degenerate"); exaggerated but finite fits (up to about 8
+  times, for a 20 × 2 × 1 box) are unchanged.
 - `docs/cli.md` named the batch tool `batch.py` in its usage line (on Python 3.12);
   the generated help now always shows the command names. Two examples in
   `docs/formats.md` and `docs/open-meshes.md` lacked their import.
