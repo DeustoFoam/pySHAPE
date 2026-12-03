@@ -55,7 +55,8 @@ collapsed **More options**. The other two pages:
   CSV from the table, or a zip with the chosen CSV files (summary only by
   default; one CSV per particle named after its mesh file, files with the same
   name in different formats getting `_1`, `_2`, ...; or both) and
-  `pyshape_settings.txt`. To write the files straight into the folder, use
+  `pyshape_settings.txt`. The page analyses one file after another; to use
+  several cores, or to write the files straight into the folder, use
   `pyshape-batch` instead. Once the files are analysed, the **Histograms** tab
   shows the distribution of any result (equivalent diameter by default; also
   volume, Wadell and Krumbein sphericity, convexity, S, I, L, flatness,

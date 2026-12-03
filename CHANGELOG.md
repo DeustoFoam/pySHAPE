@@ -7,6 +7,11 @@ https://doi.org/10.5281/zenodo.24004678).
 ## Unreleased
 
 ### Added
+- Batches on several cores: `analyze_folder(workers=N)` analyses N files at the same
+  time in separate processes, with the same results, order and files as one process;
+  `pyshape-batch --workers N` (default: all the cores but one). The settings file
+  records the number of processes. Sixteen 84 k-face meshes with the minimum-volume
+  box: 42.9 s in one process, 11.7 s in four, 8.2 s in eight (16 logical cores).
 - Smoothing field on the Single particle and Batch pages (#44 follow-up): the
   `smoothing` form field of `/api/analyze` and `/api/export` applies Taubin passes
   before the analysis; the preview shows the smoothed surface, and the Batch
