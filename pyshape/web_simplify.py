@@ -49,7 +49,9 @@ class ComparisonRow(BaseModel):
     unit: str = Field(description="Unit of both values, empty for dimensionless results.")
     original: Optional[float] = Field(description="Value for the full mesh.")
     reduced: Optional[float] = Field(description="Value for the reduced mesh.")
-    difference: Optional[float] = Field(description="reduced − original.")
+    difference: Optional[float] = Field(description="reduced − original; null for the "
+                                        "vertex and face counts, whose change is the "
+                                        "reduction itself.")
     relative: Optional[float] = Field(description="reduced / original − 1, for results with "
                                       "a unit (lengths, areas, volumes...); null for "
                                       "dimensionless ones, compared by `difference`.")
@@ -88,6 +90,10 @@ class SimplifyResponse(BaseModel):
                                       "in the units of the uploaded file.")
 
 
+#: Results that count the mesh elements: their change is the reduction, not an error.
+COUNTS = ("n_vertices", "n_faces")
+
+
 def comparison_rows(original, reduced) -> list[dict]:
     """Rows of :class:`ComparisonRow` for two :class:`~pyshape.AnalysisResult`."""
     by_key = {m.key: m for m in reduced.metrics}
@@ -97,6 +103,11 @@ def comparison_rows(original, reduced) -> list[dict]:
         if other is None or metric.value is None or other.value is None:
             continue
         a, b = float(metric.value), float(other.value)
+        if metric.key in COUNTS:  # the reduction itself, not an error: no difference given
+            rows.append({"key": metric.key, "label": metric.label, "group": metric.group,
+                         "unit": metric.unit, "original": a, "reduced": b, "difference": None,
+                         "relative": None})
+            continue
         # Relative for sizes; positions (the centroid) and dimensionless results by difference.
         relative = ((b / a - 1) if metric.unit and a != 0 and not metric.key.startswith("centroid")
                     else None)

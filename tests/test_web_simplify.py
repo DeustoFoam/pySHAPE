@@ -55,6 +55,8 @@ def test_reduces_corrects_and_compares_as_the_library(client, bumpy_stl):
     rows = {row["key"]: row for row in payload["comparison"]}
     assert abs(rows["volume"]["relative"]) < 1e-9
     assert rows["n_faces"]["original"] == 5120 and rows["n_faces"]["reduced"] == expected.faces_after
+    for key in ("n_faces", "n_vertices"):  # the reduction itself, not an error
+        assert rows[key]["difference"] is None and rows[key]["relative"] is None
     assert rows["convexity"]["relative"] is None  # dimensionless: compared by difference
     assert rows["centroid_x"]["relative"] is None
     reduced = analyze_mesh(expected.nodes, expected.faces, units="mm").values

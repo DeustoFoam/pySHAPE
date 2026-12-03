@@ -167,7 +167,8 @@ function select(index) {
     button.dataset.metric = row.key;
     button.textContent = row.label;
     name.append(button);
-    const error = row.relative !== null ? percent(row.relative)
+    // No error for the vertex and face counts (difference null): their change is the reduction.
+    const error = row.relative !== null ? percent(row.relative) : row.difference === null ? ""
       : row.difference === 0 ? "0" : `${row.difference > 0 ? "+" : "−"}${number(Math.abs(row.difference))}`;
     tr.append(name, cell(number(row.original), "value"), cell(number(row.reduced), "value"),
       cell(row.unit, "unit"), cell(error, "value"));

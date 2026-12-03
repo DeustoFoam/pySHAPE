@@ -674,8 +674,9 @@ CONTROLS: dict[str, dict[str, object]] = {
         "edge collapse, after any smoothing, and corrected to the volume, centroid and "
         "inertia of the full mesh. It pays off for dense smooth meshes, e.g. from laser scans, "
         "whose vertices all lie on the convex hull: the minimum-volume and other optimal "
-        "boxes are then much faster. Meshes of voxelised convex grains do not gain, because "
-        "their terraced hulls have few edge directions, which the reduction multiplies. The "
+        "boxes are then much faster. Meshes of voxelised convex grains do not gain: their "
+        "terraced hulls have edges in few directions, so the box is found quickly anyway, "
+        "and the reduction takes about as long as it saves. The "
         "surface area and the descriptors that use it (sphericities, roughness, orientation "
         "tensor) depend on the face count, so the result carries a warning and "
         "records the reduction; compare only results reduced in the same way. The file is "
@@ -721,7 +722,8 @@ CONTROLS: dict[str, dict[str, object]] = {
         "Every result of the full and the reduced mesh, with the error.",
         "Error: relative (reduced / full − 1) for results with a unit, except the centroid, "
         "and the difference (reduced − full) for dimensionless results and the centroid. The "
-        "number of faces and vertices are those of each mesh."),
+        "vertex and face counts are those of each mesh and have no error: their change is "
+        "the reduction itself."),
     "result_histogram": _entry(
         "Distribution of one result over the analysed particles.",
         "Number of particles in each bin of the chosen result. The bins have a round width; "
