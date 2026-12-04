@@ -233,3 +233,21 @@ def test_pages_accept_every_supported_extension():
     script = (STATIC / "simplify.js").read_text(encoding="utf-8")
     listed = re.search(r"const EXTENSIONS = \[([^\]]+)\]", script).group(1)
     assert [e.strip().strip('"') for e in listed.split(",")] == expected
+
+
+def test_parallel_analysis_gives_the_same_results():
+    from pathlib import Path
+
+    from fastapi.testclient import TestClient
+
+    from pyshape.web import app
+
+    path = Path(__file__).parent.parent / "examples" / "assets" / "case-000001.stl"
+    client = TestClient(app)
+    answers = []
+    for parallel in ("false", "true"):
+        response = client.post("/api/analyze", data={"units": "mm", "parallel": parallel},
+                               files={"file": (path.name, path.read_bytes())})
+        assert response.status_code == 200, response.text
+        answers.append(response.json()["metrics"])
+    assert answers[0] == answers[1]

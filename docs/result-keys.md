@@ -108,6 +108,7 @@ files is in [results.md](results.md).
 | `select_all` | Tick every available result for export. |
 | `select_none` | Untick every result. |
 | `export` | Save the ticked results as CSV. |
+| `batch_workers` | Files analysed at the same time, in separate processes (default 1). |
 | `suffix` | Text added to the file name of the CSV. |
 | `opacity` | Opacity of the surface in the preview (5 to 100 %, default 20 %). |
 | `surface_sides` | Light blue: outer side of the surface; dark blue: inner side; orange: cavity walls. |

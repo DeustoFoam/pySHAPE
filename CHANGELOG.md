@@ -4,6 +4,12 @@ All notable changes to pySHAPE. Versions follow the tags of the GitHub
 repository; each release is archived on Zenodo (all versions:
 https://doi.org/10.5281/zenodo.24004678).
 
+## Unreleased
+
+- The batch page has a "Files at the same time" field: with more than one, the page sends
+  that many files at once and `/api/analyze` (new form field `parallel`) analyses them in a
+  pool of worker processes. Results are identical.
+
 ## 0.4.1 (2026-12-04)
 
 The documentation site (home page, tutorials, glossary, SHAPE guide, examples gallery),

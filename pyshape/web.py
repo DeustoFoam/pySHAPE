@@ -404,18 +404,49 @@ def _read_upload(file: UploadFile):
     return geometry, name
 
 
+_POOL = None
+_POOL_LOCK = threading.Lock()
+
+
+def _analyse_in_pool(arguments: dict):
+    """analyze_mesh in a pool of worker processes (shared by the requests that ask for it,
+    so that several files are analysed on several cores); in this process if the pool
+    cannot start."""
+    global _POOL
+    from concurrent.futures import ProcessPoolExecutor
+    from concurrent.futures.process import BrokenProcessPool
+
+    from .voxel import default_workers
+
+    with _POOL_LOCK:
+        if _POOL is None:
+            _POOL = ProcessPoolExecutor(max_workers=default_workers())
+        pool = _POOL
+    try:
+        return pool.submit(_run_analysis, arguments).result()
+    except BrokenProcessPool:
+        with _POOL_LOCK:
+            if _POOL is pool:
+                _POOL = None
+        return _run_analysis(arguments)
+
+
+def _run_analysis(arguments: dict):
+    return analyze_mesh(**arguments)
+
+
 def _analyze_upload(
     file: UploadFile, units: str, axes: str = "pca", output_units: str = "m",
     cavities: str = "fill", convex_hull: bool = False, classification: str = "angelidakis",
-    smoothing: int = 0, decimate: int = 0,
+    smoothing: int = 0, decimate: int = 0, parallel: bool = False,
 ) -> tuple[AnalysisResult, np.ndarray, np.ndarray, Optional[np.ndarray]]:
     geometry, name = _read_upload(file)
     try:
-        result = analyze_mesh(
-            geometry.nodes, geometry.faces, units=units, axes=axes, output_units=output_units,
-            cavities=cavities, convex_hull=convex_hull, classification=classification,
-            smoothing=smoothing, decimate=decimate,
-        )
+        arguments = dict(
+            nodes=geometry.nodes, faces=geometry.faces, units=units, axes=axes,
+            output_units=output_units, cavities=cavities, convex_hull=convex_hull,
+            classification=classification, smoothing=smoothing, decimate=decimate)
+        result = _analyse_in_pool(arguments) if parallel else _run_analysis(arguments)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     except ImportError as exc:
@@ -634,13 +665,17 @@ def create_app() -> FastAPI:
                                    **_choices(FORM_CLASSIFICATIONS)),
         smoothing: int = Form(0, ge=0, le=1000, description=SMOOTHING_DOC),
         decimate: int = Form(0, ge=0, le=10_000_000, description=DECIMATE_DOC),
+        parallel: bool = Form(False, description="Analyse in a pool of worker processes "
+                              "(all cores but one) shared by the requests that set this, so "
+                              "that several files sent at once use several cores. The "
+                              "results are the same."),
     ) -> dict[str, object]:
         """Returns every result of the particle as a record with key, label, group,
         value, unit and, when unavailable, the reason, together with the units and
         method used. The records match `pyshape.analyze_file(...).to_dict()`."""
         result, nodes, faces, points = _analyze_upload(
             file, units, axes, output_units, cavities, convex_hull, classification, smoothing,
-            decimate)
+            decimate, parallel)
         payload = result.to_dict()
         if include_preview:
             payload["preview"] = _preview(nodes, faces, cavities, points)

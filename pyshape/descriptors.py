@@ -636,6 +636,13 @@ CONTROLS: dict[str, dict[str, object]] = {
         "Save the ticked results as CSV.",
         "Writes one row per ticked result, named by its metric key, with its value and "
         "unit. The first rows name the source file and its reader."),
+    "batch_workers": _entry(
+        "Files analysed at the same time, in separate processes (default 1).",
+        "With more than 1, the page sends that many files at once and the server analyses "
+        "them in a pool of worker processes (all cores but one), so several cores are used. "
+        "The results are the same as one file at a time; the table still fills in the order "
+        "of the files. Each process holds its own mesh, so large meshes need more memory with "
+        "more files at once. Python: pyshape-batch --workers N."),
     "suffix": _entry(
         "Text added to the file name of the CSV.",
         "The CSV is named after the mesh file plus this suffix, e.g. particle_SHAPE.csv."),

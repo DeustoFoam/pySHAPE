@@ -70,7 +70,7 @@ def _web_control_names(page):
                                         "classification", "zingg_diagram", "mesh_smoothing",
                                         "mesh_decimate"}),
     (_web_control_names("batch.html"), {"folder", "files", "recursive", "input_units",
-                                        "output_units", "axes", "cavities", "convex_hull", "suffix", "csv_output", "run",
+                                        "output_units", "axes", "cavities", "convex_hull", "batch_workers", "suffix", "csv_output", "run",
                                         "stop", "download_all", "result_histogram",
                                         "result_cumulative", "zingg_diagram", "classification",
                                         "mesh_smoothing", "mesh_decimate"}),
