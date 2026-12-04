@@ -122,9 +122,9 @@ for metric in result.metrics:
 ```
 
 ```text
-n_cavities -> cavities are filled (cavities='fill')
-cavity_volume -> cavities are filled (cavities='fill')
-porosity -> cavities are filled (cavities='fill')
+n_cavities -> cavities are filled with cavities='fill'
+cavity_volume -> cavities are filled with cavities='fill'
+porosity -> cavities are filled with cavities='fill'
 ```
 
 These three are computed only when nested shells are kept as cavities (step 9). An open
@@ -357,7 +357,7 @@ for key in ("volume", "surface_area", "sphericity_wadell", "convexity"):
 ```
 
 ```text
-cavities: 0.0  porosity: 0.0
+cavities: 0  porosity: 0.0
 volume                4.7896    4.8182
 surface_area         15.2764   15.2969
 sphericity_wadell     0.8995    0.9019
