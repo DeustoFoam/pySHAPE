@@ -75,7 +75,7 @@ The install also creates the shortcuts `pyshape-web` and
 warns that its `Scripts` folder "is not on PATH", either add that folder to
 PATH or keep using the `python -m` commands above. If a package of the `web`
 extra is missing, the command names it and gives the line that installs it
-into the Python that ran it. Other problems: [Troubleshooting](troubleshooting.md).
+into the Python that ran it. Other problems: [Troubleshooting](troubleshooting.md). To update an installation, see [Updating](#updating).
 
 **Without installing Python (Windows).** Each [release](https://github.com/DeustoFoam/pySHAPE/releases)
 has a portable zip, `pySHAPE-<version>-windows-python<version>.zip` (about
@@ -87,3 +87,44 @@ so computers whose software policy blocks it block the zip too. The zip is
 built, and tested by starting it and analysing a particle, by the workflow
 `.github/workflows/portable.yml` (`python tools/portable/build.py` builds it on
 any Windows computer).
+
+## Updating
+
+Update pySHAPE where it is installed: the virtual environment, the other packages
+and your files stay as they are, so there is no need to delete `.venv` or reinstall.
+The version installed is in the banner of the browser pages, or:
+
+```bash
+python -c "import pyshape; print(pyshape.__version__)"
+```
+
+**Installed from GitHub.** With the environment active, install the new release over
+the old one, naming its tag (see [Releases](https://github.com/DeustoFoam/pySHAPE/releases))
+and the same extras as before:
+
+```bash
+python -m pip install --upgrade "pyshape[web,mesh,analysis,voxel] @ git+https://github.com/DeustoFoam/pySHAPE.git@v0.4.0"
+```
+
+pip replaces pySHAPE and adds any new dependency; the others are kept. Without a tag
+(the `main` branch), pip compares only the version number: while `main` carries the
+same number as the version installed, it reports the requirement as already satisfied
+and keeps the old code. To follow `main`, reinstall pySHAPE alone:
+
+```bash
+python -m pip install --force-reinstall --no-deps "pyshape @ git+https://github.com/DeustoFoam/pySHAPE.git"
+```
+
+**From a checkout of the repository.** `git pull`, then, for an editable installation
+(`pip install -e`), nothing else: the code is read from the checkout. Run the
+`pip install -e ".[...]"` line again only when the release notes add a dependency or a
+command. A non-editable installation (`pip install .`) is updated by running
+`python -m pip install ".[web,mesh,analysis]"` again; from a folder, pip always
+reinstalls.
+
+**Portable zip (Windows).** Unzip the new zip and delete the old folder. It keeps
+nothing of yours: results are downloaded through the browser, and its `.pyshape-temp`
+folder holds only temporary files of the Scan page.
+
+What changed in each version is in the [Changelog](changelog.md). Stop the browser
+interface (Ctrl+C in its window) before updating, and start it again afterwards.
