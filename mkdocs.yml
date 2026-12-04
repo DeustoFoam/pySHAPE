@@ -88,6 +88,7 @@ nav:
       - "Tutorial: particles in the browser": tutorial-particles.md
       - "Tutorial: a µCT scan": tutorial-scan.md
       - "Tutorial: a Python workflow": tutorial-python.md
+      - "Tutorial: a labelled image in Python": tutorial-labelled.md
       - Troubleshooting: troubleshooting.md
   - Guides:
       - Choosing the settings: settings.md
