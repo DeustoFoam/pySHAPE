@@ -449,6 +449,8 @@
       
         
       
+        
+      
     
     
     
@@ -677,6 +679,34 @@
     
   
     Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples gallery
   
 
     
@@ -1981,6 +2011,12 @@ a descriptor, an axes method or the meshing of voxels, run it (it needs matplotl
 <code>analysis</code> and <code>voxel</code> extras) and update the numbers in the guide:</p>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>matplotlib
 python<span class="w"> </span>tools/make_figures.py
+</code></pre></div>
+<p>The pictures of the <a href="../examples/">examples gallery</a> are made the same way by
+<code>tools/make_gallery.py</code>, from the data in <code>examples/assets/</code> (matplotlib, and the
+<code>analysis</code> and <code>voxel</code> extras). Run it again after regenerating that data or changing
+what an example shows, and update the output quoted in the gallery:</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>tools/make_gallery.py<span class="w">      </span><span class="c1"># writes docs/images/gallery-*.png</span>
 </code></pre></div>
 <h2 id="the-documentation-site">The documentation site<a class="headerlink" href="#the-documentation-site" title="Permanent link">&para;</a></h2>
 <p><code>docs/</code> is published at <a href="https://deustofoam.github.io/pySHAPE/">https://deustofoam.github.io/pySHAPE/</a> with
