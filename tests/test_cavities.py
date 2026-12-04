@@ -46,7 +46,7 @@ def test_default_fill_is_unchanged_and_reports_cavities_as_unavailable():
     assert result.values["volume"] == pytest.approx(_volume(*shells("hollow_sphere")[0]), rel=1e-6)
     errors = {m.key: m.error for m in result.metrics}
     for key in CAVITY_KEYS:
-        assert result.values[key] is None and errors[key] == "cavities are filled (cavities='fill')"
+        assert result.values[key] is None and errors[key] == "cavities are filled with cavities='fill'"
     assert result.values["surface_area_outer"] == result.values["surface_area"]
 
 

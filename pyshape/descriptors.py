@@ -475,7 +475,8 @@ CONTROLS: dict[str, dict[str, object]] = {
         "labels. It needs a scan segmented on this page and takes about as long as the mask. "
         "Grains smaller than 50 (mask), 30 (blurred) or 20 (grey) voxels across get a "
         "warning: below that, the volume may be off by more than 2 % and S, I, L by more "
-        "than 5 %."),
+        "than 5 %. With Taubin smoothing the limit of the mask falls to 40 (10 passes) or 30 "
+        "(20 passes), and that of the grey surface rises to 30."),
     "mesh_smoothing": _entry(
         "Taubin smoothing passes applied to each mesh before the analysis (0: none).",
         "Taubin's filter alternates a shrinking and an inflating smoothing step, so it removes "
