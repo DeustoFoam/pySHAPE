@@ -568,6 +568,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#updating" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Updating
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1489,6 +1500,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#updating" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Updating
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1590,7 +1612,7 @@ free port after it is used and named in that message.</p>
 warns that its <code>Scripts</code> folder "is not on PATH", either add that folder to
 PATH or keep using the <code>python -m</code> commands above. If a package of the <code>web</code>
 extra is missing, the command names it and gives the line that installs it
-into the Python that ran it. Other problems: <a href="../troubleshooting/">Troubleshooting</a>.</p>
+into the Python that ran it. Other problems: <a href="../troubleshooting/">Troubleshooting</a>. To update an installation, see <a href="#updating">Updating</a>.</p>
 <p><strong>Without installing Python (Windows).</strong> Each <a href="https://github.com/DeustoFoam/pySHAPE/releases">release</a>
 has a portable zip, <code>pySHAPE-&lt;version&gt;-windows-python&lt;version&gt;.zip</code> (about
 90 MB; 240 MB unpacked): the official embeddable Python for Windows with
@@ -1601,6 +1623,34 @@ so computers whose software policy blocks it block the zip too. The zip is
 built, and tested by starting it and analysing a particle, by the workflow
 <code>.github/workflows/portable.yml</code> (<code>python tools/portable/build.py</code> builds it on
 any Windows computer).</p>
+<h2 id="updating">Updating<a class="headerlink" href="#updating" title="Permanent link">&para;</a></h2>
+<p>Update pySHAPE where it is installed: the virtual environment, the other packages
+and your files stay as they are, so there is no need to delete <code>.venv</code> or reinstall.
+The version installed is in the banner of the browser pages, or:</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import pyshape; print(pyshape.__version__)"</span>
+</code></pre></div>
+<p><strong>Installed from GitHub.</strong> With the environment active, install the new release over
+the old one, naming its tag (see <a href="https://github.com/DeustoFoam/pySHAPE/releases">Releases</a>)
+and the same extras as before:</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span><span class="s2">"pyshape[web,mesh,analysis,voxel] @ git+https://github.com/DeustoFoam/pySHAPE.git@v0.4.0"</span>
+</code></pre></div>
+<p>pip replaces pySHAPE and adds any new dependency; the others are kept. Without a tag
+(the <code>main</code> branch), pip compares only the version number: while <code>main</code> carries the
+same number as the version installed, it reports the requirement as already satisfied
+and keeps the old code. To follow <code>main</code>, reinstall pySHAPE alone:</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--force-reinstall<span class="w"> </span>--no-deps<span class="w"> </span><span class="s2">"pyshape @ git+https://github.com/DeustoFoam/pySHAPE.git"</span>
+</code></pre></div>
+<p><strong>From a checkout of the repository.</strong> <code>git pull</code>, then, for an editable installation
+(<code>pip install -e</code>), nothing else: the code is read from the checkout. Run the
+<code>pip install -e ".[...]"</code> line again only when the release notes add a dependency or a
+command. A non-editable installation (<code>pip install .</code>) is updated by running
+<code>python -m pip install ".[web,mesh,analysis]"</code> again; from a folder, pip always
+reinstalls.</p>
+<p><strong>Portable zip (Windows).</strong> Unzip the new zip and delete the old folder. It keeps
+nothing of yours: results are downloaded through the browser, and its <code>.pyshape-temp</code>
+folder holds only temporary files of the Scan page.</p>
+<p>What changed in each version is in the <a href="../changelog/">Changelog</a>. Stop the browser
+interface (Ctrl+C in its window) before updating, and start it again afterwards.</p>
 
 
 
