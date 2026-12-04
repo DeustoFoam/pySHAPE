@@ -7,7 +7,10 @@ Needs:    pip install "pyshape[voxel]"  (scikit-image, tifffile, SciPy)
 Run:      python examples/06_segment_a_scan.py
 Output:   the counts (3 grains: 2 light, 1 heavy; the oxide dropped), how
           well each grain matches the exact one (overlap 0.97–0.99), then
-          class, volume and sphericity of each grain
+          class, volume and sphericity of each grain. Each grain also prints a
+          warning: it is only 26-30 voxels across, fewer than the 50 below which
+          the plain voxel mesh may be off by more than 2 % in volume (the grains
+          of this small scan are kept small on purpose; see docs/scans.md)
 """
 from pathlib import Path
 

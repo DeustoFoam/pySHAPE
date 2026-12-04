@@ -92,8 +92,12 @@ that of the smooth meshes by less than 1 %.
 
    ```matlab
    addpath('validation')
-   shape_crosscheck('<path to SHAPE>/Matlab', 'validation/_work', 'validation/results/shape_matlab.json')
+   shape_crosscheck('<path to SHAPE>', 'validation/_work', 'validation/results/shape_matlab.json')
    ```
+
+   `<path to SHAPE>` is the top folder of the checkout, which holds `classes/`,
+   `functions/`, `lib/` and `examples/`; older checkouts kept them in a folder
+   `Matlab`, which is also accepted.
 
 3. `python validation/compare_crosscheck.py` writes `results/crosscheck.csv`
    (every particle and descriptor) and `results/crosscheck_summary.csv`.

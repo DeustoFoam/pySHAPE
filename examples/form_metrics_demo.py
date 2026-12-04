@@ -1,8 +1,10 @@
-from pathlib import Path
-import sys
+"""The form functions one at a time, on numbers with known answers.
+
+Needs:    pip install pyshape  (NumPy only)
+Run:      python examples/form_metrics_demo.py
+"""
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from pyshape import (
     convexity,
     sphericity_wadell,
@@ -30,5 +32,12 @@ C, F, E, vals, vecs = surface_orientation_tensor(nodes, faces)
 print("C,F,E:", C, F, E)
 
 # High-level wrappers
-print("Form_functions_1:", form_functions_1(surface_area=1.0, volume=0.5, volume_convex_hull=0.6))
-print("Form_functions_2:", form_functions_2(S=1.0, I=2.0, L=4.0))
+# High-level wrappers, ports of SHAPE's Form_functions_1.m and Form_functions_2.m
+# A unit cube: area 6, volume 1, convex (hull volume 1) -> convexity 1, Wadell
+# sphericity (36 pi)^(1/3) / 6 = 0.806.
+convex, wadell = form_functions_1(surface_area=6.0, volume=1.0, volume_convex_hull=1.0)
+print(f"form_functions_1: convexity {convex:.4f}, Wadell sphericity {wadell:.4f}")
+names = ("Krumbein sphericity", "flatness (Potticary)", "elongation (Potticary)",
+         "flatness (Kong-Fonseca)", "elongation (Kong-Fonseca)", "Zingg S/I", "Zingg I/L")
+for name, value in zip(names, form_functions_2(S=1.0, I=2.0, L=4.0)):
+    print(f"form_functions_2: {name} {value:.4f}")

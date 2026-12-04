@@ -3,7 +3,7 @@
 Step 1 of the cross-validation against SHAPE (Angelidakis et al., 2021):
 
     python validation/export_crosscheck.py          # writes _work/*.mat and results/pyshape_crosscheck.json
-    matlab -batch "addpath('validation'); shape_crosscheck('<SHAPE>/Matlab', 'validation/_work', 'validation/results/shape_matlab.json')"
+    matlab -batch "addpath('validation'); shape_crosscheck('<SHAPE>', 'validation/_work', 'validation/results/shape_matlab.json')"
     python validation/compare_crosscheck.py         # writes results/crosscheck.csv
 
 Each mesh is exported after pySHAPE's own preparation (outward orientation

@@ -1,8 +1,10 @@
-from pathlib import Path
-import sys
+"""Volume, centroid and inertia of a tetrahedral mesh (here one regular tetrahedron).
+
+Needs:    pip install pyshape  (NumPy only)
+Run:      python examples/tetra_volume_inertia.py
+"""
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from pyshape import volume_centroid_inertia_tensor
 
 # Regular tetrahedron with unit edge

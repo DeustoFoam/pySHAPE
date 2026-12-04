@@ -9,6 +9,7 @@ Output:   the volume in mm³ and µm³, then S, I, L for each method:
               aabb               ...      (larger: the box follows the x, y, z axes)
               inertia_ellipsoid  1291.0   2582.0   5164.0  µm  (sqrt(5/3) x the sides)
               fitted_ellipsoid   n/a: ... (a box has 8 vertices; a fit needs 9)
+              geometric_ellipsoid 1337.9   2629.7   5032.5  µm  (fitted to the surface)
 """
 from pathlib import Path
 

@@ -1,29 +1,23 @@
-from pathlib import Path
-import sys
-import numpy as np
+"""Surface area and surface orientation tensor of an STL file.
 
-# Ensure repo package is importable when running this script directly
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+Data:     examples/assets/Tetrahedron_ascii.stl (a regular tetrahedron, ASCII STL)
+Needs:    pip install pyshape  (NumPy only)
+Run:      python examples/stl_area_and_orientation.py
+Output:   the number of nodes and faces, the surface area and the indices C, F, E
+          of the surface orientation tensor (Orosz et al., 2021)
+"""
+from pathlib import Path
 
 from pyshape import load_stl, surface_area, surface_orientation_tensor
 
-here = Path(__file__).resolve().parent
-assets = here / "assets"
-local_stl = assets / "Tetrahedron_ascii.stl"
+HERE = Path(__file__).resolve().parent
+PARTICLE = HERE / "assets" / "Tetrahedron_ascii.stl"
 
-# Prefer local asset for standalone usage; fallback to repo STL if present
-stl_path = local_stl
-if not stl_path.exists():
-	repo_root = here.parents[1]
-	candidate = repo_root / "examples" / "Platonic_solids" / "Tetrahedron.stl"
-	if candidate.exists():
-		stl_path = candidate
-
-nodes, faces = load_stl(stl_path)
-print("STL:", stl_path)
+nodes, faces = load_stl(PARTICLE)
+print("STL:", PARTICLE.name)
 print("nodes:", nodes.shape, "faces:", faces.shape)
 
 A = surface_area(nodes, faces)
 C, F, E, vals, vecs = surface_orientation_tensor(nodes, faces)
 print("area:", A)
-print("C,F,E:", C, F, E)
+print("C, F, E:", C, F, E)

@@ -43,6 +43,14 @@ https://doi.org/10.5281/zenodo.24004678).
 ### Fixed
 - The help of the Zingg diagram (`GET /api/descriptors`, the "?" of the charts) gave the
   axes swapped; it now says S/I across and I/L up, as the chart is drawn.
+- `validation/shape_crosscheck.m` takes the top folder of a SHAPE checkout: the current
+  SHAPE repository has no `Matlab` folder any more (older checkouts are still accepted).
+- Examples: `stl_area_and_orientation.py` no longer falls back to a file that does not
+  exist or prints an absolute path; the four small examples run on the installed package
+  (no `sys.path` changes) and have docstrings; `form_metrics_demo.py` names the values of
+  `form_functions_1`/`form_functions_2` and uses a unit cube (it printed a Wadell
+  sphericity of 3.05 for impossible inputs); the docstrings of examples 02 and 06 list
+  the geometric ellipsoid and explain the small-grain warnings.
 - Reading `.3mf` files failed with "No module named 'lxml'" because the `mesh` and `web`
   extras did not install `lxml`, which trimesh needs for 3MF.
 - Single particle page: the hint of the Zingg diagram still gave the orientation before

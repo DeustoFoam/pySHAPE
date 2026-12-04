@@ -4,7 +4,9 @@ function shape_crosscheck(shapeDir, inputDir, outFile)
 %
 %   shape_crosscheck(shapeDir, inputDir, outFile)
 %
-%   shapeDir : folder "Matlab" of a SHAPE checkout (https://github.com/vsangelidakis/SHAPE)
+%   shapeDir : a SHAPE checkout (https://github.com/vsangelidakis/SHAPE): its top
+%              folder, which holds classes/, functions/, lib/ and examples/
+%              (older checkouts kept them in a folder "Matlab", also accepted)
 %   inputDir : folder with the *.mat files written by export_crosscheck.py
 %   outFile  : JSON file with the SHAPE results
 %
@@ -14,6 +16,12 @@ function shape_crosscheck(shapeDir, inputDir, outFile)
 % evaluated separately with the same minboundbox call used by
 % Auxiliary_geometries, so that its cost can be timed on its own.
 
+if ~isfolder(fullfile(shapeDir, 'classes')) && isfolder(fullfile(shapeDir, 'Matlab', 'classes'))
+    shapeDir = fullfile(shapeDir, 'Matlab');   % layout of older SHAPE checkouts
+end
+if ~isfolder(fullfile(shapeDir, 'classes'))
+    error('shape_crosscheck:shapeDir', 'No SHAPE code (classes/, functions/, lib/) in %s', shapeDir);
+end
 addpath(genpath(fullfile(shapeDir, 'functions')));
 addpath(genpath(fullfile(shapeDir, 'lib')));
 addpath(genpath(fullfile(shapeDir, 'classes')));
