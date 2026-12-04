@@ -45,6 +45,9 @@ https://doi.org/10.5281/zenodo.24004678).
   options and results mapped to pySHAPE (Python, command line, browser), the differences
   in defaults and conventions, what each program has that the other lacks, and how the two
   were compared.
+- Glossary (`docs/glossary.md`): short definitions of the terms of the documentation
+  (S, I, L, the boxes and ellipsoids, sphericities, convexity, C, F, E, form classes, mesh,
+  cavity and scan terms, D10/D50/D90), each with a link to the page that explains it.
 
 ### Changed
 - Browser pages: the **Documentation** link of the navigation opens the documentation
