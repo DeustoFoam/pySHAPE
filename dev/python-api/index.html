@@ -4763,7 +4763,7 @@ in <a href="../analysis/">analysis.md</a> and in <a href="https://github.com/Deu
 <li><strong><code>label_ids</code></strong> (iterable of int, optional): Analyse only these labels (default: all).</li>
 <li><strong><code>min_voxels</code></strong> (int, default 1): Skip grains with fewer voxels.</li>
 <li><strong><code>exclude_border</code></strong> (bool, default False): Skip grains touching the image border.</li>
-<li><strong><code>stl_dir</code></strong> (str or Path, optional): Write each grain's mesh there as <code>&lt;prefix&gt;&lt;label&gt;.stl</code> (as meshed, before any <code>smoothing</code>).</li>
+<li><strong><code>stl_dir</code></strong> (str or Path, optional): Write each grain's mesh there as <code>&lt;prefix&gt;&lt;label&gt;.stl</code>, the label padded with zeros to at least four digits (<code>grain_0001.stl</code>), as meshed, before any <code>smoothing</code>.</li>
 <li><strong><code>prefix</code></strong> (str, default "grain_"): Start of the STL file names.</li>
 <li><strong><code>keep_meshes</code></strong> (bool, default False): Keep each grain's mesh in <code>GrainResult.nodes</code> and <code>faces</code>.</li>
 <li><strong><code>source_name</code></strong> (str, optional): Name of the source recorded in each result.</li>

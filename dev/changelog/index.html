@@ -2610,6 +2610,18 @@ https://doi.org/10.5281/zenodo.24004678).</p>
   <code>form_functions_1</code>/<code>form_functions_2</code> and uses a unit cube (it printed a Wadell
   sphericity of 3.05 for impossible inputs); the docstrings of examples 02 and 06 list
   the geometric ellipsoid and explain the small-grain warnings.</li>
+<li>The resolution warning of grains takes Taubin smoothing into account, with the limits of
+  the validation study: the mask is reliable from 40 voxels across with 10 passes and from
+  30 with 20 (it warned below 50 whatever the smoothing), and the grey surface from 30
+  once smoothed (from 20 without). New <code>pyshape.voxel.min_voxels_across(meshing, smoothing)</code>.</li>
+<li>The meshing recorded for grains meshed from the mask no longer says "no smoothing",
+  which contradicted the smoothing recorded next to it; it says "(not blurred)".</li>
+<li><code>meshing="grey"</code> without a scan explains that a <code>Segmentation</code> keeps the grey settings
+  but not the scan; docs/scans.md says that <code>scan=</code> is always needed in Python.</li>
+<li>Counts (<code>n_vertices</code>, <code>n_faces</code>, <code>n_cavities</code>) are integers, no longer floats such as
+  <code>0.0</code>; the unavailable cavity results read "cavities are filled with cavities='fill'"
+  (no nested brackets after "n/a"); the docstrings of <code>analyze_labels</code> and
+  <code>write_label_meshes</code> say that the labels in STL names are zero-padded (<code>grain_0001.stl</code>).</li>
 <li>Reading <code>.3mf</code> files failed with "No module named 'lxml'" because the <code>mesh</code> and <code>web</code>
   extras did not install <code>lxml</code>, which trimesh needs for 3MF.</li>
 <li>Single particle page: the hint of the Zingg diagram still gave the orientation before

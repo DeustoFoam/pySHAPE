@@ -1607,7 +1607,7 @@ labelled; three options reduce the terracing:</p>
 <tbody>
 <tr>
 <td><code>meshing="grey"</code> (<code>--meshing grey</code>, Scan page)</td>
-<td>Meshes the scan's grey values at each grain's surface level, within one voxel of the label; at contacts with other grains the surface follows the labels. Needs a scan segmented by pySHAPE (or <code>scan=</code> and <code>grey_settings=</code>).</td>
+<td>Meshes the scan's grey values at each grain's surface level, within one voxel of the label; at contacts with other grains the surface follows the labels. Needs the greyscale scan as <code>scan=</code>, and the grey level of the surfaces: from the <code>Segmentation</code> of <code>segment_volume</code> (given as the labels, or as <code>grey_settings=</code>), or <code>grey_settings={"threshold": ...}</code> for labels from elsewhere. A <code>Segmentation</code> keeps these settings but not the scan, so <code>scan=</code> is always needed in Python; the Scan page and <code>pyshape-voxel --scan</code> pass it.</td>
 </tr>
 <tr>
 <td><code>meshing="blur"</code> (<code>--meshing blur</code>, Scan page)</td>
