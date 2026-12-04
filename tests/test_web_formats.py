@@ -273,7 +273,7 @@ def test_parallel_simplification_gives_the_same_results():
     assert answers[0] == answers[1]
 
 
-def test_simplify_preview_of_the_original_shows_up_to_50000_faces():
+def test_simplify_previews_show_up_to_50000_faces():
     import numpy as np
     from fastapi.testclient import TestClient
 
@@ -301,49 +301,11 @@ def test_simplify_preview_of_the_original_shows_up_to_50000_faces():
         write_stl(path, np.array(nodes), np.array(faces), name="sphere")
         data = path.read_bytes()
     response = TestClient(app).post(
-        "/api/simplify", data={"target_faces": 2000, "include_preview": "true"},
+        "/api/simplify", data={"target_faces": 30000, "include_preview": "true"},
         files={"file": ("sphere.stl", data)})
     assert response.status_code == 200, response.text
     body = response.json()
     assert body["faces_before"] > 39_000
     assert body["preview_original"]["shown_faces"] > 30_000
     assert body["preview_original"]["shown_faces"] <= 50_000
-
-
-def test_simplify_preview_of_the_reduced_mesh_shows_up_to_10000_faces():
-    import numpy as np
-    from fastapi.testclient import TestClient
-
-    from pyshape.io import write_stl
-    from pyshape.web import app
-    import tempfile
-    from pathlib import Path
-
-    rings, around = 100, 200
-    theta = np.linspace(0, np.pi, rings + 1)[1:-1]
-    phi = np.linspace(0, 2 * np.pi, around, endpoint=False)
-    nodes = [[0, 0, 1]] + [[np.sin(t) * np.cos(p), np.sin(t) * np.sin(p), np.cos(t)]
-                            for t in theta for p in phi] + [[0, 0, -1]]
-    faces = [[0, 1 + j, 1 + (j + 1) % around] for j in range(around)]
-    for i in range(rings - 2):
-        for j in range(around):
-            a, b = 1 + i * around + j, 1 + i * around + (j + 1) % around
-            faces += [[a, a + around, b], [b, a + around, b + around]]
-    last = len(nodes) - 1
-    base = 1 + (rings - 2) * around
-    faces += [[last, base + (j + 1) % around, base + j] for j in range(around)]
-    with tempfile.TemporaryDirectory() as folder:
-        path = Path(folder) / "sphere.stl"
-        write_stl(path, np.array(nodes), np.array(faces), name="sphere")
-        data = path.read_bytes()
-    client = TestClient(app)
-    shown = {}
-    for target in (8000, 20000):
-        response = client.post("/api/simplify", data={"target_faces": target,
-                                                      "include_preview": "true"},
-                               files={"file": ("sphere.stl", data)})
-        assert response.status_code == 200, response.text
-        body = response.json()
-        shown[target] = (body["faces_after"], body["preview_reduced"]["shown_faces"])
-    assert shown[8000][1] == shown[8000][0]  # drawn in full
-    assert shown[20000][0] > 10_000 and shown[20000][1] <= 10_000
+    assert body["preview_reduced"]["shown_faces"] == body["faces_after"] > 20_000
