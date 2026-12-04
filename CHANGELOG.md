@@ -9,7 +9,9 @@ https://doi.org/10.5281/zenodo.24004678).
 - The batch and simplify pages have a "Processes" field: with more than one, the page sends
   that many files at once and `/api/analyze` and `/api/simplify` (new form field `parallel`)
   process them in a pool of worker processes. Results are identical.
-- The simplify page draws up to 50 000 faces of the original particle (5000 before).
+- The simplify page draws up to 50 000 faces of the original particle (5000 before) and
+  up to 10 000 of the reduced one (shown in full up to 20 000 before); the captions give the
+  number drawn.
 
 ## 0.4.1 (2026-12-04)
 

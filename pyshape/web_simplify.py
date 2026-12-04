@@ -81,11 +81,13 @@ class SimplifyResponse(BaseModel):
     comparison: list[ComparisonRow] = Field(description="Every result that is available for "
                                             "both meshes, with its difference.")
     preview_original: Optional[dict] = Field(None, description="With `include_preview`: "
-                                             "triangles of the full mesh (simplified for "
-                                             "display, as `/api/analyze`).")
+                                             "triangles of the full mesh (at most 50 000, "
+                                             "simplified for display when it has more).")
     preview_reduced: Optional[dict] = Field(None, description="With `include_preview`: "
                                             "triangles of the reduced mesh, in the same "
-                                            "coordinates as `preview_original`.")
+                                            "coordinates as `preview_original` (at most "
+                                            "10 000, simplified for display when it has "
+                                            "more).")
     stl_base64: Optional[str] = Field(None, description="With `include_stl`: the reduced mesh "
                                       "as an STL file (binary when the coordinates are exact "
                                       "in single precision, otherwise ASCII), base64-encoded, "
@@ -126,7 +128,8 @@ def _stl_bytes(nodes: np.ndarray, faces: np.ndarray, name: str) -> bytes:
         return path.read_bytes()
 
 
-MAX_ORIGINAL_PREVIEW_FACES = 50_000  # faces drawn of the original mesh (the others: 5000)
+MAX_ORIGINAL_PREVIEW_FACES = 50_000  # faces drawn of the original mesh (other previews: 5000)
+MAX_REDUCED_PREVIEW_FACES = 10_000   # faces drawn of the reduced mesh
 
 
 def _reduce_and_analyse(job: dict) -> dict:
@@ -229,7 +232,8 @@ def make_router(read_upload, preview, run_in_pool, docs: dict) -> APIRouter:
                 "triangles": ((out.nodes[out.faces] - center) / span).tolist(),
                 "total_faces": out.faces_after, "shown_faces": out.faces_after,
                 "cavity_triangles": [],
-            } if out.faces_after <= 20_000 else preview(out.nodes, out.faces)
+            } if out.faces_after <= MAX_REDUCED_PREVIEW_FACES else preview(
+                out.nodes, out.faces, max_faces=MAX_REDUCED_PREVIEW_FACES)
         if include_stl:
             stem = Path(name).stem or "particle"
             payload["stl_base64"] = base64.b64encode(

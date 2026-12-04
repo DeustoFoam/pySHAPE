@@ -138,7 +138,9 @@ function select(index) {
   $("caption-original").textContent = `Full mesh: ${payload.faces_before} faces`
     + (payload.preview_original && payload.preview_original.shown_faces < payload.faces_before
       ? ` (${payload.preview_original.shown_faces} shown)` : "");
-  $("caption-reduced").textContent = `Reduced mesh: ${payload.faces_after} faces`;
+  $("caption-reduced").textContent = `Reduced mesh: ${payload.faces_after} faces`
+    + (payload.preview_reduced && payload.preview_reduced.shown_faces < payload.faces_after
+      ? ` (${payload.preview_reduced.shown_faces} shown)` : "");
   const kept = payload.preserved.length ? `${payload.preserved.join(", ")} kept `
       + (payload.correction_residual > 1e-9
         ? `to a relative error of ${payload.correction_residual.toExponential(1)}` : "exactly")
