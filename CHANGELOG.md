@@ -41,6 +41,10 @@ https://doi.org/10.5281/zenodo.24004678).
   the open meshes, histograms with D10/D50/D90, Zingg diagram, zip of results), one
   picture per step, made by `tools/capture_screenshots.py particles` (which prints every
   value the tutorial quotes; pictures stored with 256 colours, about 400 KiB in all).
+- Page for users of the MATLAB SHAPE toolbox (`docs/from-shape.md`): SHAPE's workflow,
+  options and results mapped to pySHAPE (Python, command line, browser), the differences
+  in defaults and conventions, what each program has that the other lacks, and how the two
+  were compared.
 
 ### Changed
 - Browser pages: the **Documentation** link of the navigation opens the documentation
