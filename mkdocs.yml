@@ -90,6 +90,7 @@ nav:
       - "Tutorial: a Python workflow": tutorial-python.md
       - "Tutorial: a labelled image in Python": tutorial-labelled.md
       - Troubleshooting: troubleshooting.md
+      - Examples gallery: examples.md
   - Guides:
       - Choosing the settings: settings.md
       - Analysing particles: analysis.md

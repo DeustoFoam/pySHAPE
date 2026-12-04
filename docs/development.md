@@ -157,6 +157,15 @@ python -m pip install matplotlib
 python tools/make_figures.py
 ```
 
+The pictures of the [examples gallery](examples.md) are made the same way by
+`tools/make_gallery.py`, from the data in `examples/assets/` (matplotlib, and the
+`analysis` and `voxel` extras). Run it again after regenerating that data or changing
+what an example shows, and update the output quoted in the gallery:
+
+```bash
+python tools/make_gallery.py      # writes docs/images/gallery-*.png
+```
+
 ## The documentation site
 
 `docs/` is published at <https://deustofoam.github.io/pySHAPE/> with

@@ -18,6 +18,10 @@ https://doi.org/10.5281/zenodo.24004678).
   to the installation and the tutorials, and cards for the main features. The site's
   header and tabs, links and buttons use the colours of the browser interface and the logo.
   Screenshots of the four pages recaptured with the current header.
+- Examples gallery (`docs/examples.md`): one card per script in `examples/`, with a
+  picture, what it shows, the extras it needs, the command and part of its output, and
+  pictures of the synthetic particles and scan; the pictures are made by
+  `tools/make_gallery.py`.
 - Documentation site (#59): `docs/` is published at
   <https://deustofoam.github.io/pySHAPE/> with MkDocs Material, one version per release
   (mike): `main` as "dev", each release tag as "X.Y" and "latest". Pull requests build it
