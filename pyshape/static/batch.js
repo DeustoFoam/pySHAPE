@@ -240,7 +240,7 @@ function settingsText(rows, failed) {
   const yes = (value) => value ? "yes" : "no";
   return [`pySHAPE ${version}, batch analysis (browser), ${stamp}`, "",
     "Files",
-    `  files at the same time: ${$("workers").value}`,
+    `  processes: ${$("workers").value}`,
     `  files: ${rows.length + failed}`, `  analysed: ${rows.length}`, `  failed: ${failed}`,
     `  one CSV per particle: ${yes(choice !== "summary")}`, `  summary: ${yes(choice !== "particles")}`, "",
     "Analysis",
