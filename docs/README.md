@@ -15,6 +15,8 @@ extending <a href="https://github.com/vsangelidakis/SHAPE">SHAPE</a> (Angelidaki
 [Install](installation.md){ .md-button .md-button--primary }
 [Tutorial: particles](tutorial-particles.md){ .md-button }
 [Tutorial: a µCT scan](tutorial-scan.md){ .md-button }
+[Python tutorial](tutorial-python.md){ .md-button }
+[Examples](examples.md){ .md-button }
 [GitHub](https://github.com/DeustoFoam/pySHAPE){ .md-button }
 
 <div class="grid cards" markdown>
@@ -100,6 +102,10 @@ version of the documentation per release (menu at the top).
 | --- | --- |
 | [Installation](installation.md) | Python, the virtual environment, the extras, the browser interface, the portable zip. |
 | [Tutorial: particles in the browser](tutorial-particles.md) | One particle on the Single particle page and a folder on the Batch page: settings, results, preview, charts and CSV files, one picture per step. |
+| [Coming from SHAPE](from-shape.md) | SHAPE's workflow, options and results mapped to pySHAPE, and what differs. |
+| [Tutorial: a Python workflow](tutorial-python.md) | One particle, a folder, a table, plots, form classes and cavities, in code. |
+| [Tutorial: a labelled image in Python](tutorial-labelled.md) | The grains of a labelled image and of a greyscale scan, in code. |
+| [Examples gallery](examples.md) | One card per script in `examples/`, with a picture and its output. |
 | [Analysing particles](analysis.md) | One file, a folder (batch), arrays, and the analysed surface. |
 | [Choosing the settings](settings.md) | Which units, `axes`, `cavities`, smoothing, mesh reduction and scan settings to use, case by case. |
 | [Input formats](formats.md) | STL, other mesh formats, tetrahedral meshes and point clouds. |
@@ -110,6 +116,7 @@ version of the documentation per release (menu at the top).
 | [Input and result contract](results.md) | Units, the input conditions, what each output file contains. |
 | [Descriptor guide](descriptors.md) | Boxes, the Zingg diagram and form classes, C, F, E, meshing of voxels and ellipsoids, in figures. |
 | [Browser interface and HTTP API](http-api.md) | The local server, its pages and how to call it from other programs. |
+| [Glossary](glossary.md) | Short definitions of the terms of the documentation, with links. |
 | [Troubleshooting](troubleshooting.md) | Installation problems, Python 3.15, `UnicodeEncodeError`, open meshes, memory of large scans. |
 | [Validation](validation.md) | Exact solutions, the comparison with SHAPE, and the accuracy of voxel meshing and mesh reduction. |
 

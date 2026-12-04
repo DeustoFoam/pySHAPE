@@ -81,7 +81,7 @@ textbook uses a term differently, the pySHAPE meaning is given. The formulas are
 | Blocks | Parts of a region larger than the memory limit, segmented one after another (or in several processes) with an overlapping margin, so that each grain is segmented whole by one block. | [Troubleshooting](troubleshooting.md#large-scans-and-memory) |
 | Marching cubes | The algorithm that turns the voxels of a grain into a triangle mesh. | [Descriptor guide](descriptors.md#meshing-of-voxels) |
 | Meshing: mask, blur, grey | How a grain is meshed: from its voxels (`mask`, the default; terraced), from its voxels blurred by a Gaussian (`blur`), or from the grey values of the scan around it (`grey`, the most accurate). | [Choosing the settings](settings.md#scans) |
-| Voxels across | The equivalent diameter of a grain in voxels. Below 50 (mask), 30 (blur) or 20 (grey) voxels across, a grain gets a warning: its volume may be off by more than 2 % and S, I, L by more than 5 %. | [Validation](validation.md#meshing-voxels) |
+| Voxels across | The equivalent diameter of a grain in voxels. Below 50 (mask), 30 (blur) or 20 (grey) voxels across, a grain gets a warning (40 or 30 for the mask with 10 or 20 smoothing passes, 30 for the smoothed grey surface): its volume may be off by more than 2 % and S, I, L by more than 5 %. | [Validation](validation.md#meshing-voxels) |
 | Minimum grain size | `min_voxels`: grains with fewer voxels are skipped. | [Choosing the settings](settings.md#scans) |
 
 ## Results and charts

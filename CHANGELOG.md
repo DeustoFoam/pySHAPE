@@ -4,7 +4,11 @@ All notable changes to pySHAPE. Versions follow the tags of the GitHub
 repository; each release is archived on Zenodo (all versions:
 https://doi.org/10.5281/zenodo.24004678).
 
-## Unreleased
+## 0.4.1 (2026-12-04)
+
+The documentation site (home page, tutorials, glossary, SHAPE guide, examples gallery),
+and fixes found while writing it: the resolution warning of voxel grains, the help of the
+Zingg diagram, the examples, integer counts, and `.3mf` files.
 
 ### Added
 - The single-particle preview shows the points of a point cloud (`.xyz`, `.pts`) as dots
