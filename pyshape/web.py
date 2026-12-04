@@ -512,21 +512,23 @@ def _simplified(nodes: np.ndarray, faces: np.ndarray, budget: int) -> np.ndarray
 
 
 def _preview(nodes: np.ndarray, faces: np.ndarray, cavities: str = "fill",
-             points: Optional[np.ndarray] = None) -> dict[str, object]:
+             points: Optional[np.ndarray] = None,
+             max_faces: Optional[int] = None) -> dict[str, object]:
     """Triangles for the browser preview, simplified when the mesh is large.
 
     The outer surface and, with ``cavities="keep"``, the cavity walls are
-    simplified separately (at most MAX_PREVIEW_FACES faces in total, shared in
+    simplified separately (at most ``max_faces`` faces in total, shared in
     proportion to their face counts). Calculations always use the full mesh.
     The points of a point cloud (``points``, same units as ``nodes``) are added in
     the same coordinates, at most MAX_PREVIEW_POINTS of them.
     """
+    max_faces = MAX_PREVIEW_FACES if max_faces is None else max_faces
     solid = prepare_solid(nodes, faces, cavities=cavities)
     nodes = solid.nodes
     outer, walls = solid.faces[~solid.cavity_faces], solid.faces[solid.cavity_faces]
     total = len(solid.faces)
-    wall_budget = int(round(MAX_PREVIEW_FACES * len(walls) / total)) if len(walls) else 0
-    outer_tri = _simplified(nodes, outer, MAX_PREVIEW_FACES - wall_budget)
+    wall_budget = int(round(max_faces * len(walls) / total)) if len(walls) else 0
+    outer_tri = _simplified(nodes, outer, max_faces - wall_budget)
     wall_tri = _simplified(nodes, walls, max(wall_budget, 1)) if len(walls) else np.zeros((0, 3, 3))
     mins, maxs = nodes.min(axis=0), nodes.max(axis=0)
     center = (mins + maxs) / 2.0

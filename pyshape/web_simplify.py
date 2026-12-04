@@ -126,6 +126,9 @@ def _stl_bytes(nodes: np.ndarray, faces: np.ndarray, name: str) -> bytes:
         return path.read_bytes()
 
 
+MAX_ORIGINAL_PREVIEW_FACES = 50_000  # faces drawn of the original mesh (the others: 5000)
+
+
 def _reduce_and_analyse(job: dict) -> dict:
     """Reduce the mesh and analyse both meshes (run in a worker process when the request
     asks for it); the arguments are those of :func:`simplify` below."""
@@ -218,7 +221,7 @@ def make_router(read_upload, preview, run_in_pool, docs: dict) -> APIRouter:
         }
         if include_preview:
             # Both previews in the frame of the full mesh, so that they line up.
-            full = preview(nodes, faces)
+            full = preview(nodes, faces, max_faces=MAX_ORIGINAL_PREVIEW_FACES)
             low, high = nodes.min(axis=0), nodes.max(axis=0)
             center, span = (low + high) / 2, float((high - low).max())
             payload["preview_original"] = full
