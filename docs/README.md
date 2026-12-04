@@ -1,16 +1,75 @@
-# pySHAPE
+---
+hide:
+  - navigation
+  - toc
+---
 
-pySHAPE measures the size and the shape of particles from 3D data: triangle meshes
-(STL, OBJ, PLY, ...), tetrahedral meshes, point clouds, and the grains of µCT scans
-and labelled images. It is a Python library, command-line tools and a browser
-interface running on your computer, extending
-[SHAPE](https://github.com/vsangelidakis/SHAPE) (Angelidakis et al., 2021): volume,
-surface area, inertia, principal dimensions S, I, L by several methods, sphericity,
-convexity, form indices and classes, the surface orientation tensor and roughness.
+# pySHAPE { .pyshape-hidden }
 
-![The Single particle page of the browser interface](images/web-single.png)
+<p class="pyshape-lead">Size and shape of particles from 3D meshes, point clouds and µCT scans.
+A Python library, command-line tools and a browser interface that run on your computer,
+extending <a href="https://github.com/vsangelidakis/SHAPE">SHAPE</a> (Angelidakis et al., 2021).</p>
 
-## Start here
+![pySHAPE reads triangle and tetrahedral meshes, point clouds and µCT scans, from Python, the command line or the browser, and gives S, I, L from boxes and ellipsoids, volume, area, inertia, sphericity, convexity and form classes; here the Zingg diagram of 225 grains of a sand scan](images/graphical-abstract.png){ .pyshape-hero }
+
+[Install](installation.md){ .md-button .md-button--primary }
+[Tutorial: particles](tutorial-particles.md){ .md-button }
+[Tutorial: a µCT scan](tutorial-scan.md){ .md-button }
+[GitHub](https://github.com/DeustoFoam/pySHAPE){ .md-button }
+
+<div class="grid cards" markdown>
+
+-   **One particle or thousands**
+
+    ---
+
+    A mesh file, a folder of them, or the grains of a scan: the same descriptors, in a
+    table or a CSV file, with histograms and the Zingg diagram.
+    [Analysing particles](analysis.md)
+
+-   **µCT scans to grains**
+
+    ---
+
+    Greyscale slices are segmented into grains, also scans larger than the memory,
+    and each grain is meshed and analysed.
+    [µCT scans](scans.md)
+
+-   **Principal dimensions, several ways**
+
+    ---
+
+    S, I, L from the PCA box, minimum-volume and other oriented boxes, and three
+    equivalent ellipsoids, with what each one means.
+    [Descriptor guide](descriptors.md)
+
+-   **Browser, Python or command line**
+
+    ---
+
+    `pyshape-web` opens the pages in your browser; the library and
+    `pyshape-batch` do the same in scripts. Nothing leaves your computer.
+    [Browser interface](http-api.md)
+
+-   **Checked against exact answers**
+
+    ---
+
+    Exact solutions, the original SHAPE to round-off, and studies of voxel
+    meshing and mesh reduction.
+    [Validation](validation.md)
+
+-   **Open source, citable**
+
+    ---
+
+    GPL-3.0, one archived version per release on Zenodo, one version of this
+    documentation per release.
+    [Citation](citation.md)
+
+</div>
+
+## In five lines
 
 ```bash
 python -m pip install "pyshape[web,mesh,analysis] @ git+https://github.com/DeustoFoam/pySHAPE.git"
@@ -24,15 +83,18 @@ result = analyze_file("particle.stl", units="mm")
 print(result.values["volume"], result.values["zingg_SI"], result.values["zingg_IL"])
 ```
 
-[Installation](installation.md) explains the extras and the portable zip for Windows.
-Two tutorials walk through the browser interface: [particles](tutorial-particles.md)
-(one file, then a folder) and a [µCT scan](tutorial-scan.md) (from the slices to the
-grains), and [Choosing the settings](settings.md) says which settings to use.
-The source code, issues and releases are on
-[GitHub](https://github.com/DeustoFoam/pySHAPE); this site has one version of the
-documentation per release (menu at the top).
+[Installation](installation.md) explains the extras and the portable zip for Windows, and
+[Choosing the settings](settings.md) says which settings to use. The source code, issues
+and releases are on [GitHub](https://github.com/DeustoFoam/pySHAPE); this site has one
+version of the documentation per release (menu at the top).
 
-## Using pySHAPE
+## The browser interface
+
+![The Single particle page: a particle analysed with the minimum-volume box, its results by group and the rotating preview](images/web-single.png)
+
+## All pages
+
+### Using pySHAPE
 
 | Page | Content |
 | --- | --- |
@@ -51,7 +113,7 @@ documentation per release (menu at the top).
 | [Troubleshooting](troubleshooting.md) | Installation problems, Python 3.15, `UnicodeEncodeError`, open meshes, memory of large scans. |
 | [Validation](validation.md) | Exact solutions, the comparison with SHAPE, and the accuracy of voxel meshing and mesh reduction. |
 
-## Reference (generated from the code)
+### Reference (generated from the code)
 
 | Page | Content |
 | --- | --- |
@@ -60,7 +122,7 @@ documentation per release (menu at the top).
 | [Command-line tools](cli.md) | The options of `pyshape-batch`, `pyshape-repair`, `pyshape-voxel` and `pyshape-web`. |
 | [HTTP endpoints](http-endpoints.md) | Every endpoint of the local server. |
 
-## Developing pySHAPE
+### Developing pySHAPE
 
 | Page | Content |
 | --- | --- |

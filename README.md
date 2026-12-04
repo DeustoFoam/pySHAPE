@@ -13,6 +13,8 @@ The Python package provides tools for 3D particle geometry and form analysis. It
 
 **The documentation is at <https://deustofoam.github.io/pySHAPE/>**: installation, tutorials for the browser interface and µCT scans, guides to the settings and the descriptors, and the reference of every result, function, command-line option and endpoint, one version per release.
 
+![pySHAPE reads meshes, point clouds and µCT scans and gives the size and form of each particle: S, I, L from boxes and ellipsoids, volume, area, inertia, sphericity, convexity and form classes, here of 225 grains of a sand scan](docs/images/graphical-abstract.png)
+
 ## Features
 
 - Geometry: surface area, enclosed volume, centroid and principal moments of inertia of closed

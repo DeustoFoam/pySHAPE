@@ -13,6 +13,11 @@ https://doi.org/10.5281/zenodo.24004678).
 - Installation guide: an "Updating" section (upgrade in place with pip to a release tag;
   following `main`, where pip keeps the old code while the version number is unchanged;
   a checkout; the portable zip).
+- Home page of the documentation site redesigned: a graphical abstract (also in the README
+  and the article; its figure of the form classes uses 225 grains of a sand scan), buttons
+  to the installation and the tutorials, and cards for the main features. The site's
+  header and tabs, links and buttons use the colours of the browser interface and the logo.
+  Screenshots of the four pages recaptured with the current header.
 - Documentation site (#59): `docs/` is published at
   <https://deustofoam.github.io/pySHAPE/> with MkDocs Material, one version per release
   (mike): `main` as "dev", each release tag as "X.Y" and "latest". Pull requests build it
