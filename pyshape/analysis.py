@@ -558,7 +558,8 @@ def compute_metrics(
         default_selected: bool = True, error: Optional[str] = None,
     ) -> None:
         if value is not None:
-            value = float(value)
+            # counts (vertices, faces, cavities) stay integers; everything else is a float
+            value = int(value) if isinstance(value, (int, np.integer)) else float(value)
             if not np.isfinite(value):
                 value, error = None, "calculation produced a non-finite value"
         metrics.append(Metric(key, label, value, group, default_selected, error))
@@ -605,7 +606,7 @@ def compute_metrics(
                 env_nodes, env_faces, env_centroid)[1:]
         except ValueError as exc:  # reported on the envelope-based results, not raised
             env_volume, envelope_error = None, f"envelope: {exc}"
-    filled = "cavities are filled (cavities='fill')"
+    filled = "cavities are filled with cavities='fill'"
     if solid.n_cavities is None:
         cavity_rows = [(None, filled)] * 3
     elif volume is None or env_volume is None:

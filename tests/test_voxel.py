@@ -593,3 +593,31 @@ def test_lean_watershed_matches_scikit_image():
     regions = _watershed(distance, foreground, coarse, step)
     assert regions is not None and coarse.max() > 5
     np.testing.assert_array_equal(regions, expected)
+
+
+def test_resolution_warning_follows_meshing_and_smoothing():
+    from pyshape.voxel import MESHING_DESCRIPTION, min_voxels_across
+
+    # Limits of the validation study (validation/results/voxel_min_across.json).
+    assert [min_voxels_across("mask", n) for n in (0, 5, 10, 19, 20, 40)] == [50, 50, 40, 40, 30, 30]
+    assert min_voxels_across("grey") == 20 and min_voxels_across("grey", 10) == 30
+    assert min_voxels_across("blur", 20) == 30
+    with pytest.raises(ValueError):
+        min_voxels_across("spline")
+    # A sphere 40 voxels across: below the limit of the bare mask, above that of the
+    # mask with 20 smoothing passes.
+    z, y, x = np.mgrid[:46, :46, :46]
+    sphere = (((z - 22.5) ** 2 + (y - 22.5) ** 2 + (x - 22.5) ** 2) <= 20 ** 2).astype(np.int32)
+    bare, smoothed = (analyze_labels(sphere, 1.0, smoothing=n)[0] for n in (0, 20))
+    assert 35 < bare.voxels_across < 45
+    assert any("fewer than 50" in w for w in bare.result.warnings)
+    assert not any("voxels across" in w for w in smoothed.result.warnings)
+    # The meshing text does not contradict the smoothing recorded next to it.
+    assert "smoothing" not in MESHING_DESCRIPTION
+    assert smoothed.result.source_details["meshing"] == MESHING_DESCRIPTION
+
+
+def test_counts_are_integers(labels):
+    values = analyze_labels(labels, 0.01, cavities="keep")[0].result.values
+    for key in ("n_vertices", "n_faces", "n_cavities"):
+        assert isinstance(values[key], int), key

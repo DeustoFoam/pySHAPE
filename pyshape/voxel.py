@@ -36,8 +36,9 @@ inertia and the principal dimensions converge with resolution. Greyscale
 meshing, or Taubin smoothing (``smoothing`` of about 20 passes), removes most
 of the area bias. Each grain reports its size in voxels (``voxels_across``:
 diameter of the sphere of equal voxel volume) and gets a warning below the
-size of :data:`MIN_VOXELS_ACROSS` for its meshing, from which the study found
-the volume within 2 % and S, I, L within 5 % for every particle tested. By
+size given by :func:`min_voxels_across` for its meshing and smoothing, from
+which the study found the volume within 2 % and S, I, L within 5 % for every
+particle tested. By
 default the mask is meshed as it is, so that the results describe the
 labelled grain exactly (the smoothing option of the segmentation acts on the
 grey values, before the grains are labelled).
@@ -66,11 +67,16 @@ from .form import check_classification
 #: and offset tested (the limit comes from flat particles, whose short side is
 #: a fraction of the equivalent diameter).
 MIN_VOXELS_ACROSS = 50.0
-#: The same threshold for each meshing (Taubin smoothing does not change it).
+#: The same threshold for each meshing, without Taubin smoothing.
 MIN_VOXELS_ACROSS_BY_MESHING = {"mask": 50.0, "blur": 30.0, "grey": 20.0}
+#: With Taubin smoothing (``smoothing=N``), from the same study: the mask with 10
+#: passes from 40, with 20 passes from 30; the grey surface with 10 passes from 30
+#: (smoothing an already smooth surface only shrinks small grains). Pass counts
+#: between the measured ones take the limit of the next lower count measured.
+MIN_VOXELS_ACROSS_SMOOTHED = {"mask": ((20, 30.0), (10, 40.0)), "grey": ((10, 30.0),)}
 #: Value of ``AnalysisResult.reader`` for grains meshed from a labelled image.
 READER_LABELS = "labels-marching-cubes"
-MESHING_DESCRIPTION = "marching cubes (Lewiner) of the label mask at level 0.5, no smoothing"
+MESHING_DESCRIPTION = "marching cubes (Lewiner) of the label mask at level 0.5 (not blurred)"
 #: Meshing methods of :func:`analyze_labels` (``meshing=``).
 MESHING_METHODS = ("mask", "blur", "grey")
 #: Default sigma, in voxels, of ``meshing="blur"``.
@@ -470,6 +476,26 @@ class GrainResult:
         return self.result is not None
 
 
+def min_voxels_across(meshing: str = "mask", smoothing: int = 0) -> float:
+    """Size (equivalent diameter, in voxels) below which a grain gets a resolution warning.
+
+    From the validation study of issue #43 (``validation/results/voxel_min_across.json``):
+    from this size the volume was within 2 % and S, I, L within 5 %. ``smoothing`` is
+    the number of Taubin passes applied before the analysis: 20 passes lower the limit
+    of the mask from 50 to 30 voxels, while smoothing the grey surface raises its limit
+    from 20 to 30. Smoothing of the blurred mask was not measured; its limit is kept.
+    """
+    if meshing not in MIN_VOXELS_ACROSS_BY_MESHING:
+        raise ValueError(f"Unknown meshing '{meshing}'. Choose one of: {', '.join(MESHING_METHODS)}")
+    if smoothing > 0:
+        if meshing == "grey":
+            return MIN_VOXELS_ACROSS_SMOOTHED["grey"][0][1]
+        for passes, limit in MIN_VOXELS_ACROSS_SMOOTHED.get(meshing, ()):
+            if smoothing >= passes:
+                return limit
+    return MIN_VOXELS_ACROSS_BY_MESHING[meshing]
+
+
 def meshing_description(meshing: str = "mask", blur_sigma: float = BLUR_SIGMA) -> str:
     """How grains are meshed, for results, CSV files and reports."""
     if meshing == "mask":
@@ -610,7 +636,8 @@ def _check_meshing(meshing, blur_sigma, scan, grey_settings, shape) -> None:
         raise ValueError("blur_sigma must be positive")
     if meshing == "grey":
         if scan is None:
-            raise ValueError("meshing='grey' needs the greyscale scan (scan=)")
+            raise ValueError("meshing='grey' needs the greyscale scan (scan=); a Segmentation "
+                             "keeps the grey settings but not the scan")
         if not grey_settings or grey_settings.get("threshold") is None:
             raise ValueError("meshing='grey' needs the grey level of the grain surfaces: "
                              "grey_settings={'threshold': ...}, or a Segmentation")
@@ -669,6 +696,8 @@ def export_meshes(labels, voxel_size: VoxelSize, stl_dir: str | Path, *, prefix:
                   blur_sigma: float = BLUR_SIGMA, scan=None, grey_settings: Optional[dict] = None,
                   ignored: Optional[np.ndarray] = None) -> list[dict]:
     """Write the mesh of every grain as ``<prefix><label>.stl``, without analysing it.
+
+    The label is padded with zeros to at least four digits (``grain_0001.stl``).
 
     The meshes are those :func:`analyze_labels` would write with the same
     ``meshing``, ``blur_sigma``, ``scan``, ``grey_settings`` and ``ignored``
@@ -783,8 +812,9 @@ def analyze_labels(
     exclude_border : bool, default False
         Skip grains touching the image border.
     stl_dir : str or Path, optional
-        Write each grain's mesh there as ``<prefix><label>.stl`` (as meshed,
-        before any ``smoothing``).
+        Write each grain's mesh there as ``<prefix><label>.stl``, the label
+        padded with zeros to at least four digits (``grain_0001.stl``), as
+        meshed, before any ``smoothing``.
     prefix : str, default "grain_"
         Start of the STL file names.
     keep_meshes : bool, default False
@@ -879,7 +909,7 @@ def analyze_labels(
         "voxel_size": " ".join(f"{v:.9g}" for v in size),
         "meshing": description,
     }
-    min_across = MIN_VOXELS_ACROSS_BY_MESHING[meshing]
+    min_across = min_voxels_across(meshing, smoothing)
     options = dict(units=units, axes=axes, output_units=output_units, cavities=cavities,
                    convex_hull=convex_hull, classification=classification, smoothing=smoothing)
 
@@ -937,7 +967,9 @@ def analyze_labels(
         if grain.voxels_across < min_across:
             result.warnings.append(
                 f"only {grain.voxels_across:.1f} voxels across (equivalent diameter), fewer than "
-                f"{min_across:g}: with this meshing the volume may be off by more than 2 % and "
+                f"{min_across:g}: with this meshing"
+                f"{f' and {smoothing} smoothing passes' if smoothing else ''} the volume may be "
+                "off by more than 2 % and "
                 "S, I, L by more than 5 % (validation study, issue #43)")
         if near_ignored:
             result.warnings.append("the grain touches voxels of an ignored class and may be cut "

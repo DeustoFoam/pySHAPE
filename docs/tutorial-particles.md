@@ -91,7 +91,7 @@ dimensions** of the chosen method and the **Form** indices computed from them:
 
 The 3 unavailable results are the number of cavities, the cavity volume and the porosity:
 they are computed only with *Nested shells: keep*. An unavailable result always says why
-(here "cavities are filled (cavities='fill')"); it is never replaced by a number.
+(here "cavities are filled with cavities='fill'"); it is never replaced by a number.
 
 **The method for S, I, L matters.** The same steps on `cuboid_4_2_1.stl`, a box of
 4 × 2 × 1 with 8 vertices, give:

@@ -1363,7 +1363,7 @@ analyze_labels(labels: 'LabelImage | np.ndarray', voxel_size: 'Optional[VoxelSiz
 - **`label_ids`** (iterable of int, optional): Analyse only these labels (default: all).
 - **`min_voxels`** (int, default 1): Skip grains with fewer voxels.
 - **`exclude_border`** (bool, default False): Skip grains touching the image border.
-- **`stl_dir`** (str or Path, optional): Write each grain's mesh there as `<prefix><label>.stl` (as meshed, before any `smoothing`).
+- **`stl_dir`** (str or Path, optional): Write each grain's mesh there as `<prefix><label>.stl`, the label padded with zeros to at least four digits (`grain_0001.stl`), as meshed, before any `smoothing`.
 - **`prefix`** (str, default "grain_"): Start of the STL file names.
 - **`keep_meshes`** (bool, default False): Keep each grain's mesh in `GrainResult.nodes` and `faces`.
 - **`source_name`** (str, optional): Name of the source recorded in each result.

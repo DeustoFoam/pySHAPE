@@ -170,7 +170,7 @@ labelled; three options reduce the terracing:
 
 | Option | What it does |
 | --- | --- |
-| `meshing="grey"` (`--meshing grey`, Scan page) | Meshes the scan's grey values at each grain's surface level, within one voxel of the label; at contacts with other grains the surface follows the labels. Needs a scan segmented by pySHAPE (or `scan=` and `grey_settings=`). |
+| `meshing="grey"` (`--meshing grey`, Scan page) | Meshes the scan's grey values at each grain's surface level, within one voxel of the label; at contacts with other grains the surface follows the labels. Needs the greyscale scan as `scan=`, and the grey level of the surfaces: from the `Segmentation` of `segment_volume` (given as the labels, or as `grey_settings=`), or `grey_settings={"threshold": ...}` for labels from elsewhere. A `Segmentation` keeps these settings but not the scan, so `scan=` is always needed in Python; the Scan page and `pyshape-voxel --scan` pass it. |
 | `meshing="blur"` (`--meshing blur`, Scan page) | Blurs the label mask by a Gaussian of `blur_sigma` (0.7) voxels before meshing it. |
 | `smoothing=N` (`--smoothing N`, **More options** on every page) | N passes of Taubin smoothing of the mesh before the analysis; also for any mesh (`analyze_file`, `pyshape-batch`). Exported STL files are not smoothed. |
 

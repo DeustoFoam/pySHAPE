@@ -44,7 +44,7 @@ def test_public_api_and_result_shape(tetra_mesh):
     }
     # The cavity results are unavailable with the default cavities="fill".
     cavity_keys = {"n_cavities", "cavity_volume", "porosity"}
-    assert all(metric.error == "cavities are filled (cavities='fill')"
+    assert all(metric.error == "cavities are filled with cavities='fill'"
                for metric in result.metrics if metric.key in cavity_keys)
     assert not any(metric.error for metric in result.metrics
                    if metric.key != "convexity" and metric.key not in cavity_keys)
