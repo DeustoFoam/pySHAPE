@@ -48,6 +48,11 @@ https://doi.org/10.5281/zenodo.24004678).
 - Glossary (`docs/glossary.md`): short definitions of the terms of the documentation
   (S, I, L, the boxes and ellipsoids, sphericities, convexity, C, F, E, form classes, mesh,
   cavity and scan terms, D10/D50/D90), each with a link to the page that explains it.
+- Python tutorial (`docs/tutorial-python.md`): one particle (units, `axes`, `values`,
+  unavailable values and their reasons, `to_dict`, `to_csv`), a folder with
+  `analyze_folder`, a table without pandas, a Zingg diagram and a histogram with
+  matplotlib, form classes, cavities and the convex hull; every block is run by
+  `tests/test_doc_snippets.py`, except the plot, which needs matplotlib.
 
 ### Changed
 - Browser pages: the **Documentation** link of the navigation opens the documentation
