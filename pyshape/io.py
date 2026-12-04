@@ -86,6 +86,9 @@ class LoadedGeometry:
         The trimesh version when trimesh was used.
     warnings : list of str
         Notes about the file, e.g. why the fallback was used.
+    points : (K, 3) ndarray of float or None
+        For a point cloud, its points (``nodes`` and ``faces`` are their convex
+        hull); ``None`` for every other format.
     """
 
     nodes: np.ndarray
@@ -96,6 +99,7 @@ class LoadedGeometry:
     reader: Optional[str] = None
     reader_version: Optional[str] = None
     warnings: list[str] = field(default_factory=list)
+    points: Optional[np.ndarray] = None
 
 
 def load_geometry(path: str | Path, *, strict_stl: bool = False) -> LoadedGeometry:
@@ -141,6 +145,7 @@ def load_geometry(path: str | Path, *, strict_stl: bool = False) -> LoadedGeomet
         raise FileNotFoundError(f"File not found: {p}")
     ext = p.suffix.lower()
     notes: list[str] = []
+    cloud = None
     if ext in NATIVE_EXTENSIONS:
         nodes, faces, reader, version, note = _load_stl(p, True, 12, strict_stl)
         if note:
@@ -151,6 +156,7 @@ def load_geometry(path: str | Path, *, strict_stl: bool = False) -> LoadedGeomet
     elif ext in POINT_CLOUD_EXTENSIONS:
         points = read_points(p)
         nodes, faces = point_cloud_surface(points)
+        cloud = points
         reader, version = READER_BUILTIN_POINTS, None
         notes.append(
             f"Point cloud of {len(points)} points: the surface analysed is their convex hull "
@@ -175,6 +181,7 @@ def load_geometry(path: str | Path, *, strict_stl: bool = False) -> LoadedGeomet
     return LoadedGeometry(
         nodes, faces, p, ext.lstrip("."), ext not in NATIVE_EXTENSIONS,
         reader=reader, reader_version=version, warnings=notes,
+        points=cloud,
     )
 
 

@@ -31,6 +31,7 @@ const resultTabs = resultCharts.tabs($("result-tabs"), () => zingg?.draw());
 let busy = false;
 let triangles = [];
 let cavityTriangles = [];
+let cloudPoints = [];  // the points of a point-cloud file
 let yaw = -0.6, pitch = 0.4, zoom = 1;
 let pointer = null, lastFrame = 0;
 const canvas = $("preview");
@@ -123,6 +124,7 @@ $("analyze-form").addEventListener("submit", async (event) => {
   analysisFile = null;
   triangles = [];
   cavityTriangles = [];
+  cloudPoints = [];
   $("results").replaceChildren();
   $("metadata").textContent = "";
   resultTabs.enable(false);
@@ -159,6 +161,7 @@ $("analyze-form").addEventListener("submit", async (event) => {
     analysisOutput = outputUnits;
     triangles = result.preview.triangles;
     cavityTriangles = result.preview.cavity_triangles || [];
+    cloudPoints = result.preview.points || [];
     analysisCavities = cavities;
     analysisHull = convexHull;
     analysisClassification = classification;
@@ -174,7 +177,8 @@ $("analyze-form").addEventListener("submit", async (event) => {
       + `${result.decimated_from ? ` | Reduced from ${result.decimated_from} to ${result.metrics.find((m) => m.key === "n_faces")?.value} faces` : ""}. `
       + (out ? `Results in ${out} (area: ${out}², volume: ${out}³, inertia: ${out}⁵).`
              : "Results use the input units of the file.");
-    $("preview-info").textContent = `Showing ${result.preview.shown_faces} of ${result.preview.total_faces} faces. `
+    const cloud = cloudPoints.length ? `${cloudPoints.length} points of the cloud are shown as dots. ` : "";
+    $("preview-info").textContent = cloud + `Showing ${result.preview.shown_faces} of ${result.preview.total_faces} faces. `
       + "Large meshes are simplified for display only; calculations always use the full mesh. "
       + "Drag to turn the particle, scroll to zoom.";
     $("metadata").textContent += ` Read by: ${readerText(result)}.`;
@@ -271,7 +275,8 @@ function draw() {
   // Painter's algorithm over triangles and axis segments together, far to near, so
   // that the translucent surface veils the parts of the axes inside or behind it.
   const items = triangles.map((triangle) => ({ points: triangle.map(project) }))
-    .concat(cavityTriangles.map((triangle) => ({ points: triangle.map(project), cavity: true })));
+    .concat(cavityTriangles.map((triangle) => ({ points: triangle.map(project), cavity: true })))
+    .concat(cloudPoints.map((point) => ({ points: [project(point)], dot: true })));
   if (triangles.length) {
     for (const [label, color, direction] of AXES) {
       for (let k = 0; k < AXIS_SEGMENTS; k++) {
@@ -286,6 +291,15 @@ function draw() {
   const opacity = Number($("opacity").value);
   for (const item of items) {
     const points = item.points;
+    if (item.dot) {
+      // A point of the cloud: a small dot, darker when far away.
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = `hsl(212, 70%, ${Math.max(18, Math.min(45, 32 + item.depth * 14))}%)`;
+      ctx.beginPath();
+      ctx.arc(points[0][0], points[0][1], 1.6 * ratio, 0, 2 * Math.PI);
+      ctx.fill();
+      continue;
+    }
     if (item.axis) {
       ctx.globalAlpha = 1;
       ctx.strokeStyle = item.axis;

@@ -7,6 +7,9 @@ https://doi.org/10.5281/zenodo.24004678).
 ## Unreleased
 
 ### Added
+- The single-particle preview shows the points of a point cloud (`.xyz`, `.pts`) as dots
+  inside their convex hull. The synthetic assets include two point clouds (a sphere and a
+  rough cube).
 - Documentation site (#59): `docs/` is published at
   <https://deustofoam.github.io/pySHAPE/> with MkDocs Material, one version per release
   (mike): `main` as "dev", each release tag as "X.Y" and "latest". Pull requests build it
