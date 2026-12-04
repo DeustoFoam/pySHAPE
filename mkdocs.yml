@@ -104,6 +104,7 @@ nav:
       - Python API: python-api.md
       - Command-line tools: cli.md
       - HTTP endpoints: http-endpoints.md
+      - Glossary: glossary.md
   - Development:
       - Architecture: architecture.md
       - Development: development.md
