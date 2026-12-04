@@ -84,6 +84,7 @@ nav:
   - Home: README.md
   - Get started:
       - Installation: installation.md
+      - Coming from SHAPE: from-shape.md
       - "Tutorial: particles in the browser": tutorial-particles.md
       - "Tutorial: a µCT scan": tutorial-scan.md
       - Troubleshooting: troubleshooting.md
