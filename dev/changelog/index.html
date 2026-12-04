@@ -445,6 +445,8 @@
       
         
       
+        
+      
     
     
     
@@ -617,6 +619,34 @@
     
   
     Tutorial: a Python workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial-labelled/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial: a labelled image in Python
   
 
     
@@ -2702,6 +2732,13 @@ https://doi.org/10.5281/zenodo.24004678).</p>
   <code>analyze_folder</code>, a table without pandas, a Zingg diagram and a histogram with
   matplotlib, form classes, cavities and the convex hull; every block is run by
   <code>tests/test_doc_snippets.py</code>, except the plot, which needs matplotlib.</li>
+<li>Tutorial for labelled images in Python (<code>docs/tutorial-labelled.md</code>): the labels of the
+  synthetic scan (voxel size, <code>analyze_labels</code>, volumes against the exact spheres, border
+  grains, meshing and smoothing compared, STL export), then the greyscale scan segmented
+  in code (<code>segment_volume</code>, a check against the exact labels, <code>meshing="grey"</code>, blocks
+  with <code>segment_source</code>). <code>tests/test_doc_snippets.py</code> runs it on a copy of
+  <code>examples/assets/synthetic_scan</code> (<code>scan/</code>), and skips a page whose
+  <code>&lt;!-- snippets need: ... --&gt;</code> modules are not installed.</li>
 </ul>
 <h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
 <ul>
