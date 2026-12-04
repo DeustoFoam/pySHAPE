@@ -16,7 +16,7 @@
         <link rel="prev" href="..">
       
       
-        <link rel="next" href="../tutorial-particles/">
+        <link rel="next" href="../from-shape/">
       
       
         
@@ -53,6 +53,8 @@
       
     
     
+      <link rel="stylesheet" href="../stylesheets/pyshape.css">
+    
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -69,7 +71,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="indigo">
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -128,7 +130,7 @@
     
     
     
-    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="indigo"  aria-label="Dark theme"  type="radio" name="__palette" id="__palette_0">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Dark theme"  type="radio" name="__palette" id="__palette_0">
     
       <label class="md-header__button md-icon" title="Dark theme" for="__palette_1" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
@@ -138,7 +140,7 @@
     
     
     
-    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="indigo"  aria-label="Light theme"  type="radio" name="__palette" id="__palette_1">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Light theme"  type="radio" name="__palette" id="__palette_1">
     
       <label class="md-header__button md-icon" title="Light theme" for="__palette_0" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
@@ -443,6 +445,14 @@
       
         
       
+        
+      
+        
+      
+        
+      
+        
+      
     
     
     
@@ -568,10 +578,49 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#updating" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Updating
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../from-shape/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coming from SHAPE
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -640,6 +689,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../tutorial-python/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial: a Python workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial-labelled/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial: a labelled image in Python
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../troubleshooting/" class="md-nav__link">
         
   
@@ -648,6 +753,34 @@
     
   
     Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples gallery
   
 
     
@@ -1046,6 +1179,8 @@
       
         
       
+        
+      
     
     
     
@@ -1190,6 +1325,34 @@
     
   
     HTTP endpoints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
   
 
     
@@ -1489,6 +1652,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#updating" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Updating
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1590,7 +1764,7 @@ free port after it is used and named in that message.</p>
 warns that its <code>Scripts</code> folder "is not on PATH", either add that folder to
 PATH or keep using the <code>python -m</code> commands above. If a package of the <code>web</code>
 extra is missing, the command names it and gives the line that installs it
-into the Python that ran it. Other problems: <a href="../troubleshooting/">Troubleshooting</a>.</p>
+into the Python that ran it. Other problems: <a href="../troubleshooting/">Troubleshooting</a>. To update an installation, see <a href="#updating">Updating</a>.</p>
 <p><strong>Without installing Python (Windows).</strong> Each <a href="https://github.com/DeustoFoam/pySHAPE/releases">release</a>
 has a portable zip, <code>pySHAPE-&lt;version&gt;-windows-python&lt;version&gt;.zip</code> (about
 90 MB; 240 MB unpacked): the official embeddable Python for Windows with
@@ -1601,6 +1775,34 @@ so computers whose software policy blocks it block the zip too. The zip is
 built, and tested by starting it and analysing a particle, by the workflow
 <code>.github/workflows/portable.yml</code> (<code>python tools/portable/build.py</code> builds it on
 any Windows computer).</p>
+<h2 id="updating">Updating<a class="headerlink" href="#updating" title="Permanent link">&para;</a></h2>
+<p>Update pySHAPE where it is installed: the virtual environment, the other packages
+and your files stay as they are, so there is no need to delete <code>.venv</code> or reinstall.
+The version installed is in the banner of the browser pages, or:</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import pyshape; print(pyshape.__version__)"</span>
+</code></pre></div>
+<p><strong>Installed from GitHub.</strong> With the environment active, install the new release over
+the old one, naming its tag (see <a href="https://github.com/DeustoFoam/pySHAPE/releases">Releases</a>)
+and the same extras as before:</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span><span class="s2">"pyshape[web,mesh,analysis,voxel] @ git+https://github.com/DeustoFoam/pySHAPE.git@v0.4.0"</span>
+</code></pre></div>
+<p>pip replaces pySHAPE and adds any new dependency; the others are kept. Without a tag
+(the <code>main</code> branch), pip compares only the version number: while <code>main</code> carries the
+same number as the version installed, it reports the requirement as already satisfied
+and keeps the old code. To follow <code>main</code>, reinstall pySHAPE alone:</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--force-reinstall<span class="w"> </span>--no-deps<span class="w"> </span><span class="s2">"pyshape @ git+https://github.com/DeustoFoam/pySHAPE.git"</span>
+</code></pre></div>
+<p><strong>From a checkout of the repository.</strong> <code>git pull</code>, then, for an editable installation
+(<code>pip install -e</code>), nothing else: the code is read from the checkout. Run the
+<code>pip install -e ".[...]"</code> line again only when the release notes add a dependency or a
+command. A non-editable installation (<code>pip install .</code>) is updated by running
+<code>python -m pip install ".[web,mesh,analysis]"</code> again; from a folder, pip always
+reinstalls.</p>
+<p><strong>Portable zip (Windows).</strong> Unzip the new zip and delete the old folder. It keeps
+nothing of yours: results are downloaded through the browser, and its <code>.pyshape-temp</code>
+folder holds only temporary files of the Scan page.</p>
+<p>What changed in each version is in the <a href="../changelog/">Changelog</a>. Stop the browser
+interface (Ctrl+C in its window) before updating, and start it again afterwards.</p>
 
 
 
@@ -1653,13 +1855,13 @@ any Windows computer).</p>
         
         
           
-          <a href="../tutorial-particles/" class="md-footer__link md-footer__link--next" aria-label="Next: Tutorial: particles in the browser">
+          <a href="../from-shape/" class="md-footer__link md-footer__link--next" aria-label="Next: Coming from SHAPE">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Tutorial: particles in the browser
+                Coming from SHAPE
               </div>
             </div>
             <div class="md-footer__button md-icon">
