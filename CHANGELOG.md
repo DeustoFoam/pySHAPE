@@ -53,6 +53,13 @@ https://doi.org/10.5281/zenodo.24004678).
   `analyze_folder`, a table without pandas, a Zingg diagram and a histogram with
   matplotlib, form classes, cavities and the convex hull; every block is run by
   `tests/test_doc_snippets.py`, except the plot, which needs matplotlib.
+- Tutorial for labelled images in Python (`docs/tutorial-labelled.md`): the labels of the
+  synthetic scan (voxel size, `analyze_labels`, volumes against the exact spheres, border
+  grains, meshing and smoothing compared, STL export), then the greyscale scan segmented
+  in code (`segment_volume`, a check against the exact labels, `meshing="grey"`, blocks
+  with `segment_source`). `tests/test_doc_snippets.py` runs it on a copy of
+  `examples/assets/synthetic_scan` (`scan/`), and skips a page whose
+  `<!-- snippets need: ... -->` modules are not installed.
 
 ### Changed
 - Browser pages: the **Documentation** link of the navigation opens the documentation
