@@ -51,6 +51,8 @@
       
     
     
+      <link rel="stylesheet" href="stylesheets/pyshape.css">
+    
     <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
@@ -67,7 +69,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="indigo">
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -126,7 +128,7 @@
     
     
     
-    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="indigo"  aria-label="Dark theme"  type="radio" name="__palette" id="__palette_0">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Dark theme"  type="radio" name="__palette" id="__palette_0">
     
       <label class="md-header__button md-icon" title="Dark theme" for="__palette_1" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
@@ -136,7 +138,7 @@
     
     
     
-    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="indigo"  aria-label="Light theme"  type="radio" name="__palette" id="__palette_1">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Light theme"  type="radio" name="__palette" id="__palette_1">
     
       <label class="md-header__button md-icon" title="Light theme" for="__palette_0" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
@@ -362,7 +364,9 @@
           
             
               
-              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" hidden>
                 <div class="md-sidebar__scrollwrap">
                   <div class="md-sidebar__inner">
                     
@@ -462,10 +466,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#start-here" class="md-nav__link">
+  <a href="#in-five-lines" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Start here
+        In five lines
       
     </span>
   </a>
@@ -473,6 +477,29 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-browser-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The browser interface
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#all-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        All pages
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="All pages">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
   <a href="#using-pyshape" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -482,8 +509,8 @@
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
+        
+          <li class="md-nav__item">
   <a href="#reference-generated-from-the-code" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -493,8 +520,8 @@
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
+        
+          <li class="md-nav__item">
   <a href="#developing-pyshape" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -502,6 +529,11 @@
       
     </span>
   </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1497,7 +1529,9 @@
             
             
               
-              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" hidden>
                 <div class="md-sidebar__scrollwrap">
                   <div class="md-sidebar__inner">
                     
@@ -1516,10 +1550,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#start-here" class="md-nav__link">
+  <a href="#in-five-lines" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Start here
+        In five lines
       
     </span>
   </a>
@@ -1527,6 +1561,29 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-browser-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The browser interface
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#all-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        All pages
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="All pages">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
   <a href="#using-pyshape" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1536,8 +1593,8 @@
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
+        
+          <li class="md-nav__item">
   <a href="#reference-generated-from-the-code" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1547,8 +1604,8 @@
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
+        
+          <li class="md-nav__item">
   <a href="#developing-pyshape" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1556,6 +1613,11 @@
       
     </span>
   </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1584,6 +1646,8 @@
               <article class="md-content__inner md-typeset">
                 
                   
+  
+
 
 
   
@@ -1595,16 +1659,63 @@
   
 
 
-<h1 id="pyshape">pySHAPE<a class="headerlink" href="#pyshape" title="Permanent link">&para;</a></h1>
-<p>pySHAPE measures the size and the shape of particles from 3D data: triangle meshes
-(STL, OBJ, PLY, ...), tetrahedral meshes, point clouds, and the grains of µCT scans
-and labelled images. It is a Python library, command-line tools and a browser
-interface running on your computer, extending
-<a href="https://github.com/vsangelidakis/SHAPE">SHAPE</a> (Angelidakis et al., 2021): volume,
-surface area, inertia, principal dimensions S, I, L by several methods, sphericity,
-convexity, form indices and classes, the surface orientation tensor and roughness.</p>
-<p><img alt="The Single particle page of the browser interface" src="images/web-single.png" /></p>
-<h2 id="start-here">Start here<a class="headerlink" href="#start-here" title="Permanent link">&para;</a></h2>
+<h1 class="pyshape-hidden" id="pyshape">pySHAPE<a class="headerlink" href="#pyshape" title="Permanent link">&para;</a></h1>
+<p class="pyshape-lead">Size and shape of particles from 3D meshes, point clouds and µCT scans.
+A Python library, command-line tools and a browser interface that run on your computer,
+extending <a href="https://github.com/vsangelidakis/SHAPE">SHAPE</a> (Angelidakis et al., 2021).</p>
+
+<p><img alt="pySHAPE reads triangle and tetrahedral meshes, point clouds and µCT scans, from Python, the command line or the browser, and gives S, I, L from boxes and ellipsoids, volume, area, inertia, sphericity, convexity and form classes; here the Zingg diagram of 225 grains of a sand scan" class="pyshape-hero" src="images/graphical-abstract.png" /></p>
+<p><a class="md-button md-button--primary" href="installation/">Install</a>
+<a class="md-button" href="tutorial-particles/">Tutorial: particles</a>
+<a class="md-button" href="tutorial-scan/">Tutorial: a µCT scan</a>
+<a class="md-button" href="https://github.com/DeustoFoam/pySHAPE">GitHub</a></p>
+<div class="grid cards">
+<ul>
+<li>
+<p><strong>One particle or thousands</strong></p>
+<hr />
+<p>A mesh file, a folder of them, or the grains of a scan: the same descriptors, in a
+table or a CSV file, with histograms and the Zingg diagram.
+<a href="analysis/">Analysing particles</a></p>
+</li>
+<li>
+<p><strong>µCT scans to grains</strong></p>
+<hr />
+<p>Greyscale slices are segmented into grains, also scans larger than the memory,
+and each grain is meshed and analysed.
+<a href="scans/">µCT scans</a></p>
+</li>
+<li>
+<p><strong>Principal dimensions, several ways</strong></p>
+<hr />
+<p>S, I, L from the PCA box, minimum-volume and other oriented boxes, and three
+equivalent ellipsoids, with what each one means.
+<a href="descriptors/">Descriptor guide</a></p>
+</li>
+<li>
+<p><strong>Browser, Python or command line</strong></p>
+<hr />
+<p><code>pyshape-web</code> opens the pages in your browser; the library and
+<code>pyshape-batch</code> do the same in scripts. Nothing leaves your computer.
+<a href="http-api/">Browser interface</a></p>
+</li>
+<li>
+<p><strong>Checked against exact answers</strong></p>
+<hr />
+<p>Exact solutions, the original SHAPE to round-off, and studies of voxel
+meshing and mesh reduction.
+<a href="validation/">Validation</a></p>
+</li>
+<li>
+<p><strong>Open source, citable</strong></p>
+<hr />
+<p>GPL-3.0, one archived version per release on Zenodo, one version of this
+documentation per release.
+<a href="citation/">Citation</a></p>
+</li>
+</ul>
+</div>
+<h2 id="in-five-lines">In five lines<a class="headerlink" href="#in-five-lines" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"pyshape[web,mesh,analysis] @ git+https://github.com/DeustoFoam/pySHAPE.git"</span>
 pyshape-web<span class="w">          </span><span class="c1"># the browser interface</span>
 </code></pre></div>
@@ -1613,14 +1724,14 @@ pyshape-web<span class="w">          </span><span class="c1"># the browser inter
 <span class="n">result</span> <span class="o">=</span> <span class="n">analyze_file</span><span class="p">(</span><span class="s2">"particle.stl"</span><span class="p">,</span> <span class="n">units</span><span class="o">=</span><span class="s2">"mm"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="s2">"volume"</span><span class="p">],</span> <span class="n">result</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="s2">"zingg_SI"</span><span class="p">],</span> <span class="n">result</span><span class="o">.</span><span class="n">values</span><span class="p">[</span><span class="s2">"zingg_IL"</span><span class="p">])</span>
 </code></pre></div>
-<p><a href="installation/">Installation</a> explains the extras and the portable zip for Windows.
-Two tutorials walk through the browser interface: <a href="tutorial-particles/">particles</a>
-(one file, then a folder) and a <a href="tutorial-scan/">µCT scan</a> (from the slices to the
-grains), and <a href="settings/">Choosing the settings</a> says which settings to use.
-The source code, issues and releases are on
-<a href="https://github.com/DeustoFoam/pySHAPE">GitHub</a>; this site has one version of the
-documentation per release (menu at the top).</p>
-<h2 id="using-pyshape">Using pySHAPE<a class="headerlink" href="#using-pyshape" title="Permanent link">&para;</a></h2>
+<p><a href="installation/">Installation</a> explains the extras and the portable zip for Windows, and
+<a href="settings/">Choosing the settings</a> says which settings to use. The source code, issues
+and releases are on <a href="https://github.com/DeustoFoam/pySHAPE">GitHub</a>; this site has one
+version of the documentation per release (menu at the top).</p>
+<h2 id="the-browser-interface">The browser interface<a class="headerlink" href="#the-browser-interface" title="Permanent link">&para;</a></h2>
+<p><img alt="The Single particle page: a particle analysed with the minimum-volume box, its results by group and the rotating preview" src="images/web-single.png" /></p>
+<h2 id="all-pages">All pages<a class="headerlink" href="#all-pages" title="Permanent link">&para;</a></h2>
+<h3 id="using-pyshape">Using pySHAPE<a class="headerlink" href="#using-pyshape" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -1687,7 +1798,7 @@ documentation per release (menu at the top).</p>
 </tr>
 </tbody>
 </table>
-<h2 id="reference-generated-from-the-code">Reference (generated from the code)<a class="headerlink" href="#reference-generated-from-the-code" title="Permanent link">&para;</a></h2>
+<h3 id="reference-generated-from-the-code">Reference (generated from the code)<a class="headerlink" href="#reference-generated-from-the-code" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -1714,7 +1825,7 @@ documentation per release (menu at the top).</p>
 </tr>
 </tbody>
 </table>
-<h2 id="developing-pyshape">Developing pySHAPE<a class="headerlink" href="#developing-pyshape" title="Permanent link">&para;</a></h2>
+<h3 id="developing-pyshape">Developing pySHAPE<a class="headerlink" href="#developing-pyshape" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -1745,8 +1856,13 @@ results are summarised in <a href="validation/">Validation</a>.</p>
 
 
 
+  
+  
 
 
+
+
+  
 
 
 
@@ -1769,6 +1885,8 @@ results are summarised in <a href="validation/">Validation</a>.</p>
         <footer class="md-footer">
   
     
+      
+        
       
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
