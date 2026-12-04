@@ -1,0 +1,122 @@
+/* The colours of the pySHAPE logo and of the browser interface (pyshape/static/style.css):
+   navy header, light-blue links on it, amber mark on the current page. */
+:root {
+  --pyshape-navy: #172e48;
+  --pyshape-deep: #244d80;
+  --pyshape-blue: #17629b;
+  --pyshape-sea: #218da8;
+  --pyshape-teal: #37b8bd;
+  --pyshape-mint: #6cd9d0;
+  --pyshape-amber: #e7a52b;
+  --pyshape-sky: #bfe1ff;
+  --pyshape-paper: #f3f6fa;
+}
+
+[data-md-color-primary="custom"] {
+  --md-primary-fg-color: var(--pyshape-navy);
+  --md-primary-fg-color--light: var(--pyshape-deep);
+  --md-primary-fg-color--dark: #0f2135;
+  --md-primary-bg-color: #ffffff;
+  --md-primary-bg-color--light: var(--pyshape-sky);
+}
+
+[data-md-color-accent="custom"] {
+  --md-accent-fg-color: var(--pyshape-sea);
+  --md-accent-fg-color--transparent: rgba(33, 141, 168, 0.1);
+  --md-accent-bg-color: #ffffff;
+}
+
+[data-md-color-scheme="default"] {
+  --md-typeset-a-color: var(--pyshape-blue);
+}
+
+[data-md-color-scheme="slate"] {
+  --md-hue: 212;
+  --md-default-bg-color: #101c2b;
+  --md-typeset-a-color: var(--pyshape-mint);
+  --md-accent-fg-color: var(--pyshape-amber);
+}
+
+/* Header and tabs as the header of the browser pages. */
+.md-header,
+.md-tabs {
+  background-color: var(--pyshape-navy);
+}
+.md-header__topic:first-child {
+  font-weight: 700;
+}
+.md-tabs__link {
+  color: var(--pyshape-sky);
+  opacity: 1;
+  border-bottom: 2px solid transparent;
+  padding-bottom: 0.15rem;
+}
+.md-tabs__link:hover,
+.md-tabs__link:focus {
+  color: #ffffff;
+  border-bottom-color: var(--pyshape-sky);
+}
+.md-tabs__item--active .md-tabs__link {
+  color: #ffffff;
+  font-weight: 600;
+  border-bottom-color: var(--pyshape-amber);
+}
+.md-header__button.md-logo img {
+  height: 1.8rem;
+}
+
+/* Buttons in the colours of the interface. */
+.md-typeset .md-button {
+  color: var(--pyshape-blue);
+  border-color: var(--pyshape-blue);
+  border-radius: 0.3rem;
+}
+.md-typeset .md-button--primary,
+.md-typeset .md-button:hover,
+.md-typeset .md-button:focus {
+  color: #ffffff;
+  background-color: var(--pyshape-blue);
+  border-color: var(--pyshape-blue);
+}
+[data-md-color-scheme="slate"] .md-typeset .md-button {
+  color: var(--pyshape-mint);
+  border-color: var(--pyshape-mint);
+}
+[data-md-color-scheme="slate"] .md-typeset .md-button--primary,
+[data-md-color-scheme="slate"] .md-typeset .md-button:hover {
+  color: var(--pyshape-navy);
+  background-color: var(--pyshape-mint);
+  border-color: var(--pyshape-mint);
+}
+
+/* Home page. The title is in the picture; the heading stays for screen readers and search. */
+.md-typeset h1.pyshape-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.md-typeset .pyshape-lead {
+  font-size: 1.15rem;
+  line-height: 1.5;
+  color: var(--md-default-fg-color--light);
+  max-width: 46rem;
+}
+.md-typeset img.pyshape-hero {
+  display: block;
+  width: 100%;
+  margin: 0.5rem 0 1.2rem;
+  border-radius: 0.6rem;
+}
+[data-md-color-scheme="slate"] .md-typeset img.pyshape-hero {
+  background: #ffffff;
+}
+.md-typeset .grid.cards > ul > li {
+  border-top: 3px solid var(--pyshape-teal);
+  border-radius: 0.4rem;
+}
+.md-typeset .grid.cards > ul > li:hover {
+  border-color: var(--pyshape-amber);
+}
