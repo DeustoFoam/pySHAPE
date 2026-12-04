@@ -126,9 +126,30 @@ def _stl_bytes(nodes: np.ndarray, faces: np.ndarray, name: str) -> bytes:
         return path.read_bytes()
 
 
-def make_router(read_upload, preview, docs: dict) -> APIRouter:
-    """The ``/api/simplify`` route; ``read_upload`` and ``preview`` are the
-    upload reader and preview builder of :mod:`pyshape.web`, ``docs`` its
+def _reduce_and_analyse(job: dict) -> dict:
+    """Reduce the mesh and analyse both meshes (run in a worker process when the request
+    asks for it); the arguments are those of :func:`simplify` below."""
+    nodes, faces = validate_mesh(job["nodes"], job["faces"])
+    settings = dict(units=job["units"], axes=job["axes"], output_units=job["output_units"],
+                    classification=job["classification"])
+    original = analyze_mesh(nodes, faces, **settings)
+    start = time.perf_counter()
+    # Reduce the solid that the analysis sees (shells oriented, overlapping or
+    # nested shells united as with cavities="fill"), so that the kept
+    # properties are those of the full mesh's results.
+    solid = prepare_solid(nodes, faces, cavities="fill")
+    out = simplify_mesh(solid.nodes, solid.faces, job["target_faces"], preserve=job["names"],
+                        max_error=job["max_error"])
+    seconds = time.perf_counter() - start
+    reduced = analyze_mesh(out.nodes, out.faces, **settings)
+    return {"nodes": nodes, "faces": faces, "original": original, "reduced": reduced,
+            "out": out, "seconds": seconds}
+
+
+def make_router(read_upload, preview, run_in_pool, docs: dict) -> APIRouter:
+    """The ``/api/simplify`` route; ``read_upload``, ``preview`` and
+    ``run_in_pool`` are the upload reader, preview builder and process-pool runner of
+    :mod:`pyshape.web`, ``docs`` its
     descriptions of the shared form fields."""
     router = APIRouter()
 
@@ -157,6 +178,10 @@ def make_router(read_upload, preview, docs: dict) -> APIRouter:
         include_preview: bool = Form(False, description="Add `preview_original` and "
                                      "`preview_reduced`."),
         include_stl: bool = Form(False, description="Add `stl_base64`: the reduced mesh."),
+        parallel: bool = Form(False, description="Reduce and analyse in a pool of worker "
+                              "processes (all cores but one) shared by the requests that "
+                              "set this, so that several files sent at once use several "
+                              "cores. The results are the same."),
     ) -> dict:
         """Reduces the mesh by quadric edge collapse (`pyshape.simplify_mesh`), corrects
         the properties in `preserve`, and analyses the full and the reduced mesh with the
@@ -168,24 +193,17 @@ def make_router(read_upload, preview, docs: dict) -> APIRouter:
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
         geometry, name = read_upload(file)
+        job = dict(nodes=geometry.nodes, faces=geometry.faces, units=units, axes=axes,
+                   output_units=output_units, classification=classification,
+                   target_faces=target_faces, names=names, max_error=max_error)
         try:
-            nodes, faces = validate_mesh(geometry.nodes, geometry.faces)
-            original = analyze_mesh(nodes, faces, units=units, axes=axes,
-                                    output_units=output_units, classification=classification)
-            start = time.perf_counter()
-            # Reduce the solid that the analysis sees (shells oriented, overlapping or
-            # nested shells united as with cavities="fill"), so that the kept
-            # properties are those of the full mesh's results.
-            solid = prepare_solid(nodes, faces, cavities="fill")
-            out = simplify_mesh(solid.nodes, solid.faces, target_faces, preserve=names,
-                                max_error=max_error)
-            seconds = time.perf_counter() - start
-            reduced = analyze_mesh(out.nodes, out.faces, units=units, axes=axes,
-                                   output_units=output_units, classification=classification)
+            done = run_in_pool(_reduce_and_analyse, job) if parallel else _reduce_and_analyse(job)
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
         except ImportError as exc:
             raise HTTPException(503, str(exc)) from exc
+        nodes, faces, out, seconds = done["nodes"], done["faces"], done["out"], done["seconds"]
+        original, reduced = done["original"], done["reduced"]
         attach_source(original, geometry, name)
         attach_source(reduced, geometry, name)
         payload = {

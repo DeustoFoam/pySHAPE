@@ -6,9 +6,9 @@ https://doi.org/10.5281/zenodo.24004678).
 
 ## Unreleased
 
-- The batch page has a "Processes" field: with more than one, the page sends
-  that many files at once and `/api/analyze` (new form field `parallel`) analyses them in a
-  pool of worker processes. Results are identical.
+- The batch and simplify pages have a "Processes" field: with more than one, the page sends
+  that many files at once and `/api/analyze` and `/api/simplify` (new form field `parallel`)
+  process them in a pool of worker processes. Results are identical.
 
 ## 0.4.1 (2026-12-04)
 

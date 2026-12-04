@@ -251,3 +251,23 @@ def test_parallel_analysis_gives_the_same_results():
         assert response.status_code == 200, response.text
         answers.append(response.json()["metrics"])
     assert answers[0] == answers[1]
+
+
+def test_parallel_simplification_gives_the_same_results():
+    from pathlib import Path
+
+    from fastapi.testclient import TestClient
+
+    from pyshape.web import app
+
+    path = Path(__file__).parent.parent / "examples" / "assets" / "case-000001.stl"
+    client = TestClient(app)
+    answers = []
+    for parallel in ("false", "true"):
+        response = client.post("/api/simplify", data={"target_faces": 500, "units": "mm",
+                                                      "parallel": parallel},
+                               files={"file": (path.name, path.read_bytes())})
+        assert response.status_code == 200, response.text
+        body = response.json()
+        answers.append((body["faces_after"], body["comparison"]))
+    assert answers[0] == answers[1]

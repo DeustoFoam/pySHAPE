@@ -84,7 +84,7 @@ def _web_control_names(page):
                                        "classification", "download_all", "segment_workers",
                                        "meshing", "mesh_smoothing"}),
     (_web_control_names("simplify.html"), {"folder", "recursive", "files", "input_units", "target_faces", "preserve",
-                                           "max_error", "axes", "output_units", "simplify_run",
+                                           "max_error", "batch_workers", "axes", "output_units", "simplify_run",
                                            "stop", "download_all", "auto_rotate", "opacity",
                                            "download_mesh", "comparison"}),
 ], ids=["web-single", "web-batch", "web-scan", "web-simplify"])

@@ -28,7 +28,7 @@ function syncOutputUnits() {
 }
 
 const CONTROLS = ["run", "folder", "files", "recursive", "units", "target-faces", "keep-volume", "keep-centroid",
-  "keep-inertia", "max-error", "axes", "output-units"];
+  "keep-inertia", "max-error", "axes", "output-units", "workers"];
 
 function setBusy(value) {
   busy = value;
@@ -226,7 +226,7 @@ $("stop").addEventListener("click", () => {
   status("Stopping after the current file…");
 });
 
-async function simplifyFile(file) {
+async function simplifyFile(file, parallel = false) {
   const data = new FormData();
   data.append("file", file);
   data.append("target_faces", String(settingsUsed.target));
@@ -237,6 +237,7 @@ async function simplifyFile(file) {
   data.append("output_units", settingsUsed.outputUnits);
   data.append("include_preview", "true");
   data.append("include_stl", "true");
+  if (parallel) data.append("parallel", "true");
   const response = await fetch("/api/simplify", { method: "POST", body: data });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -262,7 +263,8 @@ $("simplify-form").addEventListener("submit", async (event) => {
     return;
   }
   settingsUsed = { target, preserve: preserveList(), maxError, units: $("units").value,
-    axes: $("axes").value, outputUnits: $("output-units").value };
+    axes: $("axes").value, outputUnits: $("output-units").value,
+    workers: Math.max(1, Math.round(Number($("workers").value)) || 1) };
   results = files.map(({ path }) => ({ name: path }));
   selected = -1;
   renderTable();
@@ -271,20 +273,24 @@ $("simplify-form").addEventListener("submit", async (event) => {
   $("progress").hidden = false;
   $("progress").max = files.length;
   $("progress").value = 0;
-  let failed = 0;
-  for (let i = 0; i < files.length; i++) {
-    if (stopRequested) break;
-    status(`Simplifying ${files[i].path} (${i + 1} of ${files.length})…`);
-    try {
-      if (files[i].file.size > MAX_BYTES) throw new Error("larger than 32 MiB");
-      results[i].payload = await simplifyFile(files[i].file);
-    } catch (error) {
-      results[i].error = error.message;
-      failed++;
+  let failed = 0, finished = 0, next = 0;
+  async function worker() {
+    while (!stopRequested && next < files.length) {
+      const i = next++;
+      status(`Simplifying ${files[i].path} (${finished + 1} of ${files.length})…`);
+      try {
+        if (files[i].file.size > MAX_BYTES) throw new Error("larger than 32 MiB");
+        results[i].payload = await simplifyFile(files[i].file, settingsUsed.workers > 1);
+      } catch (error) {
+        results[i].error = error.message;
+        failed++;
+      }
+      finished++;
+      $("progress").value = finished;
+      if (selected < 0 && results[i].payload) select(i); else renderTable();
     }
-    $("progress").value = i + 1;
-    if (selected < 0 && results[i].payload) select(i); else renderTable();
   }
+  await Promise.all(Array.from({ length: Math.min(settingsUsed.workers, files.length) }, worker));
   const done = results.filter((r) => r.payload).length;
   if (stopRequested) results = results.filter((r) => r.payload || r.error);
   renderTable();
@@ -363,7 +369,7 @@ function settingsText(done) {
     + `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
   const s = settingsUsed;
   return [`pySHAPE ${done[0].payload.pyshape_version}, mesh simplification (browser), ${stamp}`, "",
-    "Files", `  files: ${results.length}`, `  simplified: ${done.length}`,
+    "Files", `  processes: ${s.workers}`, `  files: ${results.length}`, `  simplified: ${done.length}`,
     `  failed: ${results.filter((r) => r.error).length}`, "",
     "Reduction",
     "  method: quadric edge collapse (Garland and Heckbert 1997), pyshape.simplify_mesh",

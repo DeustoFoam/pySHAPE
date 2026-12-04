@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import argparse
+import atexit
 import importlib.util
 import json
+import multiprocessing
 import os
 import re
 import shutil
@@ -408,10 +410,10 @@ _POOL = None
 _POOL_LOCK = threading.Lock()
 
 
-def _analyse_in_pool(arguments: dict):
-    """analyze_mesh in a pool of worker processes (shared by the requests that ask for it,
-    so that several files are analysed on several cores); in this process if the pool
-    cannot start."""
+def _run_in_pool(function, arguments: dict):
+    """``function(arguments)`` in a pool of worker processes (shared by the requests that
+    ask for it, so that several files are processed on several cores); in this process if
+    the pool cannot start. ``function`` must be defined at the top level of a module."""
     global _POOL
     from concurrent.futures import ProcessPoolExecutor
     from concurrent.futures.process import BrokenProcessPool
@@ -420,15 +422,17 @@ def _analyse_in_pool(arguments: dict):
 
     with _POOL_LOCK:
         if _POOL is None:
-            _POOL = ProcessPoolExecutor(max_workers=default_workers())
+            _POOL = ProcessPoolExecutor(  # not forked: the server has threads
+                max_workers=default_workers(), mp_context=multiprocessing.get_context("spawn"))
+            atexit.register(_POOL.shutdown, wait=False, cancel_futures=True)
         pool = _POOL
     try:
-        return pool.submit(_run_analysis, arguments).result()
+        return pool.submit(function, arguments).result()
     except BrokenProcessPool:
         with _POOL_LOCK:
             if _POOL is pool:
                 _POOL = None
-        return _run_analysis(arguments)
+        return function(arguments)
 
 
 def _run_analysis(arguments: dict):
@@ -446,7 +450,7 @@ def _analyze_upload(
             nodes=geometry.nodes, faces=geometry.faces, units=units, axes=axes,
             output_units=output_units, cavities=cavities, convex_hull=convex_hull,
             classification=classification, smoothing=smoothing, decimate=decimate)
-        result = _analyse_in_pool(arguments) if parallel else _run_analysis(arguments)
+        result = _run_in_pool(_run_analysis, arguments) if parallel else _run_analysis(arguments)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     except ImportError as exc:
@@ -619,7 +623,7 @@ def create_app() -> FastAPI:
     from .web_simplify import make_router as make_simplify_router
 
     application.include_router(make_simplify_router(
-        _read_upload, _preview, {"file": FILE_DOC, "units": UNITS_DOC, "axes": AXES_DOC,
+        _read_upload, _preview, _run_in_pool, {"file": FILE_DOC, "units": UNITS_DOC, "axes": AXES_DOC,
                                  "output_units": OUTPUT_DOC,
                                  "classification": CLASSIFICATION_DOC}))
 
