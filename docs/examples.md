@@ -234,9 +234,9 @@ changes. The pictures on this page are made by `tools/make_gallery.py` from the 
 
     ```text
     open_ellipsoid volume: volume requires a closed, manifold triangle mesh
-    10 of 14 particles kept: cube_subdivided, cube_with_spherical_void, ...
-    by number: D10 = 1.967 mm, D50 = 2.481 mm, D90 = 4.188 mm
-    by volume: D10 = 2.481 mm, D50 = 4.637 mm, D90 = 5.983 mm
+    12 of 16 particles kept: cube_subdivided, cube_with_spherical_void, ...
+    by number: D10 = 1.994 mm, D50 = 2.481 mm, D90 = 3.953 mm
+    by volume: D10 = 2.383 mm, D50 = 4.455 mm, D90 = 5.983 mm
     ```
 
 </div>
@@ -291,6 +291,14 @@ These scripts call single low-level functions on simple shapes, with no units an
     krumbein: 0.5
     convexity: 0.8
     C,F,E: 0.0 1.0 0.0
+    form_functions_1: convexity 1.0000, Wadell sphericity 0.8060
+    form_functions_2: Krumbein sphericity 0.5000
+    form_functions_2: flatness (Potticary) 0.2857
+    form_functions_2: elongation (Potticary) 0.2857
+    form_functions_2: flatness (Kong-Fonseca) 0.5000
+    form_functions_2: elongation (Kong-Fonseca) 0.5000
+    form_functions_2: Zingg S/I 0.5000
+    form_functions_2: Zingg I/L 0.5000
     ```
 
 -   ![A tetrahedron with its face normals](images/gallery-stl-area-and-orientation.png){ loading=lazy }
@@ -308,6 +316,7 @@ These scripts call single low-level functions on simple shapes, with no units an
     ```
 
     ```text
+    STL: Tetrahedron_ascii.stl
     nodes: (4, 3) faces: (4, 3)
     area: 2.3660254037844384
     C,F,E: 0.36602540378443854 0.6339745962155614 4.8074067159589083e-17
