@@ -1495,7 +1495,9 @@ collapsed <strong>More options</strong>. The other three pages:</p>
   The axes are depth-sorted with the triangles, so the translucent surface
   veils the parts inside or behind the particle.
   For large meshes only the preview is sampled (at most 5000 triangles);
-  analysis always uses the full mesh.</li>
+  analysis always uses the full mesh. For a point cloud (<code>.xyz</code>, <code>.pts</code>) the
+  points are drawn as dots inside the triangles of their convex hull (at most
+  20,000 points are shown).</li>
 <li><strong>Batch</strong> (<code>/batch</code>): choose a folder (optionally with subfolders) or several
   mesh files and analyse them all with the same settings (units, nested
   shells, Taubin smoothing, principal dimensions, form classes). A table shows the
@@ -1578,7 +1580,7 @@ curl<span class="w"> </span>-F<span class="w"> </span><span class="s2">"file=@pa
   <code>fill</code>), <code>include_preview</code> (default <code>false</code>) and <code>include_csv</code>
   (default <code>false</code>) with optional <code>keys</code>. Returns the same JSON data
   as the Python result, plus <code>preview</code> (with <code>cavity_triangles</code> for the
-  cavity walls) and <code>csv</code> (the text <code>/api/export</code> returns) when requested.
+  cavity walls and, for a point cloud, its <code>points</code>) and <code>csv</code> (the text <code>/api/export</code> returns) when requested.
   <code>reader</code>, <code>reader_version</code> and <code>warnings</code> tell which reader loaded the file
   and why a fallback was used.</li>
 <li><code>POST /api/export</code>: multipart <code>file</code>, optional <code>units</code>, <code>output_units</code>,
