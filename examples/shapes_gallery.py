@@ -1,8 +1,9 @@
-from pathlib import Path
-import sys
-import numpy as np
+"""Surface area and orientation-tensor indices C, F, E of simple shapes.
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+Needs:    pip install pyshape  (NumPy only); util_meshes.py, next to this script,
+          builds the shapes
+Run:      python examples/shapes_gallery.py
+"""
 from pyshape import surface_area, surface_orientation_tensor
 from util_meshes import make_cube, make_icosahedron, make_uv_sphere, make_ellipsoid
 
