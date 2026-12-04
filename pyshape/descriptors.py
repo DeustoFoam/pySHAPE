@@ -797,7 +797,7 @@ CONTROLS: dict[str, dict[str, object]] = {
         "point, or focus the chart and use the arrow keys, to read its name, ratios and "
         "class; the table counts the particles of each class. Particles without principal "
         "dimensions are left out.",
-        "across: I / L; up: S / I",
+        "across: S / I; up: I / L",
         _BOX, ("angelidakis2022", "zingg1935", "shape2021")),
 }
 

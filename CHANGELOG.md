@@ -41,6 +41,8 @@ https://doi.org/10.5281/zenodo.24004678).
   title ("HTTP API of this server").
 
 ### Fixed
+- The help of the Zingg diagram (`GET /api/descriptors`, the "?" of the charts) gave the
+  axes swapped; it now says S/I across and I/L up, as the chart is drawn.
 - Reading `.3mf` files failed with "No module named 'lxml'" because the `mesh` and `web`
   extras did not install `lxml`, which trimesh needs for 3MF.
 - Single particle page: the hint of the Zingg diagram still gave the orientation before
