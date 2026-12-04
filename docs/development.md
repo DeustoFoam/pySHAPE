@@ -31,7 +31,8 @@ python examples/shapes_gallery.py
 dimensionless coordinates) for tests and for trying the interfaces: sphere,
 ellipsoid, cuboid, subdivided cube, regular tetrahedron, torus, rough
 particle, two overlapping spheres, two open surfaces (one with a hole, one
-with small gaps along a seam), and four solids with cavities. `python examples/make_synthetic_assets.py` regenerates them; their
+with small gaps along a seam), and four solids with cavities, plus two `.xyz` point
+clouds (a sphere and a rough cube). `python examples/make_synthetic_assets.py` regenerates them; their
 [README](https://github.com/DeustoFoam/pySHAPE/blob/main/examples/assets/synthetic/README.md) says what each is for.
 
 ## Tests

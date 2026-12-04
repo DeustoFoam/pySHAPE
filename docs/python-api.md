@@ -750,7 +750,7 @@ closed_surface_inertia_tensor(nodes: numpy.ndarray, faces: numpy.ndarray, centro
 ### `LoadedGeometry`
 
 ```python
-LoadedGeometry(nodes: 'np.ndarray', faces: 'np.ndarray', source_path: 'Path', source_format: 'str', converted_from_native: 'bool', reader: 'Optional[str]' = None, reader_version: 'Optional[str]' = None, warnings: 'list[str]' = <factory>) -> None
+LoadedGeometry(nodes: 'np.ndarray', faces: 'np.ndarray', source_path: 'Path', source_format: 'str', converted_from_native: 'bool', reader: 'Optional[str]' = None, reader_version: 'Optional[str]' = None, warnings: 'list[str]' = <factory>, points: 'Optional[np.ndarray]' = None) -> None
 ```
 
 *class.* A triangle mesh and its source metadata; coordinates are not rescaled.
@@ -765,6 +765,7 @@ LoadedGeometry(nodes: 'np.ndarray', faces: 'np.ndarray', source_path: 'Path', so
 - **`reader`** (str or None): `"builtin-stl"`, `"builtin-volume-mesh"` (the boundary of a tetrahedral mesh), `"builtin-point-cloud"` (the convex hull of a point cloud), `"trimesh"` (the other formats) or `"trimesh-fallback"` (an STL file rejected by the built-in parser).
 - **`reader_version`** (str or None): The trimesh version when trimesh was used.
 - **`warnings`** (list of str): Notes about the file, e.g. why the fallback was used.
+- **`points`** ((K, 3) ndarray of float or None): For a point cloud, its points (`nodes` and `faces` are their convex hull); `None` for every other format.
 
 ### `load_geometry`
 

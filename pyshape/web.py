@@ -69,6 +69,7 @@ from .preprocess import CAVITY_MODES, prepare_solid
 
 MAX_UPLOAD_BYTES = 32 * 1024 * 1024
 MAX_PREVIEW_FACES = 5000
+MAX_PREVIEW_POINTS = 20_000
 # The web accepts the library formats except those that need a second file:
 # the text .gltf, which usually keeps its buffers in separate files (the
 # self-contained .glb is accepted), and TetGen's .ele, read with its .node file.
@@ -101,6 +102,10 @@ class Preview(BaseModel):
         default_factory=list, description="With `cavities=keep`: the cavity walls, in the same "
         "coordinates as `triangles` (and not repeated there), oriented towards the cavity; "
         "empty otherwise.")
+    points: list[list[float]] = Field(
+        default_factory=list, description="For a point-cloud file: the points (at most "
+        f"{MAX_PREVIEW_POINTS}, a regular subset when there are more), in the same "
+        "coordinates as `triangles`; empty for other files.")
 
 
 class AnalysisResponse(BaseModel):
@@ -403,7 +408,7 @@ def _analyze_upload(
     file: UploadFile, units: str, axes: str = "pca", output_units: str = "m",
     cavities: str = "fill", convex_hull: bool = False, classification: str = "angelidakis",
     smoothing: int = 0, decimate: int = 0,
-) -> tuple[AnalysisResult, np.ndarray, np.ndarray]:
+) -> tuple[AnalysisResult, np.ndarray, np.ndarray, Optional[np.ndarray]]:
     geometry, name = _read_upload(file)
     try:
         result = analyze_mesh(
@@ -428,7 +433,8 @@ def _analyze_upload(
         nodes, faces = reduced.nodes, reduced.faces
     if convex_hull:
         nodes, faces = convex_hull_mesh(nodes)
-    return result, nodes, faces
+    points = None if geometry.points is None else scale_nodes(geometry.points, units)[0]
+    return result, nodes, faces, points
 
 
 def _cluster_vertices(nodes: np.ndarray, faces: np.ndarray, cells: int) -> tuple[np.ndarray, np.ndarray]:
@@ -470,12 +476,15 @@ def _simplified(nodes: np.ndarray, faces: np.ndarray, budget: int) -> np.ndarray
     return nodes[faces[np.linspace(0, len(faces) - 1, budget, dtype=int)]]
 
 
-def _preview(nodes: np.ndarray, faces: np.ndarray, cavities: str = "fill") -> dict[str, object]:
+def _preview(nodes: np.ndarray, faces: np.ndarray, cavities: str = "fill",
+             points: Optional[np.ndarray] = None) -> dict[str, object]:
     """Triangles for the browser preview, simplified when the mesh is large.
 
     The outer surface and, with ``cavities="keep"``, the cavity walls are
     simplified separately (at most MAX_PREVIEW_FACES faces in total, shared in
     proportion to their face counts). Calculations always use the full mesh.
+    The points of a point cloud (``points``, same units as ``nodes``) are added in
+    the same coordinates, at most MAX_PREVIEW_POINTS of them.
     """
     solid = prepare_solid(nodes, faces, cavities=cavities)
     nodes = solid.nodes
@@ -487,7 +496,12 @@ def _preview(nodes: np.ndarray, faces: np.ndarray, cavities: str = "fill") -> di
     mins, maxs = nodes.min(axis=0), nodes.max(axis=0)
     center = (mins + maxs) / 2.0
     span = float((maxs - mins).max())
+    shown_points = np.zeros((0, 3))
+    if points is not None:
+        step = -(-len(points) // MAX_PREVIEW_POINTS)
+        shown_points = (points[::step] - center) / span
     return {
+        "points": shown_points.tolist(),
         "triangles": ((outer_tri - center) / span).tolist(),
         "cavity_triangles": ((wall_tri - center) / span).tolist(),
         "total_faces": total,
@@ -624,12 +638,12 @@ def create_app() -> FastAPI:
         """Returns every result of the particle as a record with key, label, group,
         value, unit and, when unavailable, the reason, together with the units and
         method used. The records match `pyshape.analyze_file(...).to_dict()`."""
-        result, nodes, faces = _analyze_upload(file, units, axes, output_units, cavities,
-                                               convex_hull, classification, smoothing,
-                                               decimate)
+        result, nodes, faces, points = _analyze_upload(
+            file, units, axes, output_units, cavities, convex_hull, classification, smoothing,
+            decimate)
         payload = result.to_dict()
         if include_preview:
-            payload["preview"] = _preview(nodes, faces, cavities)
+            payload["preview"] = _preview(nodes, faces, cavities, points)
         if include_csv:
             try:
                 payload["csv"] = result.to_csv(None if keys is None else keys.split(","))
@@ -667,7 +681,7 @@ def create_app() -> FastAPI:
     ) -> Response:
         """Returns the selected results as a CSV file (`results.csv`), as written by
         `AnalysisResult.to_csv`. Units use plain ASCII (`mm^2`, `um`)."""
-        result, _, _ = _analyze_upload(file, units, axes, output_units, cavities, convex_hull,
+        result, *_ = _analyze_upload(file, units, axes, output_units, cavities, convex_hull,
                                        classification, smoothing, decimate)
         try:
             text = result.to_csv(None if keys is None else keys.split(","))

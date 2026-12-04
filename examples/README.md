@@ -37,7 +37,8 @@ library changes. An example whose extras are not installed is skipped.
 
 - [`assets/synthetic/`](assets/synthetic/README.md): 14 synthetic particles
   (binary STL) with known answers: sphere, ellipsoid, cuboid, torus, rough
-  particle, a clump, open surfaces and solids with cavities.
+  particle, a clump, open surfaces and solids with cavities; plus two point
+  clouds (`.xyz`): a sphere and a rough cube.
 - [`assets/synthetic_scan/`](assets/synthetic_scan/README.md): a small
   greyscale µCT scan (80 TIFF slices) of grains of known size, and its exact
   labelled image.

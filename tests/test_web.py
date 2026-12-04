@@ -422,3 +422,18 @@ def test_pages_link_the_documentation_of_this_version(client, path):
     assert f'href="{docs_url()}"' in page and ">Documentation</a>" in page
     assert "{{" not in page                                  # every placeholder replaced
     assert 'href="/docs"' in page                            # the HTTP API, in the title menu
+
+
+def test_point_cloud_preview_has_the_points(client):
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[1] / "examples" / "assets" / "synthetic" / "point_cloud_sphere.xyz"
+    with path.open("rb") as stream:
+        body = client.post("/api/analyze", files={"file": (path.name, stream.read())},
+                           data={"include_preview": "true"}).json()
+    points = np.asarray(body["preview"]["points"])
+    assert points.shape == (2000, 3)
+    assert np.abs(points).max() <= 0.5 + 1e-9  # same unit-size frame as the triangles
+    mesh = client.post("/api/analyze", files={"file": ("a.stl", (path.parent / "sphere.stl").read_bytes())},
+                       data={"include_preview": "true"}).json()
+    assert mesh["preview"]["points"] == []
