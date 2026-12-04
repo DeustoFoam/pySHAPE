@@ -87,6 +87,7 @@ nav:
       - Coming from SHAPE: from-shape.md
       - "Tutorial: particles in the browser": tutorial-particles.md
       - "Tutorial: a µCT scan": tutorial-scan.md
+      - "Tutorial: a Python workflow": tutorial-python.md
       - Troubleshooting: troubleshooting.md
   - Guides:
       - Choosing the settings: settings.md
