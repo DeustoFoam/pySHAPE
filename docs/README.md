@@ -78,7 +78,7 @@ Without Python, the portable archive of each
 and start `start.bat` (Windows) or `./start.sh` (Linux). With Python 3.12 or later, in a virtual environment:
 
 ```bash
-python -m pip install "pyshape[web,mesh,analysis,voxel] @ https://github.com/DeustoFoam/pySHAPE/archive/refs/tags/v0.4.1.zip"
+python -m pip install "pyshape-particles[web,mesh,analysis,voxel]"
 pyshape-web          # the browser interface
 ```
 

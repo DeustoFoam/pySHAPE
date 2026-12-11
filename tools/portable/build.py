@@ -16,7 +16,7 @@ Python (the build fails otherwise).
 
     python tools/portable/build.py                     # Windows zip, latest 3.14.x
     python tools/portable/build.py --target linux      # Linux tar.gz, latest 3.14.x
-    python tools/portable/build.py --python 3.13 --wheel dist/pyshape-0.4.1-py3-none-any.whl
+    python tools/portable/build.py --python 3.13 --wheel dist/pyshape_particles-0.4.2-py3-none-any.whl
 """
 from __future__ import annotations
 
@@ -192,7 +192,7 @@ def write_linux_tar(target: Path, name: str, python_tgz: Path, site_packages: Pa
 def build_wheel(out: Path) -> Path:
     subprocess.run([sys.executable, "-m", "pip", "wheel", "--no-deps", "-w", str(out), str(ROOT)],
                    check=True)
-    return next(out.glob("pyshape-*.whl"))
+    return next(out.glob("pyshape_particles-*.whl"))
 
 
 def version_of(wheel: Path) -> str:

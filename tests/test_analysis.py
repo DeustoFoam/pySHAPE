@@ -169,7 +169,7 @@ def test_missing_scipy_only_affects_convexity(tetra_mesh, monkeypatch):
     assert result.values["volume"] == pytest.approx(1 / 6)
     hull = next(m for m in result.metrics if m.key == "convexity")
     assert hull.value is None
-    assert "pyshape[analysis]" in hull.error
+    assert "pyshape-particles[analysis]" in hull.error
 
 
 @pytest.mark.parametrize("error", [RuntimeError, ImportError])

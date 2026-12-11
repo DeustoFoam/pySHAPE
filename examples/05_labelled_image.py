@@ -5,7 +5,7 @@ MorphoLibJ, Avizo, ...) produce: an integer per voxel, 0 for the background
 and 1, 2, 3, ... for the grains.
 
 Data:     examples/assets/synthetic_scan/labels.npy (4 spheres of known radius)
-Needs:    pip install "pyshape[voxel]"  (scikit-image, tifffile, SciPy)
+Needs:    pip install "pyshape-particles[voxel]"  (scikit-image, tifffile, SciPy)
 Run:      python examples/05_labelled_image.py
 Output:   one line per grain, with its volume against the exact sphere, e.g.
               label  voxels  across  volume [µm³]  exact [µm³]  Wadell

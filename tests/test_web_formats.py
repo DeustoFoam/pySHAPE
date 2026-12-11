@@ -97,7 +97,7 @@ def test_non_stl_without_trimesh_names_the_extra(client, cube_mesh, monkeypatch)
     response = _upload(client, "/api/analyze", "cube.obj", data)
     assert response.status_code == 503
     assert "trimesh" in response.json()["detail"]
-    assert "pyshape[mesh]" in response.json()["detail"]
+    assert "pyshape-particles[mesh]" in response.json()["detail"]
     stl = _upload(client, "/api/analyze", "cube.stl", _mesh_bytes(cube_mesh, "stl"))
     assert stl.status_code == 200  # STL still works with the built-in parser
 

@@ -38,7 +38,7 @@ reduced to the triangulated surface that is then analysed like any other mesh:
 | Input | Files | Surface analysed |
 | --- | --- | --- |
 | Tetrahedral mesh | Gmsh `.msh` (ASCII, versions 2 and 4.1), Abaqus `.inp` (`C3D4`, `C3D10`), TetGen `.ele` with its `.node` file, medit `.mesh` | The boundary of the tetrahedra: faces that belong to one tetrahedron only, oriented outwards; interior nodes are dropped |
-| Point cloud | `.xyz`, `.pts`: the first three numbers of each line (spaces, tabs, commas or semicolons); header, count and extra columns are skipped | The convex hull of the points, i.e. the boundary of their Delaunay triangulation, as SHAPE's Delaunay option (needs SciPy, `pyshape[analysis]`) |
+| Point cloud | `.xyz`, `.pts`: the first three numbers of each line (spaces, tabs, commas or semicolons); header, count and extra columns are skipped | The convex hull of the points, i.e. the boundary of their Delaunay triangulation, as SHAPE's Delaunay option (needs SciPy, `pyshape-particles[analysis]`) |
 
 A file with triangles but no tetrahedra (e.g. a Gmsh or Abaqus surface mesh)
 is read as a surface mesh. Ten-node tetrahedra and six-node triangles are read

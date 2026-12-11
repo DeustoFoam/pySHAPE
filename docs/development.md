@@ -92,16 +92,20 @@ python -m build
 
 The resulting archives are in `dist/`; the HTML/JS/CSS assets and GPL licence
 are included. Install a wheel in a fresh environment to validate a release.
-Before publishing to PyPI, confirm ownership/availability of the distribution
-name `pyshape` (change `project.name` if needed), update the version in
-`pyproject.toml` and the API metadata, run tests, and create a release tag.
-The install commands of `README.md` and `docs/` name the release (`.../refs/tags/vX.Y.Z.zip`):
-change them with `__version__` (`tests/test_docs.py` checks that they agree).
-An import name and a distribution name can differ.
+On PyPI the distribution is `pyshape-particles` (`pyshape` is another project); the import
+name is `pyshape`.
 
-For a registry release, install Twine, run `python -m twine check dist/*`,
-then upload to TestPyPI or PyPI using credentials configured outside this
-repository. No branch push or registry publication is performed automatically.
+To release:
+
+1. Change `__version__`, the version and date in `CITATION.cff`, the version in
+   `.zenodo.json`, the release named by the install commands of `README.md` and `docs/`
+   (`tests/test_docs.py` checks that they agree) and the changelog; run the tests.
+2. Merge, then publish a GitHub release tagged `vX.Y.Z`.
+
+Publishing the release runs `.github/workflows/publish.yml`, which builds the packages,
+checks that the tag matches the version and uploads them to
+[PyPI](https://pypi.org/project/pyshape-particles/) by trusted publishing (environment
+`pyshape`; no token is stored). A version on PyPI cannot be uploaded again.
 Anyone distributing pySHAPE must preserve its GPL licensing and its attribution to SHAPE.
 
 ## Where a change goes

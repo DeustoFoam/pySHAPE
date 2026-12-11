@@ -605,7 +605,7 @@ def _write_mesh(path: Path, nodes: np.ndarray, faces: np.ndarray, name: str) -> 
         return
     trimesh = _get_trimesh()
     if trimesh is None:
-        raise ImportError(f"Writing '{path.suffix}' files requires pyshape[mesh]; use .stl.")
+        raise ImportError(f"Writing '{path.suffix}' files requires pyshape-particles[mesh]; use .stl.")
     trimesh.Trimesh(vertices=nodes, faces=faces, process=False).export(str(path))
 
 

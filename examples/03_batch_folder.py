@@ -2,7 +2,7 @@
 
 Data:     eight particles of examples/assets/synthetic, copied into the output
           folder first, because the analysis writes its CSV files next to them
-Needs:    pip install "pyshape[analysis]"  (pandas is used if installed, not needed)
+Needs:    pip install "pyshape-particles[analysis]"  (pandas is used if installed, not needed)
 Run:      python examples/03_batch_folder.py
 Output:   one progress line per file, then a table such as
               file                         volume [mm^3]    Wadell  convexity

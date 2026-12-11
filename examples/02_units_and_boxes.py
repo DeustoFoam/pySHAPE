@@ -2,7 +2,7 @@
 
 Data:     examples/assets/synthetic/cuboid_4_2_1.stl (a 4 x 2 x 1 box), turned
           by a fixed rotation so that it is not aligned with the x, y, z axes
-Needs:    pip install "pyshape[analysis]"  (SciPy, for the minimum boxes)
+Needs:    pip install "pyshape-particles[analysis]"  (SciPy, for the minimum boxes)
 Run:      python examples/02_units_and_boxes.py
 Output:   the volume in mm³ and µm³, then S, I, L for each method:
               pca                1000.0   2000.0   4000.0  µm

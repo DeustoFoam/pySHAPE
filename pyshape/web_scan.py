@@ -584,7 +584,7 @@ def make_router(jobs: ScanJobs) -> APIRouter:
                 503, f"Scans need {names} on the server, and the Python that runs it "
                 f"({sys.executable}) does not have {'it' if len(missing) == 1 else 'them'}. "
                 f"Install with: \"{sys.executable}\" -m pip install {' '.join(missing)} "
-                "(or pip install \"pyshape[voxel]\"), then restart pyshape-web.")
+                "(or pip install \"pyshape-particles[voxel]\"), then restart pyshape-web.")
 
     @router.post("/jobs", summary="Start a scan job", response_model=JobCreated)
     def create_job() -> dict:

@@ -208,7 +208,7 @@ def min_volume_box(nodes: ArrayLike) -> OrientedBox:
     ValueError
         When the points do not span three dimensions.
     ImportError
-        If SciPy is not installed (``pyshape[analysis]``).
+        If SciPy is not installed (``pyshape-particles[analysis]``).
     """
     return minimal_box(nodes, "volume")
 
@@ -231,7 +231,7 @@ def min_surface_area_box(nodes: ArrayLike) -> OrientedBox:
     ValueError
         When the points do not span three dimensions.
     ImportError
-        If SciPy is not installed (``pyshape[analysis]``).
+        If SciPy is not installed (``pyshape-particles[analysis]``).
     """
     return minimal_box(nodes, "surface_area")
 
@@ -254,7 +254,7 @@ def min_sum_edges_box(nodes: ArrayLike) -> OrientedBox:
     ValueError
         When the points do not span three dimensions.
     ImportError
-        If SciPy is not installed (``pyshape[analysis]``).
+        If SciPy is not installed (``pyshape-particles[analysis]``).
     """
     return minimal_box(nodes, "sum_edges")
 
@@ -292,7 +292,7 @@ def minimal_box(nodes: ArrayLike, objective: str = "volume") -> OrientedBox:
         For an unknown ``objective``, coincident points, or points that do not
         span three dimensions.
     ImportError
-        If SciPy is not installed (``pyshape[analysis]``).
+        If SciPy is not installed (``pyshape-particles[analysis]``).
     """
     from scipy.spatial import ConvexHull, QhullError
 

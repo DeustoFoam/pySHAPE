@@ -138,7 +138,7 @@ def test_multisolid_api_and_preview_use_union(client, cube_mesh, monkeypatch):
     for endpoint in ("/api/analyze", "/api/export"):
         unavailable = client.post(endpoint, files=files)
         assert unavailable.status_code == 503
-        assert "pyshape[mesh]" in unavailable.json()["detail"]
+        assert "pyshape-particles[mesh]" in unavailable.json()["detail"]
 
 
 def test_api_axes_method(client, stl_path):

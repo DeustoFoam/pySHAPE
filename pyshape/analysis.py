@@ -544,7 +544,7 @@ def compute_metrics(
             if exc.name not in {"scipy", "scipy.spatial"}:
                 raise
             raise ImportError(
-                "convex_hull=True requires scipy; install with: pip install 'pyshape[analysis]'"
+                "convex_hull=True requires scipy; install with: pip install 'pyshape-particles[analysis]'"
             ) from exc
     solid = prepare_solid(nodes, faces, cavities=cavities)
     nodes, faces = solid.nodes, solid.faces
@@ -635,7 +635,7 @@ def compute_metrics(
         except ModuleNotFoundError as exc:
             if exc.name not in {"scipy", "scipy.spatial"}:
                 raise
-            hull_error = "requires scipy; install pyshape[analysis]"
+            hull_error = "requires scipy; install pyshape-particles[analysis]"
         except ValueError as exc:
             hull_error = str(exc)
     add("convexity", "Convexity (V / V_convex_hull)", convexity,
@@ -670,7 +670,7 @@ def compute_metrics(
             dims = geometric_ellipsoid(env_nodes, env_faces)
         except ImportError as exc:
             raise ImportError("axes='geometric_ellipsoid' requires scipy; install with: "
-                              "pip install 'pyshape[analysis]'") from exc
+                              "pip install 'pyshape-particles[analysis]'") from exc
         except ValueError as exc:
             dims_error = f"ellipsoid fit failed: {exc}"
     else:
@@ -680,7 +680,7 @@ def compute_metrics(
             if exc.name not in {"scipy", "scipy.spatial"}:
                 raise
             raise ImportError(
-                f"axes='{axes}' requires scipy; install with: pip install 'pyshape[analysis]'"
+                f"axes='{axes}' requires scipy; install with: pip install 'pyshape-particles[analysis]'"
             ) from exc
     if dims_error is None:
         short, intermediate, long = dims.short, dims.intermediate, dims.long

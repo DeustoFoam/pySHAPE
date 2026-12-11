@@ -82,7 +82,7 @@ MESHING_METHODS = ("mask", "blur", "grey")
 #: Default sigma, in voxels, of ``meshing="blur"``.
 BLUR_SIGMA = 0.7
 LABEL_EXTENSIONS = (".tif", ".tiff", ".npy")
-_INSTALL = "install the voxel extra: pip install 'pyshape[voxel]'"
+_INSTALL = "install the voxel extra: pip install 'pyshape-particles[voxel]'"
 
 VoxelSize = Union[float, Sequence[float]]
 

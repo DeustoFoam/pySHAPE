@@ -1,6 +1,6 @@
 """Volume, centroid and inertia of a tetrahedral mesh (here one regular tetrahedron).
 
-Needs:    pip install pyshape  (NumPy only)
+Needs:    pip install pyshape-particles  (NumPy only)
 Run:      python examples/tetra_volume_inertia.py
 """
 import numpy as np

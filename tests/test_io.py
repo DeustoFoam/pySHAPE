@@ -43,7 +43,7 @@ def test_optional_mesh_loader_dependency(tmp_path, monkeypatch):
     monkeypatch.setattr(io, "HAS_TRIMESH", False)
     path = tmp_path / "mesh.obj"
     path.write_text("v 0 0 0")
-    with pytest.raises(ImportError, match=r"pyshape\[mesh\]"):
+    with pytest.raises(ImportError, match=r"pyshape-particles\[mesh\]"):
         io.load_geometry(path)
 
 

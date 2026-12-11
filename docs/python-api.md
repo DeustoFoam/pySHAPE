@@ -287,7 +287,7 @@ min_volume_box(nodes: 'ArrayLike') -> 'OrientedBox'
 **Raises**
 
 - `ValueError`: When the points do not span three dimensions.
-- `ImportError`: If SciPy is not installed (`pyshape[analysis]`).
+- `ImportError`: If SciPy is not installed (`pyshape-particles[analysis]`).
 
 ### `min_surface_area_box`
 
@@ -308,7 +308,7 @@ min_surface_area_box(nodes: 'ArrayLike') -> 'OrientedBox'
 **Raises**
 
 - `ValueError`: When the points do not span three dimensions.
-- `ImportError`: If SciPy is not installed (`pyshape[analysis]`).
+- `ImportError`: If SciPy is not installed (`pyshape-particles[analysis]`).
 
 ### `min_sum_edges_box`
 
@@ -329,7 +329,7 @@ min_sum_edges_box(nodes: 'ArrayLike') -> 'OrientedBox'
 **Raises**
 
 - `ValueError`: When the points do not span three dimensions.
-- `ImportError`: If SciPy is not installed (`pyshape[analysis]`).
+- `ImportError`: If SciPy is not installed (`pyshape-particles[analysis]`).
 
 ### `aabb_box`
 
@@ -497,7 +497,7 @@ geometric_ellipsoid(nodes: 'ArrayLike', faces: 'ArrayLike') -> 'Ellipsoid'
 **Raises**
 
 - `ValueError`: For coplanar or too few sample points, or when the fit does not converge to a bounded ellipsoid (e.g. a flat open surface).
-- `ImportError`: If SciPy is not installed (`pyshape[analysis]`).
+- `ImportError`: If SciPy is not installed (`pyshape-particles[analysis]`).
 
 ## `pyshape.form`
 

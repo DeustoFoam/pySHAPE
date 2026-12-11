@@ -1,7 +1,7 @@
 """Analyse one particle: read an STL file, print the main results, save a CSV.
 
 Data:     examples/assets/synthetic/rough_particle.stl (an irregular particle)
-Needs:    pip install "pyshape[analysis]"  (SciPy, for the convex hull)
+Needs:    pip install "pyshape-particles[analysis]"  (SciPy, for the convex hull)
 Run:      python examples/01_single_particle.py
 Output:   the standard selection of results, by group, with their units, e.g.
               Volume (mesh)                  4.78955  mm³

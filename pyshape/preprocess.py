@@ -426,8 +426,8 @@ def _union_shells(
         if exc.name not in {"manifold3d", "trimesh"}:
             raise
         raise ImportError(
-            "Multi-component solid union requires pyshape[mesh]; "
-            "install with: pip install 'pyshape[mesh]'"
+            "Multi-component solid union requires pyshape-particles[mesh]; "
+            "install with: pip install 'pyshape-particles[mesh]'"
         ) from exc
 
     # Manifold uses float32 coordinates. Normalize before boolean operations so

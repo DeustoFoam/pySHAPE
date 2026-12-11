@@ -57,7 +57,7 @@ def test_union_component_arrangements(cube_mesh, offset, second_scale, volume, a
 
 def test_missing_union_backend_is_not_a_sum_fallback(cube_mesh, monkeypatch):
     monkeypatch.setitem(sys.modules, "manifold3d", None)
-    with pytest.raises(ImportError, match=r"Multi-component solid union requires pyshape\[mesh\]"):
+    with pytest.raises(ImportError, match=r"Multi-component solid union requires pyshape-particles\[mesh\]"):
         analyze_mesh(*two_cubes(cube_mesh, [0.5, 0, 0]))
 
 

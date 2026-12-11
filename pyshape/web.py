@@ -1,4 +1,4 @@
-"""Optional local HTTP API and HTML viewer; install ``pyshape[web]``."""
+"""Optional local HTTP API and HTML viewer; install ``pyshape-particles[web]``."""
 from __future__ import annotations
 
 import argparse
@@ -38,7 +38,7 @@ def missing_web_message(missing: list[str]) -> str:
         f"Python that runs it ({sys.executable}) does not have {names}. Install "
         f"{'it' if len(missing) == 1 else 'them'} with:\n"
         f"  \"{sys.executable}\" -m pip install {' '.join(missing)}\n"
-        "(or install pySHAPE with its web extra, pyshape[web]), then start it again.")
+        "(or install pySHAPE with its web extra, pyshape-particles[web]), then start it again.")
 
 
 def _started_as_command() -> bool:
@@ -203,7 +203,7 @@ UPLOAD_ERRORS = {
     503: _error("A package is missing: trimesh, to read formats other than STL, or the "
                 "solid-union packages, for a mesh with several closed shells that must be "
                 "merged (with `cavities=keep`, a solid with separate cavities needs none). "
-                "Both come with `pyshape[mesh]`."),
+                "Both come with `pyshape-particles[mesh]`."),
 }
 
 _POWER_TEXT = {1: "length", 2: "length²", 3: "length³", 5: "length⁵"}
@@ -390,7 +390,7 @@ def _read_upload(file: UploadFile):
             if not io_module.HAS_TRIMESH:
                 raise HTTPException(
                     503, f"Reading {extension} files needs trimesh, which is not installed on "
-                    "the server. Install it with: pip install \"pyshape[mesh]\"") from exc
+                    "the server. Install it with: pip install \"pyshape-particles[mesh]\"") from exc
             # trimesh is there, but its reader for this format needs another package
             # (e.g. pycollada for .dae).
             raise HTTPException(

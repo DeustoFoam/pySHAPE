@@ -90,7 +90,7 @@ def point_cloud_surface(points: ArrayLike) -> tuple[np.ndarray, np.ndarray]:
     This is the boundary of the Delaunay triangulation of the points, the
     surface SHAPE builds with its Delaunay option. Concavities are not
     represented: for a non-convex particle, reconstruct the surface with
-    another tool and analyse the mesh. Needs SciPy (``pyshape[analysis]``).
+    another tool and analyse the mesh. Needs SciPy (``pyshape-particles[analysis]``).
 
     Parameters
     ----------
@@ -119,7 +119,7 @@ def point_cloud_surface(points: ArrayLike) -> tuple[np.ndarray, np.ndarray]:
     try:
         return convex_hull_mesh(cloud)
     except ImportError as exc:
-        raise ImportError("Closing a point cloud needs SciPy: pip install \"pyshape[analysis]\"") from exc
+        raise ImportError("Closing a point cloud needs SciPy: pip install \"pyshape-particles[analysis]\"") from exc
 
 
 def _compact(points: np.ndarray, faces: np.ndarray) -> tuple[np.ndarray, np.ndarray]:

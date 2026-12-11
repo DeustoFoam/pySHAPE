@@ -3,7 +3,7 @@
 Data:     examples/assets/synthetic_scan/scan_slices (80 TIFF slices, 16-bit):
           two light and one heavy grain, a dense inclusion ("oxide") to leave
           out and a container wall; labels.npy holds the exact answer
-Needs:    pip install "pyshape[voxel]"  (scikit-image, tifffile, SciPy)
+Needs:    pip install "pyshape-particles[voxel]"  (scikit-image, tifffile, SciPy)
 Run:      python examples/06_segment_a_scan.py
 Output:   the counts (3 grains: 2 light, 1 heavy; the oxide dropped), how
           well each grain matches the exact one (overlap 0.97–0.99), then

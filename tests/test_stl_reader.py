@@ -166,7 +166,7 @@ def test_malformed_binary_gives_the_exact_reason(tmp_path, cube_triangles, monke
         with pytest.raises(io.STLParseError, match="Could not parse STL file: binary STL") as info:
             load_geometry(_write(tmp_path / f"{name}.stl", data))
         assert reason in str(info.value), name
-        assert "pyshape[mesh]" in str(info.value)
+        assert "pyshape-particles[mesh]" in str(info.value)
 
 
 def test_trimesh_empty_result_is_a_failure(tmp_path, cube_triangles):
