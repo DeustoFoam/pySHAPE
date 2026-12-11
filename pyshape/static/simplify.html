@@ -79,6 +79,8 @@
           <option value="cm">Centimetres</option>
           <option value="inch">Inches</option>
         </select>
+        <label for="workers" data-help="batch_workers">Processes</label>
+        <input id="workers" type="number" min="1" step="1" value="1">
         <p class="hint">The full and the reduced mesh are analysed with these settings. The zip
           (button next to Results) holds each reduced mesh as STL, in the units of its file and
           in the same subfolder,
@@ -120,8 +122,9 @@
           <figure><canvas id="view-reduced" aria-label="Reduced mesh. Drag to turn, scroll to zoom."></canvas>
             <figcaption id="caption-reduced" class="hint">Reduced mesh</figcaption></figure>
         </div>
-        <p class="hint">Both views turn together. The full mesh is simplified for display when it
-          has more than 5000 faces; the reduced mesh is shown as computed.</p>
+        <p class="hint">Both views turn together. A mesh of more than 50 000 faces is simplified
+          for display (the captions give the number drawn). The results always use the meshes
+          in full.</p>
         <h3 data-help="comparison">Results of both meshes</h3>
         <p id="detail-info" class="hint"></p>
         <div class="table-scroll">

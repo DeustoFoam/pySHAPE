@@ -4,6 +4,14 @@ All notable changes to pySHAPE. Versions follow the tags of the GitHub
 repository; each release is archived on Zenodo (all versions:
 https://doi.org/10.5281/zenodo.24004678).
 
+## Unreleased
+
+- The batch and simplify pages have a "Processes" field: with more than one, the page sends
+  that many files at once and `/api/analyze` and `/api/simplify` (new form field `parallel`)
+  process them in a pool of worker processes. Results are identical.
+- The simplify page draws up to 50 000 faces of each mesh, the full and the reduced one
+  (before: 5000 of the full mesh, and of the reduced one 5000 above 20 000 faces); the captions give the number drawn.
+
 ## 0.4.1 (2026-12-04)
 
 The documentation site (home page, tutorials, glossary, SHAPE guide, examples gallery),

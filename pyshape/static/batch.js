@@ -47,7 +47,7 @@ function syncOutputUnits() {
 
 function setBusy(value) {
   busy = value;
-  for (const id of ["run", "folder", "files", "recursive", "units", "output-units", "axes", "cavities", "convex-hull", "classification", "mesh-smoothing", "mesh-decimate", "suffix", "csv-output"]) {
+  for (const id of ["run", "folder", "files", "recursive", "units", "output-units", "axes", "cavities", "convex-hull", "classification", "mesh-smoothing", "mesh-decimate", "workers", "suffix", "csv-output"]) {
     $(id).disabled = value;
   }
   if (!value) {
@@ -122,7 +122,7 @@ $("stop").addEventListener("click", () => {
   status("Stopping after the current file...");
 });
 
-async function analyse(file) {
+async function analyse(file, parallel = false) {
   const data = new FormData();
   data.append("file", file);
   data.append("units", $("units").value);
@@ -134,6 +134,7 @@ async function analyse(file) {
   data.append("decimate", String(decimateUsed));
   data.append("output_units", $("output-units").value);
   data.append("include_csv", "true");
+  if (parallel) data.append("parallel", "true");
   const response = await fetch("/api/analyze", { method: "POST", body: data });
   const body = await response.json();
   if (!response.ok) {
@@ -171,43 +172,55 @@ $("batch-form").addEventListener("submit", async (event) => {
   const taken = new Set();
   let failed = 0;
   const rows = $("files-table").rows;
-  for (const [i, { file, path }] of files.entries()) {
-    if (stopRequested) break;
-    const [, , state, link] = rows[i].cells;
-    state.textContent = "calculating...";
-    rows[i].scrollIntoView({ block: "nearest" });
-    status(`Analysing ${i + 1} of ${files.length}: ${path}`);
-    try {
-      if (file.size > MAX_BYTES) throw new Error("The file exceeds the 32 MiB limit.");
-      const result = await analyse(file);
-      const name = csvPath(path, taken);
-      if ($("csv-output").value !== "summary") outputs.push({ path: name, text: result.csv });
-      summaryRows.push({ path, result });
-      const unavailable = result.metrics.filter((metric) => metric.error).length;
-      state.textContent = (unavailable ? `done (${unavailable} parameters unavailable)` : "done")
-        + result.warnings.map((text) => `. Warning: ${text}`).join("");
-      state.className = result.warnings.length ? "warning" : "ok";
-      link.replaceChildren(downloadLink(result.csv, name));
-      if (!$("metadata").textContent) {
-        $("metadata").textContent = `Input: ${result.input_units} | Output: ${result.output_units}`
-          + ` | Axes: ${(AXES_NAMES[result.axes_method] || result.axes_method)}${result.convex_hull ? " | Convex hull analysed" : ""}`
-          + `${result.smoothing ? ` | Taubin smoothing: ${result.smoothing} passes` : ""}`
-          + `${decimateUsed ? ` | Meshes reduced to ${decimateUsed} faces` : ""}`
-          + ` | Form classes: ${(FORM_CLASSIFICATIONS[result.form_classification] || "").split(":")[0] || result.form_classification}.`;
+  const workers = Math.max(1, Math.round(Number($("workers").value)) || 1);
+  let next = 0, finished = 0;
+  const succeeded = [];  // results by file index, so the summary keeps the order of the files
+  async function worker() {
+    while (!stopRequested && next < files.length) {
+      const i = next++;
+      const { file, path } = files[i];
+      const [, , state, link] = rows[i].cells;
+      state.textContent = "calculating...";
+      rows[i].scrollIntoView({ block: "nearest" });
+      status(`Analysing ${finished + 1} of ${files.length}: ${path}`);
+      try {
+        if (file.size > MAX_BYTES) throw new Error("The file exceeds the 32 MiB limit.");
+        const result = await analyse(file, workers > 1);
+        const name = csvPath(path, taken);
+        succeeded[i] = { path, result, name };
+        const unavailable = result.metrics.filter((metric) => metric.error).length;
+        state.textContent = (unavailable ? `done (${unavailable} parameters unavailable)` : "done")
+          + result.warnings.map((text) => `. Warning: ${text}`).join("");
+        state.className = result.warnings.length ? "warning" : "ok";
+        link.replaceChildren(downloadLink(result.csv, name));
+        if (!$("metadata").textContent) {
+          $("metadata").textContent = `Input: ${result.input_units} | Output: ${result.output_units}`
+            + ` | Axes: ${(AXES_NAMES[result.axes_method] || result.axes_method)}${result.convex_hull ? " | Convex hull analysed" : ""}`
+            + `${result.smoothing ? ` | Taubin smoothing: ${result.smoothing} passes` : ""}`
+            + `${decimateUsed ? ` | Meshes reduced to ${decimateUsed} faces` : ""}`
+            + ` | Form classes: ${(FORM_CLASSIFICATIONS[result.form_classification] || "").split(":")[0] || result.form_classification}.`;
+        }
+      } catch (error) {
+        failed++;
+        state.textContent = `failed: ${error.message}`;
+        state.className = "failed";
       }
-    } catch (error) {
-      failed++;
-      state.textContent = `failed: ${error.message}`;
-      state.className = "failed";
+      finished++;
+      $("progress").value = finished;
     }
-    $("progress").value = i + 1;
+  }
+  await Promise.all(Array.from({ length: Math.min(workers, files.length) }, worker));
+  for (const item of succeeded) {
+    if (!item) continue;
+    if ($("csv-output").value !== "summary") outputs.push({ path: item.name, text: item.result.csv });
+    summaryRows.push({ path: item.path, result: item.result });
   }
   charts.update(summaryRows.map(({ path, result }) => ({ name: path, group: "", metrics: result.metrics })));
   if ($("csv-output").value !== "particles" && summaryRows.length) {
     outputs.push({ path: "pyshape_summary.csv", text: summaryCsv(summaryRows) });
   }
   if (summaryRows.length) outputs.push({ path: "pyshape_settings.txt", text: settingsText(summaryRows, failed) });
-  const done = $("progress").value;
+  const done = finished;
   const ok = done - failed;
   const stopped = done < files.length ? ` Stopped after ${done} of ${files.length} files.` : "";
   status(`Finished: ${ok} analysed, ${failed} failed.${stopped}`
@@ -227,6 +240,7 @@ function settingsText(rows, failed) {
   const yes = (value) => value ? "yes" : "no";
   return [`pySHAPE ${version}, batch analysis (browser), ${stamp}`, "",
     "Files",
+    `  processes: ${$("workers").value}`,
     `  files: ${rows.length + failed}`, `  analysed: ${rows.length}`, `  failed: ${failed}`,
     `  one CSV per particle: ${yes(choice !== "summary")}`, `  summary: ${yes(choice !== "particles")}`, "",
     "Analysis",

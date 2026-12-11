@@ -233,3 +233,79 @@ def test_pages_accept_every_supported_extension():
     script = (STATIC / "simplify.js").read_text(encoding="utf-8")
     listed = re.search(r"const EXTENSIONS = \[([^\]]+)\]", script).group(1)
     assert [e.strip().strip('"') for e in listed.split(",")] == expected
+
+
+def test_parallel_analysis_gives_the_same_results():
+    from pathlib import Path
+
+    from fastapi.testclient import TestClient
+
+    from pyshape.web import app
+
+    path = Path(__file__).parent.parent / "examples" / "assets" / "case-000001.stl"
+    client = TestClient(app)
+    answers = []
+    for parallel in ("false", "true"):
+        response = client.post("/api/analyze", data={"units": "mm", "parallel": parallel},
+                               files={"file": (path.name, path.read_bytes())})
+        assert response.status_code == 200, response.text
+        answers.append(response.json()["metrics"])
+    assert answers[0] == answers[1]
+
+
+def test_parallel_simplification_gives_the_same_results():
+    from pathlib import Path
+
+    from fastapi.testclient import TestClient
+
+    from pyshape.web import app
+
+    path = Path(__file__).parent.parent / "examples" / "assets" / "case-000001.stl"
+    client = TestClient(app)
+    answers = []
+    for parallel in ("false", "true"):
+        response = client.post("/api/simplify", data={"target_faces": 500, "units": "mm",
+                                                      "parallel": parallel},
+                               files={"file": (path.name, path.read_bytes())})
+        assert response.status_code == 200, response.text
+        body = response.json()
+        answers.append((body["faces_after"], body["comparison"]))
+    assert answers[0] == answers[1]
+
+
+def test_simplify_previews_show_up_to_50000_faces():
+    import numpy as np
+    from fastapi.testclient import TestClient
+
+    from pyshape.io import write_stl
+    from pyshape.web import app
+
+    rings, around = 100, 200  # a sphere of about 40 000 faces: above the usual 5000
+    theta = np.linspace(0, np.pi, rings + 1)[1:-1]
+    phi = np.linspace(0, 2 * np.pi, around, endpoint=False)
+    nodes = [[0, 0, 1]] + [[np.sin(t) * np.cos(p), np.sin(t) * np.sin(p), np.cos(t)]
+                            for t in theta for p in phi] + [[0, 0, -1]]
+    faces = [[0, 1 + j, 1 + (j + 1) % around] for j in range(around)]
+    for i in range(rings - 2):
+        for j in range(around):
+            a, b = 1 + i * around + j, 1 + i * around + (j + 1) % around
+            faces += [[a, a + around, b], [b, a + around, b + around]]
+    last = len(nodes) - 1
+    base = 1 + (rings - 2) * around
+    faces += [[last, base + (j + 1) % around, base + j] for j in range(around)]
+    import tempfile
+    from pathlib import Path
+
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "sphere.stl"
+        write_stl(path, np.array(nodes), np.array(faces), name="sphere")
+        data = path.read_bytes()
+    response = TestClient(app).post(
+        "/api/simplify", data={"target_faces": 30000, "include_preview": "true"},
+        files={"file": ("sphere.stl", data)})
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["faces_before"] > 39_000
+    assert body["preview_original"]["shown_faces"] > 30_000
+    assert body["preview_original"]["shown_faces"] <= 50_000
+    assert body["preview_reduced"]["shown_faces"] == body["faces_after"] > 20_000

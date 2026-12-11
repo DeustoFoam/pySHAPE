@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import argparse
+import atexit
 import importlib.util
 import json
+import multiprocessing
 import os
 import re
 import shutil
@@ -404,18 +406,51 @@ def _read_upload(file: UploadFile):
     return geometry, name
 
 
+_POOL = None
+_POOL_LOCK = threading.Lock()
+
+
+def _run_in_pool(function, arguments: dict):
+    """``function(arguments)`` in a pool of worker processes (shared by the requests that
+    ask for it, so that several files are processed on several cores); in this process if
+    the pool cannot start. ``function`` must be defined at the top level of a module."""
+    global _POOL
+    from concurrent.futures import ProcessPoolExecutor
+    from concurrent.futures.process import BrokenProcessPool
+
+    from .voxel import default_workers
+
+    with _POOL_LOCK:
+        if _POOL is None:
+            _POOL = ProcessPoolExecutor(  # not forked: the server has threads
+                max_workers=default_workers(), mp_context=multiprocessing.get_context("spawn"))
+            atexit.register(_POOL.shutdown, wait=False, cancel_futures=True)
+        pool = _POOL
+    try:
+        return pool.submit(function, arguments).result()
+    except BrokenProcessPool:
+        with _POOL_LOCK:
+            if _POOL is pool:
+                _POOL = None
+        return function(arguments)
+
+
+def _run_analysis(arguments: dict):
+    return analyze_mesh(**arguments)
+
+
 def _analyze_upload(
     file: UploadFile, units: str, axes: str = "pca", output_units: str = "m",
     cavities: str = "fill", convex_hull: bool = False, classification: str = "angelidakis",
-    smoothing: int = 0, decimate: int = 0,
+    smoothing: int = 0, decimate: int = 0, parallel: bool = False,
 ) -> tuple[AnalysisResult, np.ndarray, np.ndarray, Optional[np.ndarray]]:
     geometry, name = _read_upload(file)
     try:
-        result = analyze_mesh(
-            geometry.nodes, geometry.faces, units=units, axes=axes, output_units=output_units,
-            cavities=cavities, convex_hull=convex_hull, classification=classification,
-            smoothing=smoothing, decimate=decimate,
-        )
+        arguments = dict(
+            nodes=geometry.nodes, faces=geometry.faces, units=units, axes=axes,
+            output_units=output_units, cavities=cavities, convex_hull=convex_hull,
+            classification=classification, smoothing=smoothing, decimate=decimate)
+        result = _run_in_pool(_run_analysis, arguments) if parallel else _run_analysis(arguments)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     except ImportError as exc:
@@ -477,21 +512,23 @@ def _simplified(nodes: np.ndarray, faces: np.ndarray, budget: int) -> np.ndarray
 
 
 def _preview(nodes: np.ndarray, faces: np.ndarray, cavities: str = "fill",
-             points: Optional[np.ndarray] = None) -> dict[str, object]:
+             points: Optional[np.ndarray] = None,
+             max_faces: Optional[int] = None) -> dict[str, object]:
     """Triangles for the browser preview, simplified when the mesh is large.
 
     The outer surface and, with ``cavities="keep"``, the cavity walls are
-    simplified separately (at most MAX_PREVIEW_FACES faces in total, shared in
+    simplified separately (at most ``max_faces`` faces in total, shared in
     proportion to their face counts). Calculations always use the full mesh.
     The points of a point cloud (``points``, same units as ``nodes``) are added in
     the same coordinates, at most MAX_PREVIEW_POINTS of them.
     """
+    max_faces = MAX_PREVIEW_FACES if max_faces is None else max_faces
     solid = prepare_solid(nodes, faces, cavities=cavities)
     nodes = solid.nodes
     outer, walls = solid.faces[~solid.cavity_faces], solid.faces[solid.cavity_faces]
     total = len(solid.faces)
-    wall_budget = int(round(MAX_PREVIEW_FACES * len(walls) / total)) if len(walls) else 0
-    outer_tri = _simplified(nodes, outer, MAX_PREVIEW_FACES - wall_budget)
+    wall_budget = int(round(max_faces * len(walls) / total)) if len(walls) else 0
+    outer_tri = _simplified(nodes, outer, max_faces - wall_budget)
     wall_tri = _simplified(nodes, walls, max(wall_budget, 1)) if len(walls) else np.zeros((0, 3, 3))
     mins, maxs = nodes.min(axis=0), nodes.max(axis=0)
     center = (mins + maxs) / 2.0
@@ -588,7 +625,7 @@ def create_app() -> FastAPI:
     from .web_simplify import make_router as make_simplify_router
 
     application.include_router(make_simplify_router(
-        _read_upload, _preview, {"file": FILE_DOC, "units": UNITS_DOC, "axes": AXES_DOC,
+        _read_upload, _preview, _run_in_pool, {"file": FILE_DOC, "units": UNITS_DOC, "axes": AXES_DOC,
                                  "output_units": OUTPUT_DOC,
                                  "classification": CLASSIFICATION_DOC}))
 
@@ -634,13 +671,17 @@ def create_app() -> FastAPI:
                                    **_choices(FORM_CLASSIFICATIONS)),
         smoothing: int = Form(0, ge=0, le=1000, description=SMOOTHING_DOC),
         decimate: int = Form(0, ge=0, le=10_000_000, description=DECIMATE_DOC),
+        parallel: bool = Form(False, description="Analyse in a pool of worker processes "
+                              "(all cores but one) shared by the requests that set this, so "
+                              "that several files sent at once use several cores. The "
+                              "results are the same."),
     ) -> dict[str, object]:
         """Returns every result of the particle as a record with key, label, group,
         value, unit and, when unavailable, the reason, together with the units and
         method used. The records match `pyshape.analyze_file(...).to_dict()`."""
         result, nodes, faces, points = _analyze_upload(
             file, units, axes, output_units, cavities, convex_hull, classification, smoothing,
-            decimate)
+            decimate, parallel)
         payload = result.to_dict()
         if include_preview:
             payload["preview"] = _preview(nodes, faces, cavities, points)
