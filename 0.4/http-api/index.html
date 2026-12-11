@@ -1600,8 +1600,7 @@
 
 
 <h1 id="optional-http-api-and-html-gui">Optional HTTP API and HTML GUI<a class="headerlink" href="#optional-http-api-and-html-gui" title="Permanent link">&para;</a></h1>
-<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">".[web,analysis]"</span>
-pyshape-web
+<div class="highlight"><pre><span></span><code>pyshape-web<span class="w">          </span><span class="c1"># needs the web extra (see Installation)</span>
 <span class="c1"># Equivalent:</span>
 python<span class="w"> </span>-m<span class="w"> </span>pyshape.web
 </code></pre></div>
@@ -1712,7 +1711,7 @@ upload must be one <strong>self-contained file</strong>: <code>.gltf</code> is n
 usually keeps its buffers in separate files (export <code>.glb</code>), a <code>.glb</code> that
 refers to external buffers or images is rejected, and OBJ or DAE
 references to materials and textures are not available. Formats other than STL
-need trimesh (<code>pyshape[mesh]</code>, included in <code>pyshape[web]</code>); without it the
+need trimesh (<code>pyshape-particles[mesh]</code>, included in <code>pyshape-particles[web]</code>); without it the
 server answers 503. 3MF files also need <code>lxml</code>, which the <code>mesh</code> and <code>web</code> extras install. DAE files also need <code>pycollada</code> (<code>pip install pycollada</code>),
 which no pySHAPE extra installs. Uploads use temporary files that are removed after each request; no server-side
 analysis sessions are retained. CSV export resubmits and analyses the file.

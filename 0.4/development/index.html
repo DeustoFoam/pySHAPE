@@ -1928,13 +1928,19 @@ python<span class="w"> </span>-m<span class="w"> </span>build
 </code></pre></div>
 <p>The resulting archives are in <code>dist/</code>; the HTML/JS/CSS assets and GPL licence
 are included. Install a wheel in a fresh environment to validate a release.
-Before publishing to PyPI, confirm ownership/availability of the distribution
-name <code>pyshape</code> (change <code>project.name</code> if needed), update the version in
-<code>pyproject.toml</code> and the API metadata, run tests, and create a release tag.
-An import name and a distribution name can differ.</p>
-<p>For a registry release, install Twine, run <code>python -m twine check dist/*</code>,
-then upload to TestPyPI or PyPI using credentials configured outside this
-repository. No branch push or registry publication is performed automatically.
+On PyPI the distribution is <code>pyshape-particles</code> (<code>pyshape</code> is another project); the import
+name is <code>pyshape</code>.</p>
+<p>To release:</p>
+<ol>
+<li>Change <code>__version__</code>, the version and date in <code>CITATION.cff</code>, the version in
+   <code>.zenodo.json</code>, the release named by the install commands of <code>README.md</code> and <code>docs/</code>
+   (<code>tests/test_docs.py</code> checks that they agree) and the changelog; run the tests.</li>
+<li>Merge, then publish a GitHub release tagged <code>vX.Y.Z</code>.</li>
+</ol>
+<p>Publishing the release runs <code>.github/workflows/publish.yml</code>, which builds the packages,
+checks that the tag matches the version and uploads them to
+<a href="https://pypi.org/project/pyshape-particles/">PyPI</a> by trusted publishing (environment
+<code>pyshape</code>; no token is stored). A version on PyPI cannot be uploaded again.
 Anyone distributing pySHAPE must preserve its GPL licensing and its attribution to SHAPE.</p>
 <h2 id="where-a-change-goes">Where a change goes<a class="headerlink" href="#where-a-change-goes" title="Permanent link">&para;</a></h2>
 <p>The code is described in <a href="../architecture/">architecture.md</a>. A change usually touches the
