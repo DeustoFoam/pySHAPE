@@ -1,6 +1,6 @@
 """The form functions one at a time, on numbers with known answers.
 
-Needs:    pip install pyshape  (NumPy only)
+Needs:    pip install pyshape-particles  (NumPy only)
 Run:      python examples/form_metrics_demo.py
 """
 import numpy as np

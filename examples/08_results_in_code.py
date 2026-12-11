@@ -2,7 +2,7 @@
 filter particles and compute a size distribution (D10, D50, D90).
 
 Data:     the 14 particles of examples/assets/synthetic (read in place, nothing written)
-Needs:    pip install "pyshape[analysis,mesh]"  (manifold3d for the multi-shell particles)
+Needs:    pip install "pyshape-particles[analysis,mesh]"  (manifold3d for the multi-shell particles)
 Run:      python examples/08_results_in_code.py
 Output:   the parts of one result, the unavailable values of an open surface
           and why, the particles kept by a filter, and D10/D50/D90 of their

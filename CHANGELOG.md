@@ -6,6 +6,14 @@ https://doi.org/10.5281/zenodo.24004678).
 
 ## Unreleased
 
+## 0.4.2 (2026-12-11)
+
+The first release on PyPI, as `pyshape-particles`: `pip install pyshape-particles`.
+
+- The distribution is renamed from `pyshape` (another project on PyPI) to
+  `pyshape-particles`; the import name stays `pyshape`. Updating an installation of 0.4.1 or
+  earlier: `pip uninstall pyshape` first.
+- Publishing a GitHub release uploads it to PyPI (`.github/workflows/publish.yml`).
 - The batch and simplify pages have a "Processes" field: with more than one, the page sends
   that many files at once and `/api/analyze` and `/api/simplify` (new form field `parallel`)
   process them in a pool of worker processes. Results are identical.
@@ -17,7 +25,7 @@ https://doi.org/10.5281/zenodo.24004678).
   (`tools/portable/build.py --target linux`), and hold final releases of their dependencies only
   (since numpy 2.6.0rc1, pip would choose it, as manifold3d's `numpy>=1.26.0b1` allows pre-releases).
 - Installation, in the README and the documentation, starts with the easiest way: the portable
-  zip on Windows, then one `pip install` of the release archive (no git needed); a downloaded
+  zip on Windows, then one `pip install` command (no git needed); a downloaded
   `.zip` or `.tar.gz` and a git clone follow. The tutorials no longer give
   `pip install "pyshape[...]"`, which installs an unrelated project of that name on PyPI.
 

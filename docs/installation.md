@@ -12,9 +12,9 @@ Choose the first way that fits:
 Every way gives the browser interface; all but the portable archive also give the
 command-line tools and the Python library. Then [run the browser interface](#run-the-browser-interface).
 
-**Not `pip install pyshape`.** pySHAPE is not on PyPI, and an unrelated project there has
-the name `pyshape`: `pip install pyshape`, without the address of pySHAPE, installs that
-one. Use the commands on this page.
+**Not `pip install pyshape`.** On PyPI pySHAPE is
+[`pyshape-particles`](https://pypi.org/project/pyshape-particles/); `pyshape` there is an
+unrelated project. The Python import name of pySHAPE is `pyshape`.
 
 ## Portable archive (Windows or Linux, no Python)
 
@@ -33,8 +33,8 @@ with a standalone CPython of [python-build-standalone](https://github.com/astral
 Unpack it anywhere and run `start.sh` in a terminal:
 
 ```bash
-tar xzf pySHAPE-0.4.1-linux-x86_64-python3.14.11.tar.gz
-cd pySHAPE-0.4.1-linux-x86_64-python3.14.11
+tar xzf pySHAPE-0.4.2-linux-x86_64-python3.14.11.tar.gz
+cd pySHAPE-0.4.2-linux-x86_64-python3.14.11
 ./start.sh
 ```
 
@@ -56,14 +56,13 @@ virtual environment once, activate it, and install the release with every extra:
 ```bash
 python3 -m venv .venv          # once; Windows: python -m venv .venv
 . .venv/bin/activate           # Windows: .venv\Scripts\activate
-python -m pip install "pyshape[web,mesh,analysis,voxel] @ https://github.com/DeustoFoam/pySHAPE/archive/refs/tags/v0.4.1.zip"
+python -m pip install "pyshape-particles[web,mesh,analysis,voxel]"
 pyshape-web                    # opens the browser interface
 ```
 
 In every new terminal, activate the environment again (the second line) before using
-pySHAPE. pip downloads the source of the release from GitHub and installs it with its dependencies; a newer release is installed by
-the same command with its tag (see [Releases](https://github.com/DeustoFoam/pySHAPE/releases)).
-The Python import name is `pyshape`.
+pySHAPE. pip downloads the latest release from PyPI and installs it with its dependencies;
+`"pyshape-particles[...]==0.4.2"` installs a given one (from 0.4.2, the first on PyPI).
 
 The virtual environment keeps pySHAPE and its dependencies apart from other Python
 software. On Debian, Ubuntu and other systems whose Python is managed by the system,
@@ -81,14 +80,14 @@ code since the last release), is installed without unpacking it. With the enviro
 active (see [With Python](#with-python-one-command)), in the folder of the file:
 
 ```bash
-python -m pip install "pySHAPE-0.4.1.zip[web,mesh,analysis,voxel]"
+python -m pip install "pySHAPE-0.4.2.zip[web,mesh,analysis,voxel]"
 ```
 
 The name in quotes is the file's name, followed by the extras. If the archive is already
 unpacked, install the folder that holds `pyproject.toml`:
 
 ```bash
-cd pySHAPE-0.4.1
+cd pySHAPE-0.4.2
 python -m pip install ".[web,mesh,analysis,voxel]"
 ```
 
@@ -109,7 +108,7 @@ the same dependencies without pySHAPE. [Development](development.md) covers the 
 the documentation.
 
 Another project can depend on a release through git as well:
-`"pyshape[mesh,analysis] @ git+https://github.com/DeustoFoam/pySHAPE.git@v0.4.1"`. Pin a
+`"pyshape-particles[mesh,analysis] @ git+https://github.com/DeustoFoam/pySHAPE.git@v0.4.2"`. Pin a
 release tag or commit, not a moving branch, for reproducible installations.
 
 ## Extras
@@ -162,19 +161,29 @@ The version installed is in the banner of the browser pages, or:
 python -c "import pyshape; print(pyshape.__version__)"
 ```
 
-**Installed with one command, or from an archive.** With the environment active, run the
-install command again with the new release's tag (see
-[Releases](https://github.com/DeustoFoam/pySHAPE/releases)), or with the new archive, and
-`--upgrade`:
+**From 0.4.1 or earlier.** The distribution was then called `pyshape`. Remove it before
+installing `pyshape-particles`: both provide the same files, so with the two installed,
+removing one later breaks the other.
 
 ```bash
-python -m pip install --upgrade "pyshape[web,mesh,analysis,voxel] @ https://github.com/DeustoFoam/pySHAPE/archive/refs/tags/v0.4.1.zip"
+python -m pip uninstall pyshape
 ```
 
-pip replaces pySHAPE and adds any new dependency; the others are kept. An archive of the
-`main` branch carries the version number of the last release until the next one, so pip
-reports it as already installed and keeps the old code: add `--force-reinstall --no-deps`
-to replace pySHAPE alone.
+For an editable installation of a git clone, run the `pip install -e ".[...]"` line again
+afterwards.
+
+**Installed with one command.** With the environment active:
+
+```bash
+python -m pip install --upgrade "pyshape-particles[web,mesh,analysis,voxel]"
+```
+
+pip replaces pySHAPE and adds any new dependency; the others are kept.
+
+**Installed from an archive.** Run the same `pip install` with the new archive and
+`--upgrade`. An archive of the `main` branch carries the version number of the last release
+until the next one, so pip reports it as already installed and keeps the old code: add
+`--force-reinstall --no-deps` to replace pySHAPE alone.
 
 **From a git clone.** `git pull`, then, for an editable installation
 (`pip install -e`), nothing else: the code is read from the clone. Run the

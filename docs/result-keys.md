@@ -38,7 +38,7 @@ files is in [results.md](results.md).
 | `inertia_I3` | Principal moment of inertia I3 per unit density (largest). | I = ∫ (\|r\|² 1 − r rᵀ) dV about the centroid; I1 ≤ I2 ≤ I3 are its eigenvalues | A closed mesh. Not on any bounding box. |
 | `bounding_sphere_diameter` | Diameter of the smallest sphere that contains the particle. | D = 2 min over centres c of max \|x − c\| over the vertices x | The vertices only (in practice those of the convex hull). Not on any bounding box. |
 | `sphericity_wadell` | Surface area of the sphere of equal volume divided by the particle's surface area. | Ψ = π^(1/3) (6V)^(2/3) / A | A closed mesh. Not on any bounding box. |
-| `convexity` | Volume of the particle divided by the volume of its convex hull. | Convexity = V / V_convex_hull | A closed mesh and SciPy (pyshape[analysis]). Not on any bounding box. |
+| `convexity` | Volume of the particle divided by the volume of its convex hull. | Convexity = V / V_convex_hull | A closed mesh and SciPy (pyshape-particles[analysis]). Not on any bounding box. |
 | `orientation_C` | Compactness C from the surface orientation tensor (1 for a sphere). | C = f3 / f1 | Not on any bounding box. Only face normals and areas; refining the mesh does not bias it. |
 | `orientation_F` | Flakiness F from the surface orientation tensor (large for flat particles). | F = (f1 − f2) / f1 | Not on any bounding box. Only face normals and areas. |
 | `orientation_E` | Elongation E from the surface orientation tensor (large for rod-like particles). | E = (f2 − f3) / f1 | Not on any bounding box. Only face normals and areas. |

@@ -13,14 +13,15 @@ every new terminal before using pySHAPE:
 ```bash
 python3 -m venv .venv          # may need: sudo apt install python3-full
 . .venv/bin/activate           # Windows: .venv\Scripts\activate
-python -m pip install "pyshape[web,mesh,analysis,voxel] @ https://github.com/DeustoFoam/pySHAPE/archive/refs/tags/v0.4.1.zip"
+python -m pip install "pyshape-particles[web,mesh,analysis,voxel]"
 ```
 
 See [Installation](installation.md#with-python-one-command).
 
-**`pip install pyshape` installed something else.** pySHAPE is not on PyPI, and an
-unrelated project there has the name `pyshape`. Remove it (`python -m pip uninstall
-pyshape`) and install pySHAPE with its address, as above.
+**`pip install pyshape` installed something else.** On PyPI pySHAPE is
+`pyshape-particles`; `pyshape` is an unrelated project. Remove it (`python -m pip uninstall
+pyshape`) and install `pyshape-particles`, as above (add `--force-reinstall --no-deps` if
+pySHAPE was already installed).
 
 **`pyshape-web` (or another command) is not found; pip warned that its
 `Scripts` folder "is not on PATH".** The commands are shortcuts that pip puts
@@ -55,7 +56,7 @@ several closed shells that are unioned (multi-sphere particles, clumps; the
 default `cavities="fill"`) then fails with:
 
 ```text
-ImportError: Multi-component solid union requires pyshape[mesh]; install with: pip install 'pyshape[mesh]'
+ImportError: Multi-component solid union requires pyshape-particles[mesh]; install with: pip install 'pyshape-particles[mesh]'
 ```
 
 Use Python 3.12 to 3.14 for such particles for now. Particles of a single

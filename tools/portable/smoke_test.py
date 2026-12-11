@@ -1,7 +1,7 @@
 """Smoke test of a portable archive (issue #12): unpack, start, analyse a particle.
 
-    python tools/portable/smoke_test.py dist/pySHAPE-0.4.1-windows-python3.14.10.zip
-    python tools/portable/smoke_test.py dist/pySHAPE-0.4.1-linux-x86_64-python3.14.11.tar.gz
+    python tools/portable/smoke_test.py dist/pySHAPE-0.4.2-windows-python3.14.10.zip
+    python tools/portable/smoke_test.py dist/pySHAPE-0.4.2-linux-x86_64-python3.14.11.tar.gz
 
 The archive's launcher is started (with ``--no-browser`` and a fixed port):
 ``start.bat`` of the Windows zip, on Windows; ``start.sh`` of the Linux tar.gz, on

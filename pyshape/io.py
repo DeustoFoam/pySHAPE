@@ -3,7 +3,7 @@
 STL files are always read by the built-in ASCII/binary parser of this module.
 Tetrahedral meshes (``.msh``, ``.inp``, ``.ele``, ``.mesh``) and point clouds
 (``.xyz``, ``.pts``) are read by the built-in readers of :mod:`pyshape.readers`
-and reduced to a triangulated surface. trimesh (``pyshape[mesh]``) reads the
+and reduced to a triangulated surface. trimesh (``pyshape-particles[mesh]``) reads the
 other formats and, when the built-in parser rejects an STL file, is tried as a
 fallback; the result then records the reader and carries a warning with the
 parser's reason.
@@ -166,7 +166,7 @@ def load_geometry(path: str | Path, *, strict_stl: bool = False) -> LoadedGeomet
     elif ext in TRIMESH_EXTENSIONS:
         trimesh = _get_trimesh()
         if trimesh is None:
-            raise ImportError(f"Loading '{ext}' requires pyshape[mesh].")
+            raise ImportError(f"Loading '{ext}' requires pyshape-particles[mesh].")
         mesh = trimesh.load(str(p), process=True, force="mesh")
         if not isinstance(mesh, trimesh.Trimesh):
             mesh = mesh.dump(concatenate=True)
@@ -332,7 +332,7 @@ def _load_stl(path: Path, merge_vertices: bool, decimals: int, strict: bool):
         if trimesh is None:
             raise STLParseError(
                 f"Could not parse STL file: {reason}. trimesh, which could try another "
-                "reader, is not installed (pip install \"pyshape[mesh]\")."
+                "reader, is not installed (pip install \"pyshape-particles[mesh]\")."
             ) from exc
         try:
             triangles = _trimesh_stl_triangles(trimesh, path)

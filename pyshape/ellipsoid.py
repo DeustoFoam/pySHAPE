@@ -403,7 +403,7 @@ def fit_ellipsoid_geometric(points: ArrayLike, weights: ArrayLike | None = None)
         from scipy.optimize import least_squares
     except ModuleNotFoundError as exc:
         raise ImportError("the geometric ellipsoid fit requires scipy; install with: "
-                          "pip install 'pyshape[analysis]'") from exc
+                          "pip install 'pyshape-particles[analysis]'") from exc
     p = np.asarray(points, dtype=float)
     if p.ndim != 2 or p.shape[1] != 3:
         raise ValueError("points must be an (N, 3) array")
@@ -481,7 +481,7 @@ def geometric_ellipsoid(nodes: ArrayLike, faces: ArrayLike) -> Ellipsoid:
         For coplanar or too few sample points, or when the fit does not converge
         to a bounded ellipsoid (e.g. a flat open surface).
     ImportError
-        If SciPy is not installed (``pyshape[analysis]``).
+        If SciPy is not installed (``pyshape-particles[analysis]``).
     """
     samples, weights = surface_samples(nodes, faces)
     return fit_ellipsoid_geometric(samples, weights)

@@ -2,7 +2,7 @@
 
 Data:     examples/assets/synthetic/hollow_sphere.stl (sphere of radius 1 with a
           concentric cavity of radius 0.5) and torus_3_1.stl (a ring)
-Needs:    pip install "pyshape[analysis,mesh]"  (manifold3d merges the shells)
+Needs:    pip install "pyshape-particles[analysis,mesh]"  (manifold3d merges the shells)
 Run:      python examples/04_cavities_and_convex_hull.py
 Output:   the hollow sphere with cavities="fill" (a solid sphere, volume 4.15;
           exact 4.19, the mesh has flat facets) and "keep" (volume 3.63, one

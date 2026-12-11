@@ -1,0 +1,49 @@
+name: Publish to PyPI
+
+# Builds the sdist and wheel of a published release and uploads them to
+# https://pypi.org/project/pyshape-particles/ with trusted publishing: no token is
+# stored; PyPI trusts this file name, repository and the environment "pyshape".
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install build twine
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - name: Check that the tag matches the version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          wheel="dist/pyshape_particles-${TAG#v}-py3-none-any.whl"
+          test -f "$wheel" || { echo "tag $TAG, but the build made:"; ls dist; exit 1; }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pyshape
+      url: https://pypi.org/project/pyshape-particles/
+    permissions:
+      id-token: write  # for trusted publishing
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

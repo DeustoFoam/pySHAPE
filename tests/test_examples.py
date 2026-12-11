@@ -2,7 +2,7 @@
 keep working as the library changes (#39).
 
 Each example names its extras on a "Needs:" line of its docstring, e.g.
-``Needs: pip install "pyshape[analysis,mesh]"``; the example is skipped when
+``Needs: pip install "pyshape-particles[analysis,mesh]"``; the example is skipped when
 the packages of those extras are not installed. Output files go to
 examples/output/, which git ignores.
 """
@@ -31,8 +31,8 @@ def docstring(path: Path) -> str:
 
 
 def needed_extras(path: Path) -> list[str]:
-    match = re.search(r'^Needs:\s+pip install "pyshape\[([a-z,]+)\]"', docstring(path), re.M)
-    assert match, f"{path.name}: no 'Needs: pip install \"pyshape[...]\"' line"
+    match = re.search(r'^Needs:\s+pip install "pyshape-particles\[([a-z,]+)\]"', docstring(path), re.M)
+    assert match, f"{path.name}: no 'Needs: pip install \"pyshape-particles[...]\"' line"
     return match.group(1).split(",")
 
 
@@ -54,7 +54,7 @@ def test_example_runs(path):
     for extra in needed_extras(path):
         for module in EXTRA_MODULES[extra]:
             if importlib.util.find_spec(module) is None:
-                pytest.skip(f"needs {module} (pyshape[{extra}])")
+                pytest.skip(f"needs {module} (pyshape-particles[{extra}])")
     env = dict(os.environ, PYTHONUTF8="1")  # units such as mm³ on any console
     env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(ROOT), env.get("PYTHONPATH")]))
     run = subprocess.run([sys.executable, str(path.relative_to(ROOT))], cwd=ROOT, env=env,

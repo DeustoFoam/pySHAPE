@@ -2,7 +2,7 @@
 
 Every mesh used in the validation of pySHAPE is generated here, so that the
 benchmarks are reproducible without external data. Requires ``trimesh`` and
-``scipy`` (``pip install "pyshape[mesh,analysis]"``).
+``scipy`` (``pip install "pyshape-particles[mesh,analysis]"``).
 """
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
 """Particle analysis as a Python library; UI dependencies are optional."""
 
-__version__ = "0.4.1"
+__version__ = "0.4.2"
 
 from .analysis import (
 	AnalysisResult, Metric, analyze_file, analyze_mesh, compute_metrics, convex_hull_mesh,

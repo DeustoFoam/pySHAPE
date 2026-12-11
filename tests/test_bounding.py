@@ -91,5 +91,5 @@ def test_min_volume_axes_need_scipy(cube_mesh, monkeypatch):
     import sys
 
     monkeypatch.setitem(sys.modules, "scipy.spatial", None)
-    with pytest.raises(ImportError, match=r"pyshape\[analysis\]"):
+    with pytest.raises(ImportError, match=r"pyshape-particles\[analysis\]"):
         analyze_mesh(*cube_mesh, axes="min_volume")

@@ -1,6 +1,6 @@
 """Surface area and orientation-tensor indices C, F, E of simple shapes.
 
-Needs:    pip install pyshape  (NumPy only); util_meshes.py, next to this script,
+Needs:    pip install pyshape-particles  (NumPy only); util_meshes.py, next to this script,
           builds the shapes
 Run:      python examples/shapes_gallery.py
 """

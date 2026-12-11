@@ -10,8 +10,17 @@ ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 PAGES = [ROOT / "README.md", *sorted(DOCS.glob("*.md"))]
 
+REPOSITORY_FILE = (r"^https://(github\.com/DeustoFoam/pySHAPE/blob|"
+                   r"raw\.githubusercontent\.com/DeustoFoam/pySHAPE)/main/")
+
 pytestmark = pytest.mark.skipif(not (ROOT / "tools" / "make_reference.py").exists(),
                                 reason="not a source checkout")
+
+
+def test_readme_links_are_absolute():
+    """PyPI shows README.md without the other files: a relative link breaks there."""
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert [t for t in re.findall(r"\]\(([^)\s]+)\)", text) if not re.match(r"https?:|#", t)] == []
 
 
 def test_result_key_reference_is_current():
@@ -58,10 +67,13 @@ def test_relative_links_resolve(page):
     text = page.read_text(encoding="utf-8")
     text = re.sub(r"```.*?```", "", text, flags=re.S)
     for target in re.findall(r"\]\(([^)\s]+)\)", text):
-        if re.match(r"[a-z]+:", target):
+        # README.md is also the PyPI page, so it links the repository's files by URL.
+        local = re.sub(REPOSITORY_FILE, "", target)
+        if re.match(r"[a-z]+:", local):
             continue
-        path, _, anchor = target.partition("#")
-        dest = (page.parent / path).resolve() if path else page
+        path, _, anchor = local.partition("#")
+        base = ROOT if local != target else page.parent
+        dest = (base / path).resolve() if path else page
         assert dest.exists(), f"{page.name}: {target}"
         if anchor and dest.suffix == ".md":
             assert anchor in _anchors(dest), f"{page.name}: {target}"

@@ -4,7 +4,7 @@ The scan here is small, so a tiny memory budget (20 MB) is set to force the
 blocks; with a real scan, leave `memory` out (default: half of the free memory).
 
 Data:     examples/assets/synthetic_scan/scan_slices (as in example 06)
-Needs:    pip install "pyshape[voxel]"  (scikit-image, tifffile, SciPy)
+Needs:    pip install "pyshape-particles[voxel]"  (scikit-image, tifffile, SciPy)
 Run:      python examples/07_whole_scan_in_blocks.py
 Output:   progress lines per stage and block, the counts (3 grains), a check
           that the blocks give the same grains as one pass, the grain

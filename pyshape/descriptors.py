@@ -195,7 +195,7 @@ METRICS: dict[str, dict[str, object]] = {
         "(cavities = keep), V is the volume enclosed by the outer surface (cavities filled), "
         "so internal cavities do not change it.",
         "Convexity = V / V_convex_hull",
-        "A closed mesh and SciPy (pyshape[analysis]). " + _NO_BOX, ("shape2021",)),
+        "A closed mesh and SciPy (pyshape-particles[analysis]). " + _NO_BOX, ("shape2021",)),
     "orientation_C": _entry(
         "Compactness C from the surface orientation tensor (1 for a sphere).",
         "The surface orientation tensor F = (1/A) Σ A_t n_t n_tᵀ averages the directions of "
@@ -323,7 +323,7 @@ AXES_METHODS: dict[str, dict[str, object]] = {
         "(SHAPE's default minVolume option). Candidate orientations come from the convex "
         "hull (facet normals, edge directions) and are refined locally. The cost grows "
         "roughly quadratically with the number of hull vertices.",
-        depends_on="SciPy (pyshape[analysis]).", references=("shape2021",)),
+        depends_on="SciPy (pyshape-particles[analysis]).", references=("shape2021",)),
     "min_surface_area": _entry(
         "Oriented bounding box of minimum surface area (orientation-independent, slower).",
         "S, I, L are the edges of the box of smallest surface area 2(SI + SL + IL) that "
@@ -331,7 +331,7 @@ AXES_METHODS: dict[str, dict[str, object]] = {
         "the minimum-volume box, also started from the minimum-volume box, so it takes "
         "about twice as long. The box is usually close to the minimum-volume box.",
         formula="minimise 2 (S I + S L + I L)",
-        depends_on="SciPy (pyshape[analysis]).", references=("shape2021",)),
+        depends_on="SciPy (pyshape-particles[analysis]).", references=("shape2021",)),
     "min_sum_edges": _entry(
         "Oriented bounding box of minimum S + I + L (orientation-independent, slower).",
         "S, I, L are the edges of the box with the smallest sum S + I + L that contains the "
@@ -339,7 +339,7 @@ AXES_METHODS: dict[str, dict[str, object]] = {
         "box, also started from the minimum-volume box, so it takes about twice as long. "
         "Compared with the minimum-volume box, it tends to balance the three edges.",
         formula="minimise S + I + L",
-        depends_on="SciPy (pyshape[analysis]).", references=("shape2021",)),
+        depends_on="SciPy (pyshape-particles[analysis]).", references=("shape2021",)),
     "aabb": _entry(
         "Box aligned with the X, Y, Z axes of the file (depends on orientation).",
         "S, I, L are the extents of the vertices along the coordinate axes, sorted (SHAPE's "
@@ -403,14 +403,14 @@ AXES_METHODS: dict[str, dict[str, object]] = {
         formula="min over centre, rotation, a, b, c of Σ w_k d_k², d_k = |p_k − x0| (1 − 1/ρ_k), "
                 "ρ_k = ‖diag(1/a, 1/b, 1/c) Rᵀ (p_k − x0)‖; S = 2c, I = 2b, L = 2a",
         depends_on="The surface (that of the outer surface when cavities are kept); SciPy "
-                   "(pyshape[analysis])."),
+                   "(pyshape-particles[analysis])."),
 }
 
 CONTROLS: dict[str, dict[str, object]] = {
     "file": _entry(
         "Mesh file of the particle.",
         "STL (ASCII or binary) is read by pySHAPE's built-in parser. OBJ, PLY, OFF, GLB, 3MF "
-        "and DAE are read by trimesh (pyshape[mesh]). A tetrahedral mesh (Gmsh .msh, Abaqus "
+        "and DAE are read by trimesh (pyshape-particles[mesh]). A tetrahedral mesh (Gmsh .msh, Abaqus "
         ".inp, medit .mesh) becomes the boundary of its tetrahedra; a point cloud (.xyz, .pts) "
         "becomes the convex hull of its points, so concavities are lost. Every mesh becomes a "
         "triangle mesh; "
@@ -458,7 +458,7 @@ CONTROLS: dict[str, dict[str, object]] = {
         "every vertex, as SHAPE's Convex_hull particle. Its convexity is 1, and comparing it "
         "with the particle shows how much the concavities change each result. The hull is "
         "always closed, also for an open mesh, and has no cavities. The preview shows the "
-        "hull. Needs SciPy (pyshape[analysis]).",
+        "hull. Needs SciPy (pyshape-particles[analysis]).",
         references=("shape2021",)),
     "meshing": _entry(
         "How each grain is turned into a surface mesh.",
