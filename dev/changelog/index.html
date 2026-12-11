@@ -2742,6 +2742,11 @@ https://doi.org/10.5281/zenodo.24004678).</p>
   process them in a pool of worker processes. Results are identical.</li>
 <li>The simplify page draws up to 50 000 faces of each mesh, the full and the reduced one
   (before: 5000 of the full mesh, and of the reduced one 5000 above 20 000 faces); the captions give the number drawn.</li>
+<li>A portable Linux archive (x86-64, glibc 2.28 or later) beside the Windows zip:
+  <code>pySHAPE-&lt;version&gt;-linux-x86_64-python&lt;version&gt;.tar.gz</code>, with a standalone CPython and every
+  extra; unpack it and run <code>./start.sh</code>. Both archives are built and smoke-tested for each release
+  (<code>tools/portable/build.py --target linux</code>), and hold final releases of their dependencies only
+  (since numpy 2.6.0rc1, pip would choose it, as manifold3d's <code>numpy&gt;=1.26.0b1</code> allows pre-releases).</li>
 <li>Installation, in the README and the documentation, starts with the easiest way: the portable
   zip on Windows, then one <code>pip install</code> of the release archive (no git needed); a downloaded
   <code>.zip</code> or <code>.tar.gz</code> and a git clone follow. The tutorials no longer give
