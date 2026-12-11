@@ -13,7 +13,7 @@ every new terminal before using pySHAPE:
 ```bash
 python3 -m venv .venv          # may need: sudo apt install python3-full
 . .venv/bin/activate           # Windows: .venv\Scripts\activate
-python -m pip install "pyshape-particles[web,mesh,analysis,voxel]"
+python -m pip install "pyshape-particles[full]"
 ```
 
 See [Installation](installation.md#with-python-one-command).

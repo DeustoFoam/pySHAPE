@@ -7,6 +7,25 @@ fallback when the `Scripts` folder is not on PATH). The text below is the output
 `<command> --help`. Tasks are explained in [analysis.md](analysis.md),
 [open-meshes.md](open-meshes.md), [scans.md](scans.md) and [http-api.md](http-api.md).
 
+## `pyshape`
+
+Lists the tools below; `pyshape TOOL ...` starts one, as `pyshape-TOOL ...`.
+
+```text
+pySHAPE: SHape Analyser for Particle Engineering
+
+usage: pyshape TOOL [options]    (pyshape TOOL --help for the options of a tool)
+
+tools (each is also a command of its own, pyshape-TOOL):
+  batch   Analyse every particle file in a folder.
+  repair  Close small gaps in open meshes (writes a copy).
+  voxel   Grains of a micro-CT scan or a labelled 3D image.
+  web     Start the browser interface and the HTTP API.
+
+In Python: import pyshape; pyshape.analyze_file('particle.stl')
+Documentation: https://deustofoam.github.io/pySHAPE/
+```
+
 ## `pyshape-batch`
 
 Analyse every particle file in a folder.

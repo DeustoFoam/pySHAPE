@@ -56,7 +56,7 @@ virtual environment once, activate it, and install the release with every extra:
 ```bash
 python3 -m venv .venv          # once; Windows: python -m venv .venv
 . .venv/bin/activate           # Windows: .venv\Scripts\activate
-python -m pip install "pyshape-particles[web,mesh,analysis,voxel]"
+python -m pip install "pyshape-particles[full]"
 pyshape-web                    # opens the browser interface
 ```
 
@@ -80,7 +80,7 @@ code since the last release), is installed without unpacking it. With the enviro
 active (see [With Python](#with-python-one-command)), in the folder of the file:
 
 ```bash
-python -m pip install "pySHAPE-0.4.2.zip[web,mesh,analysis,voxel]"
+python -m pip install "pySHAPE-0.4.2.zip[full]"
 ```
 
 The name in quotes is the file's name, followed by the extras. If the archive is already
@@ -88,7 +88,7 @@ unpacked, install the folder that holds `pyproject.toml`:
 
 ```bash
 cd pySHAPE-0.4.2
-python -m pip install ".[web,mesh,analysis,voxel]"
+python -m pip install ".[full]"
 ```
 
 ## From a git clone
@@ -99,7 +99,7 @@ files of the repository:
 ```bash
 git clone https://github.com/DeustoFoam/pySHAPE.git
 cd pySHAPE
-python -m pip install -e ".[web,mesh,analysis,voxel,dev]"
+python -m pip install -e ".[full,dev]"
 ```
 
 With `-e` (editable) Python reads the code from the clone, so changes, and `git pull`,
@@ -114,8 +114,8 @@ release tag or commit, not a moving branch, for reproducible installations.
 ## Extras
 
 The core library needs only NumPy, and does not import FastAPI or SciPy at startup. The
-commands above install every extra; leave out those you do not need, or add one later by
-running the same command with it:
+commands above install `full`, which is every extra but `dev`; name only those you need
+(`"pyshape-particles[web,analysis]"`), or add one later by running the command with it:
 
 | Extra | Purpose |
 | --- | --- |
@@ -123,6 +123,7 @@ running the same command with it:
 | `analysis` | SciPy convex-hull volume and convexity |
 | `web` | FastAPI, Uvicorn, multipart uploads, the bundled HTML viewer, and the multi-component union backend |
 | `voxel` | scikit-image, tifffile and SciPy for µCT scans and labelled 3D images (`pyshape-voxel`, the Scan page) |
+| `full` | `web`, `mesh`, `analysis` and `voxel` together |
 | `dev` | Pytest, HTTP test client, and build tooling |
 
 ## Run the browser interface
@@ -145,7 +146,7 @@ The command works from any folder. Do not run the file directly
 `attempted relative import with no known parent package`.
 
 The install also creates the commands `pyshape-batch`, `pyshape-voxel` and
-`pyshape-repair` (see [Command-line tools](cli.md)). If pip
+`pyshape-repair` (see [Command-line tools](cli.md)); `pyshape` alone lists them all. If pip
 warns that its `Scripts` folder "is not on PATH", either add that folder to
 PATH or use `python -m pyshape.web` and the other `python -m` forms. If a package of the `web`
 extra is missing, the command names it and gives the line that installs it
@@ -175,7 +176,7 @@ afterwards.
 **Installed with one command.** With the environment active:
 
 ```bash
-python -m pip install --upgrade "pyshape-particles[web,mesh,analysis,voxel]"
+python -m pip install --upgrade "pyshape-particles[full]"
 ```
 
 pip replaces pySHAPE and adds any new dependency; the others are kept.
@@ -189,7 +190,7 @@ until the next one, so pip reports it as already installed and keeps the old cod
 (`pip install -e`), nothing else: the code is read from the clone. Run the
 `pip install -e ".[...]"` line again only when the release notes add a dependency or a
 command. A non-editable installation (`pip install .`) is updated by running
-`python -m pip install ".[web,mesh,analysis,voxel]"` again; from a folder, pip always
+`python -m pip install ".[full]"` again; from a folder, pip always
 reinstalls.
 
 **Portable archive.** Unpack the new archive and delete the old folder. It keeps

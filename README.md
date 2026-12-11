@@ -28,7 +28,7 @@ interface opens; nothing else is installed.
 ```bash
 python3 -m venv .venv          # once; Windows: python -m venv .venv
 . .venv/bin/activate           # Windows: .venv\Scripts\activate
-python -m pip install "pyshape-particles[web,mesh,analysis,voxel]"
+python -m pip install "pyshape-particles[full]"
 pyshape-web                    # opens the browser interface
 ```
 
