@@ -1931,6 +1931,8 @@ are included. Install a wheel in a fresh environment to validate a release.
 Before publishing to PyPI, confirm ownership/availability of the distribution
 name <code>pyshape</code> (change <code>project.name</code> if needed), update the version in
 <code>pyproject.toml</code> and the API metadata, run tests, and create a release tag.
+The install commands of <code>README.md</code> and <code>docs/</code> name the release (<code>.../refs/tags/vX.Y.Z.zip</code>):
+change them with <code>__version__</code> (<code>tests/test_docs.py</code> checks that they agree).
 An import name and a distribution name can differ.</p>
 <p>For a registry release, install Twine, run <code>python -m twine check dist/*</code>,
 then upload to TestPyPI or PyPI using credentials configured outside this

@@ -568,6 +568,61 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#portable-zip-windows-no-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Portable zip (Windows, no Python)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#with-python-one-command" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        With Python: one command
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-a-downloaded-archive-zip-or-targz" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From a downloaded archive (.zip or .tar.gz)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-a-git-clone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From a git clone
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#extras" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Extras
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#run-the-browser-interface" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1642,6 +1697,61 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#portable-zip-windows-no-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Portable zip (Windows, no Python)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#with-python-one-command" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        With Python: one command
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-a-downloaded-archive-zip-or-targz" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From a downloaded archive (.zip or .tar.gz)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#from-a-git-clone" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From a git clone
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#extras" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Extras
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#run-the-browser-interface" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1689,29 +1799,104 @@
 
 
 <h1 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h1>
-<p>Python 3.12 or later is required (tested on 3.12, 3.14 and 3.15). The core
-library depends only on NumPy and does not import FastAPI or SciPy at startup. On Python 3.15 the solid-union backend (<code>manifold3d</code>) has no
-binary wheel yet, so multi-component particles need Python 3.12 to 3.14 for now.</p>
-<p>Install into a virtual environment. On Debian, Ubuntu and derivatives (and on
-other systems with a system-managed Python), <code>pip install</code> outside one fails
-with <code>error: externally-managed-environment</code> (PEP 668). Create the environment
-once, and activate it in every new terminal before using pySHAPE:</p>
-<div class="highlight"><pre><span></span><code>python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv<span class="w">          </span><span class="c1"># may need: sudo apt install python3-full</span>
+<p>Choose the first way that fits:</p>
+<table>
+<thead>
+<tr>
+<th>You have</th>
+<th>Do</th>
+<th>Section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows, and no Python (or you may not install it)</td>
+<td>Unzip the portable zip, double-click <code>start.bat</code></td>
+<td><a href="#portable-zip-windows-no-python">Portable zip</a></td>
+</tr>
+<tr>
+<td>Python 3.12 or later</td>
+<td>One <code>pip install</code> command; git is not needed</td>
+<td><a href="#with-python-one-command">With Python</a></td>
+</tr>
+<tr>
+<td>A <code>.zip</code> or <code>.tar.gz</code> of the source, already downloaded</td>
+<td><code>pip install</code> the file</td>
+<td><a href="#from-a-downloaded-archive-zip-or-targz">From a downloaded archive</a></td>
+</tr>
+<tr>
+<td>Plans to change the code, or to run the examples and tests</td>
+<td><code>git clone</code>, then an editable install</td>
+<td><a href="#from-a-git-clone">From a git clone</a></td>
+</tr>
+</tbody>
+</table>
+<p>Every way gives the browser interface; all but the portable zip also give the
+command-line tools and the Python library. Then <a href="#run-the-browser-interface">run the browser interface</a>.</p>
+<p><strong>Not <code>pip install pyshape</code>.</strong> pySHAPE is not on PyPI, and an unrelated project there has
+the name <code>pyshape</code>: <code>pip install pyshape</code>, without the address of pySHAPE, installs that
+one. Use the commands on this page.</p>
+<h2 id="portable-zip-windows-no-python">Portable zip (Windows, no Python)<a class="headerlink" href="#portable-zip-windows-no-python" title="Permanent link">&para;</a></h2>
+<p>Each <a href="https://github.com/DeustoFoam/pySHAPE/releases">release</a> has a portable zip,
+<code>pySHAPE-&lt;version&gt;-windows-python&lt;version&gt;.zip</code> (about 90 MB; 240 MB unpacked): the
+official embeddable Python for Windows with pySHAPE and its <code>web</code>, <code>analysis</code>, <code>mesh</code> and
+<code>voxel</code> extras. Unzip it anywhere (Desktop, USB stick) and double-click <code>start.bat</code>: the
+browser interface opens. No installation, administrator rights, pip or internet are
+needed. It still runs <code>python.exe</code>, so computers whose software policy blocks it block
+the zip too.</p>
+<p>The zip starts the browser interface; for the command-line tools and your own Python
+scripts, install pySHAPE <a href="#with-python-one-command">with Python</a>. It is built, and
+tested by starting it and analysing a particle, by the workflow
+<code>.github/workflows/portable.yml</code> (<code>python tools/portable/build.py</code> builds it on any
+Windows computer).</p>
+<h2 id="with-python-one-command">With Python: one command<a class="headerlink" href="#with-python-one-command" title="Permanent link">&para;</a></h2>
+<p>Python 3.12 or later is required (tested on 3.12, 3.14 and 3.15). In a terminal, create a
+virtual environment once, activate it, and install the release with every extra:</p>
+<div class="highlight"><pre><span></span><code>python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv<span class="w">          </span><span class="c1"># once; Windows: python -m venv .venv</span>
 .<span class="w"> </span>.venv/bin/activate<span class="w">           </span><span class="c1"># Windows: .venv\Scripts\activate</span>
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"pyshape[web,mesh,analysis,voxel] @ https://github.com/DeustoFoam/pySHAPE/archive/refs/tags/v0.4.1.zip"</span>
+pyshape-web<span class="w">                    </span><span class="c1"># opens the browser interface</span>
 </code></pre></div>
-<p>From a local checkout of the <a href="https://github.com/DeustoFoam/pySHAPE">repository</a> (with the environment active):</p>
-<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>.
-<span class="c1"># Editable installation while developing:</span>
-python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[mesh,analysis,web,dev]"</span>
+<p>In every new terminal, activate the environment again (the second line) before using
+pySHAPE. pip downloads the source of the release from GitHub and installs it with its dependencies; a newer release is installed by
+the same command with its tag (see <a href="https://github.com/DeustoFoam/pySHAPE/releases">Releases</a>).
+The Python import name is <code>pyshape</code>.</p>
+<p>The virtual environment keeps pySHAPE and its dependencies apart from other Python
+software. On Debian, Ubuntu and other systems whose Python is managed by the system,
+<code>pip install</code> outside one fails with <code>error: externally-managed-environment</code> (PEP 668);
+there, creating it may first need <code>sudo apt install python3-full</code>.</p>
+<p>On Python 3.15 the solid-union backend (<code>manifold3d</code>) has no binary wheel yet, so
+multi-component particles need Python 3.12 to 3.14 for now.</p>
+<h2 id="from-a-downloaded-archive-zip-or-targz">From a downloaded archive (.zip or .tar.gz)<a class="headerlink" href="#from-a-downloaded-archive-zip-or-targz" title="Permanent link">&para;</a></h2>
+<p>A release's <strong>Source code (zip)</strong> or <strong>Source code (tar.gz)</strong>, or <strong>Code &gt; Download ZIP</strong>
+on the <a href="https://github.com/DeustoFoam/pySHAPE">repository</a> page (the <code>main</code> branch, the
+code since the last release), is installed without unpacking it. With the environment
+active (see <a href="#with-python-one-command">With Python</a>), in the folder of the file:</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"pySHAPE-0.4.1.zip[web,mesh,analysis,voxel]"</span>
 </code></pre></div>
-<p>From another project, directly from GitHub:</p>
-<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"pyshape @ git+https://github.com/DeustoFoam/pySHAPE.git"</span>
-<span class="c1"># Include all file loaders, convexity and the minimum-volume bounding box:</span>
-python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"pyshape[mesh,analysis] @ git+https://github.com/DeustoFoam/pySHAPE.git"</span>
+<p>The name in quotes is the file's name, followed by the extras. If the archive is already
+unpacked, install the folder that holds <code>pyproject.toml</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>pySHAPE-0.4.1
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">".[web,mesh,analysis,voxel]"</span>
 </code></pre></div>
-<p>Pin a release tag or commit instead of a moving branch for reproducible
-downstream installations. The Python import name is <code>pyshape</code>.</p>
-<p>Optional extras can be combined:</p>
+<h2 id="from-a-git-clone">From a git clone<a class="headerlink" href="#from-a-git-clone" title="Permanent link">&para;</a></h2>
+<p>To change the code, or to run the <a href="../examples/">examples</a> and the tests, which need the
+files of the repository:</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/DeustoFoam/pySHAPE.git
+<span class="nb">cd</span><span class="w"> </span>pySHAPE
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span><span class="s2">".[web,mesh,analysis,voxel,dev]"</span>
+</code></pre></div>
+<p>With <code>-e</code> (editable) Python reads the code from the clone, so changes, and <code>git pull</code>,
+take effect without installing again. <code>python -m pip install -r requirements.txt</code> installs
+the same dependencies without pySHAPE. <a href="../development/">Development</a> covers the tests and
+the documentation.</p>
+<p>Another project can depend on a release through git as well:
+<code>"pyshape[mesh,analysis] @ git+https://github.com/DeustoFoam/pySHAPE.git@v0.4.1"</code>. Pin a
+release tag or commit, not a moving branch, for reproducible installations.</p>
+<h2 id="extras">Extras<a class="headerlink" href="#extras" title="Permanent link">&para;</a></h2>
+<p>The core library needs only NumPy, and does not import FastAPI or SciPy at startup. The
+commands above install every extra; leave out those you do not need, or add one later by
+running the same command with it:</p>
 <table>
 <thead>
 <tr>
@@ -1742,61 +1927,45 @@ downstream installations. The Python import name is <code>pyshape</code>.</p>
 </tr>
 </tbody>
 </table>
-<p>To install all development and viewer dependencies:</p>
-<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt<span class="w">   </span><span class="c1"># in a checkout of the repository</span>
-</code></pre></div>
 <h2 id="run-the-browser-interface">Run the browser interface<a class="headerlink" href="#run-the-browser-interface" title="Permanent link">&para;</a></h2>
-<p>Install once (from the repository folder), then start the interface:</p>
-<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">".[web,mesh,analysis]"</span>
-
-python<span class="w"> </span>-m<span class="w"> </span>pyshape.web<span class="w">    </span><span class="c1"># opens http://127.0.0.1:8000 in your browser</span>
+<p>With the environment active:</p>
+<div class="highlight"><pre><span></span><code>pyshape-web<span class="w">              </span><span class="c1"># or: python -m pyshape.web; opens http://127.0.0.1:8000</span>
 </code></pre></div>
 <p><img alt="The Single particle page of the browser interface" src="../images/web-single.png" /></p>
 <p>The interface opens in your browser once the server is ready, and the window
 that started it says where it runs: keep that window open while you use the
 interface, and press Ctrl+C there to stop it. If port 8000 is in use, the first
 free port after it is used and named in that message.</p>
-<p>This command works from any folder. Do not run the file directly
+<p>The command works from any folder. Do not run the file directly
 (<code>python pyshape/web.py</code>): it is part of the package and fails with
 <code>attempted relative import with no known parent package</code>.</p>
-<p>The install also creates the shortcuts <code>pyshape-web</code> and
-<code>pyshape-batch</code> (see <a href="../analysis/#batch-analysis-of-a-folder">Batch analysis</a>). If pip
+<p>The install also creates the commands <code>pyshape-batch</code>, <code>pyshape-voxel</code> and
+<code>pyshape-repair</code> (see <a href="../cli/">Command-line tools</a>). If pip
 warns that its <code>Scripts</code> folder "is not on PATH", either add that folder to
-PATH or keep using the <code>python -m</code> commands above. If a package of the <code>web</code>
+PATH or use <code>python -m pyshape.web</code> and the other <code>python -m</code> forms. If a package of the <code>web</code>
 extra is missing, the command names it and gives the line that installs it
-into the Python that ran it. Other problems: <a href="../troubleshooting/">Troubleshooting</a>. To update an installation, see <a href="#updating">Updating</a>.</p>
-<p><strong>Without installing Python (Windows).</strong> Each <a href="https://github.com/DeustoFoam/pySHAPE/releases">release</a>
-has a portable zip, <code>pySHAPE-&lt;version&gt;-windows-python&lt;version&gt;.zip</code> (about
-90 MB; 240 MB unpacked): the official embeddable Python for Windows with
-pySHAPE and its <code>web</code>, <code>analysis</code>, <code>mesh</code> and <code>voxel</code> extras. Unzip it anywhere
-(Desktop, USB stick) and double-click <code>start.bat</code>: no installation,
-administrator rights, pip or internet are needed. It still runs <code>python.exe</code>,
-so computers whose software policy blocks it block the zip too. The zip is
-built, and tested by starting it and analysing a particle, by the workflow
-<code>.github/workflows/portable.yml</code> (<code>python tools/portable/build.py</code> builds it on
-any Windows computer).</p>
+into the Python that ran it. Other problems: <a href="../troubleshooting/">Troubleshooting</a>.</p>
 <h2 id="updating">Updating<a class="headerlink" href="#updating" title="Permanent link">&para;</a></h2>
 <p>Update pySHAPE where it is installed: the virtual environment, the other packages
 and your files stay as they are, so there is no need to delete <code>.venv</code> or reinstall.
 The version installed is in the banner of the browser pages, or:</p>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import pyshape; print(pyshape.__version__)"</span>
 </code></pre></div>
-<p><strong>Installed from GitHub.</strong> With the environment active, install the new release over
-the old one, naming its tag (see <a href="https://github.com/DeustoFoam/pySHAPE/releases">Releases</a>)
-and the same extras as before:</p>
-<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span><span class="s2">"pyshape[web,mesh,analysis,voxel] @ git+https://github.com/DeustoFoam/pySHAPE.git@v0.4.0"</span>
+<p><strong>Installed with one command, or from an archive.</strong> With the environment active, run the
+install command again with the new release's tag (see
+<a href="https://github.com/DeustoFoam/pySHAPE/releases">Releases</a>), or with the new archive, and
+<code>--upgrade</code>:</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span><span class="s2">"pyshape[web,mesh,analysis,voxel] @ https://github.com/DeustoFoam/pySHAPE/archive/refs/tags/v0.4.1.zip"</span>
 </code></pre></div>
-<p>pip replaces pySHAPE and adds any new dependency; the others are kept. Without a tag
-(the <code>main</code> branch), pip compares only the version number: while <code>main</code> carries the
-same number as the version installed, it reports the requirement as already satisfied
-and keeps the old code. To follow <code>main</code>, reinstall pySHAPE alone:</p>
-<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--force-reinstall<span class="w"> </span>--no-deps<span class="w"> </span><span class="s2">"pyshape @ git+https://github.com/DeustoFoam/pySHAPE.git"</span>
-</code></pre></div>
-<p><strong>From a checkout of the repository.</strong> <code>git pull</code>, then, for an editable installation
-(<code>pip install -e</code>), nothing else: the code is read from the checkout. Run the
+<p>pip replaces pySHAPE and adds any new dependency; the others are kept. An archive of the
+<code>main</code> branch carries the version number of the last release until the next one, so pip
+reports it as already installed and keeps the old code: add <code>--force-reinstall --no-deps</code>
+to replace pySHAPE alone.</p>
+<p><strong>From a git clone.</strong> <code>git pull</code>, then, for an editable installation
+(<code>pip install -e</code>), nothing else: the code is read from the clone. Run the
 <code>pip install -e ".[...]"</code> line again only when the release notes add a dependency or a
 command. A non-editable installation (<code>pip install .</code>) is updated by running
-<code>python -m pip install ".[web,mesh,analysis]"</code> again; from a folder, pip always
+<code>python -m pip install ".[web,mesh,analysis,voxel]"</code> again; from a folder, pip always
 reinstalls.</p>
 <p><strong>Portable zip (Windows).</strong> Unzip the new zip and delete the old folder. It keeps
 nothing of yours: results are downloaded through the browser, and its <code>.pyshape-temp</code>
