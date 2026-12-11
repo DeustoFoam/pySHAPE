@@ -6,6 +6,16 @@ https://doi.org/10.5281/zenodo.24004678).
 
 ## Unreleased
 
+- A `full` extra: `pip install "pyshape-particles[full]"` is `[web,mesh,analysis,voxel]`; the
+  installation commands of the README and the documentation use it.
+- The version selector of the documentation site shows the full version of a release
+  (`0.4.2 (latest)`) instead of `0.4`.
+
+- A `pyshape` command (and `python -m pyshape`): `pyshape` or `pyshape --help` lists the four
+  tools, `pyshape --version` prints the version, and `pyshape batch FOLDER` (also `repair`,
+  `voxel`, `web`) starts the tool, the same as `pyshape-batch FOLDER`. Before, typing `pyshape`
+  gave "command not found".
+
 ## 0.4.2 (2026-12-11)
 
 The first release on PyPI, as `pyshape-particles`: `pip install pyshape-particles`.

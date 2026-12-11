@@ -33,6 +33,7 @@ classifiers = [
 mesh = ["trimesh>=5.0", "manifold3d>=3", "lxml"]
 analysis = ["scipy>=1.7"]
 web = ["fastapi>=0.100", "uvicorn>=0.23", "python-multipart>=0.0.18", "trimesh>=5.0", "manifold3d>=3", "lxml"]
+full = ["pyshape-particles[web,mesh,analysis,voxel]"]  # every optional feature
 voxel = ["scikit-image>=0.21", "tifffile>=2023.1", "scipy>=1.7"]
 dev = ["pytest>=7", "httpx>=0.24", "build>=1", "networkx>=3"]
 
@@ -43,6 +44,7 @@ Changelog = "https://deustofoam.github.io/pySHAPE/latest/changelog/"
 "Original SHAPE" = "https://github.com/vsangelidakis/SHAPE"
 
 [project.scripts]
+pyshape = "pyshape.cli:main"
 pyshape-web = "pyshape.web:main"
 pyshape-batch = "pyshape.batch:main"
 pyshape-repair = "pyshape.repair:main"
