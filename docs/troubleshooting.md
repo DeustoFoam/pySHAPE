@@ -13,10 +13,14 @@ every new terminal before using pySHAPE:
 ```bash
 python3 -m venv .venv          # may need: sudo apt install python3-full
 . .venv/bin/activate           # Windows: .venv\Scripts\activate
-python -m pip install ".[web,mesh,analysis]"
+python -m pip install "pyshape[web,mesh,analysis,voxel] @ https://github.com/DeustoFoam/pySHAPE/archive/refs/tags/v0.4.1.zip"
 ```
 
-See [Requirements and installation](installation.md).
+See [Installation](installation.md#with-python-one-command).
+
+**`pip install pyshape` installed something else.** pySHAPE is not on PyPI, and an
+unrelated project there has the name `pyshape`. Remove it (`python -m pip uninstall
+pyshape`) and install pySHAPE with its address, as above.
 
 **`pyshape-web` (or another command) is not found; pip warned that its
 `Scripts` folder "is not on PATH".** The commands are shortcuts that pip puts

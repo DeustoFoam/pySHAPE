@@ -25,11 +25,8 @@ copied to a folder `scan/` next to where the code runs:
 | 4 | dense inclusion ("oxide") | 9 | 3 071 |
 
 Every block below runs as it is, in this order, and prints the values shown. You need
-the `voxel` extra (scikit-image, tifffile, SciPy):
-
-```bash
-python -m pip install "pyshape[voxel]"
-```
+pySHAPE with the `voxel` extra (scikit-image, tifffile, SciPy), which the command of
+[Installation](installation.md) includes.
 
 ## A labelled image
 
