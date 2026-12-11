@@ -1587,6 +1587,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#042-2026-12-11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.4.2 (2026-12-11)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#041-2026-12-04" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2173,6 +2184,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#042-2026-12-11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.4.2 (2026-12-11)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#041-2026-12-04" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2736,7 +2758,13 @@
 repository; each release is archived on Zenodo (all versions:
 https://doi.org/10.5281/zenodo.24004678).</p>
 <h2 id="unreleased">Unreleased<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
+<h2 id="042-2026-12-11">0.4.2 (2026-12-11)<a class="headerlink" href="#042-2026-12-11" title="Permanent link">&para;</a></h2>
+<p>The first release on PyPI, as <code>pyshape-particles</code>: <code>pip install pyshape-particles</code>.</p>
 <ul>
+<li>The distribution is renamed from <code>pyshape</code> (another project on PyPI) to
+  <code>pyshape-particles</code>; the import name stays <code>pyshape</code>. Updating an installation of 0.4.1 or
+  earlier: <code>pip uninstall pyshape</code> first.</li>
+<li>Publishing a GitHub release uploads it to PyPI (<code>.github/workflows/publish.yml</code>).</li>
 <li>The batch and simplify pages have a "Processes" field: with more than one, the page sends
   that many files at once and <code>/api/analyze</code> and <code>/api/simplify</code> (new form field <code>parallel</code>)
   process them in a pool of worker processes. Results are identical.</li>
@@ -2748,7 +2776,7 @@ https://doi.org/10.5281/zenodo.24004678).</p>
   (<code>tools/portable/build.py --target linux</code>), and hold final releases of their dependencies only
   (since numpy 2.6.0rc1, pip would choose it, as manifold3d's <code>numpy&gt;=1.26.0b1</code> allows pre-releases).</li>
 <li>Installation, in the README and the documentation, starts with the easiest way: the portable
-  zip on Windows, then one <code>pip install</code> of the release archive (no git needed); a downloaded
+  zip on Windows, then one <code>pip install</code> command (no git needed); a downloaded
   <code>.zip</code> or <code>.tar.gz</code> and a git clone follow. The tutorials no longer give
   <code>pip install "pyshape[...]"</code>, which installs an unrelated project of that name on PyPI.</li>
 </ul>

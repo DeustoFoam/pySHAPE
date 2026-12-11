@@ -1786,12 +1786,13 @@ outside a virtual environment is refused. Create one once and activate it in
 every new terminal before using pySHAPE:</p>
 <div class="highlight"><pre><span></span><code>python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv<span class="w">          </span><span class="c1"># may need: sudo apt install python3-full</span>
 .<span class="w"> </span>.venv/bin/activate<span class="w">           </span><span class="c1"># Windows: .venv\Scripts\activate</span>
-python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"pyshape[web,mesh,analysis,voxel] @ https://github.com/DeustoFoam/pySHAPE/archive/refs/tags/v0.4.1.zip"</span>
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"pyshape-particles[web,mesh,analysis,voxel]"</span>
 </code></pre></div>
 <p>See <a href="../installation/#with-python-one-command">Installation</a>.</p>
-<p><strong><code>pip install pyshape</code> installed something else.</strong> pySHAPE is not on PyPI, and an
-unrelated project there has the name <code>pyshape</code>. Remove it (<code>python -m pip uninstall
-pyshape</code>) and install pySHAPE with its address, as above.</p>
+<p><strong><code>pip install pyshape</code> installed something else.</strong> On PyPI pySHAPE is
+<code>pyshape-particles</code>; <code>pyshape</code> is an unrelated project. Remove it (<code>python -m pip uninstall
+pyshape</code>) and install <code>pyshape-particles</code>, as above (add <code>--force-reinstall --no-deps</code> if
+pySHAPE was already installed).</p>
 <p><strong><code>pyshape-web</code> (or another command) is not found; pip warned that its
 <code>Scripts</code> folder "is not on PATH".</strong> The commands are shortcuts that pip puts
 in that folder. Either add the folder to PATH, or run the same programs
@@ -1815,7 +1816,7 @@ with Python and every extra; see <a href="../installation/#portable-archive-wind
 extras, has no binary wheel yet. Everything else works. A particle made of
 several closed shells that are unioned (multi-sphere particles, clumps; the
 default <code>cavities="fill"</code>) then fails with:</p>
-<div class="highlight"><pre><span></span><code>ImportError: Multi-component solid union requires pyshape[mesh]; install with: pip install 'pyshape[mesh]'
+<div class="highlight"><pre><span></span><code>ImportError: Multi-component solid union requires pyshape-particles[mesh]; install with: pip install 'pyshape-particles[mesh]'
 </code></pre></div>
 <p>Use Python 3.12 to 3.14 for such particles for now. Particles of a single
 closed shell and open meshes do not need the union, nor does a solid with
