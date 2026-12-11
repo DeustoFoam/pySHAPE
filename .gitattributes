@@ -1,2 +1,4 @@
 *.bat text eol=crlf
 tools/portable/README.txt text eol=crlf
+*.sh text eol=lf
+tools/portable/README-linux.txt text eol=lf

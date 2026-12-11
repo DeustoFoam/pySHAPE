@@ -814,7 +814,7 @@ def can_open_browser() -> bool:
 
 def start_message(url: str, *, port_note: str = "", browser: str = "") -> str:
     """Lines printed once the server is ready: where it is, how to stop and restart it."""
-    # PYSHAPE_START_COMMAND: set by launchers, e.g. start.bat of the portable zip.
+    # PYSHAPE_START_COMMAND: set by launchers, e.g. start.bat or start.sh of the portable archives.
     command = (os.environ.get("PYSHAPE_START_COMMAND")
                or ("pyshape-web" if shutil.which("pyshape-web")
                    else "python -m pyshape.web (the pyshape-web command is not on PATH)"))

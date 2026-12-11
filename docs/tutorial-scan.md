@@ -9,9 +9,9 @@ container wall, all in noisy, blurred grey levels. Every value below is what the
 shows for this scan; the pictures are made by `tools/capture_screenshots.py tutorial`,
 which drives the page the same way and prints these values.
 
-You need pySHAPE with the `web` and `voxel` extras: the portable zip and the command of
-[Installation](installation.md) include both. Then start the interface (portable zip:
-double-click `start.bat`):
+You need pySHAPE with the `web` and `voxel` extras: the portable archive and the command of
+[Installation](installation.md) include both. Then start the interface (portable archive:
+`start.bat` or `./start.sh`):
 
 ```bash
 pyshape-web            # starts the local server and opens the pages in the browser

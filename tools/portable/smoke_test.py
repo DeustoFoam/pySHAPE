@@ -1,9 +1,11 @@
-"""Smoke test of the portable Windows zip (issue #12): unzip, start, analyse a particle.
+"""Smoke test of a portable archive (issue #12): unpack, start, analyse a particle.
 
     python tools/portable/smoke_test.py dist/pySHAPE-0.4.1-windows-python3.14.10.zip
+    python tools/portable/smoke_test.py dist/pySHAPE-0.4.1-linux-x86_64-python3.14.11.tar.gz
 
-On Windows the zip's ``start.bat`` is started (with ``--no-browser`` and a fixed
-port); ``--command`` replaces it, e.g. to try the test elsewhere with
+The archive's launcher is started (with ``--no-browser`` and a fixed port):
+``start.bat`` of the Windows zip, on Windows; ``start.sh`` of the Linux tar.gz, on
+Linux. ``--command`` replaces it, e.g. to try the test elsewhere with
 ``--command "python -m pyshape.web"``. The test checks ``/api/health``, the
 three pages, and the analysis of a tetrahedron, then stops the server.
 Uses the standard library only.
@@ -14,8 +16,10 @@ import argparse
 import json
 import os
 import shlex
+import signal
 import subprocess
 import sys
+import tarfile
 import tempfile
 import time
 import urllib.request
@@ -50,10 +54,11 @@ def analyse(base: str, path: Path) -> dict:
 
 
 def stop(process: subprocess.Popen) -> None:
-    if os.name == "nt":  # start.bat runs python.exe as a child: end the whole tree
+    # The launcher runs Python as a child: end the whole tree (process group on POSIX).
+    if os.name == "nt":
         subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)], capture_output=True)
     else:
-        process.terminate()
+        os.killpg(process.pid, signal.SIGTERM)
     try:
         process.wait(30)
     except subprocess.TimeoutExpired:
@@ -62,19 +67,29 @@ def stop(process: subprocess.Popen) -> None:
 
 def smoke_test(archive: Path, command: str | None, port: int, timeout: float) -> None:
     with tempfile.TemporaryDirectory() as tmp:
-        with zipfile.ZipFile(archive) as bundle:
-            bundle.extractall(tmp)
-        folder = next(Path(tmp).iterdir())
-        for item in ("start.bat", "README.txt", "python/python.exe"):
-            assert (folder / item).is_file(), f"{item} missing from the zip"
-        args = [f"--port={port}", "--no-browser"]
-        if command:
-            argv = shlex.split(command) + args
+        windows = archive.suffix == ".zip"
+        if windows:
+            with zipfile.ZipFile(archive) as bundle:
+                bundle.extractall(tmp)
         else:
-            argv = ["cmd", "/c", str(folder / "start.bat"), *args]
+            with tarfile.open(archive) as bundle:
+                bundle.extractall(tmp, filter="data")  # as tar would: modes, symlinks
+        folder = next(Path(tmp).iterdir())
+        files = ("start.bat", "python/python.exe") if windows else ("start.sh", "python/bin/python3")
+        for item in (*files, "README.txt"):
+            assert (folder / item).is_file(), f"{item} missing from the archive"
+        if command:
+            launcher = shlex.split(command)
+        elif windows:
+            launcher = ["cmd", "/c", str(folder / "start.bat")]
+        else:
+            launcher = [str(folder / "start.sh")]  # fails unless the archive kept its mode
+        argv = launcher + [f"--port={port}", "--no-browser"]
         log = open(Path(tmp) / "server.log", "w+", encoding="utf-8", errors="replace")
+        # PYSHAPE_IN_TERMINAL: start.sh opens no terminal window of its own here.
         process = subprocess.Popen(argv, cwd=folder, stdout=log, stderr=subprocess.STDOUT,
-                                   stdin=subprocess.DEVNULL)
+                                   stdin=subprocess.DEVNULL, start_new_session=os.name != "nt",
+                                   env={**os.environ, "PYSHAPE_IN_TERMINAL": "test"})
         base = f"http://127.0.0.1:{port}"
         try:
             deadline = time.monotonic() + timeout
@@ -97,7 +112,7 @@ def smoke_test(archive: Path, command: str | None, port: int, timeout: float) ->
             unit = values["volume"]["unit"].translate(ASCII_UNIT)
             print(f"Analysed {PARTICLE.name}: volume {values['volume']['value']:.6g} {unit}, "
                   f"reader {result['reader']}")
-            # The Scan page's packages (voxel extra) are in the zip.
+            # The Scan page's packages (voxel extra) are in the archive.
             scan = urllib.request.Request(f"{base}/api/scan/jobs", data=b"", method="POST")
             with urllib.request.urlopen(scan, timeout=30) as response:
                 assert response.status == 200, "Scan page packages missing"
@@ -116,13 +131,13 @@ def smoke_test(archive: Path, command: str | None, port: int, timeout: float) ->
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("zip", type=Path)
+    parser.add_argument("archive", type=Path, help="the .zip (Windows) or .tar.gz (Linux)")
     parser.add_argument("--command", default=None,
-                        help="start command instead of start.bat (run in the unzipped folder)")
+                        help="start command instead of the launcher (run in the unpacked folder)")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--timeout", type=float, default=180, help="seconds to wait for the start")
     args = parser.parse_args()
-    smoke_test(args.zip, args.command, args.port, args.timeout)
+    smoke_test(args.archive, args.command, args.port, args.timeout)
 
 
 if __name__ == "__main__":

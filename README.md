@@ -17,10 +17,11 @@ The Python package provides tools for 3D particle geometry and form analysis. It
 
 ## Install
 
-**Windows, without Python:** download `pySHAPE-<version>-windows-python<version>.zip`
-from the latest [release](https://github.com/DeustoFoam/pySHAPE/releases), unzip it
-anywhere and double-click `start.bat`. The browser interface opens; nothing else is
-installed.
+**Without Python:** download the portable archive from the latest
+[release](https://github.com/DeustoFoam/pySHAPE/releases) and unpack it anywhere. On
+Windows (`pySHAPE-<version>-windows-….zip`) double-click `start.bat`; on Linux
+(`pySHAPE-<version>-linux-x86_64-….tar.gz`) run `./start.sh` in a terminal. The browser
+interface opens; nothing else is installed.
 
 **With Python 3.12 or later** (Windows, macOS, Linux; git is not needed):
 
@@ -116,7 +117,7 @@ version per release; its source is the [`docs/`](docs/README.md) folder:
 
 | To | Read |
 | --- | --- |
-| install pySHAPE, its extras or the portable zip | [Installation](docs/installation.md), [Troubleshooting](docs/troubleshooting.md) |
+| install pySHAPE, its extras or the portable archive | [Installation](docs/installation.md), [Troubleshooting](docs/troubleshooting.md) |
 | analyse a file, a folder or arrays | [Analysing particles](docs/analysis.md) |
 | use a tetrahedral mesh, a point cloud or another format | [Input formats](docs/formats.md) |
 | check or close the gaps of an open mesh | [Open meshes and `pyshape-repair`](docs/open-meshes.md) |

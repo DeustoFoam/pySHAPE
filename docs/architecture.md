@@ -117,7 +117,7 @@ The folders of the repository, outside the package:
 | --- | --- |
 | `examples/` | Runnable scripts (see [development.md](development.md)) and `examples/assets/`, with a fixed collection of synthetic particles (`synthetic/`, made by `make_synthetic_assets.py`) and a small synthetic scan (`synthetic_scan/`). |
 | `tests/` | The pytest suite. |
-| `tools/` | `make_reference.py` (the generated reference pages); `capture_screenshots.py` (the pictures of the browser pages in `docs/images/`, and those of the [scan tutorial](tutorial-scan.md) with the values it quotes); `portable/` (the portable Windows archive). |
+| `tools/` | `make_reference.py` (the generated reference pages); `capture_screenshots.py` (the pictures of the browser pages in `docs/images/`, and those of the [scan tutorial](tutorial-scan.md) with the values it quotes); `portable/` (the portable Windows zip and Linux tar.gz: `build.py`, `smoke_test.py`, the launchers). |
 | `validation/` | Verification against exact solutions and against the original SHAPE. |
 | `docs/` | This documentation. |
 | `pyproject.toml`, `requirements.txt` | Package metadata and optional dependency groups; installation of every extra. |

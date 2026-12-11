@@ -43,9 +43,9 @@ package was run directly (`python pyshape/web.py`). Use
 **A package of the `web` extra is missing.** The command names the package
 and prints the line that installs it into the Python that ran it.
 
-**Without installing Python (Windows).** Each
-[release](https://github.com/DeustoFoam/pySHAPE/releases) has a portable zip
-with Python and every extra; see the [README](installation.md#run-the-browser-interface).
+**Without installing Python (Windows, Linux).** Each
+[release](https://github.com/DeustoFoam/pySHAPE/releases) has a portable archive
+with Python and every extra; see [Installation](installation.md#portable-archive-windows-or-linux-no-python).
 
 ## Python 3.15 and particles of several shells
 
