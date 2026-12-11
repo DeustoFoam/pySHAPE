@@ -15,7 +15,7 @@ minimum-volume box, the geometric ellipsoid fit and the convex hull, and matplot
 the plots, which pySHAPE does not install:
 
 ```bash
-python -m pip install "pyshape[analysis]" matplotlib
+python -m pip install matplotlib   # pySHAPE with its extras: see Installation
 ```
 
 ## One particle

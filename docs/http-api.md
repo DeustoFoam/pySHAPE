@@ -1,8 +1,7 @@
 # Optional HTTP API and HTML GUI
 
 ```bash
-python -m pip install ".[web,analysis]"
-pyshape-web
+pyshape-web          # needs the web extra (see Installation)
 # Equivalent:
 python -m pyshape.web
 ```

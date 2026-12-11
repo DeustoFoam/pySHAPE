@@ -77,3 +77,16 @@ def test_links_stay_in_the_site(page):
             continue
         dest = (page.parent / target.partition("#")[0]).resolve()
         assert DOCS.resolve() in dest.parents, f"{page.name}: {target} is outside docs/"
+
+
+def test_install_commands_name_the_current_release():
+    """The install commands name a release tag (archive URL or git+...@tag): it must be
+    the version of the package, so a release updates them with __version__."""
+    from pyshape import __version__
+    tags = set()
+    for page in PAGES:
+        text = page.read_text(encoding="utf-8")
+        tags |= set(re.findall(r"refs/tags/v([\d.]+)\.zip", text))
+        tags |= set(re.findall(r"pySHAPE\.git@v([\d.]+)", text))
+        tags |= set(re.findall(r"pySHAPE-([\d.]+)\.zip\[", text))
+    assert tags == {__version__}, f"install commands name {sorted(tags)}, package is {__version__}"

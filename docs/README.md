@@ -73,8 +73,12 @@ extending <a href="https://github.com/vsangelidakis/SHAPE">SHAPE</a> (Angelidaki
 
 ## In five lines
 
+On Windows without Python, the portable zip of each
+[release](https://github.com/DeustoFoam/pySHAPE/releases) needs no installation: unzip it
+and double-click `start.bat`. With Python 3.12 or later, in a virtual environment:
+
 ```bash
-python -m pip install "pyshape[web,mesh,analysis] @ git+https://github.com/DeustoFoam/pySHAPE.git"
+python -m pip install "pyshape[web,mesh,analysis,voxel] @ https://github.com/DeustoFoam/pySHAPE/archive/refs/tags/v0.4.1.zip"
 pyshape-web          # the browser interface
 ```
 
@@ -85,7 +89,7 @@ result = analyze_file("particle.stl", units="mm")
 print(result.values["volume"], result.values["zingg_SI"], result.values["zingg_IL"])
 ```
 
-[Installation](installation.md) explains the extras and the portable zip for Windows, and
+[Installation](installation.md) explains the virtual environment, a downloaded archive, a git clone and the extras, and
 [Choosing the settings](settings.md) says which settings to use. The source code, issues
 and releases are on [GitHub](https://github.com/DeustoFoam/pySHAPE); this site has one
 version of the documentation per release (menu at the top).
@@ -100,7 +104,7 @@ version of the documentation per release (menu at the top).
 
 | Page | Content |
 | --- | --- |
-| [Installation](installation.md) | Python, the virtual environment, the extras, the browser interface, the portable zip. |
+| [Installation](installation.md) | The portable zip for Windows, one `pip install` command, a downloaded archive, a git clone, the extras, updating. |
 | [Tutorial: particles in the browser](tutorial-particles.md) | One particle on the Single particle page and a folder on the Batch page: settings, results, preview, charts and CSV files, one picture per step. |
 | [Coming from SHAPE](from-shape.md) | SHAPE's workflow, options and results mapped to pySHAPE, and what differs. |
 | [Tutorial: a Python workflow](tutorial-python.md) | One particle, a folder, a table, plots, form classes and cavities, in code. |

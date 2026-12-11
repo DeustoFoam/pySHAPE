@@ -5,7 +5,7 @@
 [![Documentation](https://img.shields.io/badge/docs-deustofoam.github.io%2FpySHAPE-blue)](https://deustofoam.github.io/pySHAPE/)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24004678.svg)](https://doi.org/10.5281/zenodo.24004678)
 
-**[Documentation site](https://deustofoam.github.io/pySHAPE/)** · [Features](#features) · [Installation](#requirements-and-installation) · [Browser interface](#run-the-browser-interface) · [Quick start](#quick-start) · [Documentation](#documentation) · [Citation](#citation-and-acknowledgement) · [Licence](#licence)
+**[Documentation site](https://deustofoam.github.io/pySHAPE/)** · [Install](#install) · [Browser interface](#run-the-browser-interface) · [Quick start](#quick-start) · [Features](#features) · [Documentation](#documentation) · [Citation](#citation-and-acknowledgement) · [Licence](#licence)
 
 pySHAPE extends SHAPE, the SHape Analyser for Particle Engineering by Vasileios Angelidakis, Sadegh Nadimi and Stefano Utili ([Computer Physics Communications 2021](https://doi.org/10.1016/j.cpc.2021.107983)), to Python. It is built on SHAPE and adds further descriptors and input formats, µCT scans, a browser interface and a Python library. See the [SHAPE repository](https://github.com/vsangelidakis/SHAPE) for the MATLAB toolbox and its history.
 
@@ -14,6 +14,56 @@ The Python package provides tools for 3D particle geometry and form analysis. It
 **The documentation is at <https://deustofoam.github.io/pySHAPE/>**: installation, tutorials for the browser interface and µCT scans, guides to the settings and the descriptors, and the reference of every result, function, command-line option and endpoint, one version per release.
 
 ![pySHAPE reads meshes, point clouds and µCT scans and gives the size and form of each particle: S, I, L from boxes and ellipsoids, volume, area, inertia, sphericity, convexity and form classes, here of 225 grains of a sand scan](docs/images/graphical-abstract.png)
+
+## Install
+
+**Windows, without Python:** download `pySHAPE-<version>-windows-python<version>.zip`
+from the latest [release](https://github.com/DeustoFoam/pySHAPE/releases), unzip it
+anywhere and double-click `start.bat`. The browser interface opens; nothing else is
+installed.
+
+**With Python 3.12 or later** (Windows, macOS, Linux; git is not needed):
+
+```bash
+python3 -m venv .venv          # once; Windows: python -m venv .venv
+. .venv/bin/activate           # Windows: .venv\Scripts\activate
+python -m pip install "pyshape[web,mesh,analysis,voxel] @ https://github.com/DeustoFoam/pySHAPE/archive/refs/tags/v0.4.1.zip"
+pyshape-web                    # opens the browser interface
+```
+
+Not `pip install pyshape` alone: pySHAPE is not on PyPI, and a different project there has
+that name. [Installation](docs/installation.md) covers a downloaded `.zip` or `.tar.gz`, a
+git clone, fewer extras and updating.
+
+### Run the browser interface
+
+```bash
+pyshape-web              # or: python -m pyshape.web; opens http://127.0.0.1:8000
+```
+
+![The Single particle page of the browser interface](docs/images/web-single.png)
+
+Keep the window that started it open while you use the interface, and press Ctrl+C
+there to stop it.
+
+## Quick start
+
+```python
+from pyshape import analyze_file
+
+result = analyze_file("particle.stl", units="mm")
+print(result.values["surface_area"], result.values["volume"])
+result.write_csv("particle_SHAPE.csv")
+```
+
+```bash
+pyshape-batch path/to/folder --summary    # every particle file in a folder
+pyshape-web                               # the browser interface
+pyshape-voxel scan_folder --voxel-size 6.2 --units um --class sand:24000:34000
+```
+
+The tasks are explained in [Analysing particles](docs/analysis.md), and runnable
+scripts, from one particle to a segmented µCT scan, are in [`examples/`](examples/README.md).
 
 ## Features
 
@@ -58,53 +108,6 @@ The Python package provides tools for 3D particle geometry and form analysis. It
   differently and has an opacity control (default 20 %)
 - In-app help: a short description on hover and, on click, the definition,
   formula and references of each result and control
-
-## Requirements and installation
-
-Python 3.12 or later (tested on 3.12, 3.14 and 3.15); the core library needs only
-NumPy. Install into a virtual environment, with the extras you need (`mesh`,
-`analysis`, `web`, `voxel`):
-
-```bash
-python3 -m venv .venv          # may need: sudo apt install python3-full
-. .venv/bin/activate           # Windows: .venv\Scripts\activate
-python -m pip install "pyshape[web,mesh,analysis] @ git+https://github.com/DeustoFoam/pySHAPE.git"
-```
-
-[Installation](docs/installation.md) explains the extras, installing from a checkout,
-pinning a release and the problems you may meet.
-
-### Run the browser interface
-
-```bash
-python -m pyshape.web    # or: pyshape-web; opens http://127.0.0.1:8000 in your browser
-```
-
-![The Single particle page of the browser interface](docs/images/web-single.png)
-
-Keep the window that started it open while you use the interface, and press Ctrl+C
-there to stop it. **Without installing Python (Windows):** each
-[release](https://github.com/DeustoFoam/pySHAPE/releases) has a portable zip; unzip it
-and double-click `start.bat` (see [Installation](docs/installation.md#run-the-browser-interface)).
-
-## Quick start
-
-```python
-from pyshape import analyze_file
-
-result = analyze_file("particle.stl", units="mm")
-print(result.values["surface_area"], result.values["volume"])
-result.write_csv("particle_SHAPE.csv")
-```
-
-```bash
-pyshape-batch path/to/folder --summary    # every particle file in a folder
-pyshape-web                               # the browser interface
-pyshape-voxel scan_folder --voxel-size 6.2 --units um --class sand:24000:34000
-```
-
-The tasks are explained in [Analysing particles](docs/analysis.md), and runnable
-scripts, from one particle to a segmented µCT scan, are in [`examples/`](examples/README.md).
 
 ## Documentation
 

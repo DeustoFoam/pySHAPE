@@ -11,6 +11,10 @@ https://doi.org/10.5281/zenodo.24004678).
   process them in a pool of worker processes. Results are identical.
 - The simplify page draws up to 50 000 faces of each mesh, the full and the reduced one
   (before: 5000 of the full mesh, and of the reduced one 5000 above 20 000 faces); the captions give the number drawn.
+- Installation, in the README and the documentation, starts with the easiest way: the portable
+  zip on Windows, then one `pip install` of the release archive (no git needed); a downloaded
+  `.zip` or `.tar.gz` and a git clone follow. The tutorials no longer give
+  `pip install "pyshape[...]"`, which installs an unrelated project of that name on PyPI.
 
 ## 0.4.1 (2026-12-04)
 
