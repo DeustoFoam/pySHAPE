@@ -1280,6 +1280,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#pyshape" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pyshape
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#pyshape-batch" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1664,6 +1675,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#pyshape" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pyshape
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#pyshape-batch" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1739,6 +1761,21 @@
 fallback when the <code>Scripts</code> folder is not on PATH). The text below is the output of
 <code>&lt;command&gt; --help</code>. Tasks are explained in <a href="../analysis/">analysis.md</a>,
 <a href="../open-meshes/">open-meshes.md</a>, <a href="../scans/">scans.md</a> and <a href="../http-api/">http-api.md</a>.</p>
+<h2 id="pyshape"><code>pyshape</code><a class="headerlink" href="#pyshape" title="Permanent link">&para;</a></h2>
+<p>Lists the tools below; <code>pyshape TOOL ...</code> starts one, as <code>pyshape-TOOL ...</code>.</p>
+<div class="highlight"><pre><span></span><code>pySHAPE: SHape Analyser for Particle Engineering
+
+usage: pyshape TOOL [options]    (pyshape TOOL --help for the options of a tool)
+
+tools (each is also a command of its own, pyshape-TOOL):
+  batch   Analyse every particle file in a folder.
+  repair  Close small gaps in open meshes (writes a copy).
+  voxel   Grains of a micro-CT scan or a labelled 3D image.
+  web     Start the browser interface and the HTTP API.
+
+In Python: import pyshape; pyshape.analyze_file('particle.stl')
+Documentation: https://deustofoam.github.io/pySHAPE/
+</code></pre></div>
 <h2 id="pyshape-batch"><code>pyshape-batch</code><a class="headerlink" href="#pyshape-batch" title="Permanent link">&para;</a></h2>
 <p>Analyse every particle file in a folder.</p>
 <div class="highlight"><pre><span></span><code>usage: pyshape-batch [-h] [--units {as-is,um,mm,cm,m,inch}]
