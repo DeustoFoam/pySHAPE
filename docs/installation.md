@@ -4,33 +4,49 @@ Choose the first way that fits:
 
 | You have | Do | Section |
 | --- | --- | --- |
-| Windows, and no Python (or you may not install it) | Unzip the portable zip, double-click `start.bat` | [Portable zip](#portable-zip-windows-no-python) |
+| Windows or Linux, and no Python (or you may not install it) | Unpack the portable archive, start `start.bat` or `./start.sh` | [Portable archive](#portable-archive-windows-or-linux-no-python) |
 | Python 3.12 or later | One `pip install` command; git is not needed | [With Python](#with-python-one-command) |
 | A `.zip` or `.tar.gz` of the source, already downloaded | `pip install` the file | [From a downloaded archive](#from-a-downloaded-archive-zip-or-targz) |
 | Plans to change the code, or to run the examples and tests | `git clone`, then an editable install | [From a git clone](#from-a-git-clone) |
 
-Every way gives the browser interface; all but the portable zip also give the
+Every way gives the browser interface; all but the portable archive also give the
 command-line tools and the Python library. Then [run the browser interface](#run-the-browser-interface).
 
 **Not `pip install pyshape`.** pySHAPE is not on PyPI, and an unrelated project there has
 the name `pyshape`: `pip install pyshape`, without the address of pySHAPE, installs that
 one. Use the commands on this page.
 
-## Portable zip (Windows, no Python)
+## Portable archive (Windows or Linux, no Python)
 
-Each [release](https://github.com/DeustoFoam/pySHAPE/releases) has a portable zip,
-`pySHAPE-<version>-windows-python<version>.zip` (about 90 MB; 240 MB unpacked): the
-official embeddable Python for Windows with pySHAPE and its `web`, `analysis`, `mesh` and
-`voxel` extras. Unzip it anywhere (Desktop, USB stick) and double-click `start.bat`: the
-browser interface opens. No installation, administrator rights, pip or internet are
-needed. It still runs `python.exe`, so computers whose software policy blocks it block
-the zip too.
+Each [release](https://github.com/DeustoFoam/pySHAPE/releases) has two portable archives,
+each with its own Python and pySHAPE with its `web`, `analysis`, `mesh` and `voxel`
+extras. No installation, administrator rights, pip or internet are needed.
 
-The zip starts the browser interface; for the command-line tools and your own Python
-scripts, install pySHAPE [with Python](#with-python-one-command). It is built, and
-tested by starting it and analysing a particle, by the workflow
-`.github/workflows/portable.yml` (`python tools/portable/build.py` builds it on any
-Windows computer).
+**Windows:** `pySHAPE-<version>-windows-python<version>.zip` (about 90 MB; 240 MB
+unpacked), with the official embeddable Python for Windows. Unzip it anywhere (Desktop,
+USB stick) and double-click `start.bat`: the browser interface opens. It still runs
+`python.exe`, so computers whose software policy blocks it block the zip too.
+
+**Linux (x86-64, glibc 2.28 or later: Ubuntu 20.04, Debian 10, RHEL 8 and newer):**
+`pySHAPE-<version>-linux-x86_64-python<version>.tar.gz` (about 110 MB; 360 MB unpacked),
+with a standalone CPython of [python-build-standalone](https://github.com/astral-sh/python-build-standalone).
+Unpack it anywhere and run `start.sh` in a terminal:
+
+```bash
+tar xzf pySHAPE-0.4.1-linux-x86_64-python3.14.11.tar.gz
+cd pySHAPE-0.4.1-linux-x86_64-python3.14.11
+./start.sh
+```
+
+Started from a file manager instead, `start.sh` opens a terminal itself. Over SSH, without
+a graphical session, open the address it prints in a browser after forwarding the port
+(`ssh -L 8000:127.0.0.1:8000 host`).
+
+The archives start the browser interface; for the command-line tools and your own Python
+scripts, install pySHAPE [with Python](#with-python-one-command). They are built, and
+tested by starting them and analysing a particle, by the workflow
+`.github/workflows/portable.yml` (`python tools/portable/build.py --target windows` or
+`--target linux` builds one on any computer; a release is built on its own system).
 
 ## With Python: one command
 
@@ -167,7 +183,7 @@ command. A non-editable installation (`pip install .`) is updated by running
 `python -m pip install ".[web,mesh,analysis,voxel]"` again; from a folder, pip always
 reinstalls.
 
-**Portable zip (Windows).** Unzip the new zip and delete the old folder. It keeps
+**Portable archive.** Unpack the new archive and delete the old folder. It keeps
 nothing of yours: results are downloaded through the browser, and its `.pyshape-temp`
 folder holds only temporary files of the Scan page.
 

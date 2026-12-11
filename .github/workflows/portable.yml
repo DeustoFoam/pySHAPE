@@ -1,50 +1,60 @@
-name: Portable Windows zip
+name: Portable archives
 
-# The browser interface with its own Python, for Windows computers where Python
-# cannot be installed (issue #12): built, smoke-tested and attached to each
-# published release; also on demand (Actions > Portable Windows zip > Run
-# workflow), as a workflow artifact.
+# The browser interface with its own Python, for computers where Python cannot be
+# installed (issue #12): a zip for Windows and a tar.gz for Linux (x86-64), each built
+# on its own system, smoke-tested and attached to each published release; also on
+# demand (Actions > Portable archives > Run workflow), as workflow artifacts.
 on:
   release:
     types: [published]
-  # Changes to the zip itself are tested on any branch (the Run workflow button
-  # needs the workflow on the default branch).
+  # Changes to the archives themselves are tested on any branch (the Run workflow
+  # button needs the workflow on the default branch).
   push:
     paths: ["tools/portable/**", ".github/workflows/portable.yml"]
   workflow_dispatch:
     inputs:
       python:
-        description: "Python of the zip: 3.14 (newest 3.14.x) or an exact version"
+        description: "Python of the archives: 3.14 (newest 3.14.x) or an exact version"
         default: "3.14"
 
 permissions:
-  contents: write  # to attach the zip to the release
+  contents: write  # to attach the archives to the release
 
 jobs:
   portable:
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: windows
+            os: windows-latest
+          - target: linux
+            os: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     env:
       PYTHON: ${{ inputs.python || '3.14' }}
     steps:
       - uses: actions/checkout@v6
       # pip resolves the dependencies for this Python and system, so both match
-      # the zip's (Windows, same minor version).
+      # the archive's (same system, same minor version).
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ env.PYTHON }}
-      - name: Build the zip
-        run: python tools/portable/build.py --python ${{ env.PYTHON }} --out portable
-      - name: Smoke test (start.bat, health, pages, one analysis)
+      - name: Build the archive
+        env:
+          GH_TOKEN: ${{ github.token }}  # linux: the GitHub API lists the standalone Pythons
+        run: python tools/portable/build.py --target ${{ matrix.target }} --python ${{ env.PYTHON }} --out portable
+      - name: Smoke test (launcher, health, pages, one analysis)
         shell: bash
-        run: python tools/portable/smoke_test.py portable/*.zip
+        run: python tools/portable/smoke_test.py portable/pySHAPE-*
       - uses: actions/upload-artifact@v7
         with:
-          name: pyshape-portable-windows
-          path: portable/*.zip
+          name: pyshape-portable-${{ matrix.target }}
+          path: portable/pySHAPE-*
           if-no-files-found: error
       - name: Attach to the release
         if: github.event_name == 'release'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.event.release.tag_name }}" portable/*.zip --clobber
+        run: gh release upload "${{ github.event.release.tag_name }}" portable/pySHAPE-* --clobber

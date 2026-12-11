@@ -11,9 +11,9 @@ prints these values. A scan of many grains has its own
 [tutorial](tutorial-scan.md).
 
 You need pySHAPE with the `web` extra, and the `analysis` extra (SciPy) for the
-minimum-volume box and the geometric ellipsoid fit used below: the portable zip and the
+minimum-volume box and the geometric ellipsoid fit used below: the portable archive and the
 command of [Installation](installation.md) include both. Then start the interface
-(portable zip: double-click `start.bat`):
+(portable archive: `start.bat` or `./start.sh`):
 
 ```bash
 pyshape-web            # starts the local server and opens the pages in the browser
